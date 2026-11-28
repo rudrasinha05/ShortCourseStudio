@@ -54,7 +54,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
   </div></section>
   <section className="wrap catalog" id="courses">
-   <div className="section-head"><div><span className="eyebrow">ACADEMIC CATALOGUE</span><h2>{content.catalogue||"Explore short-term courses"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
+   <div className="section-head"><div><h2>{content.catalogue||"Explore short-term courses"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
    <CourseFormatFilter regular={<section className="course-format" id="regular-courses" aria-labelledby="regular-heading">
     <h3 id="regular-heading">Regular Short-Term Courses</h3>
     <p>Build practical skills one course at a time. Pick a subject below, then explore focused five-day courses and see what you’ll learn, practise and build.</p>
@@ -91,6 +91,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   </section>
   <section className="programme" id="programme"><div className="wrap programme-grid">
    <section><span className="eyebrow">DEPARTMENT</span><h2>{DEPARTMENT}</h2><p>{DEPARTMENT_ABOUT}</p><a className="textlink" href={DEPARTMENT_URL}>About the department <ArrowRight size={15}/></a></section>
+   <section><span className="eyebrow">DEPARTMENT</span><h2>Career Development Centre</h2><p>The CDC helps students develop technical and communication skills. Its training includes aptitude exercises and interview practice throughout their studies.</p><a className="textlink" href="https://www.glbitm.org/training-placements/cdc-overview/57/298/317/">About the CDC <ArrowRight size={15}/></a></section>
    <section><span className="eyebrow">REGISTRATION</span><h2>From application to batch</h2><ol><li>Choose a course and check the prerequisites.</li><li>Wait for the batch to be announced. Once applications open, submit your form and save your tracking details.</li><li>Check your application status and batch details in the Student Portal.</li></ol><a className="textlink" href="/student?view=applications">My applications <ArrowRight size={15}/></a></section>
   </div></section>
  </Frame>;
