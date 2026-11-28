@@ -5,7 +5,7 @@ import {courseHref,wishlistStudentIdentity} from "@/lib/wishlist";
 import {headers} from "next/headers";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
-import {ArrowRight,ArrowDownToLine,BriefcaseBusiness,Code2,FolderOpen,MessagesSquare} from "lucide-react";
+import {ArrowRight,ArrowDownToLine} from "lucide-react";
 import {getUpcomingBanners} from "@/lib/course-banners";
 import {FeaturedBanner} from "./upcoming-banner";
 import {HomeCarousel} from "./home-carousel";
@@ -16,8 +16,7 @@ import {REGULAR_TRACKS,TRACK_DETAILS,CRASH_SLUG,cDayNumber,type Track} from "@/l
 import {DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME} from "@/lib/programme";
 
 export const dynamic="force-dynamic";
-export const metadata={description:"Prepare for placements with Short Course Studio. Build job-relevant skills in five-day courses with guided labs and practical projects you can discuss in technical interviews."};
-const placementBenefits=[[Code2,"Practise job-relevant skills"],[FolderOpen,"Build a project to showcase"],[MessagesSquare,"Explain your work in interviews"]] as const;
+export const metadata={description:"Explore five-day practical courses with guided labs and projects for learners across disciplines."};
 function SubjectNav({format,links}:{format:"regular"|"exclusive";links:ReadonlyArray<readonly [Track,string]>}){
  if(!links.length)return null;
  return <nav className="subject-nav" aria-label={"Jump to "+format+" subject"}>{links.map(([track,id])=><a href={"#"+id} key={track}><span>{TRACK_DETAILS[track].tag}</span> {TRACK_DETAILS[track].label}</a>)}</nav>;
@@ -48,18 +47,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
   <section className="hero"><div className="wrap hero-stack">
    {slides.length?<HomeCarousel slides={slides.map((item,i)=>({id:item.slug,title:item.title,content:<FeaturedBanner item={item} heroTitle={i===0} now={now}/>}))}/>:<div className="homepage-intro">
-    <span className="eyebrow">SHORT-TERM TRAINING COURSES</span><h2>{content.headline||SITE_NAME}</h2>
+    <span className="eyebrow">SHORT-TERM TRAINING COURSES</span><h1>{content.headline||SITE_NAME}</h1>
     <p>{content.intro||"Choose a regular five-day module or take an exclusive 15-hour course that covers five modules with one instructor."}</p>
     <Facts/><div className="actions"><a className="btn primary" href="#courses">Browse course catalogue <ArrowRight size={18}/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17}/></a></div>
    </div>}
-   <section className="placement-intro" aria-labelledby="placement-heading">
-    <div><span className="eyebrow"><BriefcaseBusiness size={15} aria-hidden="true"/> PLACEMENT PREPARATION</span>
-     <h1 id="placement-heading">Get placement-ready, one short course at a time.</h1>
-     <p>Short Course Studio helps students turn classroom concepts into skills they can use in technical rounds. Spend five days learning with faculty, practising in guided labs and building work you can talk about in interviews.</p>
-     <ul aria-label="What you’ll practise">{placementBenefits.map(([Icon,label])=><li key={label}><Icon size={16} aria-hidden="true"/> {label}</li>)}</ul>
-    </div>
-    <a className="btn primary" href="#courses">Explore short-term courses <ArrowRight size={17} aria-hidden="true"/></a>
-   </section>
    <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
   </div></section>
   <section className="wrap catalog" id="courses">
