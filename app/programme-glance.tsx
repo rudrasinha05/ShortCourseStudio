@@ -1,7 +1,7 @@
 import {ArrowDownToLine,ArrowRight,CalendarDays,Clock3,GraduationCap,ClipboardCheck} from "lucide-react";
 
 const facts=[
- {icon:GraduationCap,title:"Who it’s for",body:"Undergraduate engineering and computing students."},
+ {icon:GraduationCap,title:"Who it’s for",body:"Students from every field of study and professionals from any background who want to learn practical skills."},
  {icon:Clock3,title:"5 days · 15 hours",body:"Three hours a day with teaching, guided practice and review."},
  {icon:CalendarDays,title:"Dates & venue",body:"Each course lists its own batch schedule and delivery mode."},
  {icon:ClipboardCheck,title:"When to apply",body:"Apply once your chosen batch is announced and open."},
