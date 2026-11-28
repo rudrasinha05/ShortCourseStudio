@@ -54,7 +54,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
   </div></section>
   <section className="wrap catalog" id="courses">
-   <div className="section-head"><div><h2>{content.catalogue||"Explore short-term courses"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
+   <div className="section-head"><div><h2>{content.catalogue||"Find your course"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
    <CourseFormatFilter regular={<section className="course-format" id="regular-courses" aria-labelledby="regular-heading">
     <h3 id="regular-heading">Regular Short-Term Courses</h3>
     <p>Build practical skills one course at a time. Pick a subject below, then explore focused five-day courses and see what you’ll learn, practise and build.</p>
