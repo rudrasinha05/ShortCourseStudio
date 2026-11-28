@@ -42,7 +42,7 @@ export async function Footer(){
   {title:"Portals",links:[["Student Portal","/student"],["Faculty Portal","/faculty"],["Staff Portal","/staff"],["Admin Portal","/admin"]]},
  ];
  return <footer className="site-footer"><div className="wrap footer-directory">
-  <section className="footer-identity"><strong>{SITE_NAME}</strong><p>{POWERED_BY}</p><p>{INSTITUTE} · Greater Noida</p><p>{DEPARTMENT}</p></section>
+  <section className="footer-identity"><strong>{SITE_NAME}</strong><p>{POWERED_BY}</p><p>{INSTITUTE} · Greater Noida</p><p>{DEPARTMENT}</p><p>Career Development Centre</p></section>
   {groups.map(({title,links})=><nav aria-label={title} id={title==="Portals"?"site-portals":undefined} className="footer-links" key={title}><strong>{title}</strong>{links.map(([label,href])=><a key={label} href={href}>{label}</a>)}</nav>)}
   <small className="footer-status">Independently organised · Private review draft</small>
  </div></footer>;
