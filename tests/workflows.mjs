@@ -31,6 +31,17 @@ try{
  const posterAt=catalog.indexOf('class="home-carousel"');
   // Removed: the placement-preparation section is not part of the approved homepage.
  const glanceAt=catalog.indexOf('class="programme-glance"');
+ const finderAt=catalog.indexOf('class="smart-finder"');
+ const trackerAt=catalog.indexOf('class="batch-tracker"');
+ assert.ok(posterAt>=0&&posterAt<finderAt&&finderAt<trackerAt&&trackerAt<glanceAt,"Course finder and batch tracker follow the poster and precede programme essentials.");
+ assert.match(catalog,/Smart Course Finder/);
+ assert.match(catalog,/Upcoming Batch Tracker/);
+ assert.match(catalog,/id="home-course-query"/);
+ assert.match(catalog,/id="home-course-track"/);
+ assert.match(catalog,/id="home-course-format"/);
+ assert.match(catalog,/Date to be announced/);
+ assert.match(catalog,/Wishlist saves courses to your Student account/);
+
   assert.ok(posterAt>=0&&posterAt<glanceAt,"Course spotlight appears before Programme Essentials.");
   assert.doesNotMatch(catalog,/M.Tech from NSUT, Delhi/);
   assert.doesNotMatch(catalog,/DSA Tech Trainer at GL Bajaj/);
