@@ -1,3 +1,4 @@
+import {reportOrderRejection,reportOrderTransport} from "./razorpay-diagnostics";
 import {portalRoleHeader,studentContactHeader} from "./portal-session";
 import { env } from "cloudflare:workers";
 import { COURSES, cDayNumber, CRASH_SLUG, CRASH_TITLE, C_LAUNCH_MODE, C_LAUNCH_SCHEDULE, PAISE, type Course, type Day } from "./courses";
@@ -26,18 +27,7 @@ export const enrollmentUnavailable=(status:string|undefined)=>status==="paused"?
 type Overrides = {slug:string;title:string|null;blurb:string|null;outcome:string|null;days:string|null;schedule:string;mode:string;batch:string;status:string};
 export type Application={id:string;token_hash:string;slug:string;batch:string;name:string;email:string;college:string;created_at:string;amount:number;order_id:string|null;payment_order_mode:string|null;payment_id:string|null;payment_state:string;review_state:string;class_access:number};
 export function db(){if(!cfg.DB)throw new Error("Missing data binding");return cfg.DB}
-// Server settings are often pasted with a stray space or newline, which makes Razorpay reject Basic Auth.
-export const razorpay=()=>({keyId:cfg.RAZORPAY_KEY_ID?.trim()??"",keySecret:cfg.RAZORPAY_KEY_SECRET?.trim()??"",webhookSecret:cfg.RAZORPAY_WEBHOOK_SECRET?.trim()??""});
-export function paymentMode():"test"|"live"|null{const m=cfg.PAYMENTS_MODE?.trim(),k=razorpay();return (m==="test"||m==="live")&&k.keyId.startsWith("rzp_"+m+"_")&&k.keySecret&&k.webhookSecret?m:null}
-// Payment states that count as a verified fee. Test captures count only while the site runs in test mode,
-// so switching to live never turns a test transaction into real access.
-export const paidStates=():string[]=>paymentMode()==="test"?["paid","test_paid"]:["paid"];
-export const isPaidState=(state:string)=>paidStates().includes(state);
-// SQL list of the same states; the values are fixed literals, never user input.
-export const paidStatesSql=()=>paidStates().map(s=>"'"+s+"'").join(",");
-// SQL condition for an enrolled application. The C course also needs a verified fee, and a test
-// capture never counts outside test mode, for any course.
-export const enrolledSql=(alias="")=>`${alias}review_state='accepted' AND ${alias}class_access=1 AND (${alias}slug<>'${CRASH_SLUG}' OR ${alias}payment_state IN (${paidStatesSql()},'waived'))`+(paymentMode()==="test"?"":` AND ${alias}payment_state<>'test_paid'`);
+export function paymentMode():"test"|"live"|null{const m=cfg.PAYMENTS_MODE;return (m==="test"||m==="live")&&cfg.RAZORPAY_KEY_ID?.startsWith("rzp_"+m+"_")&&cfg.RAZORPAY_KEY_SECRET&&cfg.RAZORPAY_WEBHOOK_SECRET?m:null}
 export async function getSiteControls(){
  return cfg.DB?(await db().prepare("SELECT intake_paused,announcement FROM site_controls WHERE id=1").first<{intake_paused:number;announcement:string}>()??{intake_paused:0,announcement:""}):{intake_paused:0,announcement:""};
 }
@@ -94,9 +84,11 @@ export function secureEqual(a:string,b:string){
  if(a.length!==b.length)return false;
  let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;
 }
-export const isAdminIdentity=(headers: Pick<Headers,"get">)=>!!(!headers.get(studentContactHeader)&&headers.get("oai-authenticated-user-id")&&cfg.SITE_ADMIN_EMAIL&&headers.get("oai-authenticated-user-email")?.toLowerCase()===cfg.SITE_ADMIN_EMAIL.toLowerCase());
+export const isPortalAdmin=(h:Pick<Headers,"get">)=>!!(h.get(portalRoleHeader)==="admin"&&!h.get(studentContactHeader)&&h.get("oai-authenticated-user-id")&&h.get("oai-authenticated-user-email"));
+// This identity is reserved for owner-only operations, not general admin access.
+export const isAdminIdentity=(headers: Pick<Headers,"get">)=>!!(!headers.get(studentContactHeader)&&headers.get("oai-authenticated-user-id")&&cfg.SITE_ADMIN_EMAIL&&headers.get("oai-authenticated-user-email")?.trim().toLowerCase()===cfg.SITE_ADMIN_EMAIL.trim().toLowerCase());
 export const authorizedAdmin=async(req:Request)=>{
- if(req.headers.get(portalRoleHeader)==="admin"&&isAdminIdentity(req.headers))return true;
+ if(isPortalAdmin(req.headers))return true;
  const auth=req.headers.get("authorization")??"";
  return !!cfg.ADMIN_PASSWORD && cfg.ADMIN_PASSWORD.length>=16 && auth.startsWith("Bearer ") && secureEqual(await digest(auth.slice(7)),await digest(cfg.ADMIN_PASSWORD));
 };
@@ -110,28 +102,32 @@ export async function getOwnedApplication(id:string,userId:string){
  if(!/^SCS-[A-F0-9]{20}$/.test(id)||!userId)return null;
  return db().prepare("SELECT * FROM applications WHERE id=? AND (student_user_id=? OR (student_user_id IS NULL AND submitted_by_user_id=?))").bind(id,userId,userId).first<Application>();
 }
-// Pre-applications made when the C course was free have a zero amount; they owe the current full-course fee.
-export const paymentAmount=(row:Pick<Application,"amount"|"slug"> & {payment_state?:string})=>row.payment_state==="waived"?0:row.amount===0&&row.slug===CRASH_SLUG?PAISE:row.amount;
 export const createRef=()=>"SCS-"+crypto.randomUUID().replace(/-/g,"").slice(0,20).toUpperCase();
 export async function gateway<T={id:string;order_id?:string;amount:number;currency:string;status:string}>(path:string,body?:Record<string,unknown>){
- const resp=await fetch("https://api.razorpay.com/v1/"+path,{method:body?"POST":"GET",redirect:"manual",headers:{Authorization:"Basic "+btoa(razorpay().keyId+":"+razorpay().keySecret),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(8000)});
- if(!resp.ok)throw new Error("Gateway temporarily unavailable");
- return await resp.json() as T;
+ const creatingOrder=path==="orders"&&!!body;
+ let resp:Response;
+ try{
+  resp=await fetch("https://api.razorpay.com/v1/"+path,{method:body?"POST":"GET",redirect:"manual",headers:{Authorization:"Basic "+btoa(cfg.RAZORPAY_KEY_ID+":"+cfg.RAZORPAY_KEY_SECRET),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(8000)});
+ }catch(error){
+  if(creatingOrder)reportOrderTransport(error);
+  throw error;
+ }
+ if(!resp.ok){
+  if(creatingOrder)await reportOrderRejection(resp);
+  throw new Error("Gateway temporarily unavailable");
+ }
+ try{return await resp.json() as T;}catch(error){
+  if(creatingOrder)console.error("Razorpay order response unreadable",resp.status);
+  throw error;
+ }
 }
 export async function markPaid(row:Application,paymentId:string){
  const mode=paymentMode();
  if(!mode||!row.order_id||row.payment_order_mode!==mode||!Number.isSafeInteger(row.amount)||row.amount<=0)return false;
  const next=mode==="test"?"test_paid":"paid";
- // A verified capture enrolls the student in every course, in test and live mode, unless the
- // application was declined. Only the first capture grants access, so repeated callbacks
- // cannot undo a later administrator revocation.
- const enroll=1;
+ // Grant access only on the first verified live capture. Repeated callbacks
+ // must not undo a later administrator revocation.
+ const enroll=row.slug===CRASH_SLUG&&mode==="live"?1:0;
  const result=await db().prepare("UPDATE applications SET review_state=CASE WHEN ?=1 AND payment_state='unpaid' AND review_state<>'declined' THEN 'accepted' ELSE review_state END, class_access=CASE WHEN ?=1 AND payment_state='unpaid' AND review_state<>'declined' THEN 1 ELSE class_access END, payment_id=?, payment_state=? WHERE id=? AND order_id=? AND amount=? AND payment_order_mode=? AND ((payment_state='unpaid' AND payment_id IS NULL) OR (payment_state=? AND payment_id=?))").bind(enroll,enroll,paymentId,next,row.id,row.order_id,row.amount,mode,next,paymentId).run();
- return result.meta.changes===1;
-}
-// A full refund processed in Razorpay ends the paid enrollment. Partial refunds are only logged.
-export async function markRefunded(row:Application,paymentId:string){
- if(row.payment_id!==paymentId||(row.payment_state!=="paid"&&row.payment_state!=="test_paid"))return false;
- const result=await db().prepare("UPDATE applications SET payment_state='refunded',class_access=0 WHERE id=? AND payment_id=? AND payment_state IN ('paid','test_paid')").bind(row.id,paymentId).run();
  return result.meta.changes===1;
 }

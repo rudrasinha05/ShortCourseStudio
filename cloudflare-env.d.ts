@@ -5,6 +5,7 @@ declare namespace Cloudflare {
     ADMIN_PASSWORD?: string;
     SCS_INITIAL_C_BATCH_OPEN?: string;
     SITE_ADMIN_EMAIL?: string;
+    FACULTY_PAYOUT_ENCRYPTION_KEY?: string;
     RAZORPAY_KEY_ID?: string;
     RAZORPAY_KEY_SECRET?: string;
     RAZORPAY_WEBHOOK_SECRET?: string;

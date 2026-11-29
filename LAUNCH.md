@@ -14,8 +14,9 @@
 ## Role portals
 
 - /student shows linked applications, enrolled courses, class access, related and recommended courses, and a six-track course carousel. A signed-in application links to the account automatically. To link an older application, use the reference and tracking code with the same sign-in email.
-- /faculty opens for active faculty registered by the administrator. Faculty submit a five-day course plan and may attach a syllabus PDF up to 2 MB or link to an HTTPS document. Uploaded PDFs are accessible only to the submitting active faculty member and the administrator. Faculty mark assigned sessions complete and see earnings, paid amounts and balances recorded by the administrator.
-- /admin lets the administrator add or disable faculty, review proposals, assign batches and record earnings. Approving publishes the syllabus in the catalogue without opening enrollment. Set the schedule and delivery mode and open the batch separately. Adding a faculty profile does not change the hosting audience or invite a visitor.
+- /faculty shows a required profile form to newly registered faculty. After approval, faculty can submit a five-day course plan and attach a syllabus PDF up to 2 MB or link to an HTTPS document. Uploaded PDFs are accessible only to the submitting active faculty member and the administrator. Faculty mark assigned sessions complete and see earnings, paid amounts and balances recorded by the administrator.
+- /admin lets the administrator review submitted faculty profiles, approve or disable teaching access, review course proposals, assign batches and record earnings. Approving a course proposal publishes the syllabus in the catalogue without opening enrollment. Set the schedule and delivery mode and open the batch separately. Approving a faculty profile does not change the hosting audience or invite a visitor.
+- Approved faculty can save, replace or remove payout bank details under Faculty → Income. The Admin Owner can open a record under Admin → Faculty → Payout bank details. Opening a record logs the actor and faculty profile ID without bank data. Saving or viewing bank details does not validate the account with the bank, initiate a payment, or change recorded earnings.
 
 ## Enrollment controls
 
@@ -45,13 +46,13 @@ New web applications go to Billing address, then Course payment. Existing applic
 
 ### Faculty account sign-in
 
-Faculty credentials are scoped to teaching. Verified faculty credentials can also be used in the Staff Portal only if an active Staff role has been assigned to the verified email. A faculty account must have a verified email that matches an active faculty profile in Admin → Faculty Directory. Creating an account does not create or activate a faculty profile.
+Faculty can register and sign in before approval. After email verification, the faculty member submits their full name, department, designation, qualification and short bio. All five fields are required. Admin → Faculty → Directory & profiles → Pending faculty registrations shows the submission. The administrator can only approve the latest submitted version. Only an active faculty profile with the same verified email grants teaching access. Existing profiles are unaffected. Verified faculty credentials can also be used in the Staff Portal only if an active Staff role has been assigned to that email.
 
 Set these production bindings only in the host's secret/configuration controls, not in source:
 
 - `FACULTY_GOOGLE_CLIENT_ID` and `FACULTY_GOOGLE_CLIENT_SECRET` for Google OAuth.
 - `FACULTY_GITHUB_CLIENT_ID` and `FACULTY_GITHUB_CLIENT_SECRET` for GitHub OAuth.
-- `RESEND_API_KEY` and `FACULTY_EMAIL_FROM` for verification of password accounts and non-authoritative Google addresses. Use a verified sender, test actual inbox delivery, and reopen the confirmation link while signed in as the requesting faculty account.
+- `RESEND_API_KEY` and `FACULTY_EMAIL_FROM` for verification of password accounts. Use a verified sender, test actual inbox delivery, and reopen the confirmation link while signed in as the requesting faculty account.
 
 Use `https://short-course-studio-rs.rudrasinha05.chatgpt.site/faculty/auth/google/callback` and `https://short-course-studio-rs.rudrasinha05.chatgpt.site/faculty/auth/github/callback` as the provider callback URLs. Do not use the platform-owned `/callback` route. Existing accounts do not auto-link across different sign-in methods. Run `node tests/faculty-auth.mjs` after a production build, then rehearse each configured provider and email confirmation with an invited faculty test account.
 
@@ -62,15 +63,17 @@ The homepage always opens in browse mode. Enter the Student, Faculty or Admin Po
 Use separate browser profiles to test three distinct accounts. Do not turn a test student into the live owner.
 
 1. **Student:** Open a course, apply with a test profile, check the application listing and billing, then run the Razorpay rehearsal in test mode. Check that an unpaid or test-paid application does not get real class access.
-2. **Faculty:** Use the email of an enabled faculty profile. Check assigned batches, course proposals, class progress and recorded payouts. Native password sign-in needs a verified email before opening teaching tools.
-3. **Admin:** Confirm the configured owner account, then check application review, faculty assignment, batch dates and class links. Check that a separate non-owner account cannot open the Admin workspace.
+2. **Faculty:** Sign in with Google before a profile exists and confirm that the account appears as awaiting the faculty profile form. Submit the form, review and approve it as an administrator, then reopen the faculty portal and check batch, proposal, progress and payout tools. Password registrations need email verification before the profile form opens.
+3. **Admin:** Confirm the configured owner account, then check application review, faculty assignment, batch dates and class links. Verify that only registered admin accounts can open this workspace.
 4. On all three paths, sign out and confirm the homepage opens without a modal and the role's private workspace no longer opens without signing in. Browser-tab or profile changes do not create or grant new roles.
 
 ### Admin account sign-in
 
 Public Admin sign-in is at `/admin/login`. The existing site owner can open the Admin Portal using their recognised owner account and choose **Admin security** to set a password. Use the configured owner email for the password form. No public Admin registration is available. The existing provider entry remains available to the owner for recovery at `/login?return_to=%2Fadmin`; it is not linked from the public Admin login page.
 
-To activate Google sign-in, configure the production settings `ADMIN_GOOGLE_CLIENT_ID` and `ADMIN_GOOGLE_CLIENT_SECRET`. Register `https://short-course-studio-rs.rudrasinha05.chatgpt.site/admin/auth/google/callback` as the exact redirect URI. Use the site's configured owner Google address. The server validates Google's signed response, checks that Google is authoritative for the verified owner email, and pins the Google account identifier on first successful sign-in.
+Admin Google sign-in uses the existing Google OAuth configuration. When setting up a dedicated client, configure `ADMIN_GOOGLE_CLIENT_ID` and `ADMIN_GOOGLE_CLIENT_SECRET` and register `https://short-course-studio-rs.rudrasinha05.chatgpt.site/admin/auth/google/callback` as the exact redirect URI. The server validates Google's signed response, checks the authorized email, and pins the Google account identifier on first successful sign-in.
+
+Any registered administrator can add a Gmail or Google Workspace email in **Admin → Reports & access → Administrators**. Share the Admin sign-in link with that person after adding them. Added admins sign in with their Google account. Only the Admin Owner can remove access, which revokes existing admin sessions for that account. The owner is not removable from this interface.
 
 
 ### Native Student and Staff access

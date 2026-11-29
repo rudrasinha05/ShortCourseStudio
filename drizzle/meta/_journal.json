@@ -180,15 +180,22 @@
     {
       "idx": 25,
       "version": "6",
-      "when": 1794926866318,
-      "tag": "0025_enroll_verified_payments",
+      "when": 1795148702446,
+      "tag": "0025_faculty_profile_submissions",
       "breakpoints": true
     },
     {
       "idx": 26,
       "version": "6",
-      "when": 1795952000000,
-      "tag": "0026_account_profile_onboarding",
+      "when": 1795155657058,
+      "tag": "0026_delegated_admins",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1795157521737,
+      "tag": "0027_faculty_payout_accounts",
       "breakpoints": true
     }
   ]

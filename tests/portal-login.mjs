@@ -38,10 +38,12 @@ try{
  assert.equal(home.headers.get("location"),null);
  const homepage=await home.text();
  assert.doesNotMatch(homepage,/owner@example\.invalid|Open my profile|\/signin-with-chatgpt/);
- // No popup: the header button is a plain link straight to the student login page.
- assert.doesNotMatch(homepage,/<dialog|home-student-login|Close student login/);
- assert.match(homepage,/<a class="navbutton portal-auth-link" href="\/login\?return_to=%2Fstudent" target="_top">.*?Student sign in \/ Sign up<\/a>/s);
- assert.match(homepage.match(/<footer[\s\S]*?<\/footer>/)?.[0]??"",/Career Development Centre/);
+ assert.match(homepage,/<dialog[^>]*data-auto-open="false"/);
+ const popup=homepage.match(/<dialog[^>]+id="home-student-login"[\s\S]*?<\/dialog>/)?.[0]??"";
+ assert.match(popup,/href="\/login\?return_to=%2Fstudent"/);
+ assert.match(popup,/aria-label="Close student login"/);
+ assert.doesNotMatch(popup,/Browse courses without signing in/);
+ assert.doesNotMatch(homepage.match(/<footer[\s\S]*?<\/footer>/)?.[0]??"",/Career Development Cent(?:er|re)|cdc-overview/i);
  assert.doesNotMatch(homepage,/Choose your portal|id="portals"/);
  for(const p of ["/student","/faculty","/admin"])assert.ok(homepage.includes('href="'+p+'"'));
  const unenteredOwner={...owner,"scs-active-portal":"admin"};
@@ -96,7 +98,7 @@ try{
  assert.doesNotMatch(await html("/student",owner,adminMode),studentNav);
  assert.doesNotMatch(await html("/student",owner,studentMode),studentNav);
  const nonOwnerMode=await activate("/admin",student);
- assert.match(await html("/admin",student,nonOwnerMode),/restricted to the site owner/);
+ assert.match(await html("/admin",student,nonOwnerMode),/Sign in to the Admin Portal/);
  assert.equal((await req("/api/admin",student,nonOwnerMode)).status,401);
  assert.equal((await req("/forms/admin/export",student,nonOwnerMode)).status,403);
  await db.prepare("INSERT INTO faculty_profiles(id,email,name,department,designation,created_at) VALUES (?,?,?,?,?,?)").bind("test-faculty",student["oai-authenticated-user-email"],"Test faculty","Computing","Faculty",new Date().toISOString()).run();
@@ -104,8 +106,7 @@ try{
  assert.match(await html("/faculty",student,facultyMode),facultyNav);
  assert.equal((await req("/api/admin",student,facultyMode)).status,401);
  const out=await req("/session/logout",owner,adminMode,form({}));
- assert.equal(out.headers.get("location"),"/admin/login");
- assert.match(await html("/admin/login"),/Admin sign in/);
+ assert.equal(out.headers.get("location"),"/");
  assert.equal(out.status,303);
  assert.ok(out.headers.getSetCookie().every(v=>v.includes("Max-Age=0")));
  assert.doesNotMatch(await html("/admin",owner,adminMode),adminNav);

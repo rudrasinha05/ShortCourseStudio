@@ -33,6 +33,10 @@ export const facultyProfiles = sqliteTable("faculty_profiles",{
  department:text().notNull(), designation:text().notNull(), qualification:text().notNull().default(""), bio:text().notNull().default(""),
  active:integer().notNull().default(1), createdAt:text("created_at").notNull(),
 });
+export const facultyPayoutAccounts=sqliteTable("faculty_payout_accounts",{
+ facultyId:text("faculty_id").primaryKey().notNull().references(()=>facultyProfiles.id,{onDelete:"cascade"}),
+ encryptedDetails:text("encrypted_details").notNull(),updatedAt:text("updated_at").notNull(),
+});
 export const facultyProposals = sqliteTable("faculty_proposals",{
  id:text().primaryKey(), facultyId:text("faculty_id").notNull().references(()=>facultyProfiles.id),
  title:text().notNull(), track:text().notNull(), format:text().notNull(),
@@ -137,6 +141,11 @@ export const facultyAccounts=sqliteTable("faculty_accounts",{
  firstName:text("first_name").notNull(),lastName:text("last_name").notNull(),phone:text().notNull().default(""),
  password:text(),verifiedAt:integer("verified_at"),provider:text(),subject:text(),createdAt:integer("created_at").notNull(),
 },t=>[uniqueIndex("faculty_oauth_identity").on(t.provider,t.subject)]);
+export const facultyProfileSubmissions=sqliteTable("faculty_profile_submissions",{
+ accountId:text("account_id").primaryKey().notNull().references(()=>facultyAccounts.id,{onDelete:"cascade"}),
+ revision:text().notNull(),name:text().notNull(),department:text().notNull(),designation:text().notNull(),
+ qualification:text().notNull(),bio:text().notNull(),submittedAt:integer("submitted_at").notNull(),
+});
 export const facultySessions=sqliteTable("faculty_auth_sessions",{
  key:text().primaryKey(),accountId:text("account_id").notNull().references(()=>facultyAccounts.id,{onDelete:"cascade"}),expiresAt:integer("expires_at").notNull(),
 },t=>[index("faculty_session_expiry").on(t.expiresAt)]);
@@ -156,6 +165,10 @@ export const portalSessions=sqliteTable("portal_sessions",{
 
 export const ownerAdminCredentials=sqliteTable("owner_admin_credentials",{
  email:text().primaryKey(),password:text(),googleSubject:text("google_subject"),updatedAt:integer("updated_at").notNull(),
+});
+export const delegatedAdmins=sqliteTable("delegated_admins",{
+ id:text().primaryKey(),email:text().notNull().unique(),googleSubject:text("google_subject"),
+ addedBy:text("added_by").notNull(),createdAt:text("created_at").notNull(),
 });
 export const ownerAdminGoogleAttempts=sqliteTable("owner_admin_google_attempts",{
  key:text().primaryKey(),verifier:text().notNull(),nonce:text().notNull(),expiresAt:integer("expires_at").notNull(),
@@ -178,16 +191,3 @@ export const studentGoogleAttempts = sqliteTable("student_google_attempts",{
  key:text().primaryKey(),verifier:text().notNull(),nonce:text().notNull(),returnTo:text("return_to").notNull(),
  linkStudentId:text("link_student_id"),linkSession:text("link_session"),expiresAt:integer("expires_at").notNull(),
 },t=>[index("student_google_expiry").on(t.expiresAt)]);
-
-export const studentOnboarding=sqliteTable("student_onboarding",{
- studentId:text("student_id").primaryKey().references(()=>studentAccounts.id,{onDelete:"cascade"}),
- phone:text().notNull().default(""),collegeType:text("college_type").notNull().default("other"),
- collegeName:text("college_name").notNull().default(""),programme:text().notNull().default(""),academicYear:text("academic_year").notNull().default(""),
- collegeIdKey:text("college_id_key").notNull().default(""),idStatus:text("id_status").notNull().default("none"),
- completedAt:text("completed_at").notNull(),reviewedAt:text("reviewed_at").notNull().default(""),
-},t=>[index("student_onboarding_id_status").on(t.idStatus)]);
-export const facultyOnboarding=sqliteTable("faculty_onboarding",{
- accountId:text("account_id").primaryKey().references(()=>facultyAccounts.id,{onDelete:"cascade"}),
- phone:text().notNull().default(""),department:text().notNull(),designation:text().notNull(),qualification:text().notNull(),
- bio:text().notNull().default(""),completedAt:text("completed_at").notNull(),
-});

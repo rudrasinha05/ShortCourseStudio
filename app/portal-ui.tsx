@@ -3,8 +3,11 @@ import {Frame,type PortalRole} from "./ui";
 import {portalLoginPath} from "./site-auth";
 import {ArrowRight,KeyRound,LogOut} from "lucide-react";
 
-export function PortalAccount({email,facultyUsername}:{email:string;path:string;facultyUsername?:string}){
- return <div className="portal-account"><span>Signed in as <strong>{facultyUsername??email}</strong>{facultyUsername&&<> · {email}</>}</span><form action="/session/logout" method="post" target="_top"><button className="admin-site-link" type="submit"><LogOut size={16} aria-hidden="true"/> Sign out</button></form></div>;
+export function PortalAccount({email,path,facultyUsername,actions}:{email:string;path:string;facultyUsername?:string;actions?:ReactNode}){
+ const faculty=path.split("?")[0]==="/faculty";
+ const signOut=<form action={faculty?"/faculty/auth/logout":"/session/logout"} method="post" target="_top"><button className="admin-site-link" type="submit"><LogOut size={16} aria-hidden="true"/> Sign out</button></form>;
+ const identity=<span className="portal-account-identity"><span>Signed in as</span>{" "}<strong>{facultyUsername??email}</strong>{facultyUsername&&<> · {email}</>}</span>;
+ return <div className="portal-account">{identity}{actions?<div className="admin-account-actions">{actions}{signOut}</div>:signOut}</div>;
 }
 export function PortalFrame({role,heading,description,links,children,account,signInPath}:{role:string;heading:string;description:string;links?:[string,string][];children:ReactNode;account?:{email:string;path:string};signInPath?:string}){
  const portalRole:PortalRole|undefined=role==="Student"||role==="Faculty"||role==="Admin"||role==="Staff"?role:undefined;
@@ -19,7 +22,7 @@ export function PortalFrame({role,heading,description,links,children,account,sig
 const roleInfo:Record<string,string>={
  Student:"Use the email you applied with to see linked applications, payment status and course materials.",
  Faculty:"Use the account email your administrator registered for teaching assignments and course submissions.",
- Admin:"Use the site owner’s account to manage courses, batches, applications and permissions.",
+ Admin:"Use a registered administrator account to manage courses, batches, applications and permissions.",
  Staff:"Use the account your administrator invited. Your dashboard shows tools for your assigned role.",
 };
 export function PortalSignIn({role,path}:{role:string;path:string}){
@@ -27,7 +30,7 @@ export function PortalSignIn({role,path}:{role:string;path:string}){
  const facultyLogin="/faculty/login"+(path.includes("?")?"?"+path.split("?")[1]:"");
  const description=student?"Use your Short Course Studio account to sign in as a student.":
   role==="Faculty"?"Sign in with your faculty account or create one using the email registered with your administrator.":
-  role==="Admin"?"Only the registered site owner can sign in. Creating an account does not grant admin access.":
+  role==="Admin"?"Sign in with an account registered for administrator access. There is no public admin signup.":
   "Sign in with a verified faculty account that your administrator approved for staff access.";
  return <PortalFrame role={role} heading={role+" Portal"} signInPath={path} description={roleInfo[role]??"Sign in to open your dashboard."}>
   <section id="portal-sign-in" className="panel formpanel portal-auth-panel"><div className="admin-icon"><KeyRound size={20} aria-hidden="true"/></div><h2>{student?"Sign in / Sign up":<>Sign in to the {role} Portal</>}</h2><p>{description}</p>

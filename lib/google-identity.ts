@@ -5,7 +5,7 @@ export async function googleJson(url:string,init:RequestInit={}){
  if(!r.ok)throw Error("Google verification unavailable");
  return r.json();
 }
-type GoogleClaims={iss?:unknown;aud?:unknown;azp?:unknown;exp?:unknown;iat?:unknown;nonce?:unknown;sub?:unknown;email?:unknown;email_verified?:unknown;hd?:unknown;name?:unknown};
+type GoogleClaims={iss?:unknown;aud?:unknown;azp?:unknown;exp?:unknown;iat?:unknown;nonce?:unknown;sub?:unknown;email?:unknown;email_verified?:unknown;hd?:unknown;name?:unknown;given_name?:unknown;family_name?:unknown};
 export async function verifiedClaims(jwt:string,client:string,nonce:string){
  if(jwt.length>8192||!/^[-\w]+\.[-\w]+\.[-\w]+$/.test(jwt))return null;
  const [head,payload,sig]=jwt.split(".");

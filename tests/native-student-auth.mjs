@@ -10,6 +10,7 @@ const form=(path,data,cookie="",where=origin)=>request(path,{...(cookie?{cookie}
 const get=(path,cookie="")=>request(path,cookie?{cookie}:{});
 const loc=r=>r.headers.get("location");
 const cookie=r=>r.headers.getSetCookie().find(v=>v.startsWith("__Host-scs-active-portal="))?.split(";")[0];
+const dashboardLink=/<a[^>]*class="[^"]*student-dashboard-link[^"]*"[^>]*href="\/student"/;
 const signup={full_name:"Synthetic Student",email:"owner@example.invalid",username:"scs.test.student",password:"native-student-long-password"};
 try{
  const db=await mf.getD1Database("DB");
@@ -25,8 +26,7 @@ try{
  assert.equal((await form("/student/auth/signup",signup,"","https://different.invalid")).status,403);
  assert.match(loc(await form("/student/auth/signup",{...signup,password:"tiny"})),/error=invalid/);
  const registered=await form("/student/auth/signup",{...signup,return_to:target});
- assert.equal(loc(registered),"/profile/complete?role=student&next="+encodeURIComponent(target));
- assert.match(await(await get(loc(registered),cookie(registered))).text(),/id="onboarding-title"/);
+ assert.equal(loc(registered),target);
  assert.ok(cookie(registered));
  assert.match(registered.headers.getSetCookie()[0],/Secure; HttpOnly; SameSite=Lax/);
  const studentCookie=cookie(registered);
@@ -42,9 +42,11 @@ try{
  assert.equal(remoteWishlist.status,200);
  assert.match(loc(await form("/student/auth/signin",{...signup,password:"invalid"})),/invalid-login/);
  const login=await form("/student/auth/signin",{username:signup.username,password:signup.password,return_to:"/admin"},studentCookie);
- // Signing in again never shows the sign-up questionnaire.
  assert.equal(loc(login),"/student");
  const signedIn=cookie(login);assert.ok(signedIn&&signedIn!==studentCookie);
+ assert.match(await(await get("/",signedIn)).text(),dashboardLink);
+ assert.match(await(await get("/profile",signedIn)).text(),dashboardLink);
+ assert.doesNotMatch(await(await get("/")).text(),dashboardLink);
  assert.deepEqual(await(await get("/student/wishlist-data",studentCookie)).json(),{account:false,slugs:[]});
  assert.deepEqual(await(await get("/student/wishlist-data",signedIn)).json(),{account:true,slugs:["python-for-data-analytics"]});
  const id="SCS-"+"A".repeat(20), code="c".repeat(64);
@@ -54,9 +56,7 @@ try{
  assert.equal((await db.prepare("SELECT student_user_id FROM applications WHERE id=?").bind(id).first()).student_user_id,"student:"+stored.id);
  const second=await form("/student/auth/signup",{...signup,username:"other.student"});
  assert.match(loc(await form("/forms/student/claim",{id,code},cookie(second))),/not-linked/);
- const studentLogout=await form("/session/logout",{},signedIn);
- assert.equal(loc(studentLogout),"/login?return_to=%2Fstudent");
- assert.match(await(await get("/login?return_to=%2Fstudent")).text(),/Student sign in/);
+ assert.equal(loc(await form("/session/logout",{},signedIn)),"/");
  assert.deepEqual(await(await get("/student/wishlist-data",signedIn)).json(),{account:false,slugs:[]});
  const staff={username:"verified.staff",password:signup.password};
  const staffEmail="staff@example.invalid";
@@ -67,11 +67,8 @@ try{
  const staffLogin=await form("/student/auth/staff",staff);
  assert.equal(loc(staffLogin),"/staff");
  assert.match(await(await get("/staff",cookie(staffLogin))).text(),/admissions/);
+ assert.doesNotMatch(await(await get("/profile",cookie(staffLogin))).text(),dashboardLink);
  assert.equal((await get("/api/admin",cookie(staffLogin))).status,401);
- const staffLogout=await form("/session/logout",{},cookie(staffLogin));
- assert.equal(loc(staffLogout),"/login?return_to=%2Fstaff");
- assert.match(await(await get("/login?return_to=%2Fstaff")).text(),/Staff sign in/);
- assert.doesNotMatch(await(await get("/staff",cookie(staffLogin))).text(),/Role:.*admissions/);
  await db.prepare("UPDATE admin_staff SET active=0 WHERE email=?").bind(staffEmail).run();
  assert.doesNotMatch(await(await get("/staff",cookie(staffLogin))).text(),/Role:.*admissions/);
  console.log("PASS: native student accounts, role isolation, verified staff access, logout and tracking-code migration.");

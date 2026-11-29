@@ -36,6 +36,18 @@ for(const mode of ["test","live"]){
   if(mode==="live")await db.prepare("UPDATE applications SET amount=0 WHERE id=?").bind(id).run();
   const cookie="scs_application="+id+"."+token,billingPath="/apply/billing?ref="+id,paymentPath="/apply/payment?ref="+id;
   const hasCookie={headers:{Cookie:cookie}};
+ const myCourses=async()=>await(await request("/student?view=courses",{headers:student})).text();
+ const pending=await myCourses();
+ assert.match(pending,/Submitted courses/);
+ assert.match(pending,/Complete payment/);
+ assert.ok(pending.includes('href="'+paymentPath+'"'));
+ const anonCourses=await(await request("/student?view=courses")).text();
+ assert.ok(!anonCourses.includes(paymentPath));
+ await db.prepare("INSERT INTO batch_rules(slug,batch,payment_paused) VALUES (?,?,1)").bind(slug,batch).run();
+ const paused=await myCourses();
+ assert.ok(paused.includes("This batch is not accepting online payments right now."));
+ assert.doesNotMatch(paused,/Complete payment/);
+ await db.prepare("UPDATE batch_rules SET payment_paused=0 WHERE slug=? AND batch=?").bind(slug,batch).run();
   const form={ref:id,name:"Synthetic Student",addressLine:"123 Test Street",addressExtra:"",city:"Greater Noida",state:"Uttar Pradesh",pin:"201310"};
   const bill=(values,auth=hasCookie.headers)=>request("/apply/billing/save",{method:"POST",headers:{...auth,"Content-Type":"application/x-www-form-urlencoded",Origin:"https://site.test"},body:new URLSearchParams(values)});
   assert.equal((await request(paymentPath,hasCookie)).headers.get("Location"),billingPath);
@@ -55,6 +67,16 @@ for(const mode of ["test","live"]){
   assert.ok(!(await (await request("/apply?ref="+id,hasCookie)).text()).includes("123 Test Street"));
   assert.equal((await bill({...form,addressLine:"456 Edited Test Street"})).headers.get("Location"),paymentPath);
   assert.ok((await (await request(paymentPath,hasCookie)).text()).includes("456 Edited Test Street"));
+  if(mode==="test"){
+   provider.intercept({path:"/v1/orders",method:"POST"}).reply(401,{error:{code:"BAD_REQUEST_ERROR",description:"Authentication failed with synthetic confidential detail"}},{headers:json});
+   const denied=await post("/api/payments/order",ref);
+   assert.equal(denied.status,503);
+   assert.deepEqual(await denied.json(),{error:"Temporarily unavailable. Please try again shortly."});
+   assert.equal((await application()).order_id,null);
+   provider.intercept({path:"/v1/orders",method:"POST"}).reply(200,{id:order,amount:1,currency:"INR"},{headers:json});
+   assert.equal((await post("/api/payments/order",ref)).status,503);
+   assert.equal((await application()).order_id,null);
+  }
   provider.intercept({path:"/v1/orders",method:"POST"}).reply(200,{id:order,amount:total,currency:"INR",status:"created"},{headers:json});
   const ordered=await post("/api/payments/order",{...ref,amount:1});
   assert.equal(ordered.status,200,await ordered.clone().text());
@@ -99,15 +121,19 @@ for(const mode of ["test","live"]){
   const row=await application(),live=mode==="live";
   assert.equal(row.slug,slug);
   assert.equal(row.payment_state,live?"paid":"test_paid");
-  // A verified capture enrolls the student in test and live mode.
-  assert.equal(row.review_state,"accepted");
-  assert.equal(row.class_access,1);
+  assert.equal(row.review_state,live?"accepted":"submitted");
+  assert.equal(row.class_access,live?1:0);
+ const afterPayment=await myCourses();
+ assert.doesNotMatch(afterPayment,/Complete payment/);
+ if(live)assert.doesNotMatch(afterPayment,/Submitted courses/);
+ else assert.match(afterPayment,/Submitted courses.*Test payment/s);
+
   const status=await(await post("/api/applications/status",ref)).json();
-  assert.equal(status.enrolled,true);
+  assert.equal(status.enrolled,live);
   const receipt=await(await request("/apply?ref="+id,{headers:{Cookie:"scs_application="+id+"."+token}})).text();
-  assert.ok(receipt.includes("Enrollment confirmed"));
-  assert.ok(receipt.includes(replay));
-  {
+  assert.equal(receipt.includes("Enrollment confirmed"),live);
+  assert.equal(receipt.includes(replay),live);
+  if(live){
    const revoke=await request("/forms/admin/class-access",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({id,slug,grant:"no"})});
    assert.match(revoke.headers.get("Location"),/access-saved/);
    assert.equal((await pushCapture()).status,200);

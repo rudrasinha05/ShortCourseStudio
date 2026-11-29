@@ -1,5 +1,5 @@
 import {readBatchStart} from "./batch-schedule";
-import {canApply,cfg,db,getCourses,lookup} from "./enrollment";
+import {cfg,db,getCourses,lookup} from "./enrollment";
 import {CRASH_SLUG,CRASH_TITLE,isCShortCourse,C_LAUNCH_START,C_LAUNCH_SCHEDULE,TRACK_DETAILS} from "./courses";
 export {CRASH_SLUG} from "./courses";
 
@@ -60,14 +60,11 @@ export async function getUpcomingBanners(courses:Courses,now=Date.now(),includeC
   const original=courses.find(c=>c.slug===course.slug)!;
   const batchStart=original.schedule===C_LAUNCH_SCHEDULE?"":readBatchStart(original.schedule);
   const start=starts.results.find(s=>s.slug===course.slug&&s.batch===original.batch)?.starts_at||batchStart||f.starts_at||"";
-  if(start&&!dateIsValid(start))return [];
-  // A batch that has already begun leaves the slideshow, except the launch course while it still takes applications.
-  const started=!!start&&instant(start)<=now;
-  if(started&&!(course.crash&&canApply(original)))return [];
+  if(start&&(!dateIsValid(start)||instant(start)<=now))return [];
   const spotlight=!start&&!course.crash&&!saved;
   if(spotlight&&!includeCatalogue)return [];
   const data=TRACK_DETAILS[original.track];
-  return [{...course,...f,faculty:f.faculty||original.instructor||"",start,started,when:start?instant(start):Infinity,
+  return [{...course,...f,faculty:f.faculty||original.instructor||"",start,when:start?instant(start):Infinity,
    track:original.track,tag:data.tag,trackLabel:data.label,exclusive:!!original.exclusive,spotlight}];
  });
  const announcements=valid.filter(x=>!x.spotlight).sort((a,b)=>(a.when-b.when)||(Number(b.crash)-Number(a.crash))||a.title.localeCompare(b.title));

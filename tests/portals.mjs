@@ -1,6 +1,7 @@
 import {activatePortal,scopedFetch} from "./helpers/scoped-fetch.mjs";
 import {Miniflare} from "miniflare";
 import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
 import {readFile,readdir} from "node:fs/promises";
 const root="dist/server";
 const modules=["index.js",...(await readdir(root,{recursive:true})).filter(x=>/\.m?js$/.test(x)&&x!=="index.js")].map(x=>({type:"ESModule",path:root+"/"+x}));
@@ -55,7 +56,7 @@ try{
  assert.match(header(adminSignIn),/Admin sign in/);
  assert.match(header(adminSignIn),/href="\/admin\/login"/);
  assert.match(adminSignIn,/href="\/admin\/login"/);
- assert.match(adminSignIn,/Creating an account does not grant admin access/);
+ assert.match(adminSignIn,/There is no public admin signup/);
  assert.doesNotMatch(header(adminSignIn),/return_to=%2Fstudent|return_to=%2Ffaculty/);
  assert.doesNotMatch(header(await html("/admin",admin)),/Sign in \/ Sign up/);
  assert.doesNotMatch(header(await html("/faculty",student)),/Sign in \/ Sign up/);
@@ -63,9 +64,9 @@ try{
  assert.match(await html("/student",student),/admin-sidebar/);
  assert.match(await html("/student",student),/\/session\/logout/);
  assert.match(await html("/admin",admin),/\/session\/logout/);
- assert.match(await html("/faculty",student),/\/session\/logout/);
+ assert.match(await html("/faculty",student),/\/faculty\/auth\/logout/);
  const accessGuide=await html("/faculty",student);
- assert.match(accessGuide,/Ask an administrator/);
+ assert.match(accessGuide,/Contact the course organiser if you need help/);
  for(const anchor of ["faculty-access-status","faculty-access-account","faculty-access-help"]){
   assert.ok(accessGuide.includes('href="#'+anchor+'"'));
   assert.ok(accessGuide.includes('id="'+anchor+'"'));
@@ -75,14 +76,14 @@ try{
  assert.doesNotMatch(await html("/admin",student),/Faculty directory/);
  const profile={name:"Alice Faculty",email:"Alice@example.invalid",department:"Computer Science",designation:"Faculty member",qualification:"M.Tech",bio:"Teaches applied analytics through practical labs."};
  assert.equal((await req("/forms/admin/faculty",student,profile)).status,403);
- const created=await result("/forms/admin/faculty",admin,profile);
- assert.match(created,/section=faculty&view=directory/);
- assert.match(created,/faculty-added/);
- assert.match(await result("/forms/admin/faculty",admin,{...profile,email:"long@example.invalid",bio:"x".repeat(301)}),/portalMessage=invalid/);
+ assert.match(await result("/forms/admin/faculty",admin,profile),/portalMessage=faculty-form-required/);
+ // Existing profiles remain usable for legacy sessions, without a registration record.
+ const seedProfile=(email,name,bio)=>db.prepare("INSERT INTO faculty_profiles (id,email,name,department,designation,qualification,bio,created_at) VALUES (?,?,?,?,?,?,?,?)")
+  .bind(randomUUID(),email,name,profile.department,profile.designation,profile.qualification,bio,new Date().toISOString()).run();
+ await seedProfile("alice@example.invalid",profile.name,profile.bio);
+ await seedProfile("bob@example.invalid","Bob Faculty","");
  assert.match(await html("/admin?section=faculty",admin),/Teaches applied analytics through practical labs/);
  assert.match(await html("/faculty",alice),/Teaches applied analytics through practical labs/);
- assert.match(await result("/forms/admin/faculty",admin,profile),/duplicate-email/);
- assert.match(await result("/forms/admin/faculty",admin,{...profile,name:"Bob Faculty",email:"bob@example.invalid",bio:""}),/faculty-added/);
  const faculty=(await db.prepare("SELECT id FROM faculty_profiles WHERE email=?").bind("alice@example.invalid").first()).id;
  assert.match(await html("/faculty",alice),/Alice Faculty/);
  const update=await result("/forms/admin/control/faculty-profile",admin,{...profile,id:faculty,bio:"  Teaches Python and applied analytics.  "});
@@ -160,12 +161,24 @@ try{
  assert.equal((await paymentStatus(other)).status,404);
  const alternateCookie=different.headers.get("Set-Cookie").split(";")[0];
  assert.match(await html("/apply?ref="+alternate,{...student,Cookie:alternateCookie}),/Application received/);
- assert.doesNotMatch(await html("/student?view=applications",student),new RegExp(alternate));
+ const savedApplications=await html("/student?view=applications",student);
+ assert.match(savedApplications,/Submitted from this account/);
+ assert.match(savedApplications,new RegExp(alternate));
+ assert.doesNotMatch(await html("/student?view=applications",other),new RegExp(alternate));
+ assert.match(await html("/student?view=courses",student),/View saved applications/);
+ const savedCourses=await html("/student?view=courses",student);
+ assert.match(savedCourses,/Submitted courses/);
+ assert.match(savedCourses,new RegExp(alternate));
+ assert.doesNotMatch(savedCourses,/Complete payment/); // Checkout is not configured in this fixture.
+ assert.doesNotMatch(await html("/student?view=courses",other),new RegExp(alternate));
+
  const alternateCode=alternateCookie.split("=")[1].split(".")[1];
  assert.match(await result("/forms/student/claim",student,{id:alternate,code:alternateCode}),/not-linked/);
  const otherLogin=actor("student-c","different@example.invalid");
  assert.match(await result("/forms/student/claim",otherLogin,{id:alternate,code:alternateCode}),/linked/);
  assert.match(await html("/student?view=applications",otherLogin),new RegExp(alternate));
+ assert.doesNotMatch(await html("/student?view=applications",student),new RegExp(alternate));
+ assert.doesNotMatch(await html("/student?view=courses",student),new RegExp(alternate));
  assert.equal((await paymentStatus(student)).status,404);
  assert.equal((await paymentStatus(otherLogin)).status,200);
  const app=await req("/forms/apply",student,form);
@@ -206,10 +219,9 @@ try{
  assert.match(await html("/student?view=explore",student),/Add your interests or skills above/);
  assert.ok(explore.indexOf('id="related"')>=0&&explore.indexOf('id="related"')<explore.indexOf('id="recommended"'));
  const ownerReceipt=await html("/apply?ref="+reference,student);
- // Accepted with class access above, so the receipt confirms enrollment for any course.
- assert.match(ownerReceipt,/Enrollment confirmed/);
+ assert.match(ownerReceipt,/Application received/);
  assert.doesNotMatch(ownerReceipt,/Private tracking code/);
- assert.doesNotMatch(await html("/apply?ref="+reference,other),/Enrollment confirmed|Application received/);
+ assert.doesNotMatch(await html("/apply?ref="+reference,other),/Application received/);
  const ownerStatus=(path,headers)=>scopedFetch(mf,"https://site.test"+path,{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({id:reference})});
  assert.equal((await ownerStatus("/api/applications/status",student)).status,200);
  assert.equal((await ownerStatus("/api/applications/status",other)).status,404);

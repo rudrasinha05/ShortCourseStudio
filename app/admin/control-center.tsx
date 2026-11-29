@@ -65,10 +65,7 @@ export async function ControlCenter({courses,selected,view}:{courses:Course[];se
     <input type="hidden" name="slug" value={c.slug}/>
     <div className="portal-fields"><Field name="headline" label="Homepage headline when no batch banner is featured" value={content.headline}/><Field name="catalogue" label="Catalogue title" value={content.catalogue}/><Field name="tagline" label="Header tagline" value={content.tagline}/><Field name="cta" label="Featured catalogue application button" value={content.cta} max={40}/>
     <Field name="studioLogo" label="Studio logo HTTPS URL" value={content.studioLogo} max={1200}/><Field name="instituteLogo" label="GL Bajaj logo HTTPS URL" value={content.instituteLogo} max={1200}/>
-    <Field name="brochure" label="Brochure HTTPS URL" value={content.brochure} max={1200}/><Field name="contact" label="Support email" value={content.contact} max={150}/><Field name="phone" label="Support phone (shown on Contact us)" value={content.phone} max={30}/></div>
-    <label>Organiser postal address (shown on Contact us)<textarea name="address" maxLength={300} defaultValue={content.address}/></label>
-    <label>Terms &amp; conditions (shown at /terms; blank lines start new paragraphs)<textarea name="terms" maxLength={5000} defaultValue={content.terms}/></label>
-    <label>Cancellation &amp; refund policy (shown at /refund-policy; required before accepting fees)<textarea name="refund" maxLength={5000} defaultValue={content.refund}/></label>
+    <Field name="brochure" label="Brochure HTTPS URL" value={content.brochure} max={1200}/><Field name="contact" label="Support email" value={content.contact} max={150}/></div>
     <label>Homepage introduction<textarea name="intro" maxLength={450} defaultValue={content.intro}/></label>
     <label>FAQ and help text<textarea name="faq" maxLength={1800} defaultValue={content.faq}/></label>
     <label>Student slideshow course IDs (up to 6, in order)<textarea name="slides" defaultValue={content.slides.join("\n")}/></label>
@@ -96,7 +93,7 @@ export async function ControlCenter({courses,selected,view}:{courses:Course[];se
    </form>
   </section>}
   {view==="summary"&&<section id="batch-reports" className="portal-section"><h2>Batch and fee reports</h2>
-   {reports.length?<div className="panel portal-panel student-table-wrap report-table-wrap" role="region" aria-label="Batch and fee report" tabIndex={0}><table className="report-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Applications</th><th scope="col">Accepted</th><th scope="col">Enrolled</th><th scope="col">Verified fees</th></tr></thead><tbody>{reports.map(row=><tr key={row.slug+"/"+row.batch}><td><a className="textlink" href={adminTarget("applications",{course:row.slug,filter:row.slug,batch:row.batch})}>{courses.find(x=>x.slug===row.slug)?.title??row.slug} · {row.batch}</a></td><td>{row.applications}</td><td>{row.accepted}</td><td>{row.enrolled}</td><td>{priceText(row.verified)}</td></tr>)}</tbody></table></div>:<p className="mutedbox">Reports appear after the first application.</p>}
+   {reports.length?<div className="panel portal-panel" style={{overflowX:"auto"}}><table><thead><tr><th scope="col">Course and batch</th><th scope="col">Applications</th><th scope="col">Accepted</th><th scope="col">Enrolled</th><th scope="col">Verified fees</th></tr></thead><tbody>{reports.map(row=><tr key={row.slug+"/"+row.batch}><td><a className="textlink" href={adminTarget("applications",{course:row.slug,filter:row.slug,batch:row.batch})}>{courses.find(x=>x.slug===row.slug)?.title??row.slug} · {row.batch}</a></td><td>{row.applications}</td><td>{row.accepted}</td><td>{row.enrolled}</td><td>{priceText(row.verified)}</td></tr>)}</tbody></table></div>:<p className="mutedbox">Reports appear after the first application.</p>}
   </section>}
   {view==="audit"&&<section id="change-history" className="portal-section"><h2>Recent admin changes</h2>
    {recent.length?<ul className="panel portal-checklist">{recent.map(e=><li key={e.id}><strong>{e.action} · {e.target}</strong><small>{new Date(e.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {e.actor}</small>
@@ -121,7 +118,7 @@ export function ApplicantTools({id,slug,notes,record,eligible,amount,offline,ans
    <input type="hidden" name="slug" value={slug}/><input type="hidden" name="id" value={id}/>{hidden}
    <label>Verified offline payment reference<input name="reference" required maxLength={64}/></label>
    <label>Received amount (₹)<input type="number" name="amount" required min={1} step=".01" defaultValue={amount/100}/></label>
-   <p>Record only an independently verified payment. This does not collect money. Recording it accepts the application and grants class access.</p>
+   <p>Record only an independently verified payment. This does not collect money or grant class access.</p>
    <button className="btn secondary">Record verified offline payment</button>
   </form>}
   {eligible&&<form className="formpanel" action="/forms/admin/control/learning" method="post">

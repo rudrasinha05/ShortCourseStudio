@@ -1,3 +1,4 @@
+import {GoogleSignInMark} from "@/app/google-sign-in";
 import {PortalLoginShell} from "@/app/portal-login-shell";
 import {AdminOwnerEntry} from "../admin-owner-entry";
 import {adminGoogleConfigured,adminPassword} from "@/lib/admin-login";
@@ -12,13 +13,13 @@ const messages:Record<string,string>={
  "google-unavailable":"Google sign-in is not configured yet.",
  "google-session":"This sign-in request expired. Start again.",
  "google-cancelled":"Google sign-in was cancelled.",
- "google-denied":"Use the Google account registered for administrator access.",
+ "google-denied":"Use the exact Google email registered for administrator access.",
 };
 const tasks=[[BookOpen,"Course catalogue","Publish syllabuses and update course details."],[CalendarDays,"Batch management","Set schedules and control course intake."],[Users,"Student applications","Review enrolment and manage class access."]] as const;
 export default async function AdminLogin({searchParams}:{searchParams:Promise<{error?:string}>}){
  const {error}=await searchParams,google=adminGoogleConfigured();
  return <PortalLoginShell role="Admin" path="/admin/login" backHref="/admin" label="Restricted access" intro={{heading:"Administrator workspace",description:"Manage the short-course programme from one place.",icon:ShieldCheck,tasks}}>
-    <h1>Admin sign in</h1><p>Use the email registered for the site owner.</p>
+    <h1>Admin sign in</h1><p>Use your registered Google account. The Admin Owner can also use their password.</p>
     {error&&Object.hasOwn(messages,error)&&<p className="error" role="alert">{messages[error]}</p>}
     <form className="admin-credentials" method="post" action="/admin/auth/password" target="_top">
      <label>Email<span><Mail size={17} aria-hidden="true"/><input type="email" name="email" autoComplete="username" autoCapitalize="none" required maxLength={254} placeholder="Enter your admin email"/></span></label>
@@ -26,8 +27,10 @@ export default async function AdminLogin({searchParams}:{searchParams:Promise<{e
      <button className="btn primary">Sign in <ArrowRight size={17} aria-hidden="true"/></button>
     </form>
     <div className="admin-google-login"><p>Or sign in with</p>
-     {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the OAuth start route needs a full-page navigation */}
-     {google?<a href="/admin/auth/google/start" className="btn secondary" target="_top">Sign in with Google</a>:<button className="btn secondary" type="button" disabled aria-describedby="google-login-status">Sign in with Google</button>}
+     {google?<form action="/admin/auth/google/start" method="post" target="_top">
+      <input type="hidden" name="intent" value="signin"/>
+      <button className="btn secondary"><GoogleSignInMark/> Sign in with Google</button>
+     </form>:<button className="btn secondary" type="button" disabled aria-describedby="google-login-status">Sign in with Google</button>}
      {!google&&<small id="google-login-status">Google sign-in is not configured yet.</small>}
     </div>
     {!await adminPassword()&&<AdminOwnerEntry/>}

@@ -73,16 +73,10 @@ export async function portalSessionAction(req:Request,db:D1Database,configuredOw
  if((origin!==url.origin&&(origin!==null||site!=="same-origin"))||site==="cross-site")return new Response("Open the portal and submit the form there.",{status:403,headers:{"cache-control":"no-store"}});
  const facultyExpiry=[cookie(facultyCookie,"",0),cookie(oauthCookie,"",0)];
  if(url.pathname==="/session/logout"){
-  // Resolve the active role before revoking its session. Ignore untrusted form fields
-  // so a forged "return_to" cannot redirect logout to a different portal.
-  const portal=valueOf(req.headers,portalCookie),faculty=valueOf(req.headers,facultyCookie);
-  const active=portal?await db.prepare("SELECT role FROM portal_sessions WHERE key=? AND expires_at>?").bind(await digest(portal),Date.now()).first<{role:PortalRoleSession}>():null;
-  const facultySession=!active&&faculty?await db.prepare("SELECT 1 AS active FROM faculty_auth_sessions WHERE key=? AND expires_at>?").bind(await digest(faculty),Date.now()).first():null;
-  const destination=active?.role==="admin"?"/admin/login":active?.role==="staff"?"/login?return_to=%2Fstaff":active?.role==="faculty"||facultySession?"/faculty/login":"/login?return_to=%2Fstudent";
   const google=valueOf(req.headers,adminGoogleCookie);
   await Promise.all([deactivatePortal(req.headers,db),deactivateFaculty(req.headers,db),
    google?db.prepare("DELETE FROM owner_admin_google_attempts WHERE key=?").bind(await digest(google)).run():null]);
-  return move(destination,[clearPortalCookie(),...facultyExpiry,cookie(adminGoogleCookie,"",0)]);
+  return move("/",[clearPortalCookie(),...facultyExpiry,cookie(adminGoogleCookie,"",0)]);
  }
  if(req.headers.get("content-type")?.split(";")[0]!=="application/x-www-form-urlencoded")return new Response(null,{status:415});
  // Read only a small, normal form body even when Content-Length is absent.
@@ -125,14 +119,21 @@ function allowedRoles(path:string):PortalRoleSession[]{
  return [];
 }
 const ownerRecord=async(email:string,method:"password"|"google")=>"owner-admin:"+method+":"+await digest(email);
-export async function nativeAdminSession(req:Request,db:D1Database,email:string,method:"password"|"google",extraCookies:string[]=[]){
+export const delegatedAdminRecord=(id:string)=>"delegated-admin:"+id;
+async function startAdminSession(req:Request,db:D1Database,record:string,extraCookies:string[]){
  const raw=hex(crypto.getRandomValues(new Uint8Array(32))),now=Date.now();
  await Promise.all([deactivatePortal(req.headers,db),deactivateFaculty(req.headers,db)]);
  await db.batch([
   db.prepare("DELETE FROM portal_sessions WHERE expires_at<=?").bind(now),
-  db.prepare("INSERT INTO portal_sessions (key,role,account,expires_at) VALUES (?,'admin',?,?)").bind(await digest(raw),await ownerRecord(email,method),now+timeToLive*1000),
+  db.prepare("INSERT INTO portal_sessions (key,role,account,expires_at) VALUES (?,'admin',?,?)").bind(await digest(raw),record,now+timeToLive*1000),
  ]);
  return move("/admin",[cookie(portalCookie,raw,timeToLive),cookie(facultyCookie,"",0),cookie(oauthCookie,"",0),...extraCookies]);
+}
+export async function nativeAdminSession(req:Request,db:D1Database,email:string,method:"password"|"google",extraCookies:string[]=[]){
+ return startAdminSession(req,db,await ownerRecord(email,method),extraCookies);
+}
+export function delegatedAdminSession(req:Request,db:D1Database,id:string,extraCookies:string[]=[]){
+ return startAdminSession(req,db,delegatedAdminRecord(id),extraCookies);
 }
 export async function nativePortalSession(req:Request,db:D1Database,role:"student"|"staff",id:string,target:string){
  const raw=hex(crypto.getRandomValues(new Uint8Array(32))),now=Date.now();
@@ -165,7 +166,10 @@ export async function scopePortalRequest(req:Request,db:D1Database|undefined,con
    }else if(kind==="staff-account"&&result.role==="staff"){
     websiteUser=await db.prepare("SELECT a.id,a.email,a.first_name||' '||a.last_name AS full_name FROM faculty_accounts a JOIN admin_staff s ON s.email=a.email AND s.active=1 WHERE a.id=? AND a.verified_at IS NOT NULL").bind(id).first();
     if(websiteUser)role="staff";
-   }else if(account&&result.account===await digest(account))role=result.role;
+   }else if(kind==="delegated-admin"&&result.role==="admin"&&owner){
+    websiteUser=await db.prepare("SELECT id,email,'' AS full_name FROM delegated_admins WHERE id=? AND email<>? AND google_subject IS NOT NULL").bind(id,owner).first();
+    if(websiteUser)role="admin";
+   }else if(account&&result.account===await digest(account)&&(result.role!=="admin"||req.headers.get("oai-authenticated-user-email")?.trim().toLowerCase()===owner))role=result.role;
    else if(result.role==="admin"&&owner&&result.account.startsWith("owner-admin:")){
     for(const method of ["password","google"] as const)if(result.account===await ownerRecord(owner,method)){role="admin";native=method;break;}
    }
@@ -178,8 +182,10 @@ export async function scopePortalRequest(req:Request,db:D1Database|undefined,con
  if(websiteUser&&role){
   h.set("oai-authenticated-user-id",role+":"+websiteUser.id);
   h.set("oai-authenticated-user-email",websiteUser.email);
-  h.set("oai-authenticated-user-full-name",encodeURIComponent(websiteUser.full_name));
-  h.set("oai-authenticated-user-full-name-encoding","percent-encoded-utf-8");
+  if(websiteUser.full_name){
+   h.set("oai-authenticated-user-full-name",encodeURIComponent(websiteUser.full_name));
+   h.set("oai-authenticated-user-full-name-encoding","percent-encoded-utf-8");
+  }
   if(role==="student")h.set(studentContactHeader,"1");
  }
  if(native&&owner){

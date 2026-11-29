@@ -2,10 +2,10 @@ import {passwordHash,passwordMatches} from "./passwords";
 import {z} from "zod";
 import {cfg,db} from "./enrollment";
 import {requestIdentity} from "./portals";
-import {googleCallbackUrl,googleClient} from "./google-client";
+import {verifiedClaims} from "./google-identity";
 
 type HeaderReader=Pick<Headers,"get">;
-type Bindings=Partial<Record<"FACULTY_GOOGLE_CLIENT_ID"|"FACULTY_GOOGLE_CLIENT_SECRET"|"FACULTY_GITHUB_CLIENT_ID"|"FACULTY_GITHUB_CLIENT_SECRET"|"FACULTY_EMAIL_FROM"|"RESEND_API_KEY",string>>;
+type Bindings=Partial<Record<"FACULTY_GOOGLE_CLIENT_ID"|"FACULTY_GOOGLE_CLIENT_SECRET"|"STUDENT_GOOGLE_CLIENT_ID"|"STUDENT_GOOGLE_CLIENT_SECRET"|"FACULTY_GITHUB_CLIENT_ID"|"FACULTY_GITHUB_CLIENT_SECRET"|"FACULTY_EMAIL_FROM"|"RESEND_API_KEY",string>>;
 const env=cfg as Bindings;
 export type Provider="google"|"github";
 export const providers=["google","github"] as const;
@@ -94,27 +94,6 @@ export async function rateFaculty(h:HeaderReader,action:string,subject="",limit=
  return !subject||await hit("subject:"+subject)<=limit;
 }
 
-// Accounts that signed up with a password and have not verified their email. An administrator can
-// confirm the person directly (for example by phone) and verify them, so faculty are not stuck when
-// no email provider is configured. Matching a faculty profile email alone never grants access.
-export type PendingFacultyAccount={id:string;username:string;email:string;first_name:string;last_name:string;phone:string|null;created_at:number;has_profile:number};
-export async function pendingFacultyAccounts(){
- return (await db().prepare("SELECT a.id,a.username,a.email,a.first_name,a.last_name,a.phone,a.created_at,EXISTS (SELECT 1 FROM faculty_profiles f WHERE lower(f.email)=a.email AND f.active=1) AS has_profile FROM faculty_accounts a WHERE a.verified_at IS NULL ORDER BY a.created_at DESC LIMIT 100").all<PendingFacultyAccount>()).results;
-}
-export async function adminFacultyAccount(id:string,decision:string){
- if(!/^[0-9a-f-]{36}$/.test(id))return "invalid";
- const d=db();
- if(decision==="verify"){
-  const [r]=await d.batch([
-   d.prepare("UPDATE faculty_accounts SET verified_at=? WHERE id=? AND verified_at IS NULL").bind(Date.now(),id),
-   d.prepare("DELETE FROM faculty_email_verifications WHERE account_id=?").bind(id),
-  ]);
-  return r.meta.changes?"account-verified":"invalid";
- }
- // Only an unverified sign-up can be removed; its sessions go with it (ON DELETE CASCADE).
- if(decision==="remove")return (await d.prepare("DELETE FROM faculty_accounts WHERE id=? AND verified_at IS NULL").bind(id).run()).meta.changes?"account-removed":"invalid";
- return "invalid";
-}
 export const verificationEmailAvailable=()=>Boolean(env.RESEND_API_KEY&&env.FACULTY_EMAIL_FROM);
 export async function sendFacultyVerification(account:Account,origin:string){
  if(!verificationEmailAvailable())return "email-unconfigured";
@@ -145,23 +124,30 @@ const oauthConfig={
  google:{authorize:"https://accounts.google.com/o/oauth2/v2/auth",exchange:"https://oauth2.googleapis.com/token",scope:"openid email profile"},
  github:{authorize:"https://github.com/login/oauth/authorize",exchange:"https://github.com/login/oauth/access_token",scope:"read:user user:email"},
 };
-const oauthCredentials=(p:Provider)=>p==="google"?
- googleClient("FACULTY"):
- {id:env.FACULTY_GITHUB_CLIENT_ID,secret:env.FACULTY_GITHUB_CLIENT_SECRET};
+const dedicatedGoogle=()=>({id:env.FACULTY_GOOGLE_CLIENT_ID?.trim(),secret:env.FACULTY_GOOGLE_CLIENT_SECRET?.trim()});
+const oauthCredentials=(p:Provider)=>{
+ if(p==="github")return {id:env.FACULTY_GITHUB_CLIENT_ID,secret:env.FACULTY_GITHUB_CLIENT_SECRET,shared:false};
+ const dedicated=dedicatedGoogle();
+ if(dedicated.id&&dedicated.secret)return {...dedicated,shared:false};
+ return {id:env.STUDENT_GOOGLE_CLIENT_ID?.trim(),secret:env.STUDENT_GOOGLE_CLIENT_SECRET?.trim(),shared:true};
+};
 export function providerAvailable(p:Provider){
  const {id,secret}=oauthCredentials(p);return Boolean(id&&secret);
 }
-const callbackUrl=(p:Provider,origin:string)=>{
- const own="/faculty/auth/"+p+"/callback";
- return p==="google"?googleCallbackUrl(googleClient("FACULTY"),own,origin):new URL(own,origin).href;
-};
+export const usesSharedFacultyGoogle=()=>oauthCredentials("google").shared;
+// Reuse the registered redirect URI when sharing the Google client. State, cookies,
+// account lookups and sessions remain specific to the faculty portal.
+const callbackUrl=(p:Provider,origin:string,shared:boolean)=>new URL(shared?"/student/auth/google/callback":"/faculty/auth/"+p+"/callback",origin).href;
+const googleNonce=(verifier:string)=>hash("short-course-studio:faculty-oidc-nonce:"+verifier);
 export async function beginFacultyOAuth(p:Provider,origin:string,view:unknown){
  const client=oauthCredentials(p);
  if(!client.id||!client.secret)return null;
  const state=token(),verifier=token(),challenge=btoa(String.fromCharCode(...await sha(verifier))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
  await db().prepare("INSERT INTO faculty_oauth_attempts (key,provider,verifier,return_view,expires_at) VALUES (?,?,?,?,?)").bind(await hash(state),p,verifier,facultyView(view),Date.now()+oauthMs).run();
  const url=new URL(oauthConfig[p].authorize);
- url.search=new URLSearchParams({client_id:client.id,redirect_uri:callbackUrl(p,origin),response_type:"code",scope:oauthConfig[p].scope,state,code_challenge:challenge,code_challenge_method:"S256"}).toString();
+ const params=new URLSearchParams({client_id:client.id,redirect_uri:callbackUrl(p,origin,client.shared),response_type:"code",scope:oauthConfig[p].scope,state,code_challenge:challenge,code_challenge_method:"S256"});
+ if(p==="google"){params.set("nonce",await googleNonce(verifier));params.set("prompt","select_account");}
+ url.search=params.toString();
  return {url:url.href,cookie:makeCookie(oauthName,state,oauthMs/1000)};
 }
 export async function takeFacultyOAuth(p:Provider,state:string,h:HeaderReader){
@@ -177,18 +163,19 @@ async function providerJson(url:string,init:RequestInit){
 export async function facultyProviderProfile(p:Provider,origin:string,code:string,verifier:string):Promise<ProviderProfile|null>{
  const client=oauthCredentials(p);
  if(!client.id||!client.secret||!code||code.length>2048)return null;
- const tokens=await providerJson(oauthConfig[p].exchange,{method:"POST",headers:{accept:"application/json","content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",client_id:client.id,client_secret:client.secret,code,code_verifier:verifier,redirect_uri:callbackUrl(p,origin)})}) as {access_token?:unknown};
- if(typeof tokens.access_token!=="string"||!tokens.access_token)return null;
- const init={headers:{accept:"application/json",authorization:"Bearer "+tokens.access_token,"user-agent":"Short-Course-Studio/1"}};
+ const tokens=await providerJson(oauthConfig[p].exchange,{method:"POST",headers:{accept:"application/json","content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",client_id:client.id,client_secret:client.secret,code,code_verifier:verifier,redirect_uri:callbackUrl(p,origin,client.shared)})}) as {access_token?:unknown;id_token?:unknown};
  const extractName=(x:unknown)=>typeof x==="string"?x.replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,80):"";
  if(p==="google"){
-  const profile=await providerJson("https://openidconnect.googleapis.com/v1/userinfo",init) as Record<string,unknown>;
+  const profile=typeof tokens.id_token==="string"?await verifiedClaims(tokens.id_token,client.id,await googleNonce(verifier)):null;
+  if(!profile)return null;
   const parsed=email.safeParse(profile.email);
   if(!parsed.success||profile.email_verified!==true||typeof profile.sub!=="string"||!profile.sub||profile.sub.length>255)return null;
   const domain=parsed.data.split("@")[1];
   const verified=domain==="gmail.com"||(typeof profile.hd==="string"&&profile.hd.toLowerCase()===domain);
-  return {email:parsed.data,subject:profile.sub,first_name:extractName(profile.given_name),last_name:extractName(profile.family_name),verified};
+  return verified?{email:parsed.data,subject:profile.sub,first_name:extractName(profile.given_name),last_name:extractName(profile.family_name),verified}:null;
  }
+ if(typeof tokens.access_token!=="string"||!tokens.access_token)return null;
+ const init={headers:{accept:"application/json",authorization:"Bearer "+tokens.access_token,"user-agent":"Short-Course-Studio/1"}};
  const [profile,addresses]=await Promise.all([providerJson("https://api.github.com/user",init),providerJson("https://api.github.com/user/emails",init)]) as [Record<string,unknown>,{primary?:unknown;verified?:unknown;email?:unknown}[]];
  const parsed=email.safeParse(Array.isArray(addresses)?addresses.find(x=>x.primary===true&&x.verified===true)?.email:undefined);
  if(!parsed.success||typeof profile.id!=="number"||!Number.isSafeInteger(profile.id)||profile.id<=0)return null;
@@ -198,21 +185,30 @@ export async function facultyProviderProfile(p:Provider,origin:string,code:strin
 export async function facultyOAuthAccount(p:Provider,profile:ProviderProfile){
  const d=db();
  const existing=()=>d.prepare("SELECT "+columns+" FROM faculty_accounts a WHERE a.provider=? AND a.subject=?").bind(p,profile.subject).first<Account>();
+ const google=p==="google";
+ const matches=(account:Account|null)=>account?.email===profile.email&&(!google||account.verified_at)?account:null;
+ if(google&&!profile.verified)return null;
  const match=await existing();
- if(match)return match.email===profile.email?match:null;
+ if(match)return matches(match);
+ // Never verify an existing password account via Google: an unverified local
+ // account might have been registered with somebody else’s address.
+ if(google){
+  await d.prepare("UPDATE OR IGNORE faculty_accounts SET provider=?,subject=? WHERE email=? AND verified_at IS NOT NULL AND provider IS NULL AND subject IS NULL").bind(p,profile.subject,profile.email).run();
+  const linked=await existing();
+  if(linked)return matches(linked);
+ }
  const local=profile.email.split("@")[0];
  const base=local.replace(/[^a-z0-9._-]+/g,"_").replace(/^[^a-z0-9]+/,"");
  const seed=base.length>=3?base:"user_"+(base||"faculty");
  const id=crypto.randomUUID(),now=Date.now(),verified=profile.verified?now:null;
  const emailUsed=()=>d.prepare("SELECT 1 AS taken FROM faculty_accounts WHERE email=?").bind(profile.email).first();
- if(await emailUsed())return null;
+ if(await emailUsed())return matches(await existing());
  for(let n=1;n<=30;n++){
   const suffix=n===1?"":"_"+n, candidate=seed.slice(0,32-suffix.length)+suffix;
+  // An account is only a sign-in identity. Teaching access is granted separately.
   const r=await d.prepare("INSERT INTO faculty_accounts (id,username,email,first_name,last_name,verified_at,provider,subject,created_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING").bind(id,candidate,profile.email,profile.first_name,profile.last_name,verified,p,profile.subject,now).run();
   if(r.meta.changes)return {id,email:profile.email,username:candidate,first_name:profile.first_name,last_name:profile.last_name,verified_at:verified};
-  if(await emailUsed()){
-   const retry=await existing();return retry?.email===profile.email?retry:null;
-  }
+  if(await emailUsed())return matches(await existing());
  }
  return null;
 }

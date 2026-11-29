@@ -1,4 +1,4 @@
-import {adminFacultyAccount,facultyIdentity} from "@/lib/faculty-auth";
+import {facultyIdentity} from "@/lib/faculty-auth";
 import {readAdminSchedule} from "@/lib/batch-schedule";
 import {checkoutUrl} from "@/lib/billing";
 import {saveReminderContact} from "@/lib/class-reminders";
@@ -8,15 +8,14 @@ import {adminTarget} from "@/lib/admin-navigation";
 import {isAllowed,openSupport,respondSupport,saveStaff,type StaffRole} from "@/lib/staff";
 import {actorFor,addApplicantNote,audit,certificateAction,markProposalRevision,recordLearning,recordOfflinePayment,restoreSettings,saveBatchRules,saveCatalogueCourse,saveMaterials,saveNotices,saveWebsite,switchBatch,updateFacultyProfile} from "@/lib/admin-controls";
 import {setBatchIntake,setSiteControls} from "@/lib/intake-admin";
-import {authorizedAdmin,db,getApplication,lookup} from "@/lib/enrollment";
+import {authorizedAdmin,getApplication,lookup} from "@/lib/enrollment";
 import {CRASH_SLUG,saveBanner} from "@/lib/course-banners";
 import {saveClassSessions,setClassAccess} from "@/lib/class-sessions";
-import {addFaculty,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
+import {approveFacultyRegistration,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
 import {portalLoginPath} from "@/app/site-auth";
 import {accessCookie,codePattern,refPattern,createApplication,csv,csvHeader,listApplications,saveCourse,updateReview} from "@/lib/form-workflows";
 
 export const dynamic="force-dynamic";
-const paidApplication=async(id:string)=>!!(await db().prepare("SELECT 1 FROM applications WHERE id=? AND payment_state IN ('paid','test_paid')").bind(id).first());
 const common={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const move=(path:string,cookie?:string)=>new Response(null,{status:303,headers:{...common,Location:path,...(cookie?{"Set-Cookie":cookie}:{})}});
 const text=(value:string,status:number)=>new Response(value,{status,headers:{...common,"Content-Type":"text/plain; charset=utf-8"}});
@@ -66,7 +65,7 @@ export async function POST(req:Request){
  const apply=(error:string)=>move(redirectTo("/apply",{course:slug,error}));
  const admin=(message:string)=>move(adminTarget(path.startsWith("/forms/admin/")?({
   "/forms/admin/course":"course-management","/forms/admin/review":"applications","/forms/admin/class-access":"applications",
-  "/forms/admin/faculty":"faculty-directory","/forms/admin/faculty-account":"faculty-accounts","/forms/admin/faculty-active":"faculty-directory","/forms/admin/assignment":"assignments","/forms/admin/proposal":"faculty-proposals",
+  "/forms/admin/faculty":"faculty-directory","/forms/admin/faculty-approve":"faculty-directory","/forms/admin/faculty-active":"faculty-directory","/forms/admin/assignment":"assignments","/forms/admin/proposal":"faculty-proposals",
   "/forms/admin/control/faculty-profile":"faculty-directory","/forms/admin/control/proposal-revision":"faculty-proposals",
   "/forms/admin/sessions":"class-schedule","/forms/admin/banner":slug===CRASH_SLUG?"crash-banner":"course-banner",
   "/forms/admin/intake":"enrollment-controls","/forms/admin/site-controls":"site-controls",
@@ -130,19 +129,14 @@ export async function POST(req:Request){
    if(scopes.length&&val("staff")==="yes")return move("/staff?message="+(outcome[0]?"saved":"invalid")+"#"+outcome[1]);
    return move(adminTarget(String(outcome[1]),{course:slug,controlMessage:outcome[0]?"saved":"invalid",...(outcome[1]==="applications"?applicantReturn:{})}));
   }
-  if(path==="/forms/admin/faculty-account"){
+  if(["/forms/admin/faculty","/forms/admin/faculty-approve","/forms/admin/faculty-active","/forms/admin/assignment","/forms/admin/proposal"].includes(path)){
    if(!await authorizedAdmin(req))return text("Administrator sign-in is required.",403);
-   const message=await adminFacultyAccount(val("id"),val("decision"));
-   if(message!=="invalid")await audit(actorFor(req),message==="account-verified"?"verify faculty account":"remove unverified faculty account",val("id"));
-   return move(adminTarget("faculty-accounts",{course:slug,portalMessage:message}));
-  }
-  if(["/forms/admin/faculty","/forms/admin/faculty-active","/forms/admin/assignment","/forms/admin/proposal"].includes(path)){
-   if(!await authorizedAdmin(req))return text("Administrator sign-in is required.",403);
-   const message=path.endsWith("/faculty")?await addFaculty(val):
+   const message=path.endsWith("/faculty")?"faculty-form-required":
+    path.endsWith("/faculty-approve")?await approveFacultyRegistration(val):
     path.endsWith("/faculty-active")?(await setFacultyActive(val("id"),val("active"))?"faculty-updated":"invalid"):
     path.endsWith("/assignment")?(await recordAssignment(val,actorFor(req))?"assignment-saved":"assignment-invalid"):
     (await reviewProposal(val("id"),val("decision"))?"proposal-reviewed":"invalid");
-   if(["faculty-added","faculty-updated","assignment-saved","proposal-reviewed"].includes(message))await audit(actorFor(req),path.split("/").at(-1)??"faculty",val("id")||slug);
+   if(["faculty-approved","faculty-updated","assignment-saved","proposal-reviewed"].includes(message))await audit(actorFor(req),path.split("/").at(-1)??"faculty",val("id")||slug);
    const anchor=path.endsWith("/assignment")?"assignments":path.endsWith("/proposal")?"faculty-proposals":"faculty-directory";
    return move(adminTarget(anchor,{course:slug,portalMessage:message}));
   }
@@ -159,7 +153,7 @@ export async function POST(req:Request){
   if(path==="/forms/apply"){
    if(!user)return move(portalLoginPath("/apply"+(slug?"?course="+encodeURIComponent(slug):"")));
    const r=await createApplication({slug,batch:val("batch")||undefined,name:val("name"),email:val("email"),college:val("college"),consent:val("consent")==="yes",details:["detailed","phone","programme","year","interests","skills","skillLevel"].some(key=>f.has(key))?{phone:val("phone"),programme:val("programme"),year:val("year"),whatsappReminders:val("whatsappReminders")==="yes",...(f.has("interests")||f.has("skills")||f.has("skillLevel")?{preferences:preferencesFromForm(f)}:{})}:undefined,formVersion:val("formVersion")?Number(val("formVersion")):undefined,answers:Object.fromEntries([1,2,3,4,5].map(i=>["field"+i,val("field"+i)]))},user);
-   return r.id&&r.token?receipt(req,r.id,r.token,r.waived?"receipt":"billing"):apply(r.error??"retry");
+   return r.id&&r.token?receipt(req,r.id,r.token,"billing"):apply(r.error??"retry");
   }
   if(path==="/forms/status"){
    const id=val("id").trim().toUpperCase(),code=val("code").trim().toLowerCase();
@@ -188,11 +182,8 @@ export async function POST(req:Request){
   const isAccess=path.endsWith("/class-access");
   const done=isAccess?await setClassAccess(val("id"),val("grant")):await updateReview(val("id"),val("review"));
   if(done)await audit(actorFor(req),isAccess?"class access "+val("grant"):"review "+val("review"),val("id"));
-  // Declining an application whose fee was collected leaves money to return; say so instead of failing silently.
-  const refundDue=done&&!isAccess&&val("review")==="declined"&&await paidApplication(val("id"));
-  if(refundDue)await audit(actorFor(req),"declined after payment: issue the refund in Razorpay",val("id"));
   if(!isAccess&&val("staff")==="yes")return move("/staff?message="+(done?"saved":"invalid"));
-  return move(adminTarget("applications",{course:slug,...applicantReturn,message:done?(isAccess?"access-saved":refundDue?"reviewed-refund":"reviewed"):(isAccess?"access-invalid":"invalid")}));
+  return move(adminTarget("applications",{course:slug,...applicantReturn,message:done?(isAccess?"access-saved":"reviewed"):(isAccess?"access-invalid":"invalid")}));
  }catch(e){
   console.error("Form request failed",path,e instanceof Error?e.name:"Unknown");
   if(path==="/forms/apply")return apply("retry");

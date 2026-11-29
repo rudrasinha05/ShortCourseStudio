@@ -2,10 +2,15 @@ import {googleJson,verifiedClaims} from "./google-identity";
 import {cfg,db,digest} from "./enrollment";
 import {adminGoogleCookie as stateCookie} from "./portal-session";
 import {passwordHash,passwordMatches} from "./passwords";
-import {googleCallbackUrl,googleClient as sharedGoogleClient} from "./google-client";
 
+const runtime=cfg as typeof cfg&{ADMIN_GOOGLE_CLIENT_ID?:string;ADMIN_GOOGLE_CLIENT_SECRET?:string;STUDENT_GOOGLE_CLIENT_ID?:string;STUDENT_GOOGLE_CLIENT_SECRET?:string};
 export const ownerEmail=()=>cfg.SITE_ADMIN_EMAIL?.trim().toLowerCase()??"";
-const googleClient=()=>sharedGoogleClient("ADMIN");
+const googleClient=()=>{
+ const id=runtime.ADMIN_GOOGLE_CLIENT_ID?.trim(),secret=runtime.ADMIN_GOOGLE_CLIENT_SECRET?.trim();
+ if(id&&secret)return {id,secret,shared:false};
+ return {id:runtime.STUDENT_GOOGLE_CLIENT_ID?.trim(),secret:runtime.STUDENT_GOOGLE_CLIENT_SECRET?.trim(),shared:true};
+};
+export const usesSharedAdminGoogle=()=>googleClient().shared;
 export const adminGoogleConfigured=()=>{const c=googleClient();return !!(ownerEmail()&&c.id&&c.secret);};
 
 export async function adminPassword(email=ownerEmail()){
@@ -29,7 +34,7 @@ const ttl=600;
 const statePattern=/^[a-f0-9]{64}$/;
 const cookie=(value:string,age:number)=>`${stateCookie}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;
 export const clearAdminGoogleState=()=>cookie("",0);
-const googleCallback=(origin:string)=>googleCallbackUrl(googleClient(),"/admin/auth/google/callback",origin);
+const googleCallback=(origin:string,shared:boolean)=>new URL(shared?"/student/auth/google/callback":"/admin/auth/google/callback",origin).href;
 const utf8=new TextEncoder();
 
 export async function makeGoogleAdminRequest(origin:string){
@@ -42,25 +47,32 @@ export async function makeGoogleAdminRequest(origin:string){
  ]);
  const challenge=base64url(new Uint8Array(await crypto.subtle.digest("SHA-256",utf8.encode(verifier))));
  const url=new URL("https://accounts.google.com/o/oauth2/v2/auth");
- url.search=new URLSearchParams({client_id:c.id,redirect_uri:googleCallback(origin),response_type:"code",scope:"openid email",state,nonce,prompt:"select_account",code_challenge:challenge,code_challenge_method:"S256"}).toString();
+ url.search=new URLSearchParams({client_id:c.id,redirect_uri:googleCallback(origin,c.shared),response_type:"code",scope:"openid email",state,nonce,prompt:"select_account",code_challenge:challenge,code_challenge_method:"S256"}).toString();
  return {url:url.href,cookie:cookie(state,ttl)};
 }
-export async function takeGoogleAdminRequest(req:Request,state:string){
+export function matchesGoogleAdminState(req:Request,state:string){
  const browser=req.headers.get("cookie")?.split(";").map(s=>s.trim()).find(s=>s.startsWith(stateCookie+"="))?.slice(stateCookie.length+1);
- if(!statePattern.test(state)||browser!==state)return null;
+ return statePattern.test(state)&&browser===state;
+}
+export async function takeGoogleAdminRequest(req:Request,state:string){
+ if(!matchesGoogleAdminState(req,state))return null;
  return db().prepare("DELETE FROM owner_admin_google_attempts WHERE key=? AND expires_at>? RETURNING verifier,nonce").bind(await digest(state),Date.now()).first<{verifier:string;nonce:string}>();
 }
 
-export async function googleAdminOwner(origin:string,code:string,attempt:{verifier:string;nonce:string}){
+export async function googleAdminAccount(origin:string,code:string,attempt:{verifier:string;nonce:string}){
  const c=googleClient(),owner=ownerEmail();
  if(!c.id||!c.secret||!owner||!code||code.length>2048)return null;
- const body=new URLSearchParams({client_id:c.id,client_secret:c.secret,redirect_uri:googleCallback(origin),grant_type:"authorization_code",code,code_verifier:attempt.verifier});
+ const body=new URLSearchParams({client_id:c.id,client_secret:c.secret,redirect_uri:googleCallback(origin,c.shared),grant_type:"authorization_code",code,code_verifier:attempt.verifier});
  const result=await googleJson("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body}) as {id_token?:unknown};
  if(typeof result.id_token!=="string")return null;
  const profile=await verifiedClaims(result.id_token,c.id,attempt.nonce);
- if(!profile||profile.email_verified!==true||typeof profile.email!=="string"||profile.email.toLowerCase()!==owner||typeof profile.sub!=="string"||!profile.sub||profile.sub.length>255)return null;
- const domain=owner.split("@")[1];
+ if(!profile||profile.email_verified!==true||typeof profile.email!=="string"||profile.email.length>254||typeof profile.sub!=="string"||!profile.sub||profile.sub.length>255)return null;
+ const email=profile.email.toLowerCase(),domain=email.split("@")[1];
  if(domain!=="gmail.com"&&(!domain||typeof profile.hd!=="string"||profile.hd.toLowerCase()!==domain))return null;
+ if(email!==owner){
+  const delegated=await db().prepare("UPDATE delegated_admins SET google_subject=COALESCE(google_subject,?) WHERE email=? AND (google_subject IS NULL OR google_subject=?) RETURNING id").bind(profile.sub,email,profile.sub).first<string>("id");
+  return delegated?{kind:"delegated" as const,id:delegated}:null;
+ }
  const record=await db().prepare("INSERT INTO owner_admin_credentials (email,google_subject,updated_at) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET google_subject=COALESCE(owner_admin_credentials.google_subject,excluded.google_subject),updated_at=excluded.updated_at RETURNING google_subject").bind(owner,profile.sub,Date.now()).first<string>("google_subject");
- return record===profile.sub?owner:null;
+ return record===profile.sub?{kind:"owner" as const,email:owner}:null;
 }

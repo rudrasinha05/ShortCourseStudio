@@ -1,6 +1,5 @@
 import {formFields,getBatchRules} from "./admin-controls";
 import {PAISE,registrationSlug} from "./courses";
-import {studentAccountId} from "./onboarding";
 import {applicationSchema,applicationsOpen,canApply,createRef,db,digest,editSchema,lookup,newToken} from "./enrollment";
 
 export const REVIEW_STATES=["submitted","under_review","accepted","declined"] as const;
@@ -27,16 +26,7 @@ export async function createApplication(input:unknown,owner:{id:string;email:str
  const id=createRef(),token=newToken(),needsInstructor=c.needsInstructor?1:0,now=new Date().toISOString();
  const r=await db().prepare("INSERT INTO applications (id,token_hash,slug,batch,name,email,college,created_at,amount,student_user_id,submitted_by_user_id,form_answers) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE COALESCE((SELECT form_version FROM batch_rules WHERE slug=? AND batch=?),0)=? AND COALESCE((SELECT fee_paise FROM batch_rules WHERE slug=? AND batch=?),?)=? AND NOT EXISTS (SELECT 1 FROM site_controls WHERE id=1 AND intake_paused=1) AND NOT EXISTS (SELECT 1 FROM course_catalogue WHERE slug=? AND visibility<>'published') AND NOT EXISTS (SELECT 1 FROM batch_rules r WHERE r.slug=? AND r.batch=? AND ((r.closes_at<>'' AND r.closes_at<=?) OR (r.application_limit>0 AND (SELECT COUNT(*) FROM applications a WHERE a.slug=r.slug AND a.batch=r.batch AND a.review_state<>'declined')>=r.application_limit))) AND EXISTS (SELECT 1 FROM course_settings WHERE slug=? AND batch=? AND status='open' AND trim(schedule)<>'' AND trim(mode)<>'' AND (?=0 OR EXISTS (SELECT 1 FROM course_banners AS banner WHERE banner.slug=course_settings.slug AND banner.batch=course_settings.batch AND trim(banner.faculty)<>''))) ON CONFLICT(slug,batch,email) DO NOTHING").bind(id,await digest(token),a.slug,c.batch,a.name,a.email,a.college,now,rules.fee_paise??PAISE,studentUserId,owner.id,JSON.stringify({version:rules.form_version,answers,...(p.data.details?{details:p.data.details}:{})}),a.slug,c.batch,rules.form_version,a.slug,c.batch,PAISE,rules.fee_paise??PAISE,a.slug,a.slug,c.batch,now,a.slug,c.batch,needsInstructor).run();
  if(!r.meta.changes){const current=await lookup(a.slug);if(current?.intakePaused)return {error:"paused" as const,status:409};if(!canApply(current)||current?.batch!==c.batch)return {error:current?.status==="closed"?"closed" as const:"not-open" as const,status:409};const latest=await getBatchRules(a.slug,c.batch);if(latest.form_version!==rules.form_version||latest.fee_paise!==rules.fee_paise)return {error:"form-changed" as const,status:409};return {error:"duplicate" as const,status:409};}
- const profileId=studentUserId?studentAccountId(studentUserId):"";
- let waived=false;
- if(profileId){
-  // A verified private ID, matching the authenticated student's email, is required.
-  // Re-check eligibility in the SQL UPDATE to avoid an upload/review race.
-  const exemption=await db().prepare("UPDATE applications SET amount=0,payment_state='waived',review_state='accepted',class_access=1,college='GL Bajaj Institute of Technology' WHERE id=? AND student_user_id=? AND payment_state='unpaid' AND order_id IS NULL AND EXISTS (SELECT 1 FROM student_onboarding s JOIN student_accounts a ON a.id=s.student_id WHERE s.student_id=? AND lower(a.email)=? AND s.college_type='glbajaj' AND s.id_status='verified' AND length(s.college_id_key)>0)")
-   .bind(id,studentUserId,profileId,a.email).run();
-  waived=exemption.meta.changes===1;
- }
- return {id,token,status:201,waived};
+ return {id,token,status:201};
 }
 
 export async function saveCourse(slug:string,input:unknown,expectedBatch?:string){
@@ -59,7 +49,7 @@ export async function saveCourse(slug:string,input:unknown,expectedBatch?:string
 
 export type AppFilters={q?:string;review?:string;payment?:string;batch?:string};
 export async function listApplications(slug="",page=1,filters:AppFilters={}){
- const match=slug,q=(filters.q??"").trim().slice(0,120).toLowerCase(),review=(filters.review==="pending"||REVIEW_STATES.some(x=>x===filters.review))?filters.review!:"",payment=["paid","unpaid","test_paid","refunded"].includes(filters.payment??"")?filters.payment!:"",batch=/^[a-z0-9-]{1,30}$/.test(filters.batch??"")?filters.batch!:"";
+ const match=slug,q=(filters.q??"").trim().slice(0,120).toLowerCase(),review=(filters.review==="pending"||REVIEW_STATES.some(x=>x===filters.review))?filters.review!:"",payment=["paid","unpaid","test_paid"].includes(filters.payment??"")?filters.payment!:"",batch=/^[a-z0-9-]{1,30}$/.test(filters.batch??"")?filters.batch!:"";
  const result=await db().prepare("SELECT id,slug,batch,name,email,college,created_at,review_state,payment_state,payment_id,class_access,amount,form_answers,order_id FROM applications WHERE (?='' OR slug=?) AND (?='' OR instr(lower(id||' '||name||' '||email||' '||college),?)>0) AND (?='' OR review_state=? OR (?='pending' AND review_state IN ('submitted','under_review'))) AND (?='' OR payment_state=?) AND (?='' OR batch=?) ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET ?").bind(match,match,q,q,review,review,review,payment,payment,batch,batch,(page-1)*50).all<RecordRow>();
  return {rows:result.results.slice(0,50),next:result.results.length>50};
 }

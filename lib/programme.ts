@@ -36,11 +36,3 @@ export function courseBrief(c:Course){
   resources:"Guided exercises and a project brief. Tool setup instructions will be shared with the batch announcement.",
  };
 }
-
-/** Hide instructor names on public pages while preserving internal assignments. */
-export function publicCourseTitle(course:{title:string;instructor?:string|null;track?:string}){
- const name=course.instructor?.trim();
- const suffix=name?" by "+name:"";
- const title=suffix&&course.title.toLowerCase().endsWith(suffix.toLowerCase())?course.title.slice(0,-suffix.length):course.title;
- return title==="C"&&course.track==="C Programming"?"C Programming":title;
-}

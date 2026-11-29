@@ -1,6 +1,6 @@
 import {z} from "zod";
-import {cfg,db,enrolledSql,getCourses} from "./enrollment";
-import {TRACKS,cDayNumber} from "./courses";
+import {cfg,db,getCourses} from "./enrollment";
+import {TRACKS,cDayNumber,CRASH_SLUG} from "./courses";
 import {codePattern,refPattern} from "./form-workflows";
 import {getApplication} from "./enrollment";
 
@@ -14,7 +14,7 @@ export type Faculty={id:string;email:string;name:string;department:string;design
 export type Proposal={id:string;faculty_id:string;title:string;track:string;format:string;summary:string;outcome:string;level:string;tools:string;syllabus_url:string;days:string;status:string;created_at:string;revision_note?:string};
 export type Assignment={slug:string;batch:string;faculty_id:string;earned:number;paid:number};
 export type Progress={slug:string;batch:string;day:number};
-type StudentRow={id:string;slug:string;batch:string;review_state:string;payment_state:string;class_access:number};
+type StudentRow={id:string;slug:string;batch:string;review_state:string;payment_state:string;class_access:number;amount:number;order_id:string|null;payment_order_mode:string|null};
 export const teachingDays=[1,2,3,4,5] as const;
 export const proposalSlug=(id:string)=>"faculty-"+id;
 export const money=(paise:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(paise/100);
@@ -23,7 +23,7 @@ const safeLink=z.string().trim().max(700).refine(s=>{
  if(!s)return true;
  try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}
 });
-const facultySchema=z.object({name:field(100),email:z.string().trim().email().max(160).transform(s=>s.toLowerCase()),department:field(100),designation:field(100),qualification:z.string().trim().max(150),bio:z.string().trim().max(300)});
+const facultyDetails=z.object({name:field(100),department:field(100),designation:field(100),qualification:field(150),bio:field(300)});
 const proposalSchema=z.object({title:field(100),track:z.enum(TRACKS),format:z.enum(["regular","exclusive"]),summary:field(450),outcome:field(300),level:field(80),tools:field(250),syllabusUrl:safeLink,days:z.array(z.tuple([field(140),field(320)])).length(5)});
 const uuid=z.string().uuid();
 
@@ -31,12 +31,47 @@ export async function facultyFor(user:Identity){
  return db().prepare("SELECT id,email,name,department,designation,qualification,bio,active FROM faculty_profiles WHERE email=? AND active=1").bind(user.email).first<Faculty>();
 }
 
-export async function addFaculty(val:(name:string)=>string){
- const p=facultySchema.safeParse({name:val("name"),email:val("email"),department:val("department"),designation:val("designation"),qualification:val("qualification"),bio:val("bio")});
- if(!p.success)return "invalid";
+export async function hasFacultyProfile(email:string){
+ return !!await db().prepare("SELECT 1 FROM faculty_profiles WHERE email=?").bind(email).first();
+}
+
+type FacultySubmission=z.infer<typeof facultyDetails>&{revision:string;submitted_at:number};
+type FacultyRegistration={id:string;email:string;first_name:string;last_name:string;username:string;verified_at:number|null};
+const submissionFields="s.revision,s.name,s.department,s.designation,s.qualification,s.bio,s.submitted_at";
+export async function facultyProfileSubmission(accountId:string){
+ return db().prepare("SELECT "+submissionFields+" FROM faculty_profile_submissions s WHERE s.account_id=?").bind(accountId).first<FacultySubmission>();
+}
+export async function pendingFacultyRegistrations(){
+ const {results}=await db().prepare(`SELECT a.id,a.email,a.first_name,a.last_name,a.username,a.verified_at,${submissionFields}
+  FROM faculty_accounts a LEFT JOIN faculty_profile_submissions s ON s.account_id=a.id
+  WHERE NOT EXISTS (SELECT 1 FROM faculty_profiles f WHERE f.email=a.email)
+  ORDER BY s.submitted_at IS NULL,a.verified_at IS NULL,s.submitted_at DESC,a.created_at DESC,a.id`).all<FacultyRegistration&({revision:null}|FacultySubmission)>();
+ return results.map(({id,email,first_name,last_name,username,verified_at,...s})=>({id,email,first_name,last_name,username,verified_at,submission:s.revision?s:null}));
+}
+
+const readFacultyDetails=(val:(name:string)=>string)=>({name:val("name"),department:val("department"),designation:val("designation"),qualification:val("qualification"),bio:val("bio")});
+export async function submitFacultyProfile(accountId:string,val:(name:string)=>string){
+ const p=facultyDetails.safeParse(readFacultyDetails(val));
+ if(!p.success)return "profile-invalid";
  const f=p.data;
- const result=await db().prepare("INSERT INTO faculty_profiles (id,email,name,department,designation,qualification,bio,created_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING").bind(crypto.randomUUID(),f.email,f.name,f.department,f.designation,f.qualification,f.bio,new Date().toISOString()).run();
- return result.meta.changes?"faculty-added":"duplicate-email";
+ const result=await db().prepare(`INSERT INTO faculty_profile_submissions (account_id,revision,name,department,designation,qualification,bio,submitted_at)
+  SELECT a.id,?,?,?,?,?,?,? FROM faculty_accounts a WHERE a.id=? AND a.verified_at IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM faculty_profiles f WHERE f.email=a.email)
+  ON CONFLICT(account_id) DO UPDATE SET revision=excluded.revision,name=excluded.name,department=excluded.department,
+  designation=excluded.designation,qualification=excluded.qualification,bio=excluded.bio,submitted_at=excluded.submitted_at`)
+  .bind(crypto.randomUUID(),f.name,f.department,f.designation,f.qualification,f.bio,Date.now(),accountId).run();
+ return result.meta.changes?"profile-saved":"profile-closed";
+}
+
+export async function approveFacultyRegistration(val:(name:string)=>string){
+ const id=val("id"),revision=val("revision");
+ if(!uuid.safeParse(id).success||!uuid.safeParse(revision).success)return "faculty-approval-unavailable";
+ const result=await db().prepare(`INSERT INTO faculty_profiles (id,email,name,department,designation,qualification,bio,created_at)
+  SELECT ?,a.email,s.name,s.department,s.designation,s.qualification,s.bio,?
+  FROM faculty_accounts a JOIN faculty_profile_submissions s ON s.account_id=a.id
+  WHERE a.id=? AND a.verified_at IS NOT NULL AND s.revision=?
+  ON CONFLICT(email) DO NOTHING`).bind(crypto.randomUUID(),new Date().toISOString(),id,revision).run();
+ return result.meta.changes?"faculty-approved":"faculty-approval-unavailable";
 }
 
 export async function setFacultyActive(id:string,active:string){
@@ -53,7 +88,13 @@ export async function claimApplication(user:Identity,reference:string,trackingCo
 }
 
 export async function studentApplications(user:Identity){
- return (await db().prepare("SELECT id,slug,batch,review_state,payment_state,class_access FROM applications WHERE student_user_id=? ORDER BY created_at DESC").bind(user.id).all<StudentRow>()).results;
+ return (await db().prepare("SELECT id,slug,batch,review_state,payment_state,class_access,amount,order_id,payment_order_mode FROM applications WHERE student_user_id=? ORDER BY created_at DESC").bind(user.id).all<StudentRow>()).results;
+}
+
+export async function studentSubmittedApplications(user:Identity){
+ // Match the receipt and payment screens: only the recorded submitter
+ // may reopen a saved application until it is linked to an account.
+ return (await db().prepare("SELECT id,slug,batch,review_state,payment_state,class_access,amount,order_id,payment_order_mode FROM applications WHERE student_user_id IS NULL AND submitted_by_user_id=? ORDER BY created_at DESC").bind(user.id).all<StudentRow>()).results;
 }
 
 export const maxSyllabusBytes=2*1024*1024;
@@ -156,7 +197,7 @@ export async function adminDashboard(){
   d.prepare("SELECT id,email,name,department,designation,qualification,bio,active FROM faculty_profiles ORDER BY active DESC,name,email"),
   d.prepare("SELECT slug,batch,faculty_id,earned,paid FROM faculty_assignments ORDER BY slug,batch"),
   d.prepare("SELECT * FROM faculty_proposals ORDER BY CASE WHEN status='submitted' THEN 0 ELSE 1 END,created_at DESC"),
-  d.prepare("SELECT COUNT(DISTINCT COALESCE(student_user_id,lower(email))) AS students,COUNT(*) AS applications,COALESCE(SUM(CASE WHEN "+enrolledSql()+" THEN 1 ELSE 0 END),0) AS enrolled FROM applications"),
+  d.prepare("SELECT COUNT(DISTINCT COALESCE(student_user_id,lower(email))) AS students,COUNT(*) AS applications,COALESCE(SUM(CASE WHEN review_state='accepted' AND class_access=1 AND (slug<>? OR payment_state='paid') THEN 1 ELSE 0 END),0) AS enrolled FROM applications").bind(CRASH_SLUG),
   d.prepare("SELECT slug,batch,day FROM faculty_progress ORDER BY day")
  ]);
  return {faculty:faculty.results as Faculty[],assignments:assignments.results as Assignment[],proposals:proposals.results as Proposal[],students:students.results[0] as {students:number;applications:number;enrolled:number},progress:progress.results as Progress[]};

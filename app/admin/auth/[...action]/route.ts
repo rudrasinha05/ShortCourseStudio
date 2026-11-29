@@ -1,16 +1,14 @@
-import {adminGoogleConfigured,adminPassword,clearAdminGoogleState,googleAdminOwner,makeGoogleAdminRequest,matchAdminPassword,ownerEmail,passwordMatches,setAdminPassword,takeGoogleAdminRequest} from "@/lib/admin-login";
+import {adminGoogleConfigured,adminPassword,makeGoogleAdminRequest,matchAdminPassword,ownerEmail,passwordMatches,setAdminPassword,usesSharedAdminGoogle} from "@/lib/admin-login";
 import {nativeAdminSession,ownerAuthHeader,portalRoleHeader,revokeNativeAdminSessions} from "@/lib/portal-session";
-import {db,isAdminIdentity} from "@/lib/enrollment";
+import {db,isAdminIdentity,isPortalAdmin} from "@/lib/enrollment";
 import {rateFaculty} from "@/lib/faculty-auth";
+import {adminAuthRedirect as move,adminLoginError as errorUrl,completeAdminGoogle} from "@/lib/admin-google-callback";
+import {approvedFormOrigin} from "@/lib/same-origin-form";
+import {addAdminMember,removeAdminMember} from "@/lib/admin-membership";
+import {adminTarget} from "@/lib/admin-navigation";
 
 export const dynamic="force-dynamic";
 type Context={params:Promise<{action:string[]}>};
-const errorUrl=(error:string)=>"/admin/login?error="+error;
-function move(url:string,value?:string){
- const headers=new Headers({location:url,"cache-control":"private, no-store","referrer-policy":"no-referrer"});
- if(value)headers.append("set-cookie",value);
- return new Response(null,{status:303,headers});
-}
 const deny=(status:number)=>new Response(null,{status,headers:{"cache-control":"private, no-store"}});
 async function adminForm(req:Request){
  if(req.headers.get("content-type")?.split(";")[0]!=="application/x-www-form-urlencoded"||!req.body)return null;
@@ -22,9 +20,28 @@ async function adminForm(req:Request){
  }finally{reader.releaseLock();}
 }
 export async function POST(req:Request,{params}:Context){
- const url=new URL(req.url),origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if((origin!==url.origin&&(origin!==null||site!=="same-origin"))||site==="cross-site")return deny(403);
+ const url=new URL(req.url);
+ if(!approvedFormOrigin(req))return deny(403);
  const action=(await params).action.join("/");
+ if(action==="members/add"||action==="members/remove"){
+  const removing=action==="members/remove";
+  if(!isPortalAdmin(req.headers)||(removing&&!isAdminIdentity(req.headers)))return deny(403);
+  const form=await adminForm(req);if(!form)return deny(400);
+  try{
+   const result=removing?await removeAdminMember(req.headers,form.get("id")??""):await addAdminMember(req.headers,form.get("email")??"");
+   if(result==="denied")return deny(403);
+   return move(adminTarget("administrator-access",{adminStatus:result}));
+  }catch{return move(adminTarget("administrator-access",{adminStatus:"retry"}));}
+ }
+ if(action==="google/start"){
+  if(!await adminForm(req))return deny(400);
+  if(!adminGoogleConfigured())return move(errorUrl("google-unavailable"));
+  try{
+   if(!await rateFaculty(req.headers,"owner-admin-google"))return move(errorUrl("rate"));
+   const flow=await makeGoogleAdminRequest(url.origin);
+   return flow?move(flow.url,flow.cookie):move(errorUrl("google-unavailable"));
+  }catch{return move(errorUrl("unavailable"));}
+ }
  if(action!=="password"&&action!=="set-password")return deny(404);
  const form=await adminForm(req);if(!form)return deny(400);
  if(!await rateFaculty(req.headers,"owner-admin-"+action))return move(action==="password"?errorUrl("rate"):"/admin/security?status=rate");
@@ -47,19 +64,8 @@ export async function POST(req:Request,{params}:Context){
  }catch{return move(action==="password"?errorUrl("unavailable"):"/admin/security?status=retry");}
 }
 export async function GET(req:Request,{params}:Context){
- const url=new URL(req.url),action=(await params).action.join("/");
- if(action!=="google/start"&&action!=="google/callback")return deny(404);
- if(!adminGoogleConfigured())return move(errorUrl("google-unavailable"));
- try{
-  if(action==="google/start"){
-   if(!await rateFaculty(req.headers,"owner-admin-google"))return move(errorUrl("rate"));
-   const flow=await makeGoogleAdminRequest(url.origin);
-   return flow?move(flow.url,flow.cookie):move(errorUrl("google-unavailable"));
-  }
-  const flow=await takeGoogleAdminRequest(req,url.searchParams.get("state")??"");
-  if(!flow)return move(errorUrl("google-session"),clearAdminGoogleState());
-  if(url.searchParams.has("error"))return move(errorUrl("google-cancelled"),clearAdminGoogleState());
-  const email=await googleAdminOwner(url.origin,url.searchParams.get("code")??"",flow);
-  return email?nativeAdminSession(req,db(),email,"google",[clearAdminGoogleState()]):move(errorUrl("google-denied"),clearAdminGoogleState());
- }catch{return move(errorUrl("unavailable"),clearAdminGoogleState());}
+ const action=(await params).action.join("/");
+ if(action==="google/start")return move("/admin/login");
+ if(action!=="google/callback")return deny(404);
+ return usesSharedAdminGoogle()?move(errorUrl("google-session")):completeAdminGoogle(req);
 }

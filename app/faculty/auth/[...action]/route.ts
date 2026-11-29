@@ -1,26 +1,17 @@
 import {clearPortalCookie,deactivatePortal} from "@/lib/portal-session";
-import {facultyProfilePath} from "@/lib/onboarding";
 import {db} from "@/lib/enrollment";
+import {completeFacultyOAuth,facultyAuthLink as formLink,facultyAuthRedirect as move} from "@/lib/faculty-oauth-callback";
+import {approvedFormOrigin} from "@/lib/same-origin-form";
+import {submitFacultyProfile} from "@/lib/portals";
 import {
- authenticateFaculty,beginFacultyOAuth,facultyOAuthAccount,facultyPath,facultyProviderProfile,facultyView,
+ authenticateFaculty,beginFacultyOAuth,facultyPath,facultyView,
  getFacultySession,loginFields,makeCookie,newFacultySession,oauthName,providerAvailable,rateFaculty,
  readCookie,registerFaculty,revokeFacultySession,sendFacultyVerification,sessionName,signupFields,
- takeFacultyOAuth,verifyFacultyEmail,type Provider,
+ takeFacultyOAuth,usesSharedFacultyGoogle,verifyFacultyEmail,
 } from "@/lib/faculty-auth";
 
 export const dynamic="force-dynamic";
 type Context={params:Promise<{action:string[]}>};
-function move(location:string,cookies:string[]=[]){
- const headers=new Headers({location,"cache-control":"private, no-store","referrer-policy":"no-referrer"});
- for(const value of cookies)headers.append("set-cookie",value);
- return new Response(null,{status:303,headers});
-}
-function formLink(mode:string,message:string,view:unknown="",token=""){
- const params=new URLSearchParams({mode,message});
- if(facultyView(view))params.set("view",facultyView(view));
- if(token)params.set("token",token);
- return "/faculty/login?"+params;
-}
 function status(code:number){
  return new Response(code===403?"Submit this form from the Faculty Portal.":"Faculty account action not found.",{status:code,headers:{"cache-control":"private, no-store"}});
 }
@@ -40,9 +31,19 @@ async function readForm(req:Request){
  return new URLSearchParams(new TextDecoder().decode(bytes));
 }
 export async function POST(req:Request,{params}:Context){
- const url=new URL(req.url),origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if((origin!==url.origin&&(origin!==null||site!=="same-origin"))||site==="cross-site")return status(403);
+ const url=new URL(req.url);
+ if(!approvedFormOrigin(req))return status(403);
  const actions=(await params).action;
+ if(actions.length===2&&actions[0]==="google"&&actions[1]==="start"){
+  const form=await readForm(req);if(!form)return status(403);
+  const view=facultyView(form.get("view"));
+  try{
+   if(!providerAvailable("google"))return move(formLink("signin","provider-unconfigured",view));
+   if(!await rateFaculty(req.headers,"oauth"))return move(formLink("signin","rate",view));
+   const launch=await beginFacultyOAuth("google",url.origin,view);
+   return launch?move(launch.url,[launch.cookie]):move(formLink("signin","provider-unconfigured",view));
+  }catch{return move(formLink("signin","unavailable",view));}
+ }
  if(actions.length!==1)return status(404);
  const action=actions[0],previous=readCookie(req.headers,sessionName);
  const expire=[makeCookie(sessionName,"",0),makeCookie(oauthName,"",0)];
@@ -55,6 +56,14 @@ export async function POST(req:Request,{params}:Context){
  }
  const f=await readForm(req);if(!f)return status(403);
  const view=facultyView(f.get("view")), values=Object.fromEntries(f),target=facultyPath(view);
+ if(action==="profile"){
+  const profileResult=(result:string)=>move(target+(view?"&":"?")+"message="+result+"#faculty-profile-form");
+  try{
+   const account=await getFacultySession(req.headers);
+   if(!account?.verified_at)return new Response("Sign in to a verified faculty account before submitting a profile.",{status:403,headers:{"cache-control":"private, no-store"}});
+   return profileResult(await submitFacultyProfile(account.id,name=>f.get(name)??""));
+  }catch{return profileResult("profile-retry");}
+ }
  try{
   if(action==="signin"){
    const parsed=loginFields.safeParse(values);
@@ -74,7 +83,7 @@ export async function POST(req:Request,{params}:Context){
    const cookie=await newFacultySession(account,previous);
    const message=await sendFacultyVerification(account,url.origin);
    await deactivatePortal(req.headers,db());
-   return move(facultyProfilePath(target)+"&auth="+encodeURIComponent(message),[cookie,clearPortalCookie()]);
+   return move(target+(view?"&":"?")+"auth="+message,[cookie,clearPortalCookie()]);
   }
   if(action==="verify"||action==="resend"){
    const raw=f.get("token")??"";
@@ -95,28 +104,16 @@ export async function POST(req:Request,{params}:Context){
 export async function GET(req:Request,{params}:Context){
  const url=new URL(req.url),[p,step,...rest]=(await params).action;
  if((p!=="google"&&p!=="github")||rest.length||!["start","callback"].includes(step))return status(404);
- const provider:Provider=p, view=facultyView(url.searchParams.get("view"));
- const expiry=makeCookie(oauthName,"",0);
- if(!providerAvailable(provider))return move(formLink("signin","provider-unconfigured",view));
- try{
-  if(step==="start"){
-   if(!await rateFaculty(req.headers,"oauth"))return move(formLink("signin","rate",view));
-   const launch=await beginFacultyOAuth(provider,url.origin,view);
-   return launch?move(launch.url,[launch.cookie]):move(formLink("signin","provider-unconfigured",view));
-  }
-  const attempt=await takeFacultyOAuth(provider,url.searchParams.get("state")??"",req.headers);
-  const errorLink=(message:string)=>move(formLink("signin",message,attempt?.return_view),[expiry]);
-  if(!attempt)return move(formLink("signin","oauth-expired"));
-  const code=url.searchParams.get("code");
-  if(!code||url.searchParams.has("error"))return errorLink("oauth-cancelled");
-  const profile=await facultyProviderProfile(provider,url.origin,code,attempt.verifier);
-  if(!profile)return errorLink("oauth-email");
-  const returning=await db().prepare("SELECT 1 FROM faculty_accounts WHERE provider=? AND subject=?").bind(provider,profile.subject).first();
-  const account=await facultyOAuthAccount(provider,profile);
-  if(!account)return errorLink("oauth-account");
-  await deactivatePortal(req.headers,db());
-  return move(returning?facultyPath(attempt.return_view):facultyProfilePath(facultyPath(attempt.return_view)),[expiry,await newFacultySession(account,readCookie(req.headers,sessionName)),clearPortalCookie()]);
- }catch{
-  return move(formLink("signin","unavailable",view),step==="callback"?[expiry]:[]);
+ const view=facultyView(url.searchParams.get("view"));
+ if(step==="callback"){
+  if(p==="google"&&usesSharedFacultyGoogle())return move(formLink("signin","oauth-expired",view));
+  return providerAvailable(p)?completeFacultyOAuth(req,p):move(formLink("signin","provider-unconfigured",view));
  }
+ if(p==="google")return move("/faculty/login"+(view?"?view="+view:""));
+ if(!providerAvailable(p))return move(formLink("signin","provider-unconfigured",view));
+ try{
+  if(!await rateFaculty(req.headers,"oauth"))return move(formLink("signin","rate",view));
+  const launch=await beginFacultyOAuth(p,url.origin,view);
+  return launch?move(launch.url,[launch.cookie]):move(formLink("signin","provider-unconfigured",view));
+ }catch{return move(formLink("signin","unavailable",view));}
 }

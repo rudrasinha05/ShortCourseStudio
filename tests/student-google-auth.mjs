@@ -8,7 +8,11 @@ const modules=["index.js",...(await readdir(root,{recursive:true})).filter(p=>/\
 const mock=createFetchMock();mock.disableNetConnect();
 const mf=new Miniflare({modulesRoot:root,modules,compatibilityDate:"2026-05-15",compatibilityFlags:["nodejs_compat"],d1Databases:["DB"],r2Buckets:["BUCKET"],fetchMock:mock,bindings:{STUDENT_GOOGLE_CLIENT_ID:client,STUDENT_GOOGLE_CLIENT_SECRET:"synthetic-test-secret"}});
 const get=(p,cookie="")=>mf.dispatchFetch(origin+p,{redirect:"manual",headers:{cookie}});
-const post=(p,data,cookie="",from=origin)=>mf.dispatchFetch(origin+p,{redirect:"manual",method:"POST",headers:{cookie,origin:from,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams(data)});
+// Miniflare restores this header after its internal fetch overwrites Sec-Fetch-Mode.
+const post=(p,data,cookie="",from=origin,metadata={})=>{
+ const {"sec-fetch-mode":mode,...headers}=metadata;
+ return mf.dispatchFetch(origin+p,{redirect:"manual",method:"POST",headers:{cookie,origin:from,"content-type":"application/x-www-form-urlencoded",...headers,...(mode?{"MF-Sec-Fetch-Mode":mode}:{})},body:new URLSearchParams(data)});
+};
 const loc=r=>r.headers.get("location");
 const cookie=(r,name="__Host-scs-active-portal")=>r.headers.getSetCookie().find(v=>v.startsWith(name+"="))?.split(";")[0]??"";
 const {privateKey,publicKey}=generateKeyPairSync("rsa",{modulusLength:2048});
@@ -16,8 +20,8 @@ const key={...publicKey.export({format:"jwk"}),kid:"test-key",alg:"RS256",use:"s
 const jsonHeaders={headers:{"content-type":"application/json"}};
 const auth="/student/auth/google",target="/student?view=wishlist";
 const b64=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
-async function start(data={},session=""){
- const response=await post(auth+"/start",{return_to:target,...data},session);
+async function start(data={},session="",from=origin,metadata={}){
+ const response=await post(auth+"/start",{return_to:target,...data},session,from,metadata);
  assert.equal(response.status,303);
  const u=new URL(loc(response));
  assert.equal(u.origin,"https://accounts.google.com");
@@ -52,25 +56,26 @@ try{
  assert.match(faculty,/Faculty sign in/);
  assert.doesNotMatch(faculty,/Continue with GitHub|Not configured/);
  assert.equal((await post(auth+"/start",{},"","https://outside.invalid")).status,403);
- // Pages with a no-referrer policy make browsers send the text "null" as Origin; our own same-origin form must still work.
- const nullPost=(site)=>mf.dispatchFetch(origin+auth+"/start",{redirect:"manual",method:"POST",headers:{origin:"null",...(site?{"sec-fetch-site":site}:{}),"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({return_to:target})});
- assert.equal((await nullPost("same-origin")).status,303);
- assert.match(loc(await nullPost("same-origin")),/^https:\/\/accounts\.google\.com\//);
- assert.equal((await nullPost("cross-site")).status,403);
- assert.equal((await nullPost("")).status,403);
+ const sameOriginNav={"sec-fetch-site":"same-origin","sec-fetch-mode":"navigate","sec-fetch-dest":"document","sec-fetch-user":"?1"};
+ for(const metadata of [{},{...sameOriginNav,"sec-fetch-site":"cross-site"},{...sameOriginNav,"sec-fetch-site":"same-site"},{...sameOriginNav,"sec-fetch-user":"?0"},{...sameOriginNav,"sec-fetch-mode":"cors"}]){
+  assert.equal((await post(auth+"/start",{},"","null",metadata)).status,403);
+ }
+ assert.equal((await post(auth+"/start",{},"","https://outside.invalid",sameOriginNav)).status,403);
+
  const missing=await start();
  assert.match(loc(await get(missing.path)),/google-expired/);
  for(const claims of [{email_verified:false},{aud:"other"},{nonce:"wrong"}]){
    assert.match(loc(await complete(await start(),claims)),/google-denied/);
  }
- const a=await start();
+ // Reproduce the live side browser POST, then exercise its normal callback.
+ const a=await start({},"","null",sameOriginNav);
  const signed=await complete(a);
- assert.equal(loc(signed),"/profile/complete?role=student&next="+encodeURIComponent(target));
+ assert.equal(loc(signed),target);
  assert.match(await(await get("/student",cookie(signed))).text(),/aria-label="Student sections"/);
+ assert.match(await(await get("/",cookie(signed))).text(),/<a[^>]*student-dashboard-link[^>]*href="\/student"/);
  assert.equal((await get("/api/admin",cookie(signed))).status,401);
  assert.match(loc(await get(a.path,a.stateCookie)),/google-expired/);
  const again=await complete(await start({return_to:"/admin"}));
- // A returning Google student goes straight in; only the first sign-up sees the questionnaire.
  assert.equal(loc(again),"/student");
  assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM student_accounts WHERE email=?").bind("google-student@example.invalid").first("n"),1);
  const generated=await db.prepare("SELECT username,password FROM student_accounts WHERE email=?").bind("google-student@example.invalid").first();
@@ -78,7 +83,7 @@ try{
  assert.match(loc(await post("/student/auth/signin",{username:generated.username,password:"google-only"})),/invalid-login/);
  const password="synthetic-local-student-password",email="existing@example.invalid",username="scs.existing";
  const native=await post("/student/auth/signup",{full_name:"Existing Student",username,email,password});
- assert.equal(loc(native),"/profile/complete?role=student&next=%2Fstudent");
+ assert.equal(loc(native),"/student");
  const session=cookie(native);
  assert.ok(session);
  const existingId=await db.prepare("SELECT id FROM student_accounts WHERE username=?").bind(username).first("id");
@@ -89,7 +94,7 @@ try{
  assert.equal(loc(linked),"/profile?google=linked");
  assert.equal(await db.prepare("SELECT student_id FROM student_google_identities WHERE subject=?").bind("link-subject").first("student_id"),existingId);
  const sameEmailOtherSubject=await complete(await start(),{sub:"new-not-linked-subject",email});
- assert.equal(loc(sameEmailOtherSubject),"/profile/complete?role=student&next="+encodeURIComponent(target));
+ assert.equal(loc(sameEmailOtherSubject),target);
  assert.notEqual(await db.prepare("SELECT student_id FROM student_google_identities WHERE subject=?").bind("new-not-linked-subject").first("student_id"),existingId);
  console.log("PASS: Student Google OIDC, secure PKCE and single-use state, role isolation, verified linking, and Faculty GitHub removal.");
 }finally{await mf.dispose();await mock.close();}

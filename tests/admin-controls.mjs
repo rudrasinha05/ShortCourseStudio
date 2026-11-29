@@ -27,8 +27,7 @@ try{
  const signedIn=await html(apply,student);
  const emailInput=signedIn.match(/<input[^>]+name="email"[^>]*>/)?.[0]??"";
  assert.ok(emailInput,"The original form includes an email input");
- assert.doesNotMatch(emailInput,/readonly|disabled/i);
-  assert.match(emailInput,/value="test@example.invalid"/);
+ assert.doesNotMatch(emailInput,/readonly|disabled|value=/i);
  assert.match(signedIn,/Manage profile photo/);
  assert.doesNotMatch(await html(apply,{}),/test@example\.invalid|Manage profile photo|name="email"/);
  assert.doesNotMatch(original,/action="\/forms\/status"|Private tracking code/);
@@ -47,8 +46,9 @@ try{
  assert.doesNotMatch(panel,/name="customFields"|name="classReminder"|name="bio"|name="returnQ"/);
  for(const [path,field] of [
   ["courses&view=batch","customFields"],["courses&view=catalogue","visibility"],["website&view=content","headline"],
-  ["website&view=messages","classReminder"],["students&view=applications","q"],["faculty","bio"],["classes","live1"],["reports&view=access","role"],
+  ["website&view=messages","classReminder"],["students&view=applications","q"],["classes","live1"],["reports&view=access","role"],
  ])assert.match(await html("/admin?section="+path,admin),new RegExp('name="'+field+'"'));
+ assert.match(await html("/admin?section=faculty",admin),/Pending faculty registrations/);
  assert.match(await html("/admin?section=reports&view=audit",admin),/Recent admin changes/);
  const launch=await html("/admin?section=reports&view=launch",admin);
  assert.match(launch,/Launch readiness/);
@@ -115,8 +115,7 @@ try{
  assert.match(await op("offline-payment",{id,reference:"TEST-01",amount:"1750.50"}),/controlMessage=saved/);
  const verified=await db.prepare("SELECT payment_state,class_access FROM applications WHERE id=?").bind(id).first();
  assert.equal(verified.payment_state,"paid");
- // A verified offline fee enrolls the student, the same as an online capture.
- assert.equal(verified.class_access,1);
+ assert.equal(verified.class_access,0);
  await req("/forms/admin/review",{id,slug,review:"accepted"},admin);
  await req("/forms/admin/class-access",{id,slug,grant:"yes"},admin);
  assert.match(await op("learning",{id,present1:"yes",present3:"yes",score:"89",result:"passed"}),/controlMessage=saved/);

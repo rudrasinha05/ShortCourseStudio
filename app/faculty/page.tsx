@@ -4,15 +4,17 @@ import {headers} from "next/headers";
 import {ArrowRight,BookOpen,ClipboardPlus,KeyRound,LayoutDashboard,LifeBuoy,UserRound,Wallet} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice,PortalSignIn,Stats} from "@/app/portal-ui";
-import {facultyDashboard,facultyFor,money,proposalSlug,teachingDays} from "@/lib/portals";
+import {facultyDashboard,facultyFor,facultyProfileSubmission,hasFacultyProfile,money,proposalSlug,teachingDays} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
 import {getClassSessions,formatClassTime} from "@/lib/class-sessions";
 import {facultyAccess,verificationEmailAvailable} from "@/lib/faculty-auth";
 import {TRACKS} from "@/lib/courses";
+import {FacultyPayoutBank} from "./payout-bank-panel";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Faculty Portal",robots:{index:false,follow:false}};
-const notices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
+const notices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.","profile-closed":"This profile has already been approved. Contact the administrator to make changes.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
+const profileNotices:Record<string,string>={"profile-saved":"Profile submitted for administrator review.","profile-invalid":"Complete all fields, including Qualification and Short bio. Each field needs at least two characters.","profile-retry":"Could not save your profile. Try again."};
 const sections=[
  {id:"overview",label:"Overview",description:"See your teaching progress and next actions.",icon:LayoutDashboard},
  {id:"teaching",label:"Assigned batches",description:"Manage your schedule and mark completed classes.",icon:BookOpen},
@@ -22,34 +24,53 @@ const sections=[
 ] as const;
 type FacultyView=typeof sections[number]["id"];
 const url=(view:FacultyView)=>view==="overview"?"/faculty":"/faculty?view="+view;
-export default async function Faculty({searchParams}:{searchParams:Promise<{message?:string;view?:string;auth?:string}>}){
+export default async function Faculty({searchParams}:{searchParams:Promise<{message?:string;view?:string;auth?:string;bankStatus?:string}>}){
  const [h,p]=await Promise.all([headers(),searchParams]);
  const group=sections.find(s=>s.id===p.view)??sections[0],view=group.id;
  const {account,identity:user}=await facultyAccess(h);
  if(!user&&!account)return <PortalSignIn role="Faculty" path={url(view)}/>;
  const faculty=user?await facultyFor(user):null;
  const signedInEmail=account?.email??user?.email??"";
- if(!faculty)return <Frame portalHeader={{role:"Faculty",path:url(view),signedIn:true}}><div className="wrap portal admin-shell faculty-shell">
+ if(!faculty){
+  const needsVerification=!!account&&!account.verified_at;
+  const needsProfile=!!account&&!needsVerification&&!await hasFacultyProfile(account.email);
+  const submission=account&&needsProfile?await facultyProfileSubmission(account.id):null;
+  const profileNotice=p.message&&Object.hasOwn(profileNotices,p.message)?profileNotices[p.message]:undefined;
+  return <Frame portalHeader={{role:"Faculty",path:url(view),signedIn:true}}><div className="wrap portal admin-shell faculty-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Faculty Portal</h1><p>Teaching workspace</p></div><PortalAccount email={signedInEmail} path="/faculty" facultyUsername={account?.username}/></header>
   <div className="admin-layout"><nav className="admin-sidebar faculty-access-nav" aria-label="Faculty access guide">
    <p className="admin-nav-label">Access guide</p>
    <a href="#faculty-access-status"><KeyRound size={17} aria-hidden="true"/><span><strong>Access status</strong><small>Check your workspace access</small></span></a>
-   <a href="#faculty-access-account"><UserRound size={17} aria-hidden="true"/><span><strong>Account setup</strong><small>Use your registered email</small></span></a>
+   <a href={needsProfile?"#faculty-profile-form":"#faculty-access-account"}><UserRound size={17} aria-hidden="true"/><span><strong>{needsProfile?"Faculty profile form":"Account setup"}</strong><small>{needsProfile?"Submit your details for approval":"Use your registered email"}</small></span></a>
    <a href="#faculty-access-help"><LifeBuoy size={17} aria-hidden="true"/><span><strong>Sign-in help</strong><small>Find the right next step</small></span></a>
   </nav>
   <div className="admin-workspace faculty-access-content">
-   <section id="faculty-access-status" className="admin-section-head"><p className="admin-kicker">Faculty workspace</p><h2>{account&&!account.verified_at?"Verify your faculty email":"Faculty access is not enabled"}</h2><p>{account&&!account.verified_at?"Confirm your email address before accessing the teaching workspace.":"You’re signed in. To use the teaching workspace, your account needs an active faculty profile registered with the same email."}</p></section>
-   {account&&!account.verified_at&&<section className="panel formpanel" aria-label="Email verification">
+   <section id="faculty-access-status" className="admin-section-head"><p className="admin-kicker">Faculty workspace</p><h2>{needsVerification?"Verify your faculty email":submission?"Pending admin approval":needsProfile?"Complete your faculty profile":"Faculty access is not enabled"}</h2><p>{needsVerification?"Verify your email to open the faculty profile form.":submission?"The administrator can now review your profile. You can update your submission until it’s approved.":needsProfile?"You’re signed in. Fill in the form below and submit it for administrator review.":"You’re signed in, but this account doesn’t have active teaching access. Contact your course organiser if you need access restored."}</p></section>
+   {needsVerification&&<section className="panel formpanel" aria-label="Email verification">
     {p.auth==="email-sent"?<p className="success" role="status">Verification link sent. Open it while signed in to this faculty account.</p>:p.auth==="rate"?<p className="error" role="alert">Too many requests. Please wait and try again.</p>:p.auth==="email-failed"?<p className="error" role="alert">Could not send the link. Please try again.</p>:null}
-    {verificationEmailAvailable()?<form method="post" action="/faculty/auth/resend" target="_top"><input type="hidden" name="view" value={view}/><button className="btn primary">Send a verification link</button></form>:<p>Verification emails are not set up on this site, so the course organiser verifies faculty accounts. Share your username <strong>{account.username}</strong> and email <strong>{account.email}</strong> with them, then reopen this page once they confirm.</p>}
+    {verificationEmailAvailable()?<form method="post" action="/faculty/auth/resend" target="_top"><input type="hidden" name="view" value={view}/><button className="btn primary">Send a verification link</button></form>:<p>Verification email delivery is not configured yet. Contact the course organiser.</p>}
    </section>}
+   {needsProfile&&account&&<form id="faculty-profile-form" className="panel formpanel" method="post" action="/faculty/auth/profile" target="_top">
+    <h3>Faculty profile form</h3><p>All fields are required. Your verified sign-in email is {account.email}.</p>
+    <PortalNotice message={profileNotice} ok={p.message==="profile-saved"}/>
+    <input type="hidden" name="view" value={view}/>
+    <div className="portal-fields">
+     <label>Full name<input name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={submission?.name??[account.first_name,account.last_name].filter(Boolean).join(" ").slice(0,100)}/></label>
+     <label>Department<input name="department" required minLength={2} maxLength={100} defaultValue={submission?.department}/></label>
+     <label>Designation<input name="designation" autoComplete="organization-title" required minLength={2} maxLength={100} defaultValue={submission?.designation}/></label>
+     <label>Qualification<input name="qualification" required minLength={2} maxLength={150} defaultValue={submission?.qualification} placeholder="Example: M.Tech in Computer Science"/></label>
+    </div>
+    <label>Short bio <span className="admin-field-hint">Introduce your teaching or research experience in up to 300 characters.</span><textarea name="bio" rows={4} required minLength={2} maxLength={300} defaultValue={submission?.bio}/></label>
+    <button className="btn primary">{submission?"Update submission":"Submit for approval"}</button>
+   </form>}
    <section id="faculty-access-account" className="panel formpanel"><h3>Check your sign-in email</h3><ol className="faculty-access-steps">
-    <li><strong>Check the email shown above.</strong> If it’s different from your registered faculty email, sign out and sign back in with the correct account.</li>
-    <li><strong>Ask an administrator to enable access.</strong> If the email is correct, share it with your course organiser so they can check or activate your faculty profile. Reopen this page once they confirm.</li>
+    <li><strong>Check your sign-in email.</strong> If the wrong account is shown above, sign out and sign back in with the correct account.</li>
+    <li><strong>{submission?"Wait for the administrator to review your profile.":needsProfile?"Submit your faculty profile form.":"Contact the course organiser if you need help."}</strong> Reopen this page once your access is confirmed.</li>
    </ol></section>
    <section id="faculty-access-help" className="panel formpanel"><h3>Still need help?</h3><p>Use the sign-in guide if you’re having trouble switching accounts or finding the right one.</p><div className="actions"><a className="btn secondary" href="/help#sign-in">Get sign-in help <ArrowRight size={16} aria-hidden="true"/></a></div></section>
   </div></div>
  </div></Frame>;
+ }
  const [{assignments,proposals,progress,payouts},courses]=await Promise.all([facultyDashboard(faculty),view==="profile"||view==="overview"?[]:getCourses()]);
  const reminderContact=view==="profile"?await loadReminderContact("faculty:"+faculty.id):null;
  const sessions=view==="teaching"?await Promise.all(assignments.map(a=>getClassSessions(a.slug,a.batch))):[];
@@ -101,6 +122,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
   </section>}
   {view==="income"&&<section className="portal-section" id="income"><h2>Faculty income</h2><p>Amounts recorded by the administrator. This dashboard does not send payments.</p>
    <Stats items={[["Earned",money(income)],["Paid",money(paid)],["Outstanding",money(income-paid)]]}/>
+   <FacultyPayoutBank id={faculty.id} status={p.bankStatus}/>
    {assignments.length>0&&<ul className="panel portal-checklist">{assignments.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul>}
    {payouts.length>0&&<><h3>Income record history</h3><ul className="panel portal-checklist">{payouts.map((entry,i)=><li key={entry.created_at+"-"+i}><strong>{courses.find(c=>c.slug===entry.slug)?.title??entry.slug} · {entry.batch}</strong><span>{entry.created_at.slice(0,10)} · Earned {money(entry.earned_before)} → {money(entry.earned_after)} · Paid {money(entry.paid_before)} → {money(entry.paid_after)}</span></li>)}</ul></>}
   </section>}

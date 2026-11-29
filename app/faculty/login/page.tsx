@@ -16,7 +16,7 @@ const messages:Record<string,string>={
  "oauth-expired":"Your sign-in request expired. Start again from this page.",
  "oauth-cancelled":"Sign-in was cancelled. Try again when you’re ready.",
  "oauth-email":"The provider did not return a verified email address.",
- "oauth-account":"Could not use this provider for this account. Try your original sign-in method or contact support.",
+ "oauth-account":"Could not sign in with this provider. If you already created a password account, sign in with your username and verify your email first.",
  "verify-signin":"Sign in to the faculty account that requested this link, then open the link again.",
  "verify-invalid":"This verification link is invalid or has expired. Sign in and request a new one.",
  "unavailable":"Could not complete the request. Try again in a moment.",
@@ -31,7 +31,7 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
  const account=verify?await getFacultySession(h):null;
  return <PortalLoginShell role="Faculty" path="/faculty/login" backHref={returnPath} label="Faculty access" intro={intro}>
    <h1>{verify?"Verify your email":signup?"Create faculty account":"Faculty sign in"}</h1>
-   <p>{verify?"Confirm the email on your faculty account.":signup?"Use the email registered with your administrator. A new account does not grant teaching access.":"Access your teaching workspace with your faculty account."}</p>
+   <p>{verify?"Confirm the email on your faculty account.":signup?"Create your faculty account, then submit your profile for administrator review.":"Sign in to your faculty account. New faculty can get started with Google."}</p>
    {p.message&&Object.hasOwn(messages,p.message)&&<p className="error" role="alert">{messages[p.message]}</p>}
    {verify?account&&token?<form method="post" action="/faculty/auth/verify" target="_top">
     <input type="hidden" name="token" value={token}/><button className="btn primary">Confirm email</button>
@@ -58,9 +58,12 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
    {signup&&!verificationEmailAvailable()&&<p className="mutedbox">Verification emails are not available yet. You can create an account, but teaching access stays locked until your email is verified.</p>}
    {google&&<div className="portal-auth-alternative">
     <p className="portal-auth-divider"><span>or</span></p>
-    <a className="btn secondary google-auth-button" target="_top" href={"/faculty/auth/google/start?view="+view}><GoogleSignInMark/> Sign in with Google</a>
+    <form method="post" action="/faculty/auth/google/start" target="_top">
+     <input type="hidden" name="view" value={view}/>
+     <button className="btn secondary google-auth-button"><GoogleSignInMark/> {signup?"Create account with Google":"Sign in with Google"}</button>
+    </form>
    </div>}
-   <p className="faculty-access-note">{signup?"Teaching access requires a verified email and an active faculty profile.":"Use your registered faculty account. If you don’t have one yet, choose Create account."}</p>
+   <p className="faculty-access-note">After sign-in, new faculty must complete the profile form. Teaching tools unlock once an administrator approves it.</p>
    <a className="textlink" href="/help#sign-in">Need sign-in help?</a>
    </>}
  </PortalLoginShell>;

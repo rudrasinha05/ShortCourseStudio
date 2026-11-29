@@ -1,8 +1,6 @@
-# Short Course Studio
+# vinext-starter
 
-A short-course catalogue and enrollment site with Regular and Exclusive courses, student wishlists, role-based portals, application tracking, and optional Razorpay checkout. Built with Vinext and Cloudflare D1.
-
-This repository is a source snapshot of the deployed site. Runtime credentials and student data are not included. The hosting manifest retains the binding configuration but omits the original Site's project ID. Link your own Site before publishing from a new environment.
+A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
 
 ## Prerequisites
 
@@ -106,6 +104,41 @@ Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the 
 SIWC establishes identity only; it does not prove workspace membership. Use the Sites hosting platform's access policy controls for workspace-wide restrictions, or enforce explicit server-side membership or allowlist checks.
 
 Use SIWC for account pages, user-specific dashboards, saved records, and write actions tied to the current ChatGPT user. Leave public content anonymous.
+
+## Google sign-in by portal
+
+Faculty and Admin sign-in can use the existing Student Google OAuth client.
+With only the Student Google bindings configured, all three portals reuse the
+registered `/student/auth/google/callback` URI. A role-specific attempt cookie and
+database state select the flow, and the callback issues only that role’s session.
+
+If configuring a dedicated client, set both `FACULTY_GOOGLE_CLIENT_ID` and
+`FACULTY_GOOGLE_CLIENT_SECRET` as hosted runtime variables and authorize the exact
+production URL ending in `/faculty/auth/google/callback` in Google Console.
+A dedicated Admin client similarly uses `ADMIN_GOOGLE_CLIENT_ID`,
+`ADMIN_GOOGLE_CLIENT_SECRET`, and the production URL ending in
+`/admin/auth/google/callback`. A role uses the Student client until both of its
+optional dedicated bindings are set.
+
+Verified Gmail and managed Workspace identities can create a Faculty account and
+sign in without an existing profile. New faculty must submit their full name,
+department, designation, qualification, and short bio in the Faculty Portal.
+Admin → Faculty → Directory & profiles shows which registrations are awaiting a
+form and which are ready for approval. Only an active Faculty Directory profile
+with the same verified email grants teaching access. Google can link an existing
+verified faculty account, but cannot activate an unverified password account.
+The Admin Owner is configured in `SITE_ADMIN_EMAIL` and keeps the existing
+password and Google subject binding. Under Admin → Reports & access →
+Administrators, any signed-in administrator can add an exact Gmail or Google
+Workspace email. Added administrators sign in with Google and never receive
+owner privileges. Only the Admin Owner can remove their access. Removal
+invalidates their existing admin sessions and leaves other roles and records
+intact.
+
+Faculty payout bank details are optional and encrypted in D1. Configure the
+server-only key documented in `.env.example` before enabling collection. Keep
+the same key across deployments. Replacing it without migrating the encrypted
+records makes existing details unreadable. This feature does not send payouts.
 
 ## Local D1 migrations
 

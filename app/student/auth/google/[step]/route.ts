@@ -1,7 +1,9 @@
+import {matchesGoogleAdminState,usesSharedAdminGoogle} from "@/lib/admin-login";
+import {completeAdminGoogle} from "@/lib/admin-google-callback";
 import {db} from "@/lib/enrollment";
-import {oauthName,rateFaculty,readCookie} from "@/lib/faculty-auth";
-import {adminGoogleCookie} from "@/lib/portal-session";
-import {studentProfilePath} from "@/lib/onboarding";
+import {oauthName,rateFaculty,readCookie,usesSharedFacultyGoogle} from "@/lib/faculty-auth";
+import {completeFacultyOAuth} from "@/lib/faculty-oauth-callback";
+import {approvedFormOrigin} from "@/lib/same-origin-form";
 import {requestIdentity} from "@/lib/portals";
 import {nativePortalSession,portalRoleHeader,portalSessionFingerprint} from "@/lib/portal-session";
 import {beginStudentGoogle,expireStudentGoogle,findOrCreateGoogleStudent,googleStudentIdentity,linkGoogleStudent,studentGoogleConfigured,studentGooglePath,takeStudentGoogle} from "@/lib/student-google";
@@ -20,14 +22,9 @@ function studentId(req:Request){
  const identity=requestIdentity(req.headers);
  return req.headers.get(portalRoleHeader)==="student"&&identity?.id.startsWith("student:")?identity.id.slice(8):"";
 }
-function approvedOrigin(req:Request){
- const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- // A page with "no-referrer" makes browsers send the text "null" as Origin even for same-site posts; the browser-set Sec-Fetch-Site still proves it is ours.
- return site!=="cross-site"&&(origin===new URL(req.url).origin||((origin===null||origin==="null")&&site==="same-origin"));
-}
 export async function POST(req:Request,{params}:Context){
  if((await params).step!=="start")return new Response(null,{status:404});
- if(!approvedOrigin(req))return new Response(null,{status:403});
+ if(!approvedFormOrigin(req))return new Response(null,{status:403});
  if(req.headers.get("content-type")?.split(";")[0]!=="application/x-www-form-urlencoded"||!req.body)return new Response(null,{status:415});
  const reader=req.body.getReader(),decoder=new TextDecoder();let raw="",size=0;
  try{for(;;){const part=await reader.read();if(part.done)break;size+=part.value.length;if(size>4096){await reader.cancel();return new Response(null,{status:413});}raw+=decoder.decode(part.value,{stream:true});}}finally{reader.releaseLock();}
@@ -44,17 +41,14 @@ export async function POST(req:Request,{params}:Context){
 }
 export async function GET(req:Request,{params}:Context){
  if((await params).step!=="callback")return new Response(null,{status:404});
- const url=new URL(req.url);
- // Faculty and admin sign in through this same Google callback when they share the student client:
- // the browser's own state cookie says which portal started the flow, so pass it on with the same query.
- const state=url.searchParams.get("state")??"";
- if(state){
-  if(readCookie(req.headers,oauthName)===state)return move("/faculty/auth/google/callback"+url.search);
-  if(readCookie(req.headers,adminGoogleCookie)===state)return move("/admin/auth/google/callback"+url.search);
- }
+ const url=new URL(req.url),state=url.searchParams.get("state")??"";
+ // A shared OAuth client uses one registered URI. A matching role-specific
+ // cookie selects the flow; each handler still consumes its own D1 state.
+ if(usesSharedAdminGoogle()&&matchesGoogleAdminState(req,state))return completeAdminGoogle(req);
+ if(state&&usesSharedFacultyGoogle()&&state===readCookie(req.headers,oauthName))return completeFacultyOAuth(req,"google");
  let target="/student",link=false;
  try{
-  const attempt=await takeStudentGoogle(req,url.searchParams.get("state")??"");
+  const attempt=await takeStudentGoogle(req,state);
   if(!attempt)return move(login(target,"google-expired"),true);
   target=studentGooglePath(attempt.return_to);link=!!attempt.link_student_id;
   const fail=(status:string)=>move(link?profile(status):login(target,status),true);
@@ -63,11 +57,9 @@ export async function GET(req:Request,{params}:Context){
   const identity=await googleStudentIdentity(url.origin,url.searchParams.get("code")??"",attempt);
   if(!identity)return fail("google-denied");
   if(attempt.link_student_id)return await linkGoogleStudent(attempt.link_student_id,identity)?move(profile("linked"),true):fail("google-link-conflict");
-  const returning=await db().prepare("SELECT 1 FROM student_google_identities WHERE subject=?").bind(identity.subject).first();
   const id=await findOrCreateGoogleStudent(identity);
   if(!id)return fail("google-failed");
-  // Only a brand-new Google sign-up gets the profile questionnaire.
-  const response=await nativePortalSession(req,db(),"student",id,returning?target:studentProfilePath(target));
+  const response=await nativePortalSession(req,db(),"student",id,target);
   response.headers.append("set-cookie",expireStudentGoogle());
   return response;
  }catch{return move(link?profile("google-failed"):login(target,"google-failed"),true);}
