@@ -21,7 +21,8 @@ function studentId(req:Request){
 }
 function approvedOrigin(req:Request){
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- return site!=="cross-site"&&(origin===new URL(req.url).origin||(origin===null&&site==="same-origin"));
+ // A page with "no-referrer" makes browsers send the text "null" as Origin even for same-site posts; the browser-set Sec-Fetch-Site still proves it is ours.
+ return site!=="cross-site"&&(origin===new URL(req.url).origin||((origin===null||origin==="null")&&site==="same-origin"));
 }
 export async function POST(req:Request,{params}:Context){
  if((await params).step!=="start")return new Response(null,{status:404});

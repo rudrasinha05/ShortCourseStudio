@@ -52,6 +52,12 @@ try{
  assert.match(faculty,/Faculty sign in/);
  assert.doesNotMatch(faculty,/Continue with GitHub|Not configured/);
  assert.equal((await post(auth+"/start",{},"","https://outside.invalid")).status,403);
+ // Pages with a no-referrer policy make browsers send the text "null" as Origin; our own same-origin form must still work.
+ const nullPost=(site)=>mf.dispatchFetch(origin+auth+"/start",{redirect:"manual",method:"POST",headers:{origin:"null",...(site?{"sec-fetch-site":site}:{}),"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({return_to:target})});
+ assert.equal((await nullPost("same-origin")).status,303);
+ assert.match(loc(await nullPost("same-origin")),/^https:\/\/accounts\.google\.com\//);
+ assert.equal((await nullPost("cross-site")).status,403);
+ assert.equal((await nullPost("")).status,403);
  const missing=await start();
  assert.match(loc(await get(missing.path)),/google-expired/);
  for(const claims of [{email_verified:false},{aud:"other"},{nonce:"wrong"}]){

@@ -8,7 +8,7 @@ import {CheckoutProgress,CheckoutSummary,requireCheckout} from "../checkout-ui";
 import PaymentCheckout from "../payment-checkout";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Course payment",referrer:"no-referrer",robots:{index:false,follow:false}};
+export const metadata={title:"Course payment",referrer:"same-origin",robots:{index:false,follow:false}};
 
 export default async function PaymentPage({searchParams}:{searchParams:Promise<{ref?:string}>}){
  const {row,id,token}=await requireCheckout((await searchParams).ref);

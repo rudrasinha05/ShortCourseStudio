@@ -6,7 +6,7 @@ import {checkoutUrl,getBillingAddress,checkoutStatus} from "@/lib/billing";
 import {CheckoutProgress,CheckoutSummary,requireCheckout} from "../checkout-ui";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Billing address",referrer:"no-referrer",robots:{index:false,follow:false}};
+export const metadata={title:"Billing address",referrer:"same-origin",robots:{index:false,follow:false}};
 
 export default async function BillingPage({searchParams}:{searchParams:Promise<{ref?:string;error?:string}>}){
  const p=await searchParams;
