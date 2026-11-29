@@ -1,19 +1,14 @@
 "use client";
 
 import {useMemo,useState} from "react";
-import {ArrowRight,CalendarDays,Search,SlidersHorizontal} from "lucide-react";
-import {WishlistButton} from "./wishlist-client";
+import {ArrowRight,Search,SlidersHorizontal} from "lucide-react";
 
 export type DiscoveryCourse={
  slug:string;title:string;track:string;format:"Regular"|"Exclusive";
  level:string;blurb:string;href:string;
 };
-export type DiscoveryBatch={
- slug:string;title:string;track:string;href:string;
- date:string|null;mode:string;status:string;canApply:boolean;
-};
 
-export function HomeCourseDiscovery({courses,batches,student}:{courses:DiscoveryCourse[];batches:DiscoveryBatch[];student:boolean}){
+export function HomeCourseDiscovery({courses}:{courses:DiscoveryCourse[]}){
  const [query,setQuery]=useState("");
  const [track,setTrack]=useState("all");
  const [format,setFormat]=useState("all");
@@ -27,8 +22,7 @@ export function HomeCourseDiscovery({courses,batches,student}:{courses:Discovery
   );
  },[courses,query,track,format]);
  const shown=matches.slice(0,4);
- return <div className="home-discovery" aria-label="Find courses and upcoming batches">
-  <section className="smart-finder" aria-labelledby="smart-finder-heading">
+ return <section className="smart-finder" aria-labelledby="smart-finder-heading">
    <div className="discovery-heading">
     <div><span className="eyebrow"><SlidersHorizontal size={15} aria-hidden="true"/> EXPLORE BY INTEREST</span>
      <h2 id="smart-finder-heading">Smart Course Finder</h2>
@@ -53,20 +47,5 @@ export function HomeCourseDiscovery({courses,batches,student}:{courses:Discovery
     <a className="finder-link" href={course.href}>View course plan <ArrowRight size={15} aria-hidden="true"/></a>
    </article>)}</div>:<div className="finder-empty">No courses match these filters. Try another subject or search term.</div>}
    <a className="finder-browse" href="#courses">Browse full course catalogue <ArrowRight size={16} aria-hidden="true"/></a>
-  </section>
-  <section className="batch-tracker" aria-labelledby="batch-tracker-heading">
-   <div className="discovery-heading">
-    <div><span className="eyebrow"><CalendarDays size={15} aria-hidden="true"/> BATCH UPDATES</span>
-     <h2 id="batch-tracker-heading">Upcoming Batch Tracker</h2>
-     <p>Batch dates and registration status are updated when the organiser announces them.</p>
-    </div>
-    <a className="batch-portal-link" href="/student?view=applications">My applications <ArrowRight size={15} aria-hidden="true"/></a>
-   </div>
-   {batches.length?<div className="batch-tracker-list">{batches.map(batch=><article className="batch-tracker-row" key={batch.slug}>
-    <div className="batch-track-details"><span className="batch-track-subject">{batch.track}</span><h3><a href={batch.href}>{batch.title}</a></h3><p>{batch.date??"Date to be announced"}{batch.mode?" · "+batch.mode:""}</p></div>
-    <div className="batch-track-actions"><span className={"batch-track-status "+(batch.canApply?"is-open":"")}>{batch.status}</span><a className="batch-track-link" href={batch.canApply?"/apply?course="+encodeURIComponent(batch.slug):batch.href}>{batch.canApply?"Apply now":"Course details"} <ArrowRight size={14} aria-hidden="true"/></a><WishlistButton student={student} slug={batch.slug} title={batch.title}/></div>
-   </article>)}</div>:<p className="finder-empty">No upcoming batches are listed yet. Explore the catalogue and save a course to your Student wishlist.</p>}
-   <p className="batch-tracker-note">Wishlist saves courses to your Student account; it does not subscribe you to notifications.</p>
-  </section>
- </div>;
+ </section>;
 }

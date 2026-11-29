@@ -32,15 +32,12 @@ try{
   // Removed: the placement-preparation section is not part of the approved homepage.
  const glanceAt=catalog.indexOf('class="programme-glance"');
  const finderAt=catalog.indexOf('class="smart-finder"');
- const trackerAt=catalog.indexOf('class="batch-tracker"');
- assert.ok(posterAt>=0&&posterAt<finderAt&&finderAt<trackerAt&&trackerAt<glanceAt,"Course finder and batch tracker follow the poster and precede programme essentials.");
+ assert.ok(posterAt>=0&&posterAt<glanceAt&&glanceAt<finderAt,"Programme essentials follow the poster, then the course finder.");
+ assert.doesNotMatch(catalog,/batch-tracker|Upcoming Batch Tracker/);
  assert.match(catalog,/Smart Course Finder/);
- assert.match(catalog,/Upcoming Batch Tracker/);
  assert.match(catalog,/id="home-course-query"/);
  assert.match(catalog,/id="home-course-track"/);
  assert.match(catalog,/id="home-course-format"/);
- assert.match(catalog,/Date to be announced/);
- assert.match(catalog,/Wishlist saves courses to your Student account/);
 
   assert.ok(posterAt>=0&&posterAt<glanceAt,"Course spotlight appears before Programme Essentials.");
   assert.doesNotMatch(catalog,/M.Tech from NSUT, Delhi/);
@@ -78,7 +75,7 @@ try{
  const templateLinks=[...catalog.matchAll(/href="(\/faculty-courses\/[^"]+)"/g)].map(([,url])=>url);
  assert.equal(new Set(templateLinks).size,5);
  assert.doesNotMatch(catalog,/Rudra Sinha|Abhishek|rudra-sinha|pre.apply/i);
- assert.match(catalog,/Regular Short-Term Enhancement Program/);
+ assert.match(catalog,/Regular Short-Term Courses/);
  assert.match(catalog,/Exclusive Short-Term Courses/);
  for(const url of templateLinks){
   const page=await req(url);

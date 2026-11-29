@@ -2,7 +2,7 @@
 
 import {useEffect,useRef,useState,type ReactNode} from "react";
 
-const formats=[["all","All"],["regular","STEP"],["exclusive","Exclusive"]] as const;
+const formats=[["all","All"],["regular","Regular"],["exclusive","Exclusive"]] as const;
 type Format=(typeof formats)[number][0];
 const announcements:Record<Format,string>={
  all:"Showing regular and exclusive courses.",

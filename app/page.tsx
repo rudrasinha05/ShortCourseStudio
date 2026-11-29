@@ -6,13 +6,13 @@ import {headers} from "next/headers";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
 import {ArrowRight,ArrowDownToLine} from "lucide-react";
-import {bannerStart,getUpcomingBanners} from "@/lib/course-banners";
+import {getUpcomingBanners} from "@/lib/course-banners";
 import {FeaturedBanner} from "./upcoming-banner";
 import {HomeCarousel} from "./home-carousel";
-import {HomeCourseDiscovery,type DiscoveryBatch} from "./home-course-discovery";
+import {HomeCourseDiscovery} from "./home-course-discovery";
 import {Badge,Facts,Frame} from "./ui";
 import {HomepageSignOutReturn} from "./homepage-signout-return";
-import {applicationsStatus,canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
+import {canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
 import {REGULAR_TRACKS,TRACK_DETAILS,CRASH_SLUG,cDayNumber,type Track} from "@/lib/courses";
 import {DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME,publicCourseTitle} from "@/lib/programme";
 
@@ -44,16 +44,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   format:(course.exclusive?"Exclusive":"Regular") as "Regular"|"Exclusive",
   level:course.level,blurb:course.blurb,href:courseHref(course.slug),
  }));
- const scheduledBatches:DiscoveryBatch[]=featured.filter(item=>item.start&&!item.spotlight&&!cDayNumber(item.slug)).slice(0,3).flatMap(item=>{
-  const course=courses.find(c=>c.slug===item.slug);
-  return course?[{slug:course.slug,title:publicCourseTitle(course),track:course.track,href:courseHref(course.slug),date:bannerStart(item.start),mode:course.mode||"",status:applicationsStatus(intakeStatus(course)),canApply:canApply(course)}]:[];
- });
- const scheduledSlugs=new Set(scheduledBatches.map(item=>item.slug));
- const pendingBatches:DiscoveryBatch[]=courses.filter(course=>!cDayNumber(course.slug)&&course.status!=="closed"&&!scheduledSlugs.has(course.slug)).slice(0,Math.max(0,3-scheduledBatches.length)).map(course=>({
-  slug:course.slug,title:publicCourseTitle(course),track:course.track,href:courseHref(course.slug),
-  date:null,mode:course.mode||"",status:applicationsStatus(intakeStatus(course)),canApply:canApply(course),
- }));
- const discoveryBatches=[...scheduledBatches,...pendingBatches];
 
  const exclusiveAnchor=(track:Track)=>"exclusive-"+TRACK_DETAILS[track].id;
  const exclusiveLinks:Array<readonly [Track,string]>=cCourse?[[cCourse.track,"c-programming"]]:[];
@@ -68,13 +58,13 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     <p>{content.intro||"Choose a regular five-day module or take an exclusive 15-hour course that covers five modules with one instructor."}</p>
     <Facts/><div className="actions"><a className="btn primary" href="#courses">Browse course catalogue <ArrowRight size={18}/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17}/></a></div>
    </div>}
-   <HomeCourseDiscovery courses={discoveryCourses} batches={discoveryBatches} student={student}/>
    <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
+   <HomeCourseDiscovery courses={discoveryCourses}/>
   </div></section>
   <section className="wrap catalog" id="courses">
    <div className="section-head"><div><h2>{content.catalogue||"Find your course"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
    <CourseFormatFilter regular={<section className="course-format" id="regular-courses" aria-labelledby="regular-heading">
-    <h3 id="regular-heading">Regular Short-Term Enhancement Program</h3>
+    <h3 id="regular-heading">Regular Short-Term Courses</h3>
     <p>Build practical skills one course at a time. Pick a subject below, then explore focused five-day courses and see what you’ll learn, practise and build.</p>
     <SubjectNav format="regular" links={regularTracks.map(track=>[track,regularAnchor(track)])}/>
     {regularTracks.map((track,i)=>{
@@ -109,8 +99,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   </section>
   <section className="programme" id="programme"><div className="wrap programme-grid">
    <section><span className="eyebrow">DEPARTMENT</span><h2>{DEPARTMENT}</h2><p>{DEPARTMENT_ABOUT}</p><a className="textlink" href={DEPARTMENT_URL}>About the department <ArrowRight size={15}/></a></section>
-   <section><span className="eyebrow">DEPARTMENT</span><h2>Career Development Centre</h2><p>The CDC helps students develop technical and communication skills. Its training includes aptitude exercises and interview practice throughout their studies.</p><a className="textlink" href="https://www.glbitm.org/training-placements/cdc-overview/57/298/317/">About the CDC <ArrowRight size={15}/></a></section>
    <section><span className="eyebrow">REGISTRATION</span><h2>From application to batch</h2><ol><li>Choose a course and check the prerequisites.</li><li>Wait for the batch to be announced. Once applications open, submit your form and save your tracking details.</li><li>Check your application status and batch details in the Student Portal.</li></ol><a className="textlink" href="/student?view=applications">My applications <ArrowRight size={15}/></a></section>
+   <section><span className="eyebrow">DEPARTMENT</span><h2>Career Development Centre</h2><p>The CDC helps students develop technical and communication skills. Its training includes aptitude exercises and interview practice throughout their studies.</p><a className="textlink" href="https://www.glbitm.org/training-placements/cdc-overview/57/298/317/">About the CDC <ArrowRight size={15}/></a></section>
   </div></section>
  </Frame>;
 }
