@@ -106,7 +106,7 @@ try{
  assert.equal(oldPage.status,307);
  assert.equal(oldPage.headers.get("location"),"/student?view=wishlist");
  const loggedOut=await req("/session/logout",first,{method:"POST",headers:{origin}});
- assert.equal(loggedOut.headers.get("location"),"/");
+ assert.equal(loggedOut.headers.get("location"),"/login?return_to=%2Fstudent");
  assertGuest(await catalogue(first));
  assert.deepEqual(await wishlist(first),{account:false,slugs:[]});
  assert.equal((await save(first,{slug:networkSlug,saved:true})).status,401);

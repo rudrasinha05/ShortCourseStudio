@@ -76,7 +76,10 @@ try{
  assert.match(await page("/faculty",firstCookie),/Sign in \/ Sign up/);
  assert.match(await page("/faculty",secondCookie),/Faculty Test Profile/);
  assert.equal((await post("/forms/faculty/reminder-contact",{enabled:"no"},secondCookie)).status,303);
- assert.equal(loc(await post("/session/logout",{},secondCookie)),"/");
+ const facultyLogout=await post("/session/logout",{},secondCookie);
+ assert.equal(loc(facultyLogout),"/faculty/login");
+ assert.equal(facultyLogout.status,303);
+ assert.match(await page("/faculty/login"),/Faculty sign in/);
  assert.match(await page("/faculty",secondCookie),/Sign in \/ Sign up/);
 
  const googleToken=fetchMock.get("https://oauth2.googleapis.com");

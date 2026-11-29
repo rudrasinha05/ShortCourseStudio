@@ -106,7 +106,8 @@ try{
  assert.match(await html("/faculty",student,facultyMode),facultyNav);
  assert.equal((await req("/api/admin",student,facultyMode)).status,401);
  const out=await req("/session/logout",owner,adminMode,form({}));
- assert.equal(out.headers.get("location"),"/");
+ assert.equal(out.headers.get("location"),"/admin/login");
+ assert.match(await html("/admin/login"),/Admin sign in/);
  assert.equal(out.status,303);
  assert.ok(out.headers.getSetCookie().every(v=>v.includes("Max-Age=0")));
  assert.doesNotMatch(await html("/admin",owner,adminMode),adminNav);

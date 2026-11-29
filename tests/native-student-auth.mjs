@@ -52,7 +52,9 @@ try{
  assert.equal((await db.prepare("SELECT student_user_id FROM applications WHERE id=?").bind(id).first()).student_user_id,"student:"+stored.id);
  const second=await form("/student/auth/signup",{...signup,username:"other.student"});
  assert.match(loc(await form("/forms/student/claim",{id,code},cookie(second))),/not-linked/);
- assert.equal(loc(await form("/session/logout",{},signedIn)),"/");
+ const studentLogout=await form("/session/logout",{},signedIn);
+ assert.equal(loc(studentLogout),"/login?return_to=%2Fstudent");
+ assert.match(await(await get("/login?return_to=%2Fstudent")).text(),/Student sign in/);
  assert.deepEqual(await(await get("/student/wishlist-data",signedIn)).json(),{account:false,slugs:[]});
  const staff={username:"verified.staff",password:signup.password};
  const staffEmail="staff@example.invalid";
@@ -64,6 +66,10 @@ try{
  assert.equal(loc(staffLogin),"/staff");
  assert.match(await(await get("/staff",cookie(staffLogin))).text(),/admissions/);
  assert.equal((await get("/api/admin",cookie(staffLogin))).status,401);
+ const staffLogout=await form("/session/logout",{},cookie(staffLogin));
+ assert.equal(loc(staffLogout),"/login?return_to=%2Fstaff");
+ assert.match(await(await get("/login?return_to=%2Fstaff")).text(),/Staff sign in/);
+ assert.doesNotMatch(await(await get("/staff",cookie(staffLogin))).text(),/Role:.*admissions/);
  await db.prepare("UPDATE admin_staff SET active=0 WHERE email=?").bind(staffEmail).run();
  assert.doesNotMatch(await(await get("/staff",cookie(staffLogin))).text(),/Role:.*admissions/);
  console.log("PASS: native student accounts, role isolation, verified staff access, logout and tracking-code migration.");

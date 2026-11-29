@@ -29,6 +29,6 @@ export default async function Profile({searchParams}:{searchParams:Promise<{phot
   {googleMessage&&<p role={p.google==="linked"?"status":"alert"}>{googleMessage}</p>}
   {googleLinked?<p>Google is linked to this student account.</p>:<><p>Link the Google account that matches your contact email to keep using this wishlist and application history.</p><form action="/student/auth/google/start" method="post" target="_top"><input type="hidden" name="intent" value="link"/><input type="hidden" name="return_to" value="/profile"/><button className="btn secondary google-auth-button"><GoogleSignInMark/> Link Google account</button></form></>}
  </section>}
- <section className="panel profile-card"><h2>Account session</h2><p>Sign out to return to the homepage.</p><form action="/session/logout" method="post" target="_top"><button className="btn secondary">Sign out</button></form></section></div></div>
+ <section className="panel profile-card"><h2>Account session</h2><p>Sign out to return to your portal's sign-in page.</p><form action="/session/logout" method="post" target="_top"><button className="btn secondary">Sign out</button></form></section></div></div>
  </section></Frame>;
 }

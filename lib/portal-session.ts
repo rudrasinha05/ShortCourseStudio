@@ -73,10 +73,16 @@ export async function portalSessionAction(req:Request,db:D1Database,configuredOw
  if((origin!==url.origin&&(origin!==null||site!=="same-origin"))||site==="cross-site")return new Response("Open the portal and submit the form there.",{status:403,headers:{"cache-control":"no-store"}});
  const facultyExpiry=[cookie(facultyCookie,"",0),cookie(oauthCookie,"",0)];
  if(url.pathname==="/session/logout"){
+  // Resolve the active role before revoking its session. Ignore untrusted form fields
+  // so a forged "return_to" cannot redirect logout to a different portal.
+  const portal=valueOf(req.headers,portalCookie),faculty=valueOf(req.headers,facultyCookie);
+  const active=portal?await db.prepare("SELECT role FROM portal_sessions WHERE key=? AND expires_at>?").bind(await digest(portal),Date.now()).first<{role:PortalRoleSession}>():null;
+  const facultySession=!active&&faculty?await db.prepare("SELECT 1 AS active FROM faculty_auth_sessions WHERE key=? AND expires_at>?").bind(await digest(faculty),Date.now()).first():null;
+  const destination=active?.role==="admin"?"/admin/login":active?.role==="staff"?"/login?return_to=%2Fstaff":active?.role==="faculty"||facultySession?"/faculty/login":"/login?return_to=%2Fstudent";
   const google=valueOf(req.headers,adminGoogleCookie);
   await Promise.all([deactivatePortal(req.headers,db),deactivateFaculty(req.headers,db),
    google?db.prepare("DELETE FROM owner_admin_google_attempts WHERE key=?").bind(await digest(google)).run():null]);
-  return move("/",[clearPortalCookie(),...facultyExpiry,cookie(adminGoogleCookie,"",0)]);
+  return move(destination,[clearPortalCookie(),...facultyExpiry,cookie(adminGoogleCookie,"",0)]);
  }
  if(req.headers.get("content-type")?.split(";")[0]!=="application/x-www-form-urlencoded")return new Response(null,{status:415});
  // Read only a small, normal form body even when Content-Length is absent.
