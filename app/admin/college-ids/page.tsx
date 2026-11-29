@@ -15,8 +15,8 @@ export default async function CollegeIds(){
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><section className="wrap prose">
  <Link href="/admin?section=students&view=roster" className="textlink">Back to Student directory</Link>
  <span className="eyebrow">ADMIN — STUDENT VERIFICATION</span><h1>GL Bajaj college ID review</h1>
- <p>Confirm the student's identity and current GL Bajaj enrollment from a trusted institutional source before approving free course access. The uploaded document alone is not enough.</p>
- <p className="mutedbox">Pending requests: {rows.filter(r=>r.id_status==="pending").length}. Approval applies to subsequent applications and never charges an external student's fee to the institution.</p>
+ <p>Confirm student identity and current GL Bajaj enrollment from a trusted institutional source before approving free course access. The uploaded document alone is not enough.</p>
+ <p className="mutedbox">Pending requests: {rows.filter(r=>r.id_status==="pending").length}. Approval applies to subsequent applications and never charges an external student fee to the institution.</p>
  <div className="info-questions">{rows.map(r=><section className="panel portal-panel" key={r.student_id}>
    <h2>{r.full_name}</h2><p>{r.email} · {r.programme} · Year {r.academic_year}</p>
    <p>Status: <strong>{r.id_status}</strong></p>
