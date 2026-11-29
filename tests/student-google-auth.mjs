@@ -82,7 +82,7 @@ try{
  assert.equal(loc(linked),"/profile?google=linked");
  assert.equal(await db.prepare("SELECT student_id FROM student_google_identities WHERE subject=?").bind("link-subject").first("student_id"),existingId);
  const sameEmailOtherSubject=await complete(await start(),{sub:"new-not-linked-subject",email});
- assert.equal(loc(sameEmailOtherSubject),target);
+ assert.equal(loc(sameEmailOtherSubject),"/profile/complete?role=student&next="+encodeURIComponent(target));
  assert.notEqual(await db.prepare("SELECT student_id FROM student_google_identities WHERE subject=?").bind("new-not-linked-subject").first("student_id"),existingId);
  console.log("PASS: Student Google OIDC, secure PKCE and single-use state, role isolation, verified linking, and Faculty GitHub removal.");
 }finally{await mf.dispose();await mock.close();}
