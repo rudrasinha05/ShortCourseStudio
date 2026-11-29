@@ -5,12 +5,22 @@ import {getSiteContent} from "@/lib/admin-controls";
 export const dynamic="force-dynamic";
 export const metadata={title:"Frequently asked questions"};
 const questions=[
- ["When can I apply?","You can submit an application only when the organiser opens the batch. Check the course page for its status, date and delivery mode."],
- ["Does submitting the form confirm my seat?","No. An application is a request to join. Review, payment verification where applicable and access to classes are shown separately."],
- ["Do I pay when I submit?","No payment is collected with the form. When checkout is enabled for your batch, open your application to see payment options."],
- ["Where do I see my application status?","Sign in to the Student Portal with the application email and open Applications. If you used a different email or applied without signing in, use your receipt to recover or link it."],
- ["How do I join a class or watch a recording?","Once the organiser grants class access, open My courses in the Student Portal for class links, recordings and resources."],
- ["What is the difference between regular and exclusive courses?","A regular course covers one module over five days. An exclusive course covers five modules in a single 15-hour intensive."],
+ ["How do I sign up as a student?","Choose Student Login, then Create account or Continue with Google if configured. A Complete Profile popup opens for new accounts. You can update your profile later."],
+ ["How do faculty members sign up?","Open Faculty Login and register with an account or the available social sign-in method. Complete the private faculty profile popup. Teaching access still needs verified email and an active matching faculty record approved by the administrator."],
+ ["Are Short Course Studio courses 15 or 30 hours?","The courses listed on this website are 15 hours, usually five sessions of three hours each. Any separate institutional programme may have a different schedule."],
+ ["When can I apply?","Only after the organiser announces and opens the batch. A published course listing alone does not mean its application window is open."],
+ ["Are courses free for GL Bajaj students?","Yes, eligible GL Bajaj students can receive a ₹0 course fee after their college ID is reviewed and verified by an administrator. Simply choosing GL Bajaj or uploading an ID does not activate the waiver."],
+ ["How do I upload my GL Bajaj college ID?","After student sign-up, select GL Bajaj in the Complete Profile popup and upload your current institutional ID (JPG, PNG, WebP or PDF, up to 4 MB). You can return to Edit your complete profile later."],
+ ["What if my college ID is still pending or rejected?","A pending or rejected ID is not eligible for free enrollment. You can update the ID from your profile and request review again. The normal fee applies unless you have already been verified."],
+ ["What happens after my college ID is approved?","When you apply to an open batch using the verified student account and matching email, the fee is ₹0. You skip billing and payment, receive an application record, and can open the course from My courses."],
+ ["Do students from other colleges pay?","Yes. External students see the fee specified for each announced batch, and complete normal billing and Razorpay checkout when payment is enabled."],
+ ["Does submitting a paid application reserve a seat?","No. A paid application is recorded first. Enrollment is confirmed only after the required payment is verified. Never share your payment reference or password publicly."],
+ ["Where can I check my application status?","Sign in to Student Portal → My applications. Keep the application reference and private tracking code to recover older records."],
+ ["Can I join a course with Google sign-in?","Yes, when Google sign-in is configured for the Student Portal. Google sign-in does not automatically verify your college or exempt course fees."],
+ ["How do I join live classes and access recordings?","Open Student Portal → My courses after your enrollment is confirmed. Class timings, online meeting links, recordings, and resources appear when provided."],
+ ["What is the difference between Regular and Exclusive courses?","Regular courses focus on one subject module across five days. Exclusive courses offer intensive guided learning across five related modules over the same 15-hour format."],
+ ["Can I update my mobile number or academic details?","Yes. Open My profile → Edit your complete profile. Replacing a GL Bajaj ID starts a fresh administrator review."],
+ ["What if payment fails or I need support?","Use My applications to inspect payment status or retry checkout when available. For help with an application, use Student Portal → Support or the Help page."]
 ];
 export default async function FAQ(){
  const {faq}=await getSiteContent();

@@ -10,6 +10,7 @@ import { CheckCircle2,LogIn } from "lucide-react";
 import { Frame } from "@/app/ui";
 import { cDayNumber,CRASH_SLUG,registrationSlug } from "@/lib/courses";
 import {publicCourseTitle} from "@/lib/programme";
+import {studentAccountId,studentProfile} from "@/lib/onboarding";
 import { canApply,enrollmentUnavailable,getApplication,getOwnedApplication,getCourses,getSiteControls,intakeStatus,paymentMode,publicCatalogue } from "@/lib/enrollment";
 import { accessCookie,refPattern,reviewLabels } from "@/lib/form-workflows";
 import ApplicationForm from "./application-form";
@@ -47,6 +48,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
  const [notices,billing,checkout]=row?await Promise.all([getNoticeTemplates(),legacyDay?null:getBillingAddress(row.id),legacyDay?null:checkoutStatus(row)]):[null,null,null];
  const notice=row&&(row.review_state==="accepted"?notices?.accepted:row.review_state==="declined"?notices?.declined:notices?.receipt);
  const canContinue=!!row&&!legacyDay&&row.payment_state==="unpaid"&&row.review_state!=="declined";
+ const onboarding=user&&studentAccountId(user.id)?await studentProfile(studentAccountId(user.id)):null;
  const options=row||!user?[]:await Promise.all(courses.filter(c=>!cDayNumber(c.slug)).map(async c=>{
   const open=canApply(c),batchRules=open?await getBatchRules(c.slug,c.batch):null;
   return {slug:c.slug,title:publicCourseTitle(c),status:intakeStatus(c),batch:c.batch,schedule:c.schedule,venue:c.mode,open,fee:priceText(c.feePaise),
@@ -75,7 +77,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
    <div className="actions">{canContinue&&<a className="btn primary" href={checkoutUrl(billing?"payment":"billing",row.id)}>{billing?"Continue to payment":"Add billing address"}</a>}{enrolled&&<a className="btn primary" href="/student?view=courses">Open my enrolled course</a>}<a className="btn secondary" href={"/apply?ref="+row.id}>Refresh status</a><a className="btn secondary" href="/apply">Apply for another course</a></div>
  </div>:<>
  {id&&<p className="mutedbox">To open this application, check your <a className="textlink" href="/student?view=applications">Student Portal</a> or use <a className="textlink" href={"/application-status?ref="+id}>application recovery</a>.</p>}
- {user?<ApplicationForm key={selectedSlug} courses={options} selected={selectedSlug} mode={mode} profile={account?{name:account.displayName,email:account.email}:undefined}/>:<div className="panel formpanel"><span className="mini"><LogIn size={21}/></span><h2>Student sign in</h2><p>{courses.find(c=>c.slug===selectedSlug)?.title?<>Selected course <strong>{publicCourseTitle(courses.find(c=>c.slug===selectedSlug)!)}</strong></>:"Your application will be linked to your student account."}</p><div className="actions"><a className="btn primary" href={signInHref}>Student sign in</a><Link className="btn secondary" href="/#courses">Browse courses</Link></div></div>}
+ {user?<ApplicationForm key={selectedSlug} courses={options} selected={selectedSlug} mode={mode} onboarding={onboarding?{phone:onboarding.phone,programme:onboarding.programme,year:onboarding.academic_year,college:onboarding.college_name,verification:onboarding.college_type==="glbajaj"?onboarding.id_status:"none"}:undefined} profile={account?{name:account.displayName,email:account.email}:undefined}/>:<div className="panel formpanel"><span className="mini"><LogIn size={21}/></span><h2>Student sign in</h2><p>{courses.find(c=>c.slug===selectedSlug)?.title?<>Selected course <strong>{publicCourseTitle(courses.find(c=>c.slug===selectedSlug)!)}</strong></>:"Your application will be linked to your student account."}</p><div className="actions"><a className="btn primary" href={signInHref}>Student sign in</a><Link className="btn secondary" href="/#courses">Browse courses</Link></div></div>}
  </>}
  </section></Frame>;
 }
