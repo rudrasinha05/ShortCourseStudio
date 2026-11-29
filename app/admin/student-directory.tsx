@@ -1,4 +1,5 @@
 import {ArrowLeft,ArrowRight,Search} from "lucide-react";
+import Link from "next/link";
 import {getSiteContent} from "@/lib/admin-controls";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
 import {contactDetails,directoryPageSize,getStudentHistory,listStudents} from "@/lib/admin-students";
@@ -29,7 +30,7 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
  return <section className="portal-section student-directory" aria-labelledby="student-directory-heading">
   <h2 id="student-directory-heading">Student directory</h2>
   <p>One row per application email. Open a student’s profile for their contact details and complete course history.</p>
-  <p><a className="btn secondary" href="/admin/college-ids">Review GL Bajaj college ID requests</a></p>
+  <p><Link className="btn secondary" href="/admin/college-ids">Review GL Bajaj college ID requests</Link></p>
   <form className="panel formpanel student-directory-filters" action="/admin" method="get">
    <input type="hidden" name="section" value="students"/><input type="hidden" name="view" value="roster"/>
    <label>Search students<input name="studentQ" maxLength={120} defaultValue={query} placeholder="Name, email, college or mobile"/></label>
