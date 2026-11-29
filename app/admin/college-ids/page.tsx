@@ -1,5 +1,4 @@
 import {headers} from "next/headers";
-import Link from "next/link";
 import {redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
 import {isAdminIdentity,db} from "@/lib/enrollment";
@@ -13,7 +12,7 @@ export default async function CollegeIds(){
  if(!isAdminIdentity(h))return <Frame><section className="wrap narrow prose"><h1>Access denied</h1><p>College ID verification is restricted to administrators.</p></section></Frame>;
  const rows=(await db().prepare("SELECT o.student_id,a.full_name,a.email,o.programme,o.academic_year,o.college_id_key,o.id_status,o.completed_at,o.reviewed_at FROM student_onboarding o JOIN student_accounts a ON a.id=o.student_id WHERE o.college_type='glbajaj' AND o.college_id_key<>'' ORDER BY CASE o.id_status WHEN 'pending' THEN 0 ELSE 1 END,o.completed_at DESC LIMIT 100").all<Entry>()).results;
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><section className="wrap prose">
- <Link href="/admin?section=students&view=roster" className="textlink">Back to Student directory</Link>
+ <a href="/admin?section=students&view=roster" className="textlink">Back to Student directory</a>
  <span className="eyebrow">ADMIN — STUDENT VERIFICATION</span><h1>GL Bajaj college ID review</h1>
  <p>Confirm student identity and current GL Bajaj enrollment from a trusted institutional source before approving free course access. The uploaded document alone is not enough.</p>
  <p className="mutedbox">Pending requests: {rows.filter(r=>r.id_status==="pending").length}. Approval applies to subsequent applications and never charges an external student fee to the institution.</p>
