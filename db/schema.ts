@@ -178,3 +178,16 @@ export const studentGoogleAttempts = sqliteTable("student_google_attempts",{
  key:text().primaryKey(),verifier:text().notNull(),nonce:text().notNull(),returnTo:text("return_to").notNull(),
  linkStudentId:text("link_student_id"),linkSession:text("link_session"),expiresAt:integer("expires_at").notNull(),
 },t=>[index("student_google_expiry").on(t.expiresAt)]);
+
+export const studentOnboarding=sqliteTable("student_onboarding",{
+ studentId:text("student_id").primaryKey().references(()=>studentAccounts.id,{onDelete:"cascade"}),
+ phone:text().notNull().default(""),collegeType:text("college_type").notNull().default("other"),
+ collegeName:text("college_name").notNull().default(""),programme:text().notNull().default(""),academicYear:text("academic_year").notNull().default(""),
+ collegeIdKey:text("college_id_key").notNull().default(""),idStatus:text("id_status").notNull().default("none"),
+ completedAt:text("completed_at").notNull(),reviewedAt:text("reviewed_at").notNull().default(""),
+},t=>[index("student_onboarding_id_status").on(t.idStatus)]);
+export const facultyOnboarding=sqliteTable("faculty_onboarding",{
+ accountId:text("account_id").primaryKey().references(()=>facultyAccounts.id,{onDelete:"cascade"}),
+ phone:text().notNull().default(""),department:text().notNull(),designation:text().notNull(),qualification:text().notNull(),
+ bio:text().notNull().default(""),completedAt:text("completed_at").notNull(),
+});
