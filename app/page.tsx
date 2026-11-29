@@ -6,12 +6,13 @@ import {headers} from "next/headers";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
 import {ArrowRight,ArrowDownToLine} from "lucide-react";
-import {getUpcomingBanners} from "@/lib/course-banners";
+import {bannerStart,getUpcomingBanners} from "@/lib/course-banners";
 import {FeaturedBanner} from "./upcoming-banner";
 import {HomeCarousel} from "./home-carousel";
+import {HomeCourseDiscovery,type DiscoveryBatch} from "./home-course-discovery";
 import {Badge,Facts,Frame} from "./ui";
 import {HomepageSignOutReturn} from "./homepage-signout-return";
-import {canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
+import {applicationsStatus,canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
 import {REGULAR_TRACKS,TRACK_DETAILS,CRASH_SLUG,cDayNumber,type Track} from "@/lib/courses";
 import {DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME,publicCourseTitle} from "@/lib/programme";
 
@@ -38,6 +39,22 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const exclusive=courses.filter(c=>c.exclusive&&c.slug!==CRASH_SLUG);
  const firstExclusiveBySubject=new Map<Track,string>();
  for(const course of exclusive)if(!firstExclusiveBySubject.has(course.track))firstExclusiveBySubject.set(course.track,course.slug);
+ const discoveryCourses=courses.filter(course=>!cDayNumber(course.slug)).map(course=>({
+  slug:course.slug,title:publicCourseTitle(course),track:course.track,
+  format:(course.exclusive?"Exclusive":"Regular") as "Regular"|"Exclusive",
+  level:course.level,blurb:course.blurb,href:courseHref(course.slug),
+ }));
+ const scheduledBatches:DiscoveryBatch[]=featured.filter(item=>item.start&&!item.spotlight&&!cDayNumber(item.slug)).slice(0,3).flatMap(item=>{
+  const course=courses.find(c=>c.slug===item.slug);
+  return course?[{slug:course.slug,title:publicCourseTitle(course),track:course.track,href:courseHref(course.slug),date:bannerStart(item.start),mode:course.mode||"",status:applicationsStatus(intakeStatus(course)),canApply:canApply(course)}]:[];
+ });
+ const scheduledSlugs=new Set(scheduledBatches.map(item=>item.slug));
+ const pendingBatches:DiscoveryBatch[]=courses.filter(course=>!cDayNumber(course.slug)&&course.status!=="closed"&&!scheduledSlugs.has(course.slug)).slice(0,Math.max(0,3-scheduledBatches.length)).map(course=>({
+  slug:course.slug,title:publicCourseTitle(course),track:course.track,href:courseHref(course.slug),
+  date:null,mode:course.mode||"",status:applicationsStatus(intakeStatus(course)),canApply:canApply(course),
+ }));
+ const discoveryBatches=[...scheduledBatches,...pendingBatches];
+
  const exclusiveAnchor=(track:Track)=>"exclusive-"+TRACK_DETAILS[track].id;
  const exclusiveLinks:Array<readonly [Track,string]>=cCourse?[[cCourse.track,"c-programming"]]:[];
  for(const track of firstExclusiveBySubject.keys())if(track!==cCourse?.track)exclusiveLinks.push([track,exclusiveAnchor(track)]);
@@ -51,6 +68,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     <p>{content.intro||"Choose a regular five-day module or take an exclusive 15-hour course that covers five modules with one instructor."}</p>
     <Facts/><div className="actions"><a className="btn primary" href="#courses">Browse course catalogue <ArrowRight size={18}/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17}/></a></div>
    </div>}
+   <HomeCourseDiscovery courses={discoveryCourses} batches={discoveryBatches} student={student}/>
    <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
   </div></section>
   <section className="wrap catalog" id="courses">
