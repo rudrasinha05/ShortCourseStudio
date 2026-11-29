@@ -694,5 +694,6 @@ a.portal-login-help{display:inline-flex}
 @media(max-width:540px){.onboarding-dialog{width:96vw;max-height:95dvh;border-radius:14px}.onboarding-dialog .onboarding-head{padding:20px 18px 4px}.onboarding-dialog .formpanel{padding:18px;gap:13px}.onboarding-dialog .actions>*{flex:1 1 100%;justify-content:center;text-align:center}}
 
 /* Permanent-deletion actions must remain visually distinct from standard navigation. */
-.btn.student-delete-button{background:#a62b35;color:#fff;border-color:#a62b35}\n.btn.student-delete-button:hover{background:#86202a;border-color:#86202a;color:#fff}
+.btn.student-delete-button{background:#a62b35;color:#fff;border-color:#a62b35}
+.btn.student-delete-button:hover{background:#86202a;border-color:#86202a;color:#fff}
 .btn.student-delete-button:focus-visible{outline:3px solid #dd9ba1;outline-offset:3px}
