@@ -63,7 +63,7 @@ export async function POST(req:Request,{params}:Context){
    const account=await authenticateFaculty(parsed.data);
    if(!account)return move(formLink("signin","invalid-login",view));
    await deactivatePortal(req.headers,db());
-   return move(target,[await newFacultySession(account,previous),clearPortalCookie()]);
+   return move(await completeFacultyProfile(account.id)?target:facultyProfilePath(target),[await newFacultySession(account,previous),clearPortalCookie()]);
   }
   if(action==="signup"){
    const parsed=signupFields.safeParse(values);

@@ -2,6 +2,7 @@ import {passwordHash,passwordMatches} from "./passwords";
 import {z} from "zod";
 import {cfg,db} from "./enrollment";
 import {requestIdentity} from "./portals";
+import {googleClient} from "./google-client";
 
 type HeaderReader=Pick<Headers,"get">;
 type Bindings=Partial<Record<"FACULTY_GOOGLE_CLIENT_ID"|"FACULTY_GOOGLE_CLIENT_SECRET"|"FACULTY_GITHUB_CLIENT_ID"|"FACULTY_GITHUB_CLIENT_SECRET"|"FACULTY_EMAIL_FROM"|"RESEND_API_KEY",string>>;
@@ -145,7 +146,7 @@ const oauthConfig={
  github:{authorize:"https://github.com/login/oauth/authorize",exchange:"https://github.com/login/oauth/access_token",scope:"read:user user:email"},
 };
 const oauthCredentials=(p:Provider)=>p==="google"?
- {id:env.FACULTY_GOOGLE_CLIENT_ID,secret:env.FACULTY_GOOGLE_CLIENT_SECRET}:
+ googleClient("FACULTY"):
  {id:env.FACULTY_GITHUB_CLIENT_ID,secret:env.FACULTY_GITHUB_CLIENT_SECRET};
 export function providerAvailable(p:Provider){
  const {id,secret}=oauthCredentials(p);return Boolean(id&&secret);
