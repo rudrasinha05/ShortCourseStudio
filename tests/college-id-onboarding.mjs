@@ -24,10 +24,17 @@ try{
  const session=cookie(signed);assert.ok(session);
  const student=await db.prepare("SELECT id FROM student_accounts WHERE username='sample.student'").first();
  const studentId=student.id;
+ const uploadProfile=async(fields)=>{
+  // Miniflare's synthetic fetch helper does not attach the multipart boundary
+  // when FormData is passed through its custom header normalization.
+  const native=new Request(O+"/profile/complete/save",{method:"POST",headers:{origin:O,cookie:session},body:fields});
+  const headers=Object.fromEntries(native.headers);
+  return req("/profile/complete/save",{}, {method:"POST",headers,body:await native.arrayBuffer()});
+ };
  const document=new FormData();
  for(const [k,v] of Object.entries({role:"student",next:"/student",college_type:"glbajaj",programme:"B.Tech CSE AI",academic_year:"3",phone:"+91 9999999999"}))document.set(k,v);
  document.set("college_id",new File([png],"student-id.png",{type:"image/png"}));
- const upload=await req("/profile/complete/save",{cookie:session},{method:"POST",headers:{origin:O},body:document});
+ const upload=await uploadProfile(document);
  assert.equal(upload.status,303,await upload.clone().text());
  assert.equal(location(upload),"/student");
  const initial=await db.prepare("SELECT id_status,college_id_key FROM student_onboarding WHERE student_id=?").bind(studentId).first();
@@ -62,7 +69,7 @@ try{
  const replacement=new FormData();
  for(const [k,v] of Object.entries({role:"student",next:"/student",college_type:"glbajaj",programme:"B.Tech CSE AI",academic_year:"3"}))replacement.set(k,v);
  replacement.set("college_id",new File([png],"new-id.png",{type:"image/png"}));
- assert.equal((await req("/profile/complete/save",{cookie:session},{method:"POST",headers:{origin:O},body:replacement})).status,303);
+ assert.equal((await uploadProfile(replacement)).status,303);
  assert.equal((await db.prepare("SELECT id_status FROM student_onboarding WHERE student_id=?").bind(studentId).first()).id_status,"pending");
  const afterReplace=await apply("computer-networks");
  assert.equal((await db.prepare("SELECT payment_state FROM applications WHERE id=?").bind(afterReplace).first()).payment_state,"unpaid");
