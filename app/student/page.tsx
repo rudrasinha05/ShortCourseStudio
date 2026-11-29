@@ -19,6 +19,7 @@ import {getClassSessions,formatClassTime,hasClassAccess} from "@/lib/class-sessi
 import {reviewLabels} from "@/lib/form-workflows";
 import {studentApplications} from "@/lib/portals";
 import {cDayNumber} from "@/lib/courses";
+import {publicCourseTitle} from "@/lib/programme";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Student Portal",robots:{index:false,follow:false}};
@@ -28,7 +29,7 @@ const paymentLabel=(state:string)=>state==="paid"?"Paid":state==="test_paid"?"Te
 
 function Suggestions({id,title,description,courses,reasons,empty}:{id:string;title:string;description:string;courses:Course[];reasons?:Map<string,string[]>;empty?:string}){
  return <section id={id} className="portal-section"><h2>{title}</h2><p>{description}</p>
-  {courses.length?<div className="grid">{courses.map(c=><WishlistCourseCard student key={c.slug} slug={c.slug} title={c.title} href={courseHref(c.slug)} label="View syllabus"><Badge status={intakeStatus(c)}/><h4>{c.title}</h4><p>{c.track}</p>{reasons?.has(c.slug)&&<ul className="course-match-reasons" aria-label="Why this course">{reasons.get(c.slug)!.map(reason=><li key={reason}>{reason}</li>)}</ul>}</WishlistCourseCard>)}</div>:<p className="mutedbox">{empty??"No additional courses to show here yet."}</p>}
+  {courses.length?<div className="grid">{courses.map(c=><WishlistCourseCard student key={c.slug} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus"><Badge status={intakeStatus(c)}/><h4>{publicCourseTitle(c)}</h4><p>{c.track}</p>{reasons?.has(c.slug)&&<ul className="course-match-reasons" aria-label="Why this course">{reasons.get(c.slug)!.map(reason=><li key={reason}>{reason}</li>)}</ul>}</WishlistCourseCard>)}</div>:<p className="mutedbox">{empty??"No additional courses to show here yet."}</p>}
  </section>;
 }
 const studentSections=[
@@ -78,15 +79,15 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
       <a className="panel admin-quick-card" href="/apply"><span className="admin-icon"><ClipboardList size={19} aria-hidden="true"/></span><span><strong>Apply for a course</strong><small>Choose a batch that is accepting applications.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
       <a className="panel admin-quick-card" href={studentUrl("courses")}><span className="admin-icon"><BookOpen size={19} aria-hidden="true"/></span><span><strong>Open my courses</strong><small>Find class links, recordings and learning materials.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
      </div></section>
-     <CourseSlideshow slides={slides}/>
+     <CourseSlideshow slides={slides.map(c=>({...c,title:publicCourseTitle(c)}))}/>
     </>}
   {view==="courses"&&<section className="portal-section" id="enrolled"><h2>Enrolled courses</h2>
-  {enrolled.length?<div className="grid">{enrolled.map((r,i)=>{const record=learning.find(item=>item.application_id===r.id);return <article className="panel portal-panel" key={r.id}><h3>{courseMap.get(r.slug)?.title??r.slug}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
+  {enrolled.length?<div className="grid">{enrolled.map((r,i)=>{const record=learning.find(item=>item.application_id===r.id);return <article className="panel portal-panel" key={r.id}><h3>{(courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug)}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
     <details className="portal-details"><summary>Class schedule and recordings</summary><ul className="portal-checklist">{sessions[i].map(s=><li key={s.day}><strong>Day {s.day}</strong><span>{s.starts_at?formatClassTime(s.starts_at)+" IST":"Time to be announced"}</span><div className="actions">{s.live_url&&<a className="textlink" href={s.live_url} target="_blank" rel="noopener noreferrer">Join live</a>}{s.replay_url&&<a className="textlink" href={s.replay_url} target="_blank" rel="noopener noreferrer">Watch replay</a>}</div></li>)}</ul></details>
     {materials[i].some(m=>m.resource_url||m.assignment_url)&&<details className="portal-details"><summary>Resources and assignments</summary><ul className="portal-checklist">{materials[i].filter(m=>m.resource_url||m.assignment_url).map(m=><li key={m.day}><strong>Day {m.day}</strong><div className="actions">{m.resource_url&&<a className="textlink" href={m.resource_url} target="_blank" rel="noopener noreferrer">{m.resource_title}</a>}{m.assignment_url&&<a className="textlink" href={m.assignment_url} target="_blank" rel="noopener noreferrer">{m.assignment_title}</a>}</div></li>)}</ul></details>}
     {notices?.classReminder&&<p>{notices.classReminder}</p>}
     {record&&<p>Attendance: {(JSON.parse(record.attendance) as number[]).length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
-    {courseMap.has(r.slug)&&publicCourses.some(c=>c.slug===r.slug)&&<WishlistButton student slug={r.slug} title={courseMap.get(r.slug)!.title}/>}
+    {courseMap.has(r.slug)&&publicCourses.some(c=>c.slug===r.slug)&&<WishlistButton student slug={r.slug} title={publicCourseTitle(courseMap.get(r.slug)!)}/>}
     {record?.certificate_id&&<a className="textlink" href={"/certificate?id="+record.certificate_id}>View completion certificate</a>}
    </article>;})}</div>:<p className="mutedbox">No enrolled courses yet. An accepted application with class access will appear here.</p>}
   </section>}
@@ -102,7 +103,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
   </>}
   {view==="wishlist"&&<WishlistPanel courses={publicCourses.map(wishlistCourseSummary)} selectedSlug={selectedSlug}/>}
   {view==="applications"&&<section className="portal-section" id="applications"><h2>My applications</h2>
-   {rows.length>0&&<ul className="portal-checklist panel">{rows.map(r=><li key={r.id}><strong>{courseMap.get(r.slug)?.title??r.slug}</strong><span>{r.id} · {reviewLabels[r.review_state]??r.review_state} · {paymentLabel(r.payment_state)}</span><a className="textlink" href={"/apply?ref="+r.id}>Open application</a>{r.payment_state==="unpaid"&&r.review_state!=="declined"&&!cDayNumber(r.slug)&&<a className="textlink" href={"/apply/billing?ref="+encodeURIComponent(r.id)}>Complete payment</a>}</li>)}</ul>}
+   {rows.length>0&&<ul className="portal-checklist panel">{rows.map(r=><li key={r.id}><strong>{(courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug)}</strong><span>{r.id} · {reviewLabels[r.review_state]??r.review_state} · {paymentLabel(r.payment_state)}</span><a className="textlink" href={"/apply?ref="+r.id}>Open application</a>{r.payment_state==="unpaid"&&r.review_state!=="declined"&&!cDayNumber(r.slug)&&<a className="textlink" href={"/apply/billing?ref="+encodeURIComponent(r.id)}>Complete payment</a>}</li>)}</ul>}
    <details className="panel portal-panel portal-details"><summary>Link a previous application</summary><form className="formpanel" method="post" action="/forms/student/claim"><h3>Link an existing application</h3><p>Use your reference and tracking code. The application email must match your signed-in account.</p>
     <label>Application reference<input required name="id" maxLength={30} autoComplete="off"/></label>
     <label>Tracking code<input required name="code" type="password" minLength={64} maxLength={64} autoComplete="off"/></label><button className="btn primary">Link application</button>
@@ -112,7 +113,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
   {view==="support"&&<section className="portal-section" id="support"><h2>Application support</h2>
    <ReminderContactForm role="student" contact={reminderContact}/>
    {rows.length?<form className="panel formpanel" method="post" action="/forms/student/support">
-    <label>Application<select name="id">{rows.map(r=><option value={r.id} key={r.id}>{courseMap.get(r.slug)?.title??r.slug} · {r.id}</option>)}</select></label>
+    <label>Application<select name="id">{rows.map(r=><option value={r.id} key={r.id}>{(courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug)} · {r.id}</option>)}</select></label>
     <label>Request type<select name="type">{Object.entries(supportTypes).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
     <label>How can we help?<textarea name="message" required minLength={3} maxLength={1000}/></label><button className="btn secondary">Submit support request</button>
    </form>:<p className="mutedbox">Link an application to send a support request.</p>}

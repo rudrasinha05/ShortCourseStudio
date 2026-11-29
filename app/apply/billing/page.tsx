@@ -1,6 +1,7 @@
 import {ArrowRight} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {priceText} from "@/lib/admin-controls";
+import {publicCourseTitle} from "@/lib/programme";
 import {checkoutUrl,getBillingAddress,checkoutStatus} from "@/lib/billing";
 import {CheckoutProgress,CheckoutSummary,requireCheckout} from "../checkout-ui";
 
@@ -14,7 +15,7 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
  return <Frame><section className="wrap narrow prose checkout-page"><span className="eyebrow">COURSE ENROLLMENT</span><h1>Billing address</h1>
   <CheckoutProgress step={2}/>
   <p>Your application is saved. Add the address for your payment record, then continue to payment.</p>
-  <CheckoutSummary course={status.course?.title??"Short course"} batch={row.batch} fee={priceText(status.amount)} id={id}/>
+  <CheckoutSummary course={status.course?publicCourseTitle(status.course):"Short course"} batch={row.batch} fee={priceText(status.amount)} id={id}/>
   {!status.available&&<p className="mutedbox">{status.message}</p>}
   <form className="panel formpanel" action="/apply/billing/save" method="post" aria-label="Billing address">
    <h2>Billing details</h2>
