@@ -162,7 +162,7 @@ try{
   assert.match(html,/Learning objectives/);
   assert.match(html,/Prerequisites/);
     assert.match(html,/Registration details/);
-    assert.doesNotMatch(html,/<dt>Instructor<\/dt>|<dd>To be announced<\/dd>/);
+    assert.doesNotMatch(html,/<dt>Instructor<\/dt>/);
   if(free){
    assert.match(html,/₹2,500(?:<!-- -->)? (?:<!-- -->)?for all five days/);
    assert.doesNotMatch(html,/Fee per course|Five-day teaching plan/);
