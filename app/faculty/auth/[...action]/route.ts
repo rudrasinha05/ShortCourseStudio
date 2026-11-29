@@ -50,7 +50,7 @@ export async function POST(req:Request,{params}:Context){
   const state=readCookie(req.headers,oauthName);
   if(state)for(const provider of ["google","github"] as const)if(await takeFacultyOAuth(provider,state,req.headers))break;
   await deactivatePortal(req.headers,db());
-  return move("/",[...expire,clearPortalCookie()]);
+  return move("/faculty/login",[...expire,clearPortalCookie()]);
  }
  const f=await readForm(req);if(!f)return status(403);
  const view=facultyView(f.get("view")), values=Object.fromEntries(f),target=facultyPath(view);
