@@ -51,16 +51,20 @@ export async function takeGoogleAdminRequest(req:Request,state:string){
  return db().prepare("DELETE FROM owner_admin_google_attempts WHERE key=? AND expires_at>? RETURNING verifier,nonce").bind(await digest(state),Date.now()).first<{verifier:string;nonce:string}>();
 }
 
-export async function googleAdminOwner(origin:string,code:string,attempt:{verifier:string;nonce:string}){
+export async function googleAdminAccount(origin:string,code:string,attempt:{verifier:string;nonce:string}){
  const c=googleClient(),owner=ownerEmail();
  if(!c.id||!c.secret||!owner||!code||code.length>2048)return null;
  const body=new URLSearchParams({client_id:c.id,client_secret:c.secret,redirect_uri:googleCallback(origin),grant_type:"authorization_code",code,code_verifier:attempt.verifier});
  const result=await googleJson("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body}) as {id_token?:unknown};
  if(typeof result.id_token!=="string")return null;
  const profile=await verifiedClaims(result.id_token,c.id,attempt.nonce);
- if(!profile||profile.email_verified!==true||typeof profile.email!=="string"||profile.email.toLowerCase()!==owner||typeof profile.sub!=="string"||!profile.sub||profile.sub.length>255)return null;
- const domain=owner.split("@")[1];
+ if(!profile||profile.email_verified!==true||typeof profile.email!=="string"||profile.email.length>254||typeof profile.sub!=="string"||!profile.sub||profile.sub.length>255)return null;
+ const email=profile.email.toLowerCase(),domain=email.split("@")[1];
  if(domain!=="gmail.com"&&(!domain||typeof profile.hd!=="string"||profile.hd.toLowerCase()!==domain))return null;
+ if(email!==owner){
+  const delegated=await db().prepare("UPDATE delegated_admins SET google_subject=COALESCE(google_subject,?) WHERE email=? AND (google_subject IS NULL OR google_subject=?) RETURNING id").bind(profile.sub,email,profile.sub).first<string>("id");
+  return delegated?{kind:"delegated" as const,id:delegated}:null;
+ }
  const record=await db().prepare("INSERT INTO owner_admin_credentials (email,google_subject,updated_at) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET google_subject=COALESCE(owner_admin_credentials.google_subject,excluded.google_subject),updated_at=excluded.updated_at RETURNING google_subject").bind(owner,profile.sub,Date.now()).first<string>("google_subject");
- return record===profile.sub?owner:null;
+ return record===profile.sub?{kind:"owner" as const,email:owner}:null;
 }

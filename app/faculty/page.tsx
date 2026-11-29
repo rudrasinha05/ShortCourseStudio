@@ -9,6 +9,7 @@ import {getCourses} from "@/lib/enrollment";
 import {getClassSessions,formatClassTime} from "@/lib/class-sessions";
 import {facultyAccess,verificationEmailAvailable} from "@/lib/faculty-auth";
 import {TRACKS} from "@/lib/courses";
+import {FacultyPayoutBank} from "./payout-bank-panel";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Faculty Portal",robots:{index:false,follow:false}};
@@ -22,7 +23,7 @@ const sections=[
 ] as const;
 type FacultyView=typeof sections[number]["id"];
 const url=(view:FacultyView)=>view==="overview"?"/faculty":"/faculty?view="+view;
-export default async function Faculty({searchParams}:{searchParams:Promise<{message?:string;view?:string;auth?:string}>}){
+export default async function Faculty({searchParams}:{searchParams:Promise<{message?:string;view?:string;auth?:string;bankStatus?:string}>}){
  const [h,p]=await Promise.all([headers(),searchParams]);
  const group=sections.find(s=>s.id===p.view)??sections[0],view=group.id;
  const {account,identity:user}=await facultyAccess(h);
@@ -101,6 +102,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
   </section>}
   {view==="income"&&<section className="portal-section" id="income"><h2>Faculty income</h2><p>Amounts recorded by the administrator. This dashboard does not send payments.</p>
    <Stats items={[["Earned",money(income)],["Paid",money(paid)],["Outstanding",money(income-paid)]]}/>
+   <FacultyPayoutBank id={faculty.id} status={p.bankStatus}/>
    {assignments.length>0&&<ul className="panel portal-checklist">{assignments.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul>}
    {payouts.length>0&&<><h3>Income record history</h3><ul className="panel portal-checklist">{payouts.map((entry,i)=><li key={entry.created_at+"-"+i}><strong>{courses.find(c=>c.slug===entry.slug)?.title??entry.slug} · {entry.batch}</strong><span>{entry.created_at.slice(0,10)} · Earned {money(entry.earned_before)} → {money(entry.earned_after)} · Paid {money(entry.paid_before)} → {money(entry.paid_after)}</span></li>)}</ul></>}
   </section>}

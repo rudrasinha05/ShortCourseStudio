@@ -96,7 +96,7 @@ try{
  assert.doesNotMatch(await html("/student",owner,adminMode),studentNav);
  assert.doesNotMatch(await html("/student",owner,studentMode),studentNav);
  const nonOwnerMode=await activate("/admin",student);
- assert.match(await html("/admin",student,nonOwnerMode),/restricted to the site owner/);
+ assert.match(await html("/admin",student,nonOwnerMode),/Sign in to the Admin Portal/);
  assert.equal((await req("/api/admin",student,nonOwnerMode)).status,401);
  assert.equal((await req("/forms/admin/export",student,nonOwnerMode)).status,403);
  await db.prepare("INSERT INTO faculty_profiles(id,email,name,department,designation,created_at) VALUES (?,?,?,?,?,?)").bind("test-faculty",student["oai-authenticated-user-email"],"Test faculty","Computing","Faculty",new Date().toISOString()).run();
