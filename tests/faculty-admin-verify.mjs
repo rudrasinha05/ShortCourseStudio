@@ -28,7 +28,7 @@ try{
 
  const fields={first_name:"Asha",last_name:"Rao",username:"asha.rao",phone:"+91 98765 43210",email:"Asha.Rao@Example.invalid",password:"correct horse battery",view:""};
  const signup=await facultyPost("/faculty/auth/signup",fields);
- assert.equal(signup.headers.get("location"),"/faculty?auth=email-unconfigured");
+ assert.equal(signup.headers.get("location"),"/profile/complete?role=faculty&next=%2Ffaculty&auth=email-unconfigured");
  let cookie=cookieOf(signup);
  assert.ok(cookie);
  // Locked, with the details the organiser needs.

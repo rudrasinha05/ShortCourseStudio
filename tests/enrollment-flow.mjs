@@ -64,11 +64,11 @@ for(const mode of ["test","live"]){
   const c=await enroll("c-arrays-and-strings",1,"checkout");
   let home=await html("/student");
   assert.equal(metric(home,"Enrolled courses"),1,"Enrolled count after the first payment");
-  assert.equal(metric(home,"Verified payments"),1);
+  assert.equal(metric(home,"Paid or waived"),1);
   const py=await enroll("python-for-data-analytics",2,"webhook");
   home=await html("/student");
   assert.equal(metric(home,"Enrolled courses"),2);
-  assert.equal(metric(home,"Verified payments"),2);
+  assert.equal(metric(home,"Paid or waived"),2);
   const courses=await html("/student?view=courses");
   assert.doesNotMatch(courses,/No enrolled courses yet/);
   assert.match(courses,/C Programming/);
@@ -88,13 +88,13 @@ for(const mode of ["test","live"]){
   assert.equal((await mf.dispatchFetch(O+"/api/payments/webhook",{method:"POST",headers:{...json,"x-razorpay-signature":hmac(refund,webhookSecret)},body:refund})).status,200);
   home=await html("/student");
   assert.equal(metric(home,"Enrolled courses"),1);
-  assert.equal(metric(home,"Verified payments"),1);
+  assert.equal(metric(home,"Paid or waived"),1);
   if(mode==="live"){
    // A test capture left in the database never grants access on a live site.
    await db.prepare("UPDATE applications SET payment_state='test_paid' WHERE id=?").bind(c.id).run();
    home=await html("/student");
    assert.equal(metric(home,"Enrolled courses"),0);
-   assert.equal(metric(home,"Verified payments"),0);
+   assert.equal(metric(home,"Paid or waived"),0);
    // The same holds for a regular course, which otherwise needs no payment for access.
    await db.prepare("UPDATE applications SET payment_state='test_paid',review_state='accepted',class_access=1 WHERE id=?").bind(py.id).run();
    assert.equal(metric(await html("/student"),"Enrolled courses"),0);

@@ -59,7 +59,7 @@ try{
  }
  const a=await start();
  const signed=await complete(a);
- assert.equal(loc(signed),target);
+ assert.equal(loc(signed),"/profile/complete?role=student&next="+encodeURIComponent(target));
  assert.match(await(await get("/student",cookie(signed))).text(),/aria-label="Student sections"/);
  assert.equal((await get("/api/admin",cookie(signed))).status,401);
  assert.match(loc(await get(a.path,a.stateCookie)),/google-expired/);

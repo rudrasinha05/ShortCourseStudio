@@ -27,7 +27,8 @@ try{
  const signedIn=await html(apply,student);
  const emailInput=signedIn.match(/<input[^>]+name="email"[^>]*>/)?.[0]??"";
  assert.ok(emailInput,"The original form includes an email input");
- assert.doesNotMatch(emailInput,/readonly|disabled|value=/i);
+ assert.doesNotMatch(emailInput,/readonly|disabled/i);
+  assert.match(emailInput,/value="test@example.invalid"/);
  assert.match(signedIn,/Manage profile photo/);
  assert.doesNotMatch(await html(apply,{}),/test@example\.invalid|Manage profile photo|name="email"/);
  assert.doesNotMatch(original,/action="\/forms\/status"|Private tracking code/);
