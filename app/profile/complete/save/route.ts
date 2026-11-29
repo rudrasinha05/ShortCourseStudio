@@ -1,0 +1,94 @@
+import {cfg,db} from "@/lib/enrollment";
+import {requestIdentity} from "@/lib/portals";
+import {getFacultySession} from "@/lib/faculty-auth";
+import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
+import {studentAccountId,studentProfile} from "@/lib/onboarding";
+
+export const dynamic="force-dynamic";
+const max=4*1024*1024;
+const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
+const fail=(message:string,status=400)=>new Response(message,{status,headers});
+function redirect(path:string){return new Response(null,{status:303,headers:{...headers,location:path}});}
+const value=(form:FormData,k:string)=>typeof form.get(k)==="string"?String(form.get(k)).trim():"";
+const phoneOk=(s:string)=>!s||(/^[+0-9 ()-]+$/.test(s)&&s.replace(/\D/g,"").length>=7&&s.replace(/\D/g,"").length<=15);
+const safeNext=(kind:"student"|"faculty",s:string)=>{
+ const path=safePortalTarget(s);
+ return kind==="faculty"?(path.startsWith("/faculty")?path:"/faculty"):(path.startsWith("/student")||path.startsWith("/apply")?path:"/student");
+};
+async function formData(req:Request){
+ const type=req.headers.get("content-type")??"";
+ if(!type.startsWith("multipart/form-data;"))return null;
+ if(Number(req.headers.get("content-length")??0)>max+32768)return null;
+ const reader=req.body?.getReader();if(!reader)return null;
+ const parts:Uint8Array[]=[];let length=0;
+ try {
+  while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;
+   if(length>max+32768){await reader.cancel();return null;}parts.push(value);}
+ }finally{reader.releaseLock();}
+ const bytes=new Uint8Array(length);let offset=0;
+ for(const chunk of parts){bytes.set(chunk,offset);offset+=chunk.length;}
+ try {return await new Response(bytes,{headers:{"Content-Type":type}}).formData();}catch{return null;}
+}
+function signature(bytes:Uint8Array){
+ if(bytes.length<16)return "";
+ const jpg=bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;
+ const png=[137,80,78,71,13,10,26,10].every((x,i)=>bytes[i]===x);
+ const pdf=new TextDecoder().decode(bytes.slice(0,5))==="%PDF-";
+ const webp=new TextDecoder().decode(bytes.slice(0,4))==="RIFF"&&new TextDecoder().decode(bytes.slice(8,12))==="WEBP";
+ return jpg?"image/jpeg":png?"image/png":pdf?"application/pdf":webp?"image/webp":"";
+}
+export async function POST(req:Request){
+ const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site"),own=new URL(req.url).origin;
+ if(site==="cross-site"||(origin!==own&&(origin!==null||site!=="same-origin")))return fail("Submit this form from Short Course Studio.",403);
+ const f=await formData(req);if(!f)return fail("Invalid profile form, or file exceeds 4 MB.");
+ const role=value(f,"role"),next=value(f,"next"),phone=value(f,"phone");
+ if(!phoneOk(phone))return fail("Check the mobile number.");
+ if(role==="student"){
+  if(req.headers.get(portalRoleHeader)!=="student")return fail("Student sign-in required.",401);
+  const student=studentAccountId(requestIdentity(req.headers)?.id??"");
+  if(!student)return fail("Student sign-in required.",401);
+  const collegeType=value(f,"college_type"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":value(f,"college_name"),
+   programme=value(f,"programme"),academicYear=value(f,"academic_year");
+  if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140||
+   programme.length<2||programme.length>100||!["1","2","3","4","5+","graduate","other"].includes(academicYear))return fail("Complete your academic details.");
+  const existing=await studentProfile(student);
+  const uploaded=f.get("college_id");
+  const file=uploaded instanceof File&&uploaded.size>0?uploaded:null;
+  if(file&&collegeType!=="glbajaj")return fail("College ID uploads are only for GL Bajaj students.");
+  if(collegeType==="glbajaj"&&!file&&!(existing?.college_type==="glbajaj"&&existing.college_id_key))return fail("Upload your GL Bajaj college ID to request the fee waiver.");
+  let key=collegeType==="glbajaj"?existing?.college_id_key??"":"",status=collegeType==="glbajaj"?existing?.id_status??"none":"none";
+  if(file){
+   if(file.size>max||file.size<16)return fail("Choose a valid JPG, PNG, WebP or PDF under 4 MB.");
+   const bytes=new Uint8Array(await file.arrayBuffer()),detected=signature(bytes);
+   if(!detected||detected!==file.type)return fail("College ID format does not match the file contents.");
+   if(!cfg.BUCKET)return fail("Private college ID storage is unavailable. Please try again later.",503);
+   key="college-ids/"+student+"/"+crypto.randomUUID();
+   await cfg.BUCKET.put(key,bytes,{httpMetadata:{contentType:detected}});
+   status="pending";
+  }
+  try{
+   await db().prepare(`INSERT INTO student_onboarding (student_id,phone,college_type,college_name,programme,academic_year,college_id_key,id_status,completed_at,reviewed_at)
+    VALUES (?,?,?,?,?,?,?,?,?,'')
+    ON CONFLICT(student_id) DO UPDATE SET phone=excluded.phone,college_type=excluded.college_type,college_name=excluded.college_name,
+    programme=excluded.programme,academic_year=excluded.academic_year,college_id_key=excluded.college_id_key,
+    id_status=excluded.id_status,completed_at=excluded.completed_at,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
+   .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString()).run();
+  }catch{if(file&&key)await cfg.BUCKET?.delete(key);return fail("Could not save profile. Try again.",503);}
+  if(file&&existing?.college_id_key&&existing.college_id_key!==key)await cfg.BUCKET?.delete(existing.college_id_key);
+  if(collegeType==="other"&&existing?.college_id_key)await cfg.BUCKET?.delete(existing.college_id_key);
+  return redirect(safeNext("student",next));
+ }
+ if(role==="faculty"){
+  const account=await getFacultySession(req.headers);
+  if(!account)return fail("Faculty sign-in required.",401);
+  const department=value(f,"department"),designation=value(f,"designation"),qualification=value(f,"qualification"),bio=value(f,"bio");
+  if(department.length<2||department.length>120||designation.length<2||designation.length>100||
+    qualification.length<2||qualification.length>160||bio.length>300)return fail("Complete your faculty details, including qualification.");
+  await db().prepare(`INSERT INTO faculty_onboarding(account_id,phone,department,designation,qualification,bio,completed_at) VALUES(?,?,?,?,?,?,?)
+   ON CONFLICT(account_id) DO UPDATE SET phone=excluded.phone,department=excluded.department,designation=excluded.designation,qualification=excluded.qualification,bio=excluded.bio,completed_at=excluded.completed_at`)
+  .bind(account.id,phone,department,designation,qualification,bio,new Date().toISOString()).run();
+  // This must never create/activate an admin-controlled faculty directory profile.
+  return redirect(safeNext("faculty",next));
+ }
+ return fail("Unknown profile role.");
+}
