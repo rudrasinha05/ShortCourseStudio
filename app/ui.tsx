@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {getSiteContent} from "@/lib/admin-controls";
 import {portalLoginPath,getSiteUser} from "./site-auth";
-import {HomeStudentLogin} from "./home-student-login";
 import {ProfileAvatar} from "./profile-avatar";
 import {Heart,UserRound} from "lucide-react";
 import {feeText} from "@/lib/courses";
@@ -9,7 +8,7 @@ import {applicationsStatus} from "@/lib/enrollment";
 import {DEPARTMENT,DEPARTMENT_URL,INSTITUTE,POWERED_BY,SITE_NAME} from "@/lib/programme";
 export type PortalRole="Student"|"Faculty"|"Admin"|"Staff";
 type PortalHeader={role:PortalRole;path:string;signedIn?:boolean};
-export async function Header({portal,homeNavigation=false,suppressStudentPopup=false}:{portal?:PortalHeader;homeNavigation?:boolean;suppressStudentPopup?:boolean}={}){
+export async function Header({portal,homeNavigation=false}:{portal?:PortalHeader;homeNavigation?:boolean}={}){
  const [content,homeUser]=await Promise.all([getSiteContent(),getSiteUser()]);
  const login=homeNavigation?{role:"Student",path:"/student"}:portal&&!portal.signedIn?portal:undefined;
  const privatePortal=login?.role==="Faculty"||login?.role==="Admin";
@@ -20,7 +19,7 @@ export async function Header({portal,homeNavigation=false,suppressStudentPopup=f
     <span><strong>{SITE_NAME}</strong><small>{content.tagline||"Five-day practical courses"}</small></span>
    </Link>
    <nav aria-label="Main"><Link href="/#courses">Courses</Link>{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
-    {homeUser&&(!portal||portal.signedIn)?<a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a>:homeNavigation?<HomeStudentLogin autoOpen={!suppressStudentPopup} loginPath={portalLoginPath("/student")}/>:portal?.signedIn?<Link className="navbutton portal-auth-link" href="/#site-portals">Portals</Link>:<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
+    {homeUser&&(!portal||portal.signedIn)?<a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a>:homeNavigation?<a className="navbutton portal-auth-link" href={portalLoginPath("/student")} target="_top"><UserRound size={16} aria-hidden="true"/> Student sign in / Sign up</a>:portal?.signedIn?<Link className="navbutton portal-auth-link" href="/#site-portals">Portals</Link>:<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
    {homeNavigation&&homeUser&&<form className="header-signout" action="/session/logout" method="post"><button className="navbutton" type="submit" aria-label="Sign out of your student account">Sign out</button></form>}
    </nav>
   </div>
@@ -47,6 +46,6 @@ export async function Footer(){
   <small className="footer-status">Independently organised · Private review draft</small>
  </div></footer>;
 }
-export function Frame({children,portalHeader,homeNavigation,suppressStudentPopup}:{children:React.ReactNode;portalHeader?:PortalHeader;homeNavigation?:boolean;suppressStudentPopup?:boolean}){return <><a href="#main" className="skip">Skip to content</a><Header portal={portalHeader} homeNavigation={homeNavigation} suppressStudentPopup={suppressStudentPopup}/><main id="main">{children}</main><Footer/></>}
+export function Frame({children,portalHeader,homeNavigation}:{children:React.ReactNode;portalHeader?:PortalHeader;homeNavigation?:boolean}){return <><a href="#main" className="skip">Skip to content</a><Header portal={portalHeader} homeNavigation={homeNavigation}/><main id="main">{children}</main><Footer/></>}
 export function Badge({status}:{status:string}){return <span className={"badge "+status}><i/>{applicationsStatus(status)}</span>}
 export function Facts({fee=feeText}:{fee?:string}={}){return <dl className="facts"><div><dt>Duration</dt><dd>5 days</dd></div><div><dt>Daily schedule</dt><dd>3 hours/day</dd></div><div><dt>Fee per course</dt><dd>{fee}</dd></div></dl>}
