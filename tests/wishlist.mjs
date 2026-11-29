@@ -93,6 +93,11 @@ try{
  assert.doesNotMatch(details,/<dt>Instructor<\/dt>/);
  const applyWithTitle=await(await req(apply)).text();
  assert.match(applyWithTitle,/Selected course <strong>C Programming<\/strong>/);
+ const signedInApplication=await(await req(apply,first)).text();
+ assert.match(signedInApplication,/<option[^>]*value="c-by-horesh-sir"[^>]*>C Programming/);
+ assert.doesNotMatch(signedInApplication,/<option[^>]*>C by Horesh Sir/);
+ const studentWishlist=await(await req("/student?view=wishlist",first)).text();
+ assert.doesNotMatch(studentWishlist,/<h4>[^<]* by Horesh Sir<\/h4>/);
  const day=await(await req("/courses/c-programming-foundations")).text();
  assert.match(day,/C PROGRAMMING · DAY/);
  assert.match(homepage,/id="c-programming"[\s\S]*?<h4>C Programming<\/h4><p>5 days · 15 hours total/);
