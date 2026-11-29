@@ -78,7 +78,7 @@ try{
  const templateLinks=[...catalog.matchAll(/href="(\/faculty-courses\/[^"]+)"/g)].map(([,url])=>url);
  assert.equal(new Set(templateLinks).size,5);
  assert.doesNotMatch(catalog,/Rudra Sinha|Abhishek|rudra-sinha|pre.apply/i);
- assert.match(catalog,/Regular Short-Term Courses/);
+ assert.match(catalog,/Regular Short-Term Enhancement Program/);
  assert.match(catalog,/Exclusive Short-Term Courses/);
  for(const url of templateLinks){
   const page=await req(url);
