@@ -112,7 +112,11 @@ try{
  githubToken.intercept({path:"/login/oauth/access_token",method:"POST"}).reply(200,{access_token:"mock-github"},json);
  githubInfo.intercept({path:"/user",method:"GET"}).reply(200,{id:42,name:"Git Hub",login:"github-login-is-not-the-username"},json);
  githubInfo.intercept({path:"/user/emails",method:"GET"}).reply(200,[{primary:false,verified:true,email:"wrong@example.invalid"},{primary:true,verified:true,email:"another.faculty@example.invalid"}],json);
- assert.equal(loc(await get(github.urlPath,github.oauthCookie)),"/faculty?view=proposals");
+ const githubSignedIn=await get(github.urlPath,github.oauthCookie);
+ assert.equal(loc(githubSignedIn),"/faculty?view=proposals");
+ const legacyLogout=await post("/faculty/auth/logout",{},cookie(githubSignedIn));
+ assert.equal(loc(legacyLogout),"/faculty/login");
+ assert.match(await page("/faculty",cookie(githubSignedIn)),/Sign in \/ Sign up/);
  assert.equal(await db.prepare("SELECT username FROM faculty_accounts WHERE provider='github'").first("username"),"another.faculty");
  console.log("PASS: faculty signup, unique case-insensitive username, email proof, role isolation, password sign-in, logout, Google and GitHub OAuth callbacks and username collision.");
 }finally{await mf.dispose();await fetchMock.close();}
