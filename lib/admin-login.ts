@@ -2,7 +2,7 @@ import {googleJson,verifiedClaims} from "./google-identity";
 import {cfg,db,digest} from "./enrollment";
 import {adminGoogleCookie as stateCookie} from "./portal-session";
 import {passwordHash,passwordMatches} from "./passwords";
-import {googleClient as sharedGoogleClient} from "./google-client";
+import {googleCallbackUrl,googleClient as sharedGoogleClient} from "./google-client";
 
 export const ownerEmail=()=>cfg.SITE_ADMIN_EMAIL?.trim().toLowerCase()??"";
 const googleClient=()=>sharedGoogleClient("ADMIN");
@@ -29,7 +29,7 @@ const ttl=600;
 const statePattern=/^[a-f0-9]{64}$/;
 const cookie=(value:string,age:number)=>`${stateCookie}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;
 export const clearAdminGoogleState=()=>cookie("",0);
-const googleCallback=(origin:string)=>new URL("/admin/auth/google/callback",origin).href;
+const googleCallback=(origin:string)=>googleCallbackUrl(googleClient(),"/admin/auth/google/callback",origin);
 const utf8=new TextEncoder();
 
 export async function makeGoogleAdminRequest(origin:string){

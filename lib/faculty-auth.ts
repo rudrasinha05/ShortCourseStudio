@@ -2,7 +2,7 @@ import {passwordHash,passwordMatches} from "./passwords";
 import {z} from "zod";
 import {cfg,db} from "./enrollment";
 import {requestIdentity} from "./portals";
-import {googleClient} from "./google-client";
+import {googleCallbackUrl,googleClient} from "./google-client";
 
 type HeaderReader=Pick<Headers,"get">;
 type Bindings=Partial<Record<"FACULTY_GOOGLE_CLIENT_ID"|"FACULTY_GOOGLE_CLIENT_SECRET"|"FACULTY_GITHUB_CLIENT_ID"|"FACULTY_GITHUB_CLIENT_SECRET"|"FACULTY_EMAIL_FROM"|"RESEND_API_KEY",string>>;
@@ -151,7 +151,10 @@ const oauthCredentials=(p:Provider)=>p==="google"?
 export function providerAvailable(p:Provider){
  const {id,secret}=oauthCredentials(p);return Boolean(id&&secret);
 }
-const callbackUrl=(p:Provider,origin:string)=>new URL("/faculty/auth/"+p+"/callback",origin).href;
+const callbackUrl=(p:Provider,origin:string)=>{
+ const own="/faculty/auth/"+p+"/callback";
+ return p==="google"?googleCallbackUrl(googleClient("FACULTY"),own,origin):new URL(own,origin).href;
+};
 export async function beginFacultyOAuth(p:Provider,origin:string,view:unknown){
  const client=oauthCredentials(p);
  if(!client.id||!client.secret)return null;

@@ -1,5 +1,6 @@
 import {db} from "@/lib/enrollment";
-import {rateFaculty} from "@/lib/faculty-auth";
+import {oauthName,rateFaculty,readCookie} from "@/lib/faculty-auth";
+import {adminGoogleCookie} from "@/lib/portal-session";
 import {studentProfilePath} from "@/lib/onboarding";
 import {requestIdentity} from "@/lib/portals";
 import {nativePortalSession,portalRoleHeader,portalSessionFingerprint} from "@/lib/portal-session";
@@ -44,6 +45,13 @@ export async function POST(req:Request,{params}:Context){
 export async function GET(req:Request,{params}:Context){
  if((await params).step!=="callback")return new Response(null,{status:404});
  const url=new URL(req.url);
+ // Faculty and admin sign in through this same Google callback when they share the student client:
+ // the browser's own state cookie says which portal started the flow, so pass it on with the same query.
+ const state=url.searchParams.get("state")??"";
+ if(state){
+  if(readCookie(req.headers,oauthName)===state)return move("/faculty/auth/google/callback"+url.search);
+  if(readCookie(req.headers,adminGoogleCookie)===state)return move("/admin/auth/google/callback"+url.search);
+ }
  let target="/student",link=false;
  try{
   const attempt=await takeStudentGoogle(req,url.searchParams.get("state")??"");
