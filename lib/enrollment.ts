@@ -37,7 +37,7 @@ export const isPaidState=(state:string)=>paidStates().includes(state);
 export const paidStatesSql=()=>paidStates().map(s=>"'"+s+"'").join(",");
 // SQL condition for an enrolled application. The C course also needs a verified fee, and a test
 // capture never counts outside test mode, for any course.
-export const enrolledSql=(alias="")=>`${alias}review_state='accepted' AND ${alias}class_access=1 AND (${alias}slug<>'${CRASH_SLUG}' OR ${alias}payment_state IN (${paidStatesSql()}))`+(paymentMode()==="test"?"":` AND ${alias}payment_state<>'test_paid'`);
+export const enrolledSql=(alias="")=>`${alias}review_state='accepted' AND ${alias}class_access=1 AND (${alias}slug<>'${CRASH_SLUG}' OR ${alias}payment_state IN (${paidStatesSql()},'waived'))`+(paymentMode()==="test"?"":` AND ${alias}payment_state<>'test_paid'`);
 export async function getSiteControls(){
  return cfg.DB?(await db().prepare("SELECT intake_paused,announcement FROM site_controls WHERE id=1").first<{intake_paused:number;announcement:string}>()??{intake_paused:0,announcement:""}):{intake_paused:0,announcement:""};
 }
@@ -111,7 +111,7 @@ export async function getOwnedApplication(id:string,userId:string){
  return db().prepare("SELECT * FROM applications WHERE id=? AND (student_user_id=? OR (student_user_id IS NULL AND submitted_by_user_id=?))").bind(id,userId,userId).first<Application>();
 }
 // Pre-applications made when the C course was free have a zero amount; they owe the current full-course fee.
-export const paymentAmount=(row:Pick<Application,"amount"|"slug">)=>row.amount===0&&row.slug===CRASH_SLUG?PAISE:row.amount;
+export const paymentAmount=(row:Pick<Application,"amount"|"slug"> & {payment_state?:string})=>row.payment_state==="waived"?0:row.amount===0&&row.slug===CRASH_SLUG?PAISE:row.amount;
 export const createRef=()=>"SCS-"+crypto.randomUUID().replace(/-/g,"").slice(0,20).toUpperCase();
 export async function gateway<T={id:string;order_id?:string;amount:number;currency:string;status:string}>(path:string,body?:Record<string,unknown>){
  const resp=await fetch("https://api.razorpay.com/v1/"+path,{method:body?"POST":"GET",redirect:"manual",headers:{Authorization:"Basic "+btoa(razorpay().keyId+":"+razorpay().keySecret),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(8000)});
