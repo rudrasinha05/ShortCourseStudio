@@ -159,7 +159,7 @@ export async function POST(req:Request){
   if(path==="/forms/apply"){
    if(!user)return move(portalLoginPath("/apply"+(slug?"?course="+encodeURIComponent(slug):"")));
    const r=await createApplication({slug,batch:val("batch")||undefined,name:val("name"),email:val("email"),college:val("college"),consent:val("consent")==="yes",details:["detailed","phone","programme","year","interests","skills","skillLevel"].some(key=>f.has(key))?{phone:val("phone"),programme:val("programme"),year:val("year"),whatsappReminders:val("whatsappReminders")==="yes",...(f.has("interests")||f.has("skills")||f.has("skillLevel")?{preferences:preferencesFromForm(f)}:{})}:undefined,formVersion:val("formVersion")?Number(val("formVersion")):undefined,answers:Object.fromEntries([1,2,3,4,5].map(i=>["field"+i,val("field"+i)]))},user);
-   return r.id&&r.token?receipt(req,r.id,r.token,"billing"):apply(r.error??"retry");
+   return r.id&&r.token?receipt(req,r.id,r.token,r.waived?"receipt":"billing"):apply(r.error??"retry");
   }
   if(path==="/forms/status"){
    const id=val("id").trim().toUpperCase(),code=val("code").trim().toLowerCase();

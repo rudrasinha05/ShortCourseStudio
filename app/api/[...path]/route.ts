@@ -83,7 +83,7 @@ export async function POST(req:Request){
    if(!student)return fail("Student sign-in is required to apply.",401);
    const r=await createApplication(data,student);
    if(!r.id)return fail(r.error==="paused"?"New applications are temporarily paused.":r.error==="form-changed"?"The application form or fee changed. Reload the batch before submitting.":r.error==="duplicate"?"An application already exists for this email and batch.":(r.error==="closed"||r.error==="not-open")?"Applications are not open for this batch.":"Check your contact and academic details, then confirm your consent.",r.status);
-   return reply({id:r.id,token:r.token,paymentMode:paymentMode()},201);
+   return reply({id:r.id,token:r.token,paymentMode:r.waived?null:paymentMode(),feeWaived:!!r.waived},201);
  }
  if(path==="/api/payments/order"||path==="/api/payments/verify"||path==="/api/payments/reconcile"||path==="/api/applications/status"){
    const parsed=(path.endsWith("/verify")?verify:ref).safeParse(data);
