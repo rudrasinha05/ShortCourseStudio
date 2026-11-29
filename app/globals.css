@@ -697,3 +697,49 @@ a.portal-login-help{display:inline-flex}
 .btn.student-delete-button{background:#a62b35;color:#fff;border-color:#a62b35}
 .btn.student-delete-button:hover{background:#86202a;border-color:#86202a;color:#fff}
 .btn.student-delete-button:focus-visible{outline:3px solid #dd9ba1;outline-offset:3px}
+
+/* Smart finder and batch tracker */
+.home-discovery{display:grid;gap:14px;min-width:0}
+.smart-finder,.batch-tracker{min-width:0;background:#fff;border:1px solid #cbd9e8;border-radius:13px;padding:clamp(16px,2.5vw,25px);box-shadow:0 7px 24px #102c5210}
+.smart-finder{border-top:3px solid #235a9d}
+.batch-tracker{background:#f9fbff}
+.discovery-heading{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.discovery-heading h2{font-size:clamp(23px,3vw,31px);line-height:1.14;margin:5px 0 6px;color:#102e55}
+.discovery-heading p{font-size:13px;line-height:1.5;color:#53657e;max-width:650px}
+.finder-total{flex:none;border:1px solid #d5e4f2;background:#eaf3fc;border-radius:30px;padding:6px 12px;color:#234b79;font-size:12px;font-weight:750}
+.finder-controls{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(145px,1fr) minmax(122px,.65fr);gap:12px;margin-top:20px}
+.finder-controls label{display:grid;gap:6px;min-width:0;font-size:12px;font-weight:750;color:#335174}
+.finder-controls select,.finder-controls input{min-width:0;width:100%;height:45px;border-radius:8px;border:1px solid #b9cce0;background:#fff;padding:0 11px;font-size:14px;color:#19314e;outline-offset:2px}
+.finder-input-wrap{display:flex;align-items:center;position:relative}
+.finder-input-wrap svg{position:absolute;left:12px;color:#486c96;pointer-events:none}
+.finder-input-wrap input{padding-left:39px}
+.finder-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:13px 0 10px}
+.finder-summary p{font-size:12px;color:#4d627d}
+.finder-reset{background:transparent;border:0;padding:4px 0;color:#235b9c;font-size:12px;font-weight:750;text-decoration:underline}
+.finder-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.finder-result{display:flex;flex-direction:column;gap:7px;min-width:0;border:1px solid #dde7f3;background:#f8fbff;border-radius:9px;padding:13px}
+.finder-result-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:10px;font-weight:800;text-transform:uppercase;color:#42638a;letter-spacing:.035em}
+.finder-result-meta span:last-child{color:#63748e;font-size:10px}
+.finder-result h3{font-size:16px;line-height:1.28;overflow-wrap:anywhere;color:#14345d}
+.finder-result h3 a:hover,.batch-track-details h3 a:hover{text-decoration:underline}
+.finder-result p{font-size:12px;line-height:1.4}
+.finder-link{display:inline-flex;align-items:center;gap:5px;margin-top:auto;padding-top:6px;font-size:12px;font-weight:800;color:#245993}
+.finder-browse{display:inline-flex;align-items:center;gap:7px;margin-top:15px;color:#20538e;font-size:13px;font-weight:800}
+.finder-browse:hover,.finder-link:hover,.batch-track-link:hover,.batch-portal-link:hover{text-decoration:underline}
+.finder-empty{margin:10px 0;padding:14px;background:#f0f5fb;border:1px dashed #c5d7e8;border-radius:7px;color:#405774;font-size:13px}
+.batch-portal-link{display:inline-flex;align-items:center;gap:5px;flex:none;font-size:12px;font-weight:800;color:#28568e;white-space:nowrap;margin-top:10px}
+.batch-tracker-list{display:grid;gap:9px;margin-top:16px}
+.batch-tracker-row{display:flex;justify-content:space-between;align-items:center;gap:15px;min-width:0;background:#fff;border:1px solid #dee7f2;border-radius:9px;padding:12px 15px}
+.batch-track-details{min-width:0}
+.batch-track-subject{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#4d6a8d}
+.batch-track-details h3{margin:3px 0;font-size:16px;line-height:1.3;color:#153653;overflow-wrap:anywhere}
+.batch-track-details p{font-size:12px;line-height:1.4;color:#5b6b81}
+.batch-track-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px}
+.batch-track-status{font-size:11px;line-height:1.25;font-weight:800;color:#5f6171;background:#eef1f6;border:1px solid #dfe5ef;border-radius:20px;padding:5px 9px;white-space:nowrap}
+.batch-track-status.is-open{color:#14563b;background:#e6f6ec;border-color:#ccebd7}
+.batch-track-link{display:inline-flex;gap:5px;align-items:center;color:#20548f;font-size:12px;font-weight:800;white-space:nowrap}
+.batch-track-actions .wishlist-button{width:auto;min-width:0;white-space:nowrap}
+.batch-tracker-note{margin-top:11px;font-size:11px;line-height:1.45;color:#64758e}
+@media(max-width:980px){.finder-results{grid-template-columns:repeat(2,minmax(0,1fr))}.finder-controls{grid-template-columns:1fr 1fr}.finder-search{grid-column:1/-1}}
+@media(max-width:650px){.discovery-heading{flex-wrap:wrap;gap:9px}.finder-controls{grid-template-columns:1fr 1fr}.finder-result{padding:11px}.batch-tracker-row{align-items:stretch;flex-direction:column;gap:10px}.batch-track-actions{justify-content:flex-start}.batch-portal-link{margin-top:0}}
+@media(max-width:440px){.finder-controls{grid-template-columns:1fr}.finder-search{grid-column:auto}.finder-results{grid-template-columns:1fr}.finder-total{margin-top:3px}}
