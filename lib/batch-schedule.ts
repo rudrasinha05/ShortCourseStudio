@@ -21,6 +21,13 @@ export function readBatchStart(schedule:string){
  const prior=`${y}-${two(month)}-${two(Number(d))}T${two(hour%12+(period.toUpperCase()==="PM"?12:0))}:${min}`;
  return validBatchStart(prior)?prior:"";
 }
+// A batch whose start time has passed reads "Started ..." instead of "Starts ...", so a course that
+// is still open for applications never advertises a start date that is already behind us.
+export function scheduleLabel(schedule:string,now:number){
+ const start=readBatchStart(schedule);
+ if(!start||Date.parse(start+"+05:30")>now)return schedule;
+ return formatBatchSchedule(start).replace(/^Starts /,"Started ");
+}
 export function readDeliveryMode(mode:string){
  const [head,...rest]=mode.split(" · "),name=head.trim().toLowerCase();
  const matching=deliveryModes.find(([id,label])=>name===label.toLowerCase()||name===id);

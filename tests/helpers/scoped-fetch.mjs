@@ -1,6 +1,5 @@
 import {createHash,randomBytes} from "node:crypto";
 const digest=(s)=>createHash("sha256").update(s).digest("hex");
-const origin="https://site.test";
 const sessions=new WeakMap();
 function roleFor(path,h){
  const id=h.get("oai-authenticated-user-id")??"";

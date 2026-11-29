@@ -17,7 +17,8 @@ const cSnippet=[
 ].join("\n");
 function BatchTime({item}:{item:Item}){
  return <div className="upcoming-time"><CalendarDays size={20} aria-hidden="true"/><div>
-   <strong>{item.start?<time dateTime={item.start+"+05:30"}>{bannerStart(item.start)}</time>:"Date and time to be announced"}</strong>
+   <strong>{item.start?<>{item.started&&"Started "}<time dateTime={item.start+"+05:30"}>{bannerStart(item.start)}</time></>:"Date and time to be announced"}</strong>
+   {item.started&&<span>Applications are still open</span>}
    {item.timing&&<span>{item.timing}</span>}
    {item.mode&&<span>{item.mode}</span>}
  </div></div>;
@@ -32,7 +33,7 @@ function CoursePoster({item,featured,now}:{item:Item;featured:boolean;now:number
     <h2 className="poster-title">{item.title===CRASH_TITLE?<><span className="poster-letter">C</span>{" "}<span className="poster-name">{CRASH_TITLE.slice(2)}</span></>:<span className="poster-name">{publicCourseTitle(item)}</span>}</h2>
     <p className="poster-deck">Go from your first compile to <strong>pointers, memory and data structures.</strong></p>
     <BatchTime item={item}/>
-    {canApply(item)&&item.start&&<BatchCountdown target={item.when} initialNow={now}/>}
+    {canApply(item)&&item.start&&!item.started&&<BatchCountdown target={item.when} initialNow={now}/>}
     <ul className="poster-benefits" aria-label="Course highlights">
      <li><Clock3 size={18} aria-hidden="true"/><span><strong>15 hours</strong><small>5 days · Hands-on labs</small></span></li>
      <li><Award size={18} aria-hidden="true"/><strong>Certificate included</strong></li>
