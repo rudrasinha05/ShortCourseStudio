@@ -10,13 +10,15 @@ import {ApplicantTools,ControlCenter} from "./control-center";
 import {learningFor,notesFor} from "@/lib/admin-controls";
 import {IntakePanel,SiteControlsPanel,intakeMessages} from "./intake-panel";
 import {AdminPortalPanel,facultyMessages} from "./portal-panel";
+import {AdministratorPanel} from "./administrator-panel";
+import {AdminPayoutBankPanel} from "./payout-bank-panel";
 import {headers} from "next/headers";
 import {crashCourse,getBannerFields} from "@/lib/course-banners";
 import {cDayNumber,CRASH_SLUG,isCShortCourse} from "@/lib/courses";
 import {getClassSessions} from "@/lib/class-sessions";
 import {Frame} from "@/app/ui";
 import {requestIdentity} from "@/lib/portals";
-import {canApply,db,getSiteControls,isAdminIdentity,isPaidState,getCourses,paymentAmount,paymentMode} from "@/lib/enrollment";
+import {canApply,db,getSiteControls,isAdminIdentity,isPortalAdmin,isPaidState,getCourses,paymentAmount,paymentMode} from "@/lib/enrollment";
 import {listApplications,REVIEW_STATES,reviewLabels,type AppFilters} from "@/lib/form-workflows";
 
 export const dynamic="force-dynamic";
@@ -25,7 +27,7 @@ const messages:Record<string,string>={"student-deleted":"Student account and unp
 const query=(values:Record<string,string>)=>new URLSearchParams(values).toString();
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
-type Params=AppFilters&DirectoryParams&{section?:string;view?:string;course?:string;filter?:string;page?:string;message?:string;portalMessage?:string;intakeMessage?:string;controlMessage?:string};
+type Params=AppFilters&DirectoryParams&{section?:string;view?:string;course?:string;filter?:string;page?:string;message?:string;portalMessage?:string;intakeMessage?:string;controlMessage?:string;adminStatus?:string};
 const icons={overview:LayoutDashboard,students:Users,courses:BookOpen,classes:CalendarDays,faculty:GraduationCap,website:Globe,reports:ChartNoAxesColumn};
 const quickLinks=[
  {label:"Review applications",description:"Check new submissions and update application status.",anchor:"applications",icon:Users},
@@ -36,10 +38,11 @@ const quickLinks=[
 export default async function Page({searchParams}:{searchParams:Promise<Params>}){
  const h=await headers(),user=requestIdentity(h);
  if(!user)return <PortalSignIn role="Admin" path="/admin"/>;
- if(!isAdminIdentity(h))return <PortalAccessDenied role="Admin" path="/admin" email={user.email}><p>The Admin Portal is restricted to the site owner. If you were assigned a staff role, open the <a className="textlink" href="/staff">Staff Portal</a>.</p></PortalAccessDenied>;
+ if(!isPortalAdmin(h))return <PortalAccessDenied role="Admin" path="/admin" email={user.email}><p>The Admin Portal is restricted to registered administrators. If you were assigned a staff role, open the <a className="textlink" href="/staff">Staff Portal</a>.</p></PortalAccessDenied>;
+ const owner=isAdminIdentity(h);
  const [p,courses]=await Promise.all([searchParams,getCourses()]);
  const section=resolveSection(p.section,!!(p.filter||p.q||p.page||p.batch||p.payment||p.review));
- const views=section==="overview"?[]:adminViews[section];
+ const views=section==="overview"?[]:adminViews[section].filter(([id])=>id!=="payouts"||owner);
  const applicationFilters=!!(p.filter||p.q||p.page||p.batch||p.payment||p.review);
  const view=views.find(([id])=>id===p.view)?.[0]??(section==="students"&&applicationFilters?"applications":views[0]?.[0]??"");
  const explicitCourse=courses.find(x=>x.slug===p.course);
@@ -59,7 +62,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  const notice=p.message?messages[p.message]:p.portalMessage?facultyMessages[p.portalMessage]:p.intakeMessage?intakeMessages[p.intakeMessage]:p.controlMessage==="saved"?"Changes saved.":p.controlMessage==="invalid"?"Nothing was saved. Check the fields and try again.":undefined;
  const ok=["saved","reviewed","reviewed-refund","classes-saved","access-saved","banner-saved","faculty-added","faculty-updated","assignment-saved","proposal-reviewed","account-verified","account-removed","student-deleted","intake-saved","site-saved"].includes(p.message??p.portalMessage??p.intakeMessage??p.controlMessage??"");
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal admin-shell">
-  <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Admin Portal</h1><p>Manage courses, students and the website from one place.</p></div><div className="admin-header-account"><PortalAccount email={user.email} path="/admin"/><a className="textlink" href="/admin/security">Admin security</a></div></header>
+  <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Admin Portal</h1><p>Manage courses, students and the website from one place.</p></div><div className="admin-header-account"><PortalAccount email={user.email} path="/admin" actions={<><a className="admin-site-link" href={adminTarget("administrator-access")}>Manage admins</a>{owner&&<a className="admin-site-link" href="/admin/security">Admin security</a>}</>}/></div></header>
   <div className="admin-layout">
    <nav className="admin-sidebar" aria-label="Admin sections"><p className="admin-nav-label">Workspace</p>{adminSections.map(item=>{const Icon=icons[item.id];return <a key={item.id} aria-current={item.id===section?"page":undefined} href={adminUrl(item.id)}><Icon size={17} aria-hidden="true"/><span>{item.label}</span></a>;})}</nav>
    <div className="admin-workspace" id="admin-workspace">
@@ -74,10 +77,12 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
      view==="admissions"?<IntakePanel courses={courses} selected={intakeCourse}/>:
      view==="syllabus"?<CourseEditor c={c}/>:
      view==="schedule"?<ClassSchedule c={c}/>:
+     view==="payouts"&&owner?<AdminPayoutBankPanel/>:
      section==="faculty"?<AdminPortalPanel courses={courses} selected={c} view={view as "directory"|"proposals"|"assignments"}/>:
      view==="banners"?<CourseBanners c={c}/>:
      view==="controls"?<SiteControlsPanel selected={c}/>:
      view==="access"?<StaffPanel/>:
+     view==="admins"?<AdministratorPanel owner={owner} status={p.adminStatus}/>:
      view==="launch"?<LaunchReadiness courses={courses}/>:
      <ControlCenter courses={courses} selected={c} view={view}/>}
    </div>

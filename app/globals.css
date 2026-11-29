@@ -717,3 +717,16 @@ a.portal-login-help{display:inline-flex}
 @media(max-width:980px){.finder-results{grid-template-columns:repeat(2,minmax(0,1fr))}.finder-controls{grid-template-columns:1fr 1fr}.finder-search{grid-column:1/-1}}
 @media(max-width:650px){.discovery-heading{flex-wrap:wrap;gap:9px}.finder-controls{grid-template-columns:1fr 1fr}.finder-result{padding:11px}}
 @media(max-width:440px){.finder-controls{grid-template-columns:1fr}.finder-search{grid-column:auto}.finder-results{grid-template-columns:1fr}.finder-total{margin-top:3px}}
+
+/* Restored from live v75: admin header actions and payout panel */
+.payout-bank-panel{scroll-margin-top:14px;margin-block:14px}
+.admin-header-account{min-inline-size:0;max-inline-size:100%}
+.admin-hero .admin-header-account .portal-account{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:end;gap:.7rem;max-width:none;text-align:right}
+.admin-header-account .portal-account-identity{display:grid;gap:.15rem;max-inline-size:100%;font-size:.875rem;line-height:1.3;color:#deebf8}
+.admin-header-account .portal-account-identity strong{color:#fff;font-size:1rem;overflow-wrap:anywhere}
+.admin-account-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.5rem}
+.admin-account-actions form{margin:0}
+.admin-header-account .admin-account-actions .admin-site-link{min-block-size:44px;padding:.5rem .75rem;background:rgba(255,255,255,.08);color:#fff;font-size:.875rem;font-weight:700;line-height:1.25;white-space:nowrap}
+.admin-header-account .admin-account-actions .admin-site-link:hover{background:#305775}
+.admin-header-account .admin-account-actions .admin-site-link:focus-visible{outline:2px solid #afe2ed;outline-offset:2px}
+@media(max-width:700px){.admin-hero .admin-header-account .portal-account{justify-items:start;text-align:left}.admin-account-actions{justify-content:flex-start}}

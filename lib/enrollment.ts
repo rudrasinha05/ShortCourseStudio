@@ -95,8 +95,9 @@ export function secureEqual(a:string,b:string){
  let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;
 }
 export const isAdminIdentity=(headers: Pick<Headers,"get">)=>!!(!headers.get(studentContactHeader)&&headers.get("oai-authenticated-user-id")&&cfg.SITE_ADMIN_EMAIL&&headers.get("oai-authenticated-user-email")?.toLowerCase()===cfg.SITE_ADMIN_EMAIL.toLowerCase());
+export const isPortalAdmin=(h:Pick<Headers,"get">)=>!!(h.get(portalRoleHeader)==="admin"&&!h.get(studentContactHeader)&&h.get("oai-authenticated-user-id")&&h.get("oai-authenticated-user-email"));
 export const authorizedAdmin=async(req:Request)=>{
- if(req.headers.get(portalRoleHeader)==="admin"&&isAdminIdentity(req.headers))return true;
+ if(isPortalAdmin(req.headers))return true;
  const auth=req.headers.get("authorization")??"";
  return !!cfg.ADMIN_PASSWORD && cfg.ADMIN_PASSWORD.length>=16 && auth.startsWith("Bearer ") && secureEqual(await digest(auth.slice(7)),await digest(cfg.ADMIN_PASSWORD));
 };

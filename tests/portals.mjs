@@ -55,7 +55,7 @@ try{
  assert.match(header(adminSignIn),/Admin sign in/);
  assert.match(header(adminSignIn),/href="\/admin\/login"/);
  assert.match(adminSignIn,/href="\/admin\/login"/);
- assert.match(adminSignIn,/Creating an account does not grant admin access/);
+ assert.match(adminSignIn,/There is no public admin signup/);
  assert.doesNotMatch(header(adminSignIn),/return_to=%2Fstudent|return_to=%2Ffaculty/);
  assert.doesNotMatch(header(await html("/admin",admin)),/Sign in \/ Sign up/);
  assert.doesNotMatch(header(await html("/faculty",student)),/Sign in \/ Sign up/);
