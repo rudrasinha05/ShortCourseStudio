@@ -43,7 +43,7 @@ try{
  assert.match(popup,/href="\/login\?return_to=%2Fstudent"/);
  assert.match(popup,/aria-label="Close student login"/);
  assert.doesNotMatch(popup,/Browse courses without signing in/);
- assert.doesNotMatch(homepage.match(/<footer[\s\S]*?<\/footer>/)?.[0]??"",/Career Development Cent(?:er|re)|cdc-overview/i);
+ assert.match(homepage.match(/<footer[\s\S]*?<\/footer>/)?.[0]??"",/Career Development Centre/);
  assert.doesNotMatch(homepage,/Choose your portal|id="portals"/);
  for(const p of ["/student","/faculty","/admin"])assert.ok(homepage.includes('href="'+p+'"'));
  const unenteredOwner={...owner,"scs-active-portal":"admin"};
