@@ -38,11 +38,9 @@ try{
  assert.equal(home.headers.get("location"),null);
  const homepage=await home.text();
  assert.doesNotMatch(homepage,/owner@example\.invalid|Open my profile|\/signin-with-chatgpt/);
- assert.match(homepage,/<dialog[^>]*data-auto-open="false"/);
- const popup=homepage.match(/<dialog[^>]+id="home-student-login"[\s\S]*?<\/dialog>/)?.[0]??"";
- assert.match(popup,/href="\/login\?return_to=%2Fstudent"/);
- assert.match(popup,/aria-label="Close student login"/);
- assert.doesNotMatch(popup,/Browse courses without signing in/);
+ // No popup: the header button is a plain link straight to the student login page.
+ assert.doesNotMatch(homepage,/<dialog|home-student-login|Close student login/);
+ assert.match(homepage,/<a class="navbutton portal-auth-link" href="\/login\?return_to=%2Fstudent" target="_top">.*?Student sign in \/ Sign up<\/a>/s);
  assert.match(homepage.match(/<footer[\s\S]*?<\/footer>/)?.[0]??"",/Career Development Centre/);
  assert.doesNotMatch(homepage,/Choose your portal|id="portals"/);
  for(const p of ["/student","/faculty","/admin"])assert.ok(homepage.includes('href="'+p+'"'));

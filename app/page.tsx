@@ -49,7 +49,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const exclusiveLinks:Array<readonly [Track,string]>=cCourse?[[cCourse.track,"c-programming"]]:[];
  for(const track of firstExclusiveBySubject.keys())if(track!==cCourse?.track)exclusiveLinks.push([track,exclusiveAnchor(track)]);
 
- return <Frame homeNavigation suppressStudentPopup>
+ return <Frame homeNavigation>
   {signedOut&&<HomepageSignOutReturn/>}
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
   <section className="hero"><div className="wrap hero-stack">
