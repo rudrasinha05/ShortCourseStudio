@@ -1,6 +1,5 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import Link from "next/link";
 import type {StudentOnboarding,FacultyOnboarding} from "@/lib/onboarding";
 export function CompleteProfileModal({role,next,name,email,student,faculty,problem=""}:{role:"student"|"faculty";next:string;name:string;email:string;problem?:string;student?:StudentOnboarding|null;faculty?:FacultyOnboarding|null}){
  const [college,setCollege]=useState(student?.college_type??"other");
@@ -33,7 +32,7 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,probl
     <label>Brief teaching/research bio (optional)<textarea name="bio" maxLength={300} rows={3} defaultValue={faculty?.bio??""}/></label>
     <p className="mutedbox">Completing this profile does not automatically grant Faculty Portal access. Email verification and an active Admin Faculty Directory entry are still required.</p>
    </>}
-   <div className="actions"><button className="btn primary" type="submit">Save &amp; continue</button><Link className="btn secondary" href={next}>Finish later</Link></div>
+   <div className="actions"><button className="btn primary" type="submit">Save &amp; continue</button><a className="btn secondary" href={next}>Finish later</a></div>
   </form>
  </dialog></section>;
 }

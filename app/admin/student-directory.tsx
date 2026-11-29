@@ -1,5 +1,4 @@
 import {ArrowLeft,ArrowRight,Search} from "lucide-react";
-import Link from "next/link";
 import {getSiteContent} from "@/lib/admin-controls";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
 import {contactDetails,directoryPageSize,getStudentHistory,listRegisteredStudentAccounts,listStudents} from "@/lib/admin-students";
@@ -32,7 +31,7 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
  return <section className="portal-section student-directory" aria-labelledby="student-directory-heading">
   <h2 id="student-directory-heading">Student directory</h2>
   <p>One row per application email. Open a student’s profile for their contact details and complete course history.</p>
-  <p><Link className="btn secondary" href="/admin/college-ids">Review GL Bajaj college ID requests</Link></p>
+  <p><a className="btn secondary" href="/admin/college-ids">Review GL Bajaj college ID requests</a></p>
   <form className="panel formpanel student-directory-filters" action="/admin" method="get">
    <input type="hidden" name="section" value="students"/><input type="hidden" name="view" value="roster"/>
    <label>Search students<input name="studentQ" maxLength={120} defaultValue={query} placeholder="Name, email, college or mobile"/></label>
@@ -53,7 +52,7 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
       <td>{row.college}{details.programme&&<small>{details.programme}</small>}</td>
       <td className="student-cell-count">{row.applications}</td>
       <td><strong>{row.enrollments}</strong><small>{enrolled.length?enrolled.slice(0,2).join(" · ")+(enrolled.length>2?" +"+(enrolled.length-2)+" more":""):"Not enrolled yet"}</small></td>
-      <td>{displayDate(row.created_at)}</td><td><Link className="textlink" href={"/admin/students/delete?application="+encodeURIComponent(row.id)}>Delete student</Link></td>
+      <td>{displayDate(row.created_at)}</td><td><a className="textlink" href={"/admin/students/delete?application="+encodeURIComponent(row.id)}>Delete student</a></td>
      </tr>
     })}</tbody>
    </table></div>
@@ -65,11 +64,11 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
    {accounts.rows.length?<div className="panel student-table-wrap" role="region" aria-label="Registered student accounts" tabIndex={0}>
     <table className="student-table"><thead><tr><th scope="col">Student</th><th scope="col">Account email</th><th scope="col">Applications</th><th scope="col">Manage</th></tr></thead>
     <tbody>{accounts.rows.map(account=><tr key={account.id}><th scope="row">{account.full_name}</th><td>{account.email}</td><td>{account.applications}</td>
-    <td><Link className="textlink" href={"/admin/students/delete?account="+encodeURIComponent(account.id)}>Delete student</Link></td></tr>)}</tbody></table>
+    <td><a className="textlink" href={"/admin/students/delete?account="+encodeURIComponent(account.id)}>Delete student</a></td></tr>)}</tbody></table>
    </div>:<p className="mutedbox">No registered student accounts yet.</p>}
    <nav className="actions" aria-label="Registered student account pages">
-    {registeredPage>1&&<Link className="btn secondary" href={directory({...filters,registeredPage:String(registeredPage-1)})}>Previous registered accounts</Link>}
-    {accounts.total>registeredPage*accounts.pageSize&&<Link className="btn secondary" href={directory({...filters,registeredPage:String(registeredPage+1)})}>Next registered accounts</Link>}
+    {registeredPage>1&&<a className="btn secondary" href={directory({...filters,registeredPage:String(registeredPage-1)})}>Previous registered accounts</a>}
+    {accounts.total>registeredPage*accounts.pageSize&&<a className="btn secondary" href={directory({...filters,registeredPage:String(registeredPage+1)})}>Next registered accounts</a>}
    </nav>
   </section>
  </section>;
@@ -87,7 +86,7 @@ async function StudentProfile({courses,reference,back}:{courses:Course[];referen
  const term=skillLevels.find(([value])=>value===preferences?.level)?.[1];
  return <section className="portal-section student-directory" aria-labelledby="student-profile-heading">
   <a className="textlink student-profile-link" href={back}><ArrowLeft size={16} aria-hidden="true"/> Back to student directory</a>
-  <p><Link className="btn secondary" href={"/admin/students/delete?application="+encodeURIComponent(reference)}>Delete student</Link></p>
+  <p><a className="btn secondary" href={"/admin/students/delete?application="+encodeURIComponent(reference)}>Delete student</a></p>
  <div className="panel student-profile-card">
    <span className="eyebrow">STUDENT PROFILE</span><h2 id="student-profile-heading">{student.name}</h2>
    <p>{student.college}{programme?" · "+programme:""}</p>

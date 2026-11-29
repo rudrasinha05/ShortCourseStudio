@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {ProfileAvatar} from "../profile-avatar";
 import {useState} from "react";
 import {LearningPreferenceFields} from "@/app/learning-preference-fields";
@@ -31,7 +30,7 @@ export default function ApplicationForm({courses,selected,mode,profile,onboardin
    <option value="">Choose a course</option>
    {courses.map(c=><option key={c.slug} value={c.slug}>{c.title}{c.status==="soon"?" — Batch announcement soon":c.status==="closed"?" — Closed":c.status==="paused"?" — Paused":""}</option>)}
   </select></label>
-  {!active?.open?<><div className="mutedbox" role="status">{active?.unavailable||"Applications will open after a batch is announced. No fee is collected before then."}</div><Link className="btn secondary" href="/#courses">Browse course plans <ArrowRight size={16}/></Link></>:<>
+  {!active?.open?<><div className="mutedbox" role="status">{active?.unavailable||"Applications will open after a batch is announced. No fee is collected before then."}</div><a className="btn secondary" href="/#courses">Browse course plans <ArrowRight size={16}/></a></>:<>
    <input type="hidden" name="batch" value={active.batch}/>
    <input type="hidden" name="detailed" value="yes"/>
    <dl className="apply-batch-facts"><div><dt>Schedule</dt><dd>{active.schedule}</dd></div><div><dt>Mode / venue</dt><dd>{active.venue}</dd></div></dl>
@@ -58,7 +57,7 @@ export default function ApplicationForm({courses,selected,mode,profile,onboardin
    {!!active.fields?.length&&<fieldset className="apply-fieldset"><legend>4. Batch-specific questions</legend>
     {active.fields.map(field=><label key={active.slug+":"+field.key}>{field.label}{field.required?" *":""}<input name={field.key} required={field.required} maxLength={500}/></label>)}
    </fieldset>}
-   <label className="check"><input type="checkbox" name="consent" value="yes" required/><span>I agree to submit these details to the organiser for this course application. See the <Link href="/privacy">privacy notice</Link>.</span></label>
+   <label className="check"><input type="checkbox" name="consent" value="yes" required/><span>I agree to submit these details to the organiser for this course application. See the <a href="/privacy">privacy notice</a>.</span></label>
    <button className="btn primary">Submit application <ArrowRight size={17}/></button>
   </>}
  </form>;

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
@@ -22,7 +21,7 @@ export default async function DeleteStudentPage({searchParams}:{searchParams:Pro
  const application=typeof params.application==="string"?params.application:"";
  const target=await getStudentDeletionTarget({account,application});
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><section className="wrap narrow prose">
-  <Link href="/admin?section=students&view=roster" className="textlink">Back to Student Directory</Link>
+  <a href="/admin?section=students&view=roster" className="textlink">Back to Student Directory</a>
   <h1>Delete student</h1>
   {!target?<div className="panel formpanel"><p>Student record not found.</p></div>:
   <div className="panel formpanel">
@@ -37,7 +36,7 @@ export default async function DeleteStudentPage({searchParams}:{searchParams:Pro
      {application&&<input type="hidden" name="application" value={application}/>}
      <label>Type the exact student email to confirm<input name="confirm_email" type="email" required autoComplete="off" placeholder={target.email}/></label>
      <label>Type DELETE to confirm<input name="confirm_word" required pattern="DELETE" placeholder="DELETE" autoComplete="off"/></label>
-     <div className="actions"><button className="btn student-delete-button" type="submit">Permanently delete student</button><Link className="btn secondary" href="/admin?section=students&view=roster">Cancel</Link></div>
+     <div className="actions"><button className="btn student-delete-button" type="submit">Permanently delete student</button><a className="btn secondary" href="/admin?section=students&view=roster">Cancel</a></div>
     </form>
    </>}
   </div>}
