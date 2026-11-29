@@ -64,7 +64,8 @@ try{
  assert.equal((await get("/api/admin",cookie(signed))).status,401);
  assert.match(loc(await get(a.path,a.stateCookie)),/google-expired/);
  const again=await complete(await start({return_to:"/admin"}));
- assert.equal(loc(again),"/profile/complete?role=student&next=%2Fstudent");
+ // A returning Google student goes straight in; only the first sign-up sees the questionnaire.
+ assert.equal(loc(again),"/student");
  assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM student_accounts WHERE email=?").bind("google-student@example.invalid").first("n"),1);
  const generated=await db.prepare("SELECT username,password FROM student_accounts WHERE email=?").bind("google-student@example.invalid").first();
  assert.equal(generated.password,"google-only");

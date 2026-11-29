@@ -2,12 +2,13 @@ import {cfg,db} from "@/lib/enrollment";
 import {requestIdentity} from "@/lib/portals";
 import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
-import {studentAccountId,studentProfile} from "@/lib/onboarding";
+import {studentAccountId,studentProfile,type ProfileError} from "@/lib/onboarding";
 
 export const dynamic="force-dynamic";
 const max=4*1024*1024;
 const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
 const fail=(message:string,status=400)=>new Response(message,{status,headers});
+const back=(role:string,next:string,error:ProfileError)=>redirect("/profile/complete?"+new URLSearchParams({role:role==="faculty"?"faculty":"student",next,error}));
 function redirect(path:string){return new Response(null,{status:303,headers:{...headers,location:path}});}
 const value=(form:FormData,k:string)=>typeof form.get(k)==="string"?String(form.get(k)).trim():"";
 const phoneOk=(s:string)=>!s||(/^[+0-9 ()-]+$/.test(s)&&s.replace(/\D/g,"").length>=7&&s.replace(/\D/g,"").length<=15);
@@ -40,9 +41,9 @@ function signature(bytes:Uint8Array){
 export async function POST(req:Request){
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site"),own=new URL(req.url).origin;
  if(site==="cross-site"||(origin!==own&&(origin!==null||site!=="same-origin")))return fail("Submit this form from Short Course Studio.",403);
- const f=await formData(req);if(!f)return fail("Invalid profile form, or file exceeds 4 MB.");
+ const f=await formData(req);if(!f)return back("student","/student","file");
  const role=value(f,"role"),next=value(f,"next"),phone=value(f,"phone");
- if(!phoneOk(phone))return fail("Check the mobile number.");
+ if(!phoneOk(phone))return back(role,next,"phone");
  if(role==="student"){
   if(req.headers.get(portalRoleHeader)!=="student")return fail("Student sign-in required.",401);
   const student=studentAccountId(requestIdentity(req.headers)?.id??"");
@@ -50,17 +51,16 @@ export async function POST(req:Request){
   const collegeType=value(f,"college_type"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":value(f,"college_name"),
    programme=value(f,"programme"),academicYear=value(f,"academic_year");
   if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140||
-   programme.length<2||programme.length>100||!["1","2","3","4","5+","graduate","other"].includes(academicYear))return fail("Complete your academic details.");
+   programme.length<2||programme.length>100||!["1","2","3","4","5+","graduate","other"].includes(academicYear))return back(role,next,"academic");
   const existing=await studentProfile(student);
   const uploaded=f.get("college_id");
   const file=uploaded instanceof File&&uploaded.size>0?uploaded:null;
-  if(file&&collegeType!=="glbajaj")return fail("College ID uploads are only for GL Bajaj students.");
-  if(collegeType==="glbajaj"&&!file&&!(existing?.college_type==="glbajaj"&&existing.college_id_key))return fail("Upload your GL Bajaj college ID to request the fee waiver.");
+  if(file&&collegeType!=="glbajaj")return back(role,next,"other");
   let key=collegeType==="glbajaj"?existing?.college_id_key??"":"",status=collegeType==="glbajaj"?existing?.id_status??"none":"none";
   if(file){
-   if(file.size>max||file.size<16)return fail("Choose a valid JPG, PNG, WebP or PDF under 4 MB.");
+   if(file.size>max||file.size<16)return back(role,next,"file");
    const bytes=new Uint8Array(await file.arrayBuffer()),detected=signature(bytes);
-   if(!detected||detected!==file.type)return fail("College ID format does not match the file contents.");
+   if(!detected||detected!==file.type)return back(role,next,"format");
    if(!cfg.BUCKET)return fail("Private college ID storage is unavailable. Please try again later.",503);
    key="college-ids/"+student+"/"+crypto.randomUUID();
    await cfg.BUCKET.put(key,bytes,{httpMetadata:{contentType:detected}});
@@ -83,7 +83,7 @@ export async function POST(req:Request){
   if(!account)return fail("Faculty sign-in required.",401);
   const department=value(f,"department"),designation=value(f,"designation"),qualification=value(f,"qualification"),bio=value(f,"bio");
   if(department.length<2||department.length>120||designation.length<2||designation.length>100||
-    qualification.length<2||qualification.length>160||bio.length>300)return fail("Complete your faculty details, including qualification.");
+    qualification.length<2||qualification.length>160||bio.length>300)return back(role,next,"faculty");
   await db().prepare(`INSERT INTO faculty_onboarding(account_id,phone,department,designation,qualification,bio,completed_at) VALUES(?,?,?,?,?,?,?)
    ON CONFLICT(account_id) DO UPDATE SET phone=excluded.phone,department=excluded.department,designation=excluded.designation,qualification=excluded.qualification,bio=excluded.bio,completed_at=excluded.completed_at`)
   .bind(account.id,phone,department,designation,qualification,bio,new Date().toISOString()).run();

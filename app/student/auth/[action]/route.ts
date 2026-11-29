@@ -47,6 +47,7 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
   }
   const account=await d.prepare("SELECT id,password FROM student_accounts WHERE username=?").bind(name).first<{id:string;password:string}>();
   if(!await passwordMatches(form.data.password,account?.password)||!account)return failure(target,mode,"invalid-login");
+  // The profile questionnaire is only for new sign-ups, never for returning sign-ins.
   return nativePortalSession(req,d,"student",account.id,target);
  }catch{return failure(target,mode,"unavailable");}
 }

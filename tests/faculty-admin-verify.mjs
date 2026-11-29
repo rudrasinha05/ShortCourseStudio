@@ -40,6 +40,7 @@ try{
 
  // Signing in again with the password works, but stays locked until verified.
  const signin=await facultyPost("/faculty/auth/signin",{username:"asha.rao",password:"correct horse battery",view:""});
+ // Signing in again never shows the sign-up questionnaire.
  assert.equal(signin.headers.get("location"),"/faculty");
  cookie=cookieOf(signin);
  assert.match(await facultyPage("/faculty",cookie),/Verify your faculty email/);

@@ -2,10 +2,10 @@ import {googleJson,verifiedClaims} from "./google-identity";
 import {cfg,db,digest} from "./enrollment";
 import {adminGoogleCookie as stateCookie} from "./portal-session";
 import {passwordHash,passwordMatches} from "./passwords";
+import {googleClient as sharedGoogleClient} from "./google-client";
 
-const runtime=cfg as typeof cfg&{ADMIN_GOOGLE_CLIENT_ID?:string;ADMIN_GOOGLE_CLIENT_SECRET?:string};
 export const ownerEmail=()=>cfg.SITE_ADMIN_EMAIL?.trim().toLowerCase()??"";
-const googleClient=()=>({id:runtime.ADMIN_GOOGLE_CLIENT_ID,secret:runtime.ADMIN_GOOGLE_CLIENT_SECRET});
+const googleClient=()=>sharedGoogleClient("ADMIN");
 export const adminGoogleConfigured=()=>{const c=googleClient();return !!(ownerEmail()&&c.id&&c.secret);};
 
 export async function adminPassword(email=ownerEmail()){
