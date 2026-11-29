@@ -675,3 +675,20 @@ a.portal-login-help{display:inline-flex}
 /* Links in the checkout agreement sit inline with the sentence. */
 .checkout-terms{line-height:1.6;color:var(--muted)}
 .checkout-terms .textlink{display:inline;min-height:0;padding:0}
+
+/* Profile completion modal: keyboard-friendly, responsive and separate from the login page. */
+.onboarding-page{padding-block:clamp(2rem,5vw,4rem)}
+.onboarding-dialog{border:1px solid #dbe4f0;border-radius:20px;padding:0;width:min(92vw,620px);max-height:min(90dvh,880px);overflow:auto;background:#fff;color:#17233b;box-shadow:0 28px 95px #07172a60}
+.onboarding-dialog::backdrop{background:#08172db8;backdrop-filter:blur(4px)}
+.onboarding-dialog .onboarding-head{padding:24px 28px 8px;background:linear-gradient(135deg,#f1f5fe,#fff)}
+.onboarding-dialog .onboarding-head h2{margin:.3rem 0 .5rem;line-height:1.2;font-size:clamp(1.3rem,3vw,1.75rem)}
+.onboarding-dialog .onboarding-head p{color:#58657b;line-height:1.5}
+.onboarding-dialog .formpanel{padding:20px 28px 28px;border:0;box-shadow:none;display:grid;gap:15px}
+.onboarding-dialog .formpanel :is(input,select,textarea){max-width:100%;font-size:16px}
+.onboarding-dialog .formpanel input[readonly]{background:#eff3f9;color:#41536c}
+.onboarding-dialog .onboarding-id{padding:16px;border:1px solid #cfddef;background:#f4f8ff}
+.onboarding-dialog .onboarding-id h3{margin:0 0 8px;font-size:1.05rem}
+.onboarding-dialog .onboarding-id p{margin:0 0 12px}
+.onboarding-dialog .onboarding-id small{display:block;color:#566277;margin-top:8px}
+.onboarding-dialog .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:540px){.onboarding-dialog{width:96vw;max-height:95dvh;border-radius:14px}.onboarding-dialog .onboarding-head{padding:20px 18px 4px}.onboarding-dialog .formpanel{padding:18px;gap:13px}.onboarding-dialog .actions>*{flex:1 1 100%;justify-content:center;text-align:center}}
