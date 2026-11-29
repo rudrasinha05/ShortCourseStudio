@@ -57,3 +57,16 @@ export async function getStudentHistory(reference:string){
   year:contact[0].year||contact.find(d=>d.year)?.year||"",
  };
 }
+
+export async function listRegisteredStudentAccounts(page:number){
+ const limit=15,offset=(Math.max(1,page)-1)*limit;
+ const d=db();
+ const [result,total]=await Promise.all([
+  d.prepare(`SELECT id,full_name,email,created_at,
+   (SELECT COUNT(*) FROM applications p WHERE lower(trim(p.email))=lower(trim(a.email))) AS applications
+   FROM student_accounts a ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?`)
+  .bind(limit,offset).all<{id:string;full_name:string;email:string;created_at:number;applications:number}>(),
+  d.prepare("SELECT COUNT(*) AS total FROM student_accounts").first<{total:number}>(),
+ ]);
+ return {rows:result.results,total:total?.total??0,pageSize:limit};
+}

@@ -2,7 +2,7 @@ import {ArrowLeft,ArrowRight,Search} from "lucide-react";
 import Link from "next/link";
 import {getSiteContent} from "@/lib/admin-controls";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
-import {contactDetails,directoryPageSize,getStudentHistory,listStudents} from "@/lib/admin-students";
+import {contactDetails,directoryPageSize,getStudentHistory,listRegisteredStudentAccounts,listStudents} from "@/lib/admin-students";
 import {hasClassAccess} from "@/lib/class-sessions";
 import {cDayNumber} from "@/lib/courses";
 import {canApply,getCourses,publicCatalogue} from "@/lib/enrollment";
@@ -10,7 +10,7 @@ import {reviewLabels} from "@/lib/form-workflows";
 import {matchCourses,skillLevels} from "@/lib/learning-preferences";
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
-export type DirectoryParams={student?:string;studentQ?:string;studentCourse?:string;studentStatus?:string;studentPage?:string};
+export type DirectoryParams={student?:string;studentQ?:string;studentCourse?:string;studentStatus?:string;studentPage?:string;registeredPage?:string};
 const directory=(params:Record<string,string>={})=>adminUrl("students",{view:"roster",...params});
 const shortDate=(date:string)=>new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date(date));
 const yearLabel=(year:string)=>year==="graduate"?"Graduated":year==="other"?"Other":year?"Year "+year:"Not provided";
@@ -26,6 +26,8 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
  const listUrl=(target=page)=>directory({...filters,studentPage:target>1?String(target):""});
  if(params.student)return <StudentProfile courses={courses} reference={params.student} back={listUrl()}/>;
  const {rows,total}=await listStudents({search:query,course,status,page});
+ const registeredPage=/^[1-9][0-9]{0,4}$/.test(params.registeredPage??"")?Number(params.registeredPage):1;
+ const accounts=await listRegisteredStudentAccounts(registeredPage);
  const names=new Map(courses.map(c=>[c.slug,c.title]));
  return <section className="portal-section student-directory" aria-labelledby="student-directory-heading">
   <h2 id="student-directory-heading">Student directory</h2>
@@ -40,7 +42,7 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
   </form>
   {rows.length>0?<><p className="student-directory-count">Showing {(page-1)*directoryPageSize+1}–{(page-1)*directoryPageSize+rows.length} of {total} students</p>
    <div className="panel student-table-wrap" role="region" aria-label="Student directory table" tabIndex={0}><table className="student-table" aria-label="Students">
-    <thead><tr><th scope="col">Student</th><th scope="col">Contact</th><th scope="col">College / programme</th><th scope="col">Applications</th><th scope="col">Enrolled courses</th><th scope="col">Last applied</th></tr></thead>
+    <thead><tr><th scope="col">Student</th><th scope="col">Contact</th><th scope="col">College / programme</th><th scope="col">Applications</th><th scope="col">Enrolled courses</th><th scope="col">Last applied</th><th scope="col">Manage</th></tr></thead>
     <tbody>{rows.map(row=>{
      const details=contactDetails(row.form_answers);
      const link=directory({...filters,studentPage:page>1?String(page):"",student:row.id});
@@ -51,12 +53,25 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
       <td>{row.college}{details.programme&&<small>{details.programme}</small>}</td>
       <td className="student-cell-count">{row.applications}</td>
       <td><strong>{row.enrollments}</strong><small>{enrolled.length?enrolled.slice(0,2).join(" · ")+(enrolled.length>2?" +"+(enrolled.length-2)+" more":""):"Not enrolled yet"}</small></td>
-      <td>{displayDate(row.created_at)}</td>
-     </tr>;
+      <td>{displayDate(row.created_at)}</td><td><Link className="textlink" href={"/admin/students/delete?application="+encodeURIComponent(row.id)}>Delete student</Link></td>
+     </tr>
     })}</tbody>
    </table></div>
   </>:<p className="mutedbox">{page>1?"No students on this page.":query||course||status?"No students match these filters.":"Students will appear here once they submit an application."}</p>}
   <nav className="actions" aria-label="Student directory pages">{page>1&&<a className="btn secondary" href={listUrl(page-1)}>Previous page</a>}{total>page*directoryPageSize&&<a className="btn secondary" href={listUrl(page+1)}>Next page</a>}</nav>
+  <section className="portal-section" aria-labelledby="registered-students-heading">
+   <h3 id="registered-students-heading">Registered student accounts</h3>
+   <p>These accounts include students who registered but have not applied for a course yet. Account deletion requires confirmation and is blocked when financial or enrollment records must be retained.</p>
+   {accounts.rows.length?<div className="panel student-table-wrap" role="region" aria-label="Registered student accounts" tabIndex={0}>
+    <table className="student-table"><thead><tr><th scope="col">Student</th><th scope="col">Account email</th><th scope="col">Applications</th><th scope="col">Manage</th></tr></thead>
+    <tbody>{accounts.rows.map(account=><tr key={account.id}><th scope="row">{account.full_name}</th><td>{account.email}</td><td>{account.applications}</td>
+    <td><Link className="textlink" href={"/admin/students/delete?account="+encodeURIComponent(account.id)}>Delete student</Link></td></tr>)}</tbody></table>
+   </div>:<p className="mutedbox">No registered student accounts yet.</p>}
+   <nav className="actions" aria-label="Registered student account pages">
+    {registeredPage>1&&<Link className="btn secondary" href={directory({...filters,registeredPage:String(registeredPage-1)})}>Previous registered accounts</Link>}
+    {accounts.total>registeredPage*accounts.pageSize&&<Link className="btn secondary" href={directory({...filters,registeredPage:String(registeredPage+1)})}>Next registered accounts</Link>}
+   </nav>
+  </section>
  </section>;
 }
 async function StudentProfile({courses,reference,back}:{courses:Course[];reference:string;back:string}){
@@ -72,7 +87,8 @@ async function StudentProfile({courses,reference,back}:{courses:Course[];referen
  const term=skillLevels.find(([value])=>value===preferences?.level)?.[1];
  return <section className="portal-section student-directory" aria-labelledby="student-profile-heading">
   <a className="textlink student-profile-link" href={back}><ArrowLeft size={16} aria-hidden="true"/> Back to student directory</a>
-  <div className="panel student-profile-card">
+  <p><Link className="btn secondary" href={"/admin/students/delete?application="+encodeURIComponent(reference)}>Delete student</Link></p>
+ <div className="panel student-profile-card">
    <span className="eyebrow">STUDENT PROFILE</span><h2 id="student-profile-heading">{student.name}</h2>
    <p>{student.college}{programme?" · "+programme:""}</p>
    <dl className="student-profile-facts">
