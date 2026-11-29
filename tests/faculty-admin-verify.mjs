@@ -40,8 +40,8 @@ try{
 
  // Signing in again with the password works, but stays locked until verified.
  const signin=await facultyPost("/faculty/auth/signin",{username:"asha.rao",password:"correct horse battery",view:""});
- // The profile was never completed, so signing in asks for it again (the member can skip it).
- assert.equal(signin.headers.get("location"),"/profile/complete?role=faculty&next=%2Ffaculty");
+ // Signing in again never shows the sign-up questionnaire.
+ assert.equal(signin.headers.get("location"),"/faculty");
  cookie=cookieOf(signin);
  assert.match(await facultyPage("/faculty",cookie),/Verify your faculty email/);
 

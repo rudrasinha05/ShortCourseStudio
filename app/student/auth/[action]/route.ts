@@ -4,7 +4,7 @@ import {db} from "@/lib/enrollment";
 import {authenticateFaculty,rateFaculty,username} from "@/lib/faculty-auth";
 import {passwordHash,passwordMatches} from "@/lib/passwords";
 import {nativePortalSession,portalRoleOf,safePortalTarget} from "@/lib/portal-session";
-import {completeStudentProfile,studentProfilePath} from "@/lib/onboarding";
+import {studentProfilePath} from "@/lib/onboarding";
 
 export const dynamic="force-dynamic";
 const credentials=z.object({username,password:z.string().min(1).max(128)});
@@ -47,7 +47,7 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
   }
   const account=await d.prepare("SELECT id,password FROM student_accounts WHERE username=?").bind(name).first<{id:string;password:string}>();
   if(!await passwordMatches(form.data.password,account?.password)||!account)return failure(target,mode,"invalid-login");
-  // A student who has not finished the profile is asked again after sign-in; "Finish later" skips it.
-  return nativePortalSession(req,d,"student",account.id,await completeStudentProfile(account.id)?target:studentProfilePath(target));
+  // The profile questionnaire is only for new sign-ups, never for returning sign-ins.
+  return nativePortalSession(req,d,"student",account.id,target);
  }catch{return failure(target,mode,"unavailable");}
 }

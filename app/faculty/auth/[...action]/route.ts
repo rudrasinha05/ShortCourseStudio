@@ -1,5 +1,5 @@
 import {clearPortalCookie,deactivatePortal} from "@/lib/portal-session";
-import {completeFacultyProfile,facultyProfilePath} from "@/lib/onboarding";
+import {facultyProfilePath} from "@/lib/onboarding";
 import {db} from "@/lib/enrollment";
 import {
  authenticateFaculty,beginFacultyOAuth,facultyOAuthAccount,facultyPath,facultyProviderProfile,facultyView,
@@ -63,7 +63,7 @@ export async function POST(req:Request,{params}:Context){
    const account=await authenticateFaculty(parsed.data);
    if(!account)return move(formLink("signin","invalid-login",view));
    await deactivatePortal(req.headers,db());
-   return move(await completeFacultyProfile(account.id)?target:facultyProfilePath(target),[await newFacultySession(account,previous),clearPortalCookie()]);
+   return move(target,[await newFacultySession(account,previous),clearPortalCookie()]);
   }
   if(action==="signup"){
    const parsed=signupFields.safeParse(values);
@@ -111,10 +111,11 @@ export async function GET(req:Request,{params}:Context){
   if(!code||url.searchParams.has("error"))return errorLink("oauth-cancelled");
   const profile=await facultyProviderProfile(provider,url.origin,code,attempt.verifier);
   if(!profile)return errorLink("oauth-email");
+  const returning=await db().prepare("SELECT 1 FROM faculty_accounts WHERE provider=? AND subject=?").bind(provider,profile.subject).first();
   const account=await facultyOAuthAccount(provider,profile);
   if(!account)return errorLink("oauth-account");
   await deactivatePortal(req.headers,db());
-  return move(await completeFacultyProfile(account.id)?facultyPath(attempt.return_view):facultyProfilePath(facultyPath(attempt.return_view)),[expiry,await newFacultySession(account,readCookie(req.headers,sessionName)),clearPortalCookie()]);
+  return move(returning?facultyPath(attempt.return_view):facultyProfilePath(facultyPath(attempt.return_view)),[expiry,await newFacultySession(account,readCookie(req.headers,sessionName)),clearPortalCookie()]);
  }catch{
   return move(formLink("signin","unavailable",view),step==="callback"?[expiry]:[]);
  }

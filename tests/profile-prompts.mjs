@@ -1,5 +1,5 @@
 // The profile form: honest labels, problems shown on the form (not a plain-text dead end),
-// and a returning student or faculty member is asked once per sign-in until the profile is done.
+// the college ID is optional, and only a new sign-up is asked - signing in again never is.
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
@@ -40,21 +40,22 @@ try{
  assert.match(await html(await send(loc(bad),{cookie})),/<p class="error" role="alert">Check the mobile number\.<\/p>/);
  const incomplete=await multipart("/profile/complete/save",{role:"student",next:"/student",college_type:"other",college_name:"Some College",programme:"",academic_year:"3"},cookie);
  assert.match(loc(incomplete),/error=academic$/);
- const noId=await multipart("/profile/complete/save",{role:"student",next:"/student",college_type:"glbajaj",programme:"B.Tech CSE",academic_year:"3"},cookie);
- assert.match(loc(noId),/error=id$/);
- assert.match(await html(await send(loc(noId),{cookie})),/Upload your GL Bajaj college ID/);
+ // The GL Bajaj college ID is optional: the profile saves without it.
+ const glForm=await html(await send("/profile/complete?role=student&next=%2Fstudent",{cookie}));
+ assert.doesNotMatch(glForm,/Upload your GL Bajaj college ID/);
  // An unknown error code shows nothing.
  assert.doesNotMatch(await html(await send("/profile/complete?role=student&next=%2Fstudent&error=zzz",{cookie})),/role="alert"/);
 
- // Still unfinished: signing in again asks for the profile, and keeps where the student was going.
+ // Signup goes to the questionnaire; signing in later goes straight to the destination, even if it was skipped.
+ assert.match(loc(signedUp),/^\/profile\/complete\?role=student/);
  const target="/student?view=wishlist";
  const again=await urlForm("/student/auth/signin",{username:account.username,password:account.password,return_to:target});
- assert.equal(loc(again),"/profile/complete?role=student&next="+encodeURIComponent(target));
- // Finish it; the next sign-in goes straight to the destination.
- const saved=await multipart("/profile/complete/save",{role:"student",next:"/student",phone:"",college_type:"other",college_name:"Some College",programme:"B.Tech CSE",academic_year:"3"},studentCookie(again));
+ assert.equal(loc(again),target);
+ // GL Bajaj without an ID saves fine.
+ const saved=await multipart("/profile/complete/save",{role:"student",next:"/student",phone:"",college_type:"glbajaj",programme:"B.Tech CSE",academic_year:"3"},studentCookie(again));
  assert.equal(loc(saved),"/student");
- const done=await urlForm("/student/auth/signin",{username:account.username,password:account.password,return_to:target});
- assert.equal(loc(done),target);
+ const row=await db.prepare("SELECT college_type,id_status,college_id_key FROM student_onboarding").first();
+ assert.deepEqual({...row},{college_type:"glbajaj",id_status:"none",college_id_key:""});
 
  // ---- Faculty ----
  const fac={first_name:"Prompt",last_name:"Faculty",username:"prompt.faculty",phone:"+91 98765 43210",email:"prompt.faculty@example.invalid",password:"correct horse battery",view:""};
@@ -67,8 +68,9 @@ try{
  const fBad=await multipart("/profile/complete/save",{role:"faculty",next:"/faculty",department:"CSE AI",designation:"Assistant Professor",qualification:""},fCookie);
  assert.equal(loc(fBad),"/profile/complete?role=faculty&next=%2Ffaculty&error=faculty");
  assert.match(await html(await send(loc(fBad),{cookie:fCookie})),/Complete your faculty details, including qualification\./);
+ assert.match(loc(facSignup),/^\/profile\/complete\?role=faculty/);
  const fAgain=await urlForm("/faculty/auth/signin",{username:fac.username,password:fac.password,view:""});
- assert.equal(loc(fAgain),"/profile/complete?role=faculty&next=%2Ffaculty");
+ assert.equal(loc(fAgain),"/faculty");
  const fSaved=await multipart("/profile/complete/save",{role:"faculty",next:"/faculty",department:"CSE AI",designation:"Assistant Professor",qualification:"M.Tech"},facultyCookie(fAgain));
  assert.equal(loc(fSaved),"/faculty");
  const fDone=await urlForm("/faculty/auth/signin",{username:fac.username,password:fac.password,view:""});

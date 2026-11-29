@@ -27,6 +27,6 @@ export async function completeFacultyProfile(id:string){
 }
 
 // Problems found when saving the profile go back to the form with one of these codes.
-const profileErrors={phone:"Check the mobile number.",academic:"Complete your academic details.",faculty:"Complete your faculty details, including qualification.",id:"Upload your GL Bajaj college ID to request the fee waiver.",file:"Choose a valid JPG, PNG, WebP or PDF under 4 MB.",format:"The college ID does not match its file type. Upload a JPG, PNG, WebP or PDF.",other:"College ID uploads are only for GL Bajaj students."};
+const profileErrors={phone:"Check the mobile number.",academic:"Complete your academic details.",faculty:"Complete your faculty details, including qualification.",file:"Choose a valid JPG, PNG, WebP or PDF under 4 MB.",format:"The college ID does not match its file type. Upload a JPG, PNG, WebP or PDF.",other:"College ID uploads are only for GL Bajaj students."};
 export type ProfileError=keyof typeof profileErrors;
 export const profileErrorMessage=(code:string|undefined)=>code&&code in profileErrors?profileErrors[code as ProfileError]:"";

@@ -71,7 +71,7 @@ try{
  assert.equal(await db.prepare("SELECT count(*) AS n FROM faculty_email_verifications").first("n"),0);
 
  const signIn=await post("/faculty/auth/signin",{username:"FACULTY.TEST",password:data.password,view:"income"},firstCookie);
- assert.equal(loc(signIn),"/profile/complete?role=faculty&next=%2Ffaculty%3Fview%3Dincome");
+ assert.equal(loc(signIn),"/faculty?view=income");
  const secondCookie=cookie(signIn);
  assert.notEqual(firstCookie,secondCookie);
  assert.match(await page("/faculty",firstCookie),/Sign in \/ Sign up/);

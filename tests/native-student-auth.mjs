@@ -42,8 +42,8 @@ try{
  assert.equal(remoteWishlist.status,200);
  assert.match(loc(await form("/student/auth/signin",{...signup,password:"invalid"})),/invalid-login/);
  const login=await form("/student/auth/signin",{username:signup.username,password:signup.password,return_to:"/admin"},studentCookie);
- // The profile was never completed, so signing in asks for it again (the student can skip it).
- assert.equal(loc(login),"/profile/complete?role=student&next=%2Fstudent");
+ // Signing in again never shows the sign-up questionnaire.
+ assert.equal(loc(login),"/student");
  const signedIn=cookie(login);assert.ok(signedIn&&signedIn!==studentCookie);
  assert.deepEqual(await(await get("/student/wishlist-data",studentCookie)).json(),{account:false,slugs:[]});
  assert.deepEqual(await(await get("/student/wishlist-data",signedIn)).json(),{account:true,slugs:["python-for-data-analytics"]});

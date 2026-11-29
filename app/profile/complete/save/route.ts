@@ -56,7 +56,6 @@ export async function POST(req:Request){
   const uploaded=f.get("college_id");
   const file=uploaded instanceof File&&uploaded.size>0?uploaded:null;
   if(file&&collegeType!=="glbajaj")return back(role,next,"other");
-  if(collegeType==="glbajaj"&&!file&&!(existing?.college_type==="glbajaj"&&existing.college_id_key))return back(role,next,"id");
   let key=collegeType==="glbajaj"?existing?.college_id_key??"":"",status=collegeType==="glbajaj"?existing?.id_status??"none":"none";
   if(file){
    if(file.size>max||file.size<16)return back(role,next,"file");
