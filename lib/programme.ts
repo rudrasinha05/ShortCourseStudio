@@ -38,8 +38,9 @@ export function courseBrief(c:Course){
 }
 
 /** Hide instructor names on public pages while preserving internal assignments. */
-export function publicCourseTitle(course:{title:string;instructor?:string|null}){
+export function publicCourseTitle(course:{title:string;instructor?:string|null;track?:string}){
  const name=course.instructor?.trim();
  const suffix=name?" by "+name:"";
- return suffix&&course.title.toLowerCase().endsWith(suffix.toLowerCase())?course.title.slice(0,-suffix.length):course.title;
+ const title=suffix&&course.title.toLowerCase().endsWith(suffix.toLowerCase())?course.title.slice(0,-suffix.length):course.title;
+ return title==="C"&&course.track==="C Programming"?"C Programming":title;
 }
