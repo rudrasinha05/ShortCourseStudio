@@ -1,4 +1,5 @@
 import {clearPortalCookie,deactivatePortal} from "@/lib/portal-session";
+import {completeFacultyProfile,facultyProfilePath} from "@/lib/onboarding";
 import {db} from "@/lib/enrollment";
 import {
  authenticateFaculty,beginFacultyOAuth,facultyOAuthAccount,facultyPath,facultyProviderProfile,facultyView,
@@ -73,7 +74,7 @@ export async function POST(req:Request,{params}:Context){
    const cookie=await newFacultySession(account,previous);
    const message=await sendFacultyVerification(account,url.origin);
    await deactivatePortal(req.headers,db());
-   return move(target+(view?"&":"?")+"auth="+message,[cookie,clearPortalCookie()]);
+   return move(facultyProfilePath(target)+"&auth="+encodeURIComponent(message),[cookie,clearPortalCookie()]);
   }
   if(action==="verify"||action==="resend"){
    const raw=f.get("token")??"";
@@ -113,7 +114,7 @@ export async function GET(req:Request,{params}:Context){
   const account=await facultyOAuthAccount(provider,profile);
   if(!account)return errorLink("oauth-account");
   await deactivatePortal(req.headers,db());
-  return move(facultyPath(attempt.return_view),[expiry,await newFacultySession(account,readCookie(req.headers,sessionName)),clearPortalCookie()]);
+  return move(await completeFacultyProfile(account.id)?facultyPath(attempt.return_view):facultyProfilePath(facultyPath(attempt.return_view)),[expiry,await newFacultySession(account,readCookie(req.headers,sessionName)),clearPortalCookie()]);
  }catch{
   return move(formLink("signin","unavailable",view),step==="callback"?[expiry]:[]);
  }

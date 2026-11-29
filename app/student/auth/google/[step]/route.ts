@@ -1,5 +1,6 @@
 import {db} from "@/lib/enrollment";
 import {rateFaculty} from "@/lib/faculty-auth";
+import {completeStudentProfile,studentProfilePath} from "@/lib/onboarding";
 import {requestIdentity} from "@/lib/portals";
 import {nativePortalSession,portalRoleHeader,portalSessionFingerprint} from "@/lib/portal-session";
 import {beginStudentGoogle,expireStudentGoogle,findOrCreateGoogleStudent,googleStudentIdentity,linkGoogleStudent,studentGoogleConfigured,studentGooglePath,takeStudentGoogle} from "@/lib/student-google";
@@ -55,7 +56,7 @@ export async function GET(req:Request,{params}:Context){
   if(attempt.link_student_id)return await linkGoogleStudent(attempt.link_student_id,identity)?move(profile("linked"),true):fail("google-link-conflict");
   const id=await findOrCreateGoogleStudent(identity);
   if(!id)return fail("google-failed");
-  const response=await nativePortalSession(req,db(),"student",id,target);
+  const response=await nativePortalSession(req,db(),"student",id,await completeStudentProfile(id)?target:studentProfilePath(target));
   response.headers.append("set-cookie",expireStudentGoogle());
   return response;
  }catch{return move(link?profile("google-failed"):login(target,"google-failed"),true);}

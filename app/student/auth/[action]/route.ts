@@ -4,6 +4,7 @@ import {db} from "@/lib/enrollment";
 import {authenticateFaculty,rateFaculty,username} from "@/lib/faculty-auth";
 import {passwordHash,passwordMatches} from "@/lib/passwords";
 import {nativePortalSession,portalRoleOf,safePortalTarget} from "@/lib/portal-session";
+import {studentProfilePath} from "@/lib/onboarding";
 
 export const dynamic="force-dynamic";
 const credentials=z.object({username,password:z.string().min(1).max(128)});
@@ -37,7 +38,7 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
    const values=signup.parse(fields);
    const id=crypto.randomUUID(),password=await passwordHash(values.password);
    const result=await d.prepare("INSERT INTO student_accounts(id,username,email,full_name,password,created_at) VALUES (?,?,?,?,?,?) ON CONFLICT(username) DO NOTHING").bind(id,name,values.email,values.full_name,password,Date.now()).run();
-   return result.meta.changes?nativePortalSession(req,d,"student",id,target):failure(target,mode,"username-taken");
+   return result.meta.changes?nativePortalSession(req,d,"student",id,studentProfilePath(target)):failure(target,mode,"username-taken");
   }
   if(action==="staff"){
    const account=await authenticateFaculty(form.data);

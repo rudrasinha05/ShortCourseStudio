@@ -42,7 +42,8 @@ try{
  assert.equal((await post("/faculty/auth/signup",data,"",{origin:"https://unrelated.test"})).status,403);
  assert.match(loc(await post("/faculty/auth/signup",{...data,username:"invalid space"})),/invalid-signup/);
  const creation=await post("/faculty/auth/signup",data);
- assert.match(loc(creation),/^\/faculty\?auth=email-sent$/);
+ assert.match(loc(creation),/^\/profile\/complete\?role=faculty&next=%2Ffaculty&auth=email-sent$/);
+ assert.match(await page("/profile/complete?role=faculty",cookie(creation)),/Complete your faculty profile/);
  const delivery=JSON.parse(await mailBody);
  assert.deepEqual(delivery.to,["owner@example.invalid"]);
  magicLink=new URL(delivery.text.match(/https:\/\/\S+/)[0]);
@@ -103,7 +104,7 @@ try{
  googleInfo.intercept({path:"/v1/userinfo",method:"GET"}).reply(200,{sub:"mock-google-user",email:"faculty.test@gmail.com",email_verified:true,given_name:"Google",family_name:"Faculty"},json);
  const oauthLogin=await get(google.urlPath,google.oauthCookie);
  assert.equal(cap(new URLSearchParams(await googleBody).get("code_verifier")),google.url.searchParams.get("code_challenge"));
- assert.equal(loc(oauthLogin),"/faculty?view=proposals");
+ assert.equal(loc(oauthLogin),"/profile/complete?role=faculty&next=%2Ffaculty%3Fview%3Dproposals");
  assert.match(await page("/faculty",cookie(oauthLogin)),/faculty.test_2/);
  assert.equal(await db.prepare("SELECT username FROM faculty_accounts WHERE provider='google'").first("username"),"faculty.test_2");
  assert.match(loc(await get(google.urlPath,google.oauthCookie)),/oauth-expired/);
@@ -113,7 +114,7 @@ try{
  githubInfo.intercept({path:"/user",method:"GET"}).reply(200,{id:42,name:"Git Hub",login:"github-login-is-not-the-username"},json);
  githubInfo.intercept({path:"/user/emails",method:"GET"}).reply(200,[{primary:false,verified:true,email:"wrong@example.invalid"},{primary:true,verified:true,email:"another.faculty@example.invalid"}],json);
  const githubSignedIn=await get(github.urlPath,github.oauthCookie);
- assert.equal(loc(githubSignedIn),"/faculty?view=proposals");
+ assert.equal(loc(githubSignedIn),"/profile/complete?role=faculty&next=%2Ffaculty%3Fview%3Dproposals");
  const legacyLogout=await post("/faculty/auth/logout",{},cookie(githubSignedIn));
  assert.equal(loc(legacyLogout),"/faculty/login");
  assert.match(await page("/faculty",cookie(githubSignedIn)),/Sign in \/ Sign up/);

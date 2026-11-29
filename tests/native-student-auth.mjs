@@ -25,7 +25,8 @@ try{
  assert.equal((await form("/student/auth/signup",signup,"","https://different.invalid")).status,403);
  assert.match(loc(await form("/student/auth/signup",{...signup,password:"tiny"})),/error=invalid/);
  const registered=await form("/student/auth/signup",{...signup,return_to:target});
- assert.equal(loc(registered),target);
+ assert.equal(loc(registered),"/profile/complete?role=student&next="+encodeURIComponent(target));
+ assert.match(await(await get(loc(registered),cookie(registered))).text(),/Complete your student profile/);
  assert.ok(cookie(registered));
  assert.match(registered.headers.getSetCookie()[0],/Secure; HttpOnly; SameSite=Lax/);
  const studentCookie=cookie(registered);

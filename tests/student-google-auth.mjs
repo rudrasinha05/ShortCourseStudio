@@ -64,14 +64,14 @@ try{
  assert.equal((await get("/api/admin",cookie(signed))).status,401);
  assert.match(loc(await get(a.path,a.stateCookie)),/google-expired/);
  const again=await complete(await start({return_to:"/admin"}));
- assert.equal(loc(again),"/student");
+ assert.equal(loc(again),"/profile/complete?role=student&next=%2Fstudent");
  assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM student_accounts WHERE email=?").bind("google-student@example.invalid").first("n"),1);
  const generated=await db.prepare("SELECT username,password FROM student_accounts WHERE email=?").bind("google-student@example.invalid").first();
  assert.equal(generated.password,"google-only");
  assert.match(loc(await post("/student/auth/signin",{username:generated.username,password:"google-only"})),/invalid-login/);
  const password="synthetic-local-student-password",email="existing@example.invalid",username="scs.existing";
  const native=await post("/student/auth/signup",{full_name:"Existing Student",username,email,password});
- assert.equal(loc(native),"/student");
+ assert.equal(loc(native),"/profile/complete?role=student&next=%2Fstudent");
  const session=cookie(native);
  assert.ok(session);
  const existingId=await db.prepare("SELECT id FROM student_accounts WHERE username=?").bind(username).first("id");
