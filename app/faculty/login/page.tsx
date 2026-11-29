@@ -5,7 +5,7 @@ import {PortalLoginShell} from "@/app/portal-login-shell";
 import {getFacultySession,facultyPath,facultyView,providerAvailable,verificationEmailAvailable} from "@/lib/faculty-auth";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Faculty Sign in and Sign up",robots:{index:false,follow:false},referrer:"no-referrer" as const};
+export const metadata={title:"Faculty Sign in and Sign up",robots:{index:false,follow:false},referrer:"same-origin" as const};
 const messages:Record<string,string>={
  "invalid-login":"The username or password is incorrect.",
  "invalid-signup":"Check each field and try again. Use a valid email and phone number.",

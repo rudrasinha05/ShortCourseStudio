@@ -4,7 +4,7 @@ import {adminGoogleConfigured,adminPassword} from "@/lib/admin-login";
 import {ArrowRight,BookOpen,CalendarDays,KeyRound,Mail,ShieldCheck,Users} from "lucide-react";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Admin sign in",robots:{index:false,follow:false},referrer:"no-referrer" as const};
+export const metadata={title:"Admin sign in",robots:{index:false,follow:false},referrer:"same-origin" as const};
 const messages:Record<string,string>={
  invalid:"The email or password is incorrect, or password sign-in has not been set up.",
  rate:"Too many attempts. Wait a few minutes and try again.",
