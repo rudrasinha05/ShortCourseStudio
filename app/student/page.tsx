@@ -72,6 +72,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
       <a className="panel admin-quick-card" href="/apply"><span className="admin-icon"><ClipboardList size={19} aria-hidden="true"/></span><span><strong>Apply for a course</strong><small>Choose a batch that is accepting applications.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
       <a className="panel admin-quick-card" href={studentUrl("courses")}><span className="admin-icon"><BookOpen size={19} aria-hidden="true"/></span><span><strong>Open my courses</strong><small>Find class links, recordings and learning materials.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
      </div></section>
+     <a className="textlink" href="/guidelines/students">Read the student guidelines <ArrowRight size={15} aria-hidden="true"/></a>
      <CourseSlideshow slides={slides}/>
     </>}
   {view==="courses"&&<section className="portal-section" id="enrolled"><h2>Enrolled courses</h2>

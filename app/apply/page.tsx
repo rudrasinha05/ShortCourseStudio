@@ -52,6 +52,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
    checkoutPaused:!!batchRules?.payment_paused,version:batchRules?.form_version,fields:batchRules?formFields(batchRules):undefined};
  }));
  return <Frame><section className="wrap narrow prose"><span className="eyebrow"><i/> STUDENT APPLICATIONS</span><h1>{row?"Application status":"Apply for a short course"}</h1><p>{row?"Check your application, payment and batch details.":"Ready to build a new skill? Choose a course with an open batch and share a few details about yourself. After you apply, you can follow your application in the Student Portal."}</p>
+ <a className="textlink" href="/guidelines/students">Read the student guidelines</a>
  {controls.announcement&&<p className="mutedbox">{controls.announcement}</p>}
  {p.error&&errors[p.error]&&<p role="alert" className="error">{errors[p.error]}</p>}
  {row?<div className="panel formpanel">

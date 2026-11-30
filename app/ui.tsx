@@ -5,7 +5,7 @@ import {ProfileAvatar} from "./profile-avatar";
 import {UserRound} from "lucide-react";
 import {feeText} from "@/lib/courses";
 import {applicationsStatus} from "@/lib/enrollment";
-import {CAREER_DEPARTMENT,DEPARTMENT,DEPARTMENT_URL,INSTITUTE,POWERED_BY,SITE_NAME} from "@/lib/programme";
+import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_URL,INSTITUTE,POWERED_BY,SITE_NAME} from "@/lib/programme";
 export type PortalRole="Student"|"Faculty"|"Admin";
 type PortalHeader={role:PortalRole;path:string;signedIn?:boolean};
 export async function Header({portal,homeNavigation=false,suppressStudentPopup=false}:{portal?:PortalHeader;homeNavigation?:boolean;suppressStudentPopup?:boolean}={}){
@@ -34,8 +34,8 @@ export async function Header({portal,homeNavigation=false,suppressStudentPopup=f
 export async function Footer(){
  const content=await getSiteContent();
  const groups=[
-  {title:"Explore",links:[["About us","/about"],["Course catalogue","/#courses"],["Programme brochure",content.brochure||"/brochure.pdf"],["Department website",DEPARTMENT_URL]]},
-  {title:"Support",links:[["FAQ","/faq"],["Help & support","/help"],["Privacy notice","/privacy"],["Verify a certificate","/certificate"]]},
+  {title:"Explore",links:[["About us","/about"],["Course catalogue","/#courses"],["Programme brochure",content.brochure||"/brochure.pdf"],["Department website",DEPARTMENT_URL],["CDC overview",CAREER_DEPARTMENT_URL]]},
+  {title:"Support",links:[["Student guidelines","/guidelines/students"],["FAQ","/faq"],["Help & support","/help"],["Privacy notice","/privacy"],["Verify a certificate","/certificate"]]},
   {title:"Portals",links:[["Student Portal","/student"],["Faculty Portal","/faculty"],["Staff Portal","/staff"],["Admin Portal","/admin"]]},
  ];
  return <footer className="site-footer"><div className="wrap footer-directory">

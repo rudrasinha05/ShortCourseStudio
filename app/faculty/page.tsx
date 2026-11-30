@@ -1,3 +1,4 @@
+import {FacultyGuidelines} from "./guidelines";
 import {loadReminderContact} from "@/lib/class-reminders";
 import {ReminderContactForm} from "@/app/reminder-contact-form";
 import {headers} from "next/headers";
@@ -17,6 +18,7 @@ const sections=[
  {id:"teaching",label:"Assigned batches",description:"Manage your schedule and mark completed classes.",icon:BookOpen},
  {id:"proposals",label:"Course submissions",description:"Send a syllabus for review and see your proposal status.",icon:ClipboardPlus},
  {id:"income",label:"Income",description:"View the amounts recorded for your batches.",icon:Wallet},
+ {id:"guidelines",label:"Faculty guidelines",description:"Enrollment, assignments, final projects and teaching responsibilities.",icon:BookOpen},
  {id:"profile",label:"My profile",description:"Review your faculty details and sign-in account.",icon:UserRound},
 ] as const;
 type FacultyView=typeof sections[number]["id"];
@@ -44,7 +46,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    <section id="faculty-access-help" className="panel formpanel"><h3>Still need help?</h3><p>Use the sign-in guide if you’re having trouble switching accounts or finding the right one.</p><div className="actions"><a className="btn secondary" href="/help#sign-in">Get sign-in help <ArrowRight size={16} aria-hidden="true"/></a></div></section>
   </div></div>
  </div></Frame>;
- const [{assignments,proposals,progress,payouts},courses]=await Promise.all([facultyDashboard(faculty),view==="profile"||view==="overview"?[]:getCourses()]);
+ const [{assignments,proposals,progress,payouts},courses]=await Promise.all([facultyDashboard(faculty),view==="teaching"||view==="proposals"||view==="income"?getCourses():[]]);
  const reminderContact=view==="profile"?await loadReminderContact("faculty:"+faculty.id):null;
  const sessions=view==="teaching"?await Promise.all(assignments.map(a=>getClassSessions(a.slug,a.batch))):[];
  const income=assignments.reduce((n,a)=>n+a.earned,0),paid=assignments.reduce((n,a)=>n+a.paid,0);
@@ -65,6 +67,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">{actions.map(({label,help,view,icon:Icon})=><a className="panel admin-quick-card" href={url(view)} key={view}><span className="admin-icon"><Icon size={19} aria-hidden="true"/></span><span><strong>{label}</strong><small>{help}</small></span><ArrowRight size={16} aria-hidden="true"/></a>)}</div></section>
      {faculty.bio&&<section className="panel portal-panel" aria-label="My faculty bio"><h2>My bio</h2><p>{faculty.bio}</p><a className="textlink" href={url("profile")}>View profile</a></section>}
     </>}
+    {view==="guidelines"&&<FacultyGuidelines/>}
     {view==="profile"&&<><section className="panel formpanel"><h3>{faculty.name}</h3><dl className="faculty-profile-facts"><div><dt>Designation</dt><dd>{faculty.designation}</dd></div><div><dt>Department</dt><dd>{faculty.department}</dd></div><div><dt>Qualification</dt><dd>{faculty.qualification||"Not provided"}</dd></div></dl><p>{faculty.bio||"No bio has been added."}</p><p>Contact the administrator to update these details.</p></section><ReminderContactForm role="faculty" contact={reminderContact}/></>}
   {view==="teaching"&&<section className="portal-section" id="assigned"><h2>My assigned batches</h2>
    {assignments.length?assignments.map((a,i)=>{
