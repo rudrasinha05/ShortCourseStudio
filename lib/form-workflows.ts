@@ -1,3 +1,4 @@
+import {notify} from "./student-notifications";
 import {formFields,getBatchRules} from "./admin-controls";
 import {PAISE,registrationSlug} from "./courses";
 import {studentAccountId} from "./onboarding";
@@ -67,6 +68,10 @@ export async function listApplications(slug="",page=1,filters:AppFilters={}){
 export async function updateReview(id:string,status:string){
  if(!refPattern.test(id)||!REVIEW_STATES.some(x=>x===status))return false;
  const r=await db().prepare("UPDATE applications SET review_state=?,class_access=CASE WHEN ?='accepted' THEN class_access ELSE 0 END WHERE id=?").bind(status,status,id).run();
+ if(r.meta.changes===1&&(status==="accepted"||status==="declined")){
+  const a=await db().prepare("SELECT student_user_id FROM applications WHERE id=?").bind(id).first<{student_user_id:string|null}>();
+  if(a?.student_user_id?.startsWith("student:"))await notify(a.student_user_id.slice(8),"application","Application "+status,status==="accepted"?"Your application was accepted. Check your applications for payment and class access.":"Your application was not accepted this time.","/student?view=applications");
+ }
  return r.meta.changes===1;
 }
 

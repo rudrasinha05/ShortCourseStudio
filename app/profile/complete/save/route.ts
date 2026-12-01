@@ -2,7 +2,10 @@ import {cfg,db} from "@/lib/enrollment";
 import {requestIdentity} from "@/lib/portals";
 import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
-import {studentAccountId,studentProfile,type ProfileError} from "@/lib/onboarding";
+import {studentAccountId,studentProfile,profileGaps,type ProfileError} from "@/lib/onboarding";
+import {normalizePhone} from "@/lib/contact-otp";
+import {OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
+import {notify} from "@/lib/student-notifications";
 
 export const dynamic="force-dynamic";
 const max=4*1024*1024;
@@ -11,7 +14,7 @@ const fail=(message:string,status=400)=>new Response(message,{status,headers});
 const back=(role:string,next:string,error:ProfileError)=>redirect("/profile/complete?"+new URLSearchParams({role:role==="faculty"?"faculty":"student",next,error}));
 function redirect(path:string){return new Response(null,{status:303,headers:{...headers,location:path}});}
 const value=(form:FormData,k:string)=>typeof form.get(k)==="string"?String(form.get(k)).trim():"";
-const phoneOk=(s:string)=>!s||(/^[+0-9 ()-]+$/.test(s)&&s.replace(/\D/g,"").length>=7&&s.replace(/\D/g,"").length<=15);
+const phoneOk=(s:string,required=false)=>s===""?!required:/^[+0-9 ()-]+$/.test(s)&&s.replace(/\D/g,"").length>=7&&s.replace(/\D/g,"").length<=15;
 const safeNext=(kind:"student"|"faculty",s:string)=>{
  const path=safePortalTarget(s);
  return kind==="faculty"?(path.startsWith("/faculty")?path:"/faculty"):(path.startsWith("/student")||path.startsWith("/apply")?path:"/student");
@@ -43,15 +46,23 @@ export async function POST(req:Request){
  if(site==="cross-site"||(origin!==own&&((origin!==null&&origin!=="null")||site!=="same-origin")))return fail("Submit this form from Short Course Studio.",403);
  const f=await formData(req);if(!f)return back("student","/student","file");
  const role=value(f,"role"),next=value(f,"next"),phone=value(f,"phone");
- if(!phoneOk(phone))return back(role,next,"phone");
+ if(!phoneOk(phone,role==="student")||(role==="student"&&!normalizePhone(phone)))return back(role,next,"phone");
  if(role==="student"){
   if(req.headers.get(portalRoleHeader)!=="student")return fail("Student sign-in required.",401);
   const student=studentAccountId(requestIdentity(req.headers)?.id??"");
   if(!student)return fail("Student sign-in required.",401);
-  const collegeType=value(f,"college_type"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":value(f,"college_name"),
+  const collegeType=value(f,"college_type"),pick=value(f,"college_pick"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":pick===OTHER_COLLEGE?value(f,"college_name"):isListedCollege(pick)?pick:"",
    programme=value(f,"programme"),academicYear=value(f,"academic_year");
   if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140||
    programme.length<2||programme.length>100||!["1","2","3","4","5+","graduate","other"].includes(academicYear))return back(role,next,"academic");
+  const account=await db().prepare("SELECT username FROM student_accounts WHERE id=?").bind(student).first<{username:string}>();
+  const wanted=value(f,"username").toLowerCase();
+  if(account?.username.startsWith("g-")){
+   // Google sign-ups start with a generated username; they pick their own here, once.
+   if(!/^[a-z0-9_.-]{3,32}$/.test(wanted)||wanted.startsWith("g-"))return back(role,next,"username");
+   const taken=await db().prepare("UPDATE student_accounts SET username=? WHERE id=? AND substr(username,1,2)='g-' AND NOT EXISTS (SELECT 1 FROM student_accounts WHERE username=?)").bind(wanted,student,wanted).run();
+   if(!taken.meta.changes)return back(role,next,"username-taken");
+  }
   const existing=await studentProfile(student);
   const uploaded=f.get("college_id");
   const file=uploaded instanceof File&&uploaded.size>0?uploaded:null;
@@ -76,7 +87,9 @@ export async function POST(req:Request){
   }catch{if(file&&key)await cfg.BUCKET?.delete(key);return fail("Could not save profile. Try again.",503);}
   if(file&&existing?.college_id_key&&existing.college_id_key!==key)await cfg.BUCKET?.delete(existing.college_id_key);
   if(collegeType==="other"&&existing?.college_id_key)await cfg.BUCKET?.delete(existing.college_id_key);
-  return redirect(safeNext("student",next));
+  if(!existing)await notify(student,"profile","Profile saved","Verify your email and mobile number to finish setting up your profile.","/profile/verify");
+  const gaps=await profileGaps(student);
+  return redirect(gaps.some(g=>g.key==="email-otp"||g.key==="mobile-otp")?"/profile/verify?"+new URLSearchParams({next:safeNext("student",next)}):safeNext("student",next));
  }
  if(role==="faculty"){
   const account=await getFacultySession(req.headers);

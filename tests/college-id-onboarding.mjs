@@ -67,7 +67,7 @@ try{
  assert.match(portal,/Python for Data Analytics/);
  // A replaced ID must be re-reviewed; no more free enrollments in the meantime.
  const replacement=new FormData();
- for(const [k,v] of Object.entries({role:"student",next:"/student",college_type:"glbajaj",programme:"B.Tech CSE AI",academic_year:"3"}))replacement.set(k,v);
+ for(const [k,v] of Object.entries({role:"student",next:"/student",college_type:"glbajaj",programme:"B.Tech CSE AI",academic_year:"3",phone:"+91 9999999999"}))replacement.set(k,v);
  replacement.set("college_id",new File([png],"new-id.png",{type:"image/png"}));
  assert.equal((await uploadProfile(replacement)).status,303);
  assert.equal((await db.prepare("SELECT id_status FROM student_onboarding WHERE student_id=?").bind(studentId).first()).id_status,"pending");

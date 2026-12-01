@@ -34,11 +34,11 @@ try{
  assert.match(form,/<input readOnly="" tabindex="-1"|<input readonly="" tabindex="-1"|tabindex="-1"/i);
 
  // Problems come back to the form with a message.
- const bad=await multipart("/profile/complete/save",{role:"student",next:"/student",phone:"call me",college_type:"other",college_name:"Some College",programme:"B.Tech CSE",academic_year:"3"},cookie);
+ const bad=await multipart("/profile/complete/save",{role:"student",next:"/student",phone:"call me",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"B.Tech CSE",academic_year:"3"},cookie);
  assert.equal(bad.status,303);
  assert.equal(loc(bad),"/profile/complete?role=student&next=%2Fstudent&error=phone");
- assert.match(await html(await send(loc(bad),{cookie})),/<p class="error" role="alert">Check the mobile number\.<\/p>/);
- const incomplete=await multipart("/profile/complete/save",{role:"student",next:"/student",college_type:"other",college_name:"Some College",programme:"",academic_year:"3"},cookie);
+ assert.match(await html(await send(loc(bad),{cookie})),/<p class="error" role="alert">Enter a valid mobile number\. It is required\.<\/p>/);
+ const incomplete=await multipart("/profile/complete/save",{role:"student",next:"/student",phone:"+91 9999999999",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"",academic_year:"3"},cookie);
  assert.match(loc(incomplete),/error=academic$/);
  // The GL Bajaj college ID is optional: the profile saves without it.
  const glForm=await html(await send("/profile/complete?role=student&next=%2Fstudent",{cookie}));
@@ -52,7 +52,7 @@ try{
  const again=await urlForm("/student/auth/signin",{username:account.username,password:account.password,return_to:target});
  assert.equal(loc(again),target);
  // GL Bajaj without an ID saves fine.
- const saved=await multipart("/profile/complete/save",{role:"student",next:"/student",phone:"",college_type:"glbajaj",programme:"B.Tech CSE",academic_year:"3"},studentCookie(again));
+ const saved=await multipart("/profile/complete/save",{role:"student",next:"/student",phone:"+91 9999999999",college_type:"glbajaj",programme:"B.Tech CSE",academic_year:"3"},studentCookie(again));
  assert.equal(loc(saved),"/student");
  const row=await db.prepare("SELECT college_type,id_status,college_id_key FROM student_onboarding").first();
  assert.deepEqual({...row},{college_type:"glbajaj",id_status:"none",college_id_key:""});

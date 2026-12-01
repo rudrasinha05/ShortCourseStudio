@@ -1,7 +1,10 @@
 import {getSiteContent} from "@/lib/admin-controls";
 import {portalLoginPath,getSiteUser} from "./site-auth";
 import {ProfileAvatar} from "./profile-avatar";
-import {Heart,UserRound} from "lucide-react";
+import {Bell,Heart,UserRound} from "lucide-react";
+import {ProfileBanner} from "./profile-banner";
+import {profileGaps,studentAccountId} from "@/lib/onboarding";
+import {unreadCount} from "@/lib/student-notifications";
 import {feeText} from "@/lib/courses";
 import {applicationsStatus} from "@/lib/enrollment";
 import {DEPARTMENT,DEPARTMENT_URL,INSTITUTE,POWERED_BY,SITE_NAME} from "@/lib/programme";
@@ -9,15 +12,19 @@ export type PortalRole="Student"|"Faculty"|"Admin"|"Staff";
 type PortalHeader={role:PortalRole;path:string;signedIn?:boolean};
 export async function Header({portal,homeNavigation=false}:{portal?:PortalHeader;homeNavigation?:boolean}={}){
  const [content,homeUser]=await Promise.all([getSiteContent(),getSiteUser()]);
+ const studentId=studentAccountId(homeUser?.userId??"");
+ const [gaps,unread]=studentId&&(!portal||portal.signedIn||portal.role==="Student")?await Promise.all([profileGaps(studentId).catch(()=>[]),unreadCount(studentId).catch(()=>0)]):[[],0];
  const login=homeNavigation?{role:"Student",path:"/student"}:portal&&!portal.signedIn?portal:undefined;
  const privatePortal=login?.role==="Faculty"||login?.role==="Admin";
  return <header className="top">
+  {gaps.length>0&&<ProfileBanner missing={gaps.map(g=>g.label).join(", ")} href={gaps[0].href}/>}
   <div className="wrap nav">
    <a className="brand" href="/">
     <img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" width={40} height={40}/>
     <span><strong>{SITE_NAME}</strong><small>{content.tagline||"Five-day practical courses"}</small></span>
    </a>
    <nav aria-label="Main"><a href="/#courses">Courses</a>{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
+    {studentId&&(!portal||portal.signedIn)&&<a className="notify-nav" href="/student/notifications" aria-label={unread?"Notifications, "+unread+" unread":"Notifications"} title="Notifications"><Bell size={19} aria-hidden="true"/>{unread>0&&<span className="notify-badge">{unread>9?"9+":unread}</span>}</a>}
     {homeUser&&(!portal||portal.signedIn)?<a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a>:homeNavigation?<a className="navbutton portal-auth-link" href={portalLoginPath("/student")} target="_top"><UserRound size={16} aria-hidden="true"/> Student sign in / Sign up</a>:portal?.signedIn?<a className="navbutton portal-auth-link" href="/#site-portals">Portals</a>:<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
    {homeNavigation&&homeUser&&<form className="header-signout" action="/session/logout" method="post"><button className="navbutton" type="submit" aria-label="Sign out of your student account">Sign out</button></form>}
    </nav>
