@@ -11,7 +11,7 @@ export async function GET(req:Request){
 }
 export async function POST(req:Request){
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if((origin!==new URL(req.url).origin&&(origin!==null||site!=="same-origin"))||site==="cross-site")return reply({error:"Invalid request origin"},403);
+ if((origin!==new URL(req.url).origin&&((origin!==null&&origin!=="null")||site!=="same-origin"))||site==="cross-site")return reply({error:"Invalid request origin"},403);
  const user=wishlistStudentIdentity(req.headers);
  if(!user)return reply({error:"Student sign-in required"},401);
  const reader=req.body?.getReader();
