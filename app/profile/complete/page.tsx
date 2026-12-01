@@ -1,4 +1,5 @@
 import {headers} from "next/headers";
+import {db} from "@/lib/enrollment";
 import {redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
 import {getSiteUser} from "@/app/site-auth";
@@ -17,6 +18,7 @@ export default async function CompleteProfile({searchParams}:{searchParams:Promi
  }
  const user=await getSiteUser(),id=studentAccountId(user?.userId??"");
  if(h.get(portalRoleHeader)!=="student"||!id)redirect("/login?return_to=%2Fstudent");
- const profile=await studentProfile(id);
- return <Frame portalHeader={{role:"Student",path:"/student",signedIn:true}}><CompleteProfileModal problem={problem} role="student" next={next.startsWith("/apply")||next.startsWith("/student")?next:"/student"} name={user?.displayName??""} email={user?.email??""} student={profile}/></Frame>;
+ const [profile,account]=await Promise.all([studentProfile(id),db().prepare("SELECT username FROM student_accounts WHERE id=?").bind(id).first<{username:string}>()]);
+ const username=account?.username??"";
+ return <Frame portalHeader={{role:"Student",path:"/student",signedIn:true}}><CompleteProfileModal username={username} needsUsername={username.startsWith("g-")} problem={problem} role="student" next={next.startsWith("/apply")||next.startsWith("/student")?next:"/student"} name={user?.displayName??""} email={user?.email??""} student={profile}/></Frame>;
 }

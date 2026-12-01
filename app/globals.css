@@ -734,3 +734,14 @@ a.portal-login-help{display:inline-flex}
 .course-timeline>ol>li{border-left:3px solid var(--line);padding-left:12px}
 .course-timeline>ol>li[data-state="live"]{border-left-color:#c2410c}
 .course-timeline>ol>li[data-state="completed"]{border-left-color:#15803d}
+.profile-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px;background:#fff7e0;color:#5b3f00;border-bottom:1px solid #f0d58a;font-size:.88rem}
+.profile-banner p{margin:0}.profile-banner a{font-weight:700;margin-left:6px}
+.profile-banner button{background:none;border:0;cursor:pointer;color:inherit;padding:4px;display:grid;place-items:center;border-radius:6px}
+.profile-banner button:hover{background:#f5e3aa}
+.notify-nav{position:relative;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;color:inherit}
+.notify-nav:hover{background:rgba(0,0,0,.06)}
+.notify-badge{position:absolute;top:0;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#c2410c;color:#fff;font-size:.68rem;font-weight:700;display:grid;place-items:center}
+.notice-list{list-style:none;padding:0;display:grid;gap:10px}
+.notice-list li{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.notice-list li[data-unread="true"]{border-left:4px solid #c2410c}
+.notice-list small{display:block;color:#6b7280}

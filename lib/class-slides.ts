@@ -1,5 +1,6 @@
 import {db} from "./enrollment";
 import type {Faculty} from "./portals";
+import {notifyBatch} from "./student-notifications";
 
 export type SessionState="upcoming"|"live"|"completed";
 type Slot={day:number;starts_at:string;ends_at:string};
@@ -39,6 +40,7 @@ export async function saveFacultySlides(faculty:Faculty,slug:string,batch:string
  if(!/^[1-5]$/.test(day)||slug.length>90||batch.length>30||title.length>120||!httpsOnly(url)||Boolean(title)!==Boolean(url))return false;
  const owns="EXISTS (SELECT 1 FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE a.slug=? AND a.batch=? AND a.faculty_id=? AND f.active=1)";
  const r=await db().prepare("INSERT INTO batch_learning_material(slug,batch,day,slides_title,slides_url) SELECT ?,?,?,?,? WHERE "+owns+" ON CONFLICT(slug,batch,day) DO UPDATE SET slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,Number(day),title,url,slug,batch,faculty.id).run();
+ if(r.meta.changes&&url)await notifyBatch(slug,batch,"slides","Day "+day+" slides added",title,"/student?view=courses");
  return !!r.meta.changes;
 }
 

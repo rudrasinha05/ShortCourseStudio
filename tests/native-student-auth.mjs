@@ -52,7 +52,7 @@ try{
  assert.match(loc(await form("/forms/student/claim",{id,code:"f".repeat(64)},signedIn)),/not-linked/);
  assert.match(loc(await form("/forms/student/claim",{id,code},signedIn)),/message=linked/);
  assert.equal((await db.prepare("SELECT student_user_id FROM applications WHERE id=?").bind(id).first()).student_user_id,"student:"+stored.id);
- const second=await form("/student/auth/signup",{...signup,username:"other.student"});
+ const second=await form("/student/auth/signup",{...signup,username:"other.student",email:"other@example.invalid"});
  assert.match(loc(await form("/forms/student/claim",{id,code},cookie(second))),/not-linked/);
  const studentLogout=await form("/session/logout",{},signedIn);
  assert.equal(loc(studentLogout),"/login?return_to=%2Fstudent");

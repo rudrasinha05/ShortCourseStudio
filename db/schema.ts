@@ -194,9 +194,19 @@ export const studentOnboarding=sqliteTable("student_onboarding",{
  collegeName:text("college_name").notNull().default(""),programme:text().notNull().default(""),academicYear:text("academic_year").notNull().default(""),
  collegeIdKey:text("college_id_key").notNull().default(""),idStatus:text("id_status").notNull().default("none"),
  completedAt:text("completed_at").notNull(),reviewedAt:text("reviewed_at").notNull().default(""),
+ emailVerifiedAt:text("email_verified_at").notNull().default(""),verifiedPhone:text("verified_phone").notNull().default(""),
 },t=>[index("student_onboarding_id_status").on(t.idStatus)]);
 export const facultyOnboarding=sqliteTable("faculty_onboarding",{
  accountId:text("account_id").primaryKey().references(()=>facultyAccounts.id,{onDelete:"cascade"}),
  phone:text().notNull().default(""),department:text().notNull(),designation:text().notNull(),qualification:text().notNull(),
  bio:text().notNull().default(""),completedAt:text("completed_at").notNull(),
 });
+
+export const contactOtps=sqliteTable("contact_otps",{
+ studentId:text("student_id").notNull(),channel:text().notNull(),target:text().notNull(),codeHash:text("code_hash").notNull(),
+ expiresAt:integer("expires_at").notNull(),attempts:integer().notNull().default(0),sentAt:integer("sent_at").notNull(),
+},t=>[primaryKey({columns:[t.studentId,t.channel]})]);
+export const studentNotifications=sqliteTable("student_notifications",{
+ id:text().primaryKey(),studentId:text("student_id").notNull(),kind:text().notNull(),title:text().notNull(),body:text().notNull().default(""),
+ href:text().notNull().default(""),createdAt:integer("created_at").notNull(),readAt:integer("read_at"),
+},t=>[index("student_notifications_student").on(t.studentId,t.createdAt)]);

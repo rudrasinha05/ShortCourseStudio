@@ -1,20 +1,23 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import type {StudentOnboarding,FacultyOnboarding} from "@/lib/onboarding";
-export function CompleteProfileModal({role,next,name,email,student,faculty,problem=""}:{role:"student"|"faculty";next:string;name:string;email:string;problem?:string;student?:StudentOnboarding|null;faculty?:FacultyOnboarding|null}){
+import {GREATER_NOIDA_COLLEGES,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
+export function CompleteProfileModal({role,next,name,email,student,faculty,username="",needsUsername=false,problem=""}:{role:"student"|"faculty";username?:string;needsUsername?:boolean;next:string;name:string;email:string;problem?:string;student?:StudentOnboarding|null;faculty?:FacultyOnboarding|null}){
  const [college,setCollege]=useState(student?.college_type??"other");
+ const saved=student?.college_type==="other"?student.college_name:"";
+ const [pick,setPick]=useState(!saved?"":isListedCollege(saved)?saved:OTHER_COLLEGE);
  const modal=useRef<HTMLDialogElement>(null);
  useEffect(()=>{if(!modal.current?.open)modal.current?.showModal();},[]);
  return <section className="wrap onboarding-page"><p className="eyebrow">SHORT COURSE STUDIO</p><h1>Set up your {role} profile</h1>
  <p>{role==="student"?"Answer a few quick questions to complete your profile.":"Tell us about your teaching background. This is private and used only to review faculty access."}</p>
  <dialog className="onboarding-dialog" ref={modal} aria-labelledby="onboarding-title" onCancel={e=>{e.preventDefault();window.location.assign(next);}}>
-  <div className="onboarding-head"><span className="eyebrow">ACCOUNT SETUP</span><h2 id="onboarding-title">Complete your {role==="student"?"student":"faculty"} profile</h2>
-  <p>{role==="student"?"These details help prefill course applications. GL Bajaj students can upload their college ID (optional) to get courses free once it is verified.":"Add your department and qualifications for internal teaching access review."}</p></div>
+  <div className="onboarding-head"><span className="eyebrow">ACCOUNT SETUP</span><h2 id="onboarding-title">Complete your {role==="student"?"student":"faculty"} profile</h2></div>
   <form method="post" action="/profile/complete/save" encType="multipart/form-data" className="formpanel">
    {problem&&<p className="error" role="alert">{problem}</p>}
    <input type="hidden" name="role" value={role}/><input type="hidden" name="next" value={next}/>
    <div className="portal-fields"><label>Account name<input readOnly tabIndex={-1} value={name}/></label><label>Sign-in email<input readOnly tabIndex={-1} value={email}/></label></div>
-   <label>Mobile number (optional)<input name="phone" type="tel" maxLength={24} defaultValue={role==="student"?student?.phone:faculty?.phone} placeholder="+91 9876543210"/></label>
+   {role==="student"&&<label>Username *<input name="username" required={needsUsername} readOnly={!needsUsername} tabIndex={needsUsername?0:-1} minLength={3} maxLength={32} pattern="[a-z0-9_.\-]{3,32}" autoCapitalize="none" spellCheck={false} defaultValue={needsUsername?"":username} placeholder="choose a unique username"/><small>{needsUsername?"Lowercase letters, numbers, dot, dash or underscore. You can sign in with this username or your email.":"You can sign in with this username or your email."}</small></label>}
+   <label>Mobile number {role==="student"?"*":"(optional)"}<input name="phone" type="tel" required={role==="student"} maxLength={24} defaultValue={role==="student"?student?.phone:faculty?.phone} placeholder="+91 9876543210"/>{role==="student"&&<small>We verify it with a one-time code.</small>}</label>
    {role==="student"?<>
     <label>College category<select name="college_type" value={college} onChange={e=>setCollege(e.target.value)}><option value="other">Other college or university</option><option value="glbajaj">GL Bajaj student</option></select></label>
     {college==="glbajaj"?<section className="panel onboarding-id"><h3>GL Bajaj college ID verification</h3>
@@ -22,7 +25,12 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,probl
      <label>College ID (optional){student?.college_id_key&&student.college_type==="glbajaj"?" — upload again only to replace":""}<input name="college_id" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"/></label>
      <small>JPG, PNG, WebP or PDF · max 4 MB. Only authorised administrators can view your ID.</small>
      {student?.college_type==="glbajaj"&&<p role="status">Verification: {student.id_status==="verified"?"Verified — eligible for fee waiver":student.id_status==="pending"?"Pending administrator review":student.id_status==="rejected"?"Not approved — replace your ID":"No ID uploaded"}</p>}
-    </section>:<label>College or university name *<input name="college_name" required minLength={3} maxLength={140} defaultValue={student?.college_type==="other"?student.college_name:""}/></label>}
+    </section>:<>
+     <label>College or university *<select name="college_pick" required value={pick} onChange={e=>setPick(e.target.value)}><option value="" disabled>Select your college</option>
+      <optgroup label="Greater Noida">{GREATER_NOIDA_COLLEGES.map(name=><option key={name} value={name}>{name}</option>)}</optgroup>
+      <option value={OTHER_COLLEGE}>Other — my college is not listed</option></select></label>
+     {pick===OTHER_COLLEGE&&<label>College or university name *<input name="college_name" required minLength={3} maxLength={140} defaultValue={saved&&!isListedCollege(saved)?saved:""}/></label>}
+    </>}
     <div className="portal-fields"><label>Programme and branch *<input name="programme" required minLength={2} maxLength={100} defaultValue={student?.programme??""} placeholder="B.Tech — CSE (AI)"/></label>
     <label>Academic year *<select name="academic_year" defaultValue={student?.academic_year??""} required><option value="" disabled>Select year</option>{[["1","1st year"],["2","2nd year"],["3","3rd year"],["4","4th year"],["5+","5th year or above"],["graduate","Graduate"],["other","Other"]].map(([val,title])=><option key={val} value={val}>{title}</option>)}</select></label></div>
    </>:<>

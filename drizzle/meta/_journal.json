@@ -204,6 +204,13 @@
       "when": 1796042400000,
       "tag": "0028_class_slides",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1796128800000,
+      "tag": "0029_profile_otp_notifications",
+      "breakpoints": true
     }
   ]
 }
