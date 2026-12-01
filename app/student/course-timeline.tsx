@@ -1,0 +1,30 @@
+import {formatClassTime} from "@/lib/class-sessions";
+import {courseProgress,type Timeline} from "@/lib/class-slides";
+import type {Material} from "@/lib/admin-controls";
+
+type Slot={day:number;starts_at:string;ends_at:string;live_url:string;replay_url:string};
+const labels={upcoming:"Upcoming",live:"Live now",completed:"Completed"} as const;
+
+export function CourseTimeline({title,slots,timeline,materials}:{title?:string[];slots:Slot[];timeline:Timeline[];materials:Material[]}){
+ const progress=courseProgress(timeline);
+ return <section aria-label="Course timeline" className="course-timeline">
+  <p><strong>{progress.percent}% complete</strong> · {progress.finished}/5 classes finished · attended {progress.attended}/5{progress.next?" · Next: Day "+progress.next:" · All classes finished"}</p>
+  <progress max={100} value={progress.percent} aria-label="Course progress"/>
+  <ol className="portal-checklist">{slots.map((s,i)=>{
+   const t=timeline[i],m=materials.find(x=>x.day===s.day);
+   // Slides stay hidden until the day's class has ended.
+   const slides=t.state==="completed"&&m?.slides_url?{title:m.slides_title||"Lecture slides",url:m.slides_url}:null;
+   return <li key={s.day} data-state={t.state}>
+    <strong>Day {s.day}{title?.[i]?" · "+title[i]:""} — {labels[t.state]}{t.attended?" ✓ attended":""}</strong>
+    <span>{s.starts_at?formatClassTime(s.starts_at)+" IST":"Time to be announced"}</span>
+    <div className="actions">
+     {s.live_url&&t.state!=="completed"&&<a className="textlink" href={s.live_url} target="_blank" rel="noopener noreferrer">Join live class</a>}
+     {s.replay_url&&<a className="textlink" href={s.replay_url} target="_blank" rel="noopener noreferrer">Watch recording</a>}
+     {slides&&<a className="textlink" href={slides.url} target="_blank" rel="noopener noreferrer">Slides: {slides.title}</a>}
+     {m?.resource_url&&<a className="textlink" href={m.resource_url} target="_blank" rel="noopener noreferrer">{m.resource_title||"Resource"}</a>}
+     {m?.assignment_url&&<a className="textlink" href={m.assignment_url} target="_blank" rel="noopener noreferrer">Assignment: {m.assignment_title||"Open"}</a>}
+    </div>
+    {!m?.slides_url?(t.state==="completed"?<small>Slides will appear here when your faculty adds them.</small>:null):t.state!=="completed"?<small>Slides unlock after this class ends.</small>:null}
+   </li>;})}</ol>
+ </section>;
+}

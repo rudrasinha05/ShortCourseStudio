@@ -88,10 +88,11 @@ export async function ControlCenter({courses,selected,view}:{courses:Course[];se
   {view==="resources"&&<section id="learning-materials" className="portal-section"><h2>Class resources and assignments</h2>
    <form action="/forms/admin/control/materials" method="post" className="panel formpanel">
     <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-    <p>{c.title} · {c.batch}. These links are displayed only to enrolled students. Restrict access on the hosting service too.</p>
+    <p>{c.title} · {c.batch}. Resource and assignment links are shown to enrolled students; lecture slides unlock for them only after that day’s class ends. Restrict access on the hosting service too.</p>
     {[1,2,3,4,5].map(day=>{const m=materials.find(x=>x.day===day);return <details key={day} className="portal-details"><summary>Day {day}</summary>
      <Field name={"resourceTitle"+day} label="Resource title" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Resource HTTPS URL" value={m?.resource_url} max={1200}/>
      <Field name={"assignmentTitle"+day} label="Assignment title" value={m?.assignment_title} max={120}/><Field name={"assignmentUrl"+day} label="Assignment HTTPS URL" value={m?.assignment_url} max={1200}/>
+     <Field name={"slidesTitle"+day} label="Lecture slides title (shown after the class ends)" value={m?.slides_title} max={120}/><Field name={"slidesUrl"+day} label="Lecture slides HTTPS URL (PPT, PDF or Google Slides)" value={m?.slides_url} max={1200}/>
     </details>;})}<button className="btn primary">Save class resources</button>
    </form>
   </section>}

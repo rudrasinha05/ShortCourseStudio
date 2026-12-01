@@ -215,15 +215,15 @@ export async function markProposalRevision(actor:string,id:string,raw:string){
  return !!r[1].meta.changes;
 }
 
-export type Material={day:number;resource_title:string;resource_url:string;assignment_title:string;assignment_url:string};
+export type Material={day:number;resource_title:string;resource_url:string;assignment_title:string;assignment_url:string;slides_title:string;slides_url:string};
 export async function getMaterials(slug:string,batch:string){
- return (await db().prepare("SELECT day,resource_title,resource_url,assignment_title,assignment_url FROM batch_learning_material WHERE slug=? AND batch=? ORDER BY day").bind(slug,batch).all<Material>()).results;
+ return (await db().prepare("SELECT day,resource_title,resource_url,assignment_title,assignment_url,slides_title,slides_url FROM batch_learning_material WHERE slug=? AND batch=? ORDER BY day").bind(slug,batch).all<Material>()).results;
 }
 export async function saveMaterials(actor:string,val:Reader){
  const slug=val("slug"),batch=val("batch"),c=await lookup(slug);
  if(!c||registrationSlug(slug)!==slug||c.batch!==batch)return false;
- const entries=[1,2,3,4,5].map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),at:val("assignmentTitle"+i).trim(),au:val("assignmentUrl"+i).trim()}));
- if(entries.some(x=>x.rt.length>120||x.at.length>120||!https.safeParse(x.ru).success||!https.safeParse(x.au).success||Boolean(x.rt)!==Boolean(x.ru)||Boolean(x.at)!==Boolean(x.au)))return false;
- const d=db();await d.batch([...entries.map(x=>d.prepare("INSERT INTO batch_learning_material(slug,batch,day,resource_title,resource_url,assignment_title,assignment_url) VALUES(?,?,?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET resource_title=excluded.resource_title,resource_url=excluded.resource_url,assignment_title=excluded.assignment_title,assignment_url=excluded.assignment_url").bind(slug,batch,x.i,x.rt,x.ru,x.at,x.au)),auditStmt(actor,"save learning materials",slug+"/"+batch)]);
+ const entries=[1,2,3,4,5].map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),at:val("assignmentTitle"+i).trim(),au:val("assignmentUrl"+i).trim(),st:val("slidesTitle"+i).trim(),su:val("slidesUrl"+i).trim()}));
+ if(entries.some(x=>x.rt.length>120||x.at.length>120||!https.safeParse(x.ru).success||!https.safeParse(x.au).success||!https.safeParse(x.su).success||x.st.length>120||Boolean(x.rt)!==Boolean(x.ru)||Boolean(x.at)!==Boolean(x.au)||Boolean(x.st)!==Boolean(x.su)))return false;
+ const d=db();await d.batch([...entries.map(x=>d.prepare("INSERT INTO batch_learning_material(slug,batch,day,resource_title,resource_url,assignment_title,assignment_url,slides_title,slides_url) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET resource_title=excluded.resource_title,resource_url=excluded.resource_url,assignment_title=excluded.assignment_title,assignment_url=excluded.assignment_url,slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,x.i,x.rt,x.ru,x.at,x.au,x.st,x.su)),auditStmt(actor,"save learning materials",slug+"/"+batch)]);
  return true;
 }

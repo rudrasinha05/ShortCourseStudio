@@ -7,13 +7,15 @@ import {PortalAccount,PortalNotice,PortalSignIn,Stats} from "@/app/portal-ui";
 import {facultyDashboard,facultyFor,money,proposalSlug,teachingDays} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
 import {getClassSessions,formatClassTime} from "@/lib/class-sessions";
+import {batchRoster,sessionState} from "@/lib/class-slides";
+import {getMaterials} from "@/lib/admin-controls";
 import {facultyAccess,verificationEmailAvailable} from "@/lib/faculty-auth";
 import {TRACKS} from "@/lib/courses";
 import {FacultyPayoutBank} from "./payout-bank-panel";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Faculty Portal",robots:{index:false,follow:false}};
-const notices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
+const notices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.","slides-saved":"Slides saved. Students see them once the class day ends.","slides-invalid":"Enter both a slides title and an HTTPS link, or clear both, for a batch assigned to you.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
 const sections=[
  {id:"overview",label:"Overview",description:"See your teaching progress and next actions.",icon:LayoutDashboard},
  {id:"teaching",label:"Assigned batches",description:"Manage your schedule and mark completed classes.",icon:BookOpen},
@@ -54,6 +56,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
  const [{assignments,proposals,progress,payouts},courses]=await Promise.all([facultyDashboard(faculty),view==="profile"||view==="overview"?[]:getCourses()]);
  const reminderContact=view==="profile"?await loadReminderContact("faculty:"+faculty.id):null;
  const sessions=view==="teaching"?await Promise.all(assignments.map(a=>getClassSessions(a.slug,a.batch))):[];
+ const [materials,rosters]=view==="teaching"?await Promise.all([Promise.all(assignments.map(a=>getMaterials(a.slug,a.batch))),Promise.all(assignments.map(a=>batchRoster(a.slug,a.batch)))]):[[],[]];
  const income=assignments.reduce((n,a)=>n+a.earned,0),paid=assignments.reduce((n,a)=>n+a.paid,0);
  const stats=[["Assigned batches",assignments.length,"teaching"],["Completed classes",progress.length,"teaching"],["Awaiting review",proposals.filter(x=>x.status==="submitted").length,"proposals"]] as const;
  const actions=[
@@ -66,7 +69,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    <nav className="admin-sidebar" aria-label="Faculty sections"><p className="admin-nav-label">Workspace</p>{sections.map(({id,label,icon:Icon})=><a href={url(id)} key={id} aria-current={id===view?"page":undefined}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</nav>
    <div className="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
-    <PortalNotice message={p.message?notices[p.message]:undefined} ok={p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"}/>
+    <PortalNotice message={p.message?notices[p.message]:undefined} ok={p.message==="slides-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"}/>
     {view==="overview"&&<>
      <div className="admin-metrics" aria-label="Key numbers">{stats.map(([label,value,target])=><a key={label} href={url(target)}><span>{label}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">{actions.map(({label,help,view,icon:Icon})=><a className="panel admin-quick-card" href={url(view)} key={view}><span className="admin-icon"><Icon size={19} aria-hidden="true"/></span><span><strong>{label}</strong><small>{help}</small></span><ArrowRight size={16} aria-hidden="true"/></a>)}</div></section>
@@ -76,12 +79,20 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
   {view==="teaching"&&<section className="portal-section" id="assigned"><h2>My assigned batches</h2>
    {assignments.length?assignments.map((a,i)=>{
     const c=courses.find(x=>x.slug===a.slug),done=new Set(progress.filter(x=>x.slug===a.slug&&x.batch===a.batch).map(x=>x.day)),percent=done.size*20;
-    return <article className="panel portal-panel" key={a.slug+"/"+a.batch}><h3>{c?.title??a.slug}</h3><p>Batch {a.batch} · <strong>{percent}% complete</strong> · {5-done.size} classes remaining</p>
+    return <article className="panel portal-panel" key={a.slug+"/"+a.batch}><h3>{c?.title??a.slug}</h3><p>Batch {a.batch} · <strong>{percent}% complete</strong> · {5-done.size} classes remaining · {rosters[i].enrolled} enrolled student{rosters[i].enrolled===1?"":"s"}</p>
      <progress max={100} value={percent} aria-label={(c?.title??a.slug)+" completion"}/>
      <ul className="portal-checklist">{teachingDays.map(day=>{
       const slot=sessions[i][day-1],complete=done.has(day);
       return <li key={day}><strong>{complete?"✓ ":""}Day {day} · {c?.days[day-1]?.[0]??"Class"}</strong><span>{slot.starts_at?formatClassTime(slot.starts_at)+" IST":"Not scheduled"} · {complete?"Completed":"Remaining"}</span>
        <form method="post" action="/forms/faculty/progress"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/><button className="btn secondary" name="done" value={complete?"no":"yes"}>{complete?"Undo completion":"Mark complete"}</button></form>
+       <small>{sessionState(slot,complete)==="live"?"Live now":sessionState(slot,complete)==="completed"?"Class finished":"Upcoming"} · {rosters[i].perDay[day-1]}/{rosters[i].enrolled} attended</small>
+       <details className="portal-details"><summary>{materials[i].find(m=>m.day===day)?.slides_url?"Slides added · edit":"Add lecture slides"}</summary>
+        <form method="post" action="/forms/faculty/slides" className="portal-fields"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/>
+         <label>Slides title<input name="slidesTitle" maxLength={120} defaultValue={materials[i].find(m=>m.day===day)?.slides_title??""} placeholder="Day 1 slides"/></label>
+         <label>Slides HTTPS link (PPT, PDF or Google Slides)<input name="slidesUrl" type="url" maxLength={1200} defaultValue={materials[i].find(m=>m.day===day)?.slides_url??""} placeholder="https://…"/></label>
+         <p className="mutedbox">Students see these slides only after this class day ends. Clear both fields to remove them.</p>
+         <button className="btn secondary">Save slides</button></form>
+       </details>
       </li>;
      })}</ul>
     </article>;

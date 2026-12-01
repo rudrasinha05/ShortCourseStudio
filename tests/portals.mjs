@@ -138,6 +138,16 @@ try{
  assert.match(payPage,/₹3,500\.50/);
  assert.match(payPage,/₹2,500\.25/);
  assert.doesNotMatch(await html("/faculty?view=income",bob),/₹3,500\.50/);
+ assert.match(await result("/forms/faculty/slides",alice,{...a,day:"1",slidesTitle:"Day 1 deck",slidesUrl:"https://slides.example.invalid/day1"}),/slides-saved/);
+ assert.match(await result("/forms/faculty/slides",bob,{...a,day:"1",slidesTitle:"Hijack",slidesUrl:"https://slides.example.invalid/x"}),/slides-invalid/);
+ assert.match(await result("/forms/faculty/slides",alice,{...a,day:"1",slidesTitle:"Bad",slidesUrl:"http://insecure.example.invalid/x"}),/slides-invalid/);
+ assert.match(await result("/forms/faculty/slides",alice,{...a,day:"2",slidesTitle:"Title only",slidesUrl:""}),/slides-invalid/);
+ const slidePage=await html("/faculty?view=teaching",alice);
+ assert.match(slidePage,/Slides added · edit/);
+ assert.match(slidePage,/0(?:<!-- -->)?\/(?:<!-- -->)?0(?:<!-- -->)? attended|attended/);
+ assert.match(slidePage,/value="https:\/\/slides\.example\.invalid\/day1"/);
+ assert.match(await html("/admin?section=classes&course="+slug,admin),/Batch progress/);
+ assert.match(await result("/forms/faculty/slides",alice,{...a,day:"1",slidesTitle:"",slidesUrl:""}),/slides-saved/);
  assert.match(await result("/forms/faculty/progress",alice,{...a,day:"1",done:"no"}),/progress-saved/);
  assert.match(await html("/faculty?view=teaching",alice),/0(?:<!-- -->)?% complete/);
  assert.match(await result("/forms/admin/faculty-active",admin,{id:faculty,active:"no"}),/faculty-updated/);
@@ -175,7 +185,7 @@ try{
  assert.doesNotMatch(await html("/student?view=applications",other),new RegExp(reference));
  assert.match(await result("/forms/admin/review",admin,{id:reference,slug,review:"accepted"}),/reviewed/);
  assert.match(await result("/forms/admin/class-access",admin,{id:reference,slug,grant:"yes"}),/access-saved/);
- assert.match(await result("/forms/admin/sessions",admin,{slug,batch:"batch-1",start1:"2026-12-01T09:00",end1:"2026-12-01T12:00",live1:"https://class.example.invalid/live"}),/classes-saved/);
+ assert.match(await result("/forms/admin/sessions",admin,{slug,batch:"batch-1",start1:"2030-12-01T09:00",end1:"2030-12-01T12:00",live1:"https://class.example.invalid/live"}),/classes-saved/);
  const s=await req("/student?view=courses",student);
  assert.equal(s.headers.get("Cache-Control"),"private, no-store");
  const dashboard=await s.text();

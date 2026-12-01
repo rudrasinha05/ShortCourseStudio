@@ -108,7 +108,8 @@ try{
  assert.match(await op("note",{id,note:"Internal only note"}),/controlMessage=saved/);
  assert.match(await html("/admin?q=Control%20Tester",admin),/Internal only note/);
  assert.doesNotMatch(await html("/student",student),/Internal only note/);
- assert.match(await op("materials",{batch,resourceTitle1:"Private lab handout",resourceUrl1:"https://example.invalid/class",assignmentTitle1:"Lab assignment",assignmentUrl1:"https://example.invalid/assignment"}),/controlMessage=saved/);
+ assert.match(await op("materials",{batch,resourceTitle1:"Private lab handout",resourceUrl1:"https://example.invalid/class",assignmentTitle1:"Lab assignment",assignmentUrl1:"https://example.invalid/assignment",slidesTitle1:"Day one deck",slidesUrl1:"https://example.invalid/slides1",slidesTitle2:"Day two deck",slidesUrl2:"https://example.invalid/slides2"}),/controlMessage=saved/);
+ assert.match(await op("materials",{batch,slidesTitle1:"Half",slidesUrl1:""}),/controlMessage=invalid/);
  assert.doesNotMatch(await html("/student?view=courses",student),/Private lab handout/);
  assert.match(await op("learning",{id,result:"passed"}),/controlMessage=invalid/);
  assert.match(await op("offline-payment",{id,reference:"TEST-01",amount:"2900"}),/controlMessage=invalid/);
@@ -124,6 +125,20 @@ try{
  const cert=await db.prepare("SELECT certificate_id FROM learning_records WHERE application_id=?").bind(id).first();
  assert.match(await html("/certificate?id="+cert.certificate_id),/Control Tester/);
  assert.match(await html("/student?view=courses",student),/Private lab handout/);
+ {
+  const past=new Date(Date.now()-3600e3).toISOString().slice(0,16),start=new Date(Date.now()-2*3600e3).toISOString().slice(0,16),future=new Date(Date.now()+86400e3).toISOString().slice(0,16);
+  const ist=(iso)=>new Date(new Date(iso+"Z").getTime()+330*60e3).toISOString().slice(0,16);
+  await db.prepare("INSERT OR REPLACE INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,1,?,?,'','')").bind(slug,batch,ist(future),ist(new Date(Date.now()+90000e3).toISOString().slice(0,16))).run();
+  const before=await html("/student?view=courses",student);
+  assert.match(before,/Course timeline/);
+  assert.doesNotMatch(before,/https:\/\/example\.invalid\/slides1/);
+  await db.prepare("INSERT OR REPLACE INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,1,?,?,'','https://example.invalid/replay1'),(?,?,2,?,?,'','')").bind(slug,batch,ist(start),ist(past),slug,batch,ist(future),ist(new Date(Date.now()+90000e3).toISOString().slice(0,16))).run();
+  const after=await html("/student?view=courses",student);
+  assert.match(after,/href="https:\/\/example\.invalid\/slides1"/);
+  assert.doesNotMatch(after,/https:\/\/example\.invalid\/slides2/);
+  assert.match(after,/Slides unlock after this class ends/);
+  assert.match(after,/20(?:<!-- -->)?% complete/);
+ }
  assert.match(await html("/student?view=courses",student),/Attendance:.*?2.*?5/s);
  assert.match(await op("certificate",{id,operation:"revoke"}),/controlMessage=saved/);
  assert.match(await html("/certificate?id="+cert.certificate_id),/No valid certificate/);

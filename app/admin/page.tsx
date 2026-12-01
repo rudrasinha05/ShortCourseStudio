@@ -16,6 +16,8 @@ import {headers} from "next/headers";
 import {crashCourse,getBannerFields} from "@/lib/course-banners";
 import {cDayNumber,CRASH_SLUG,isCShortCourse} from "@/lib/courses";
 import {getClassSessions} from "@/lib/class-sessions";
+import {batchRoster,completedDays,sessionState} from "@/lib/class-slides";
+import {getMaterials} from "@/lib/admin-controls";
 import {Frame} from "@/app/ui";
 import {requestIdentity} from "@/lib/portals";
 import {canApply,db,getSiteControls,isAdminIdentity,isPortalAdmin,isPaidState,getCourses,paymentAmount,paymentMode} from "@/lib/enrollment";
@@ -131,8 +133,13 @@ function CourseEditor({c}:{c:Course}){
  </section>;
 }
 async function ClassSchedule({c}:{c:Course}){
- const [sessions,reminders]=await Promise.all([getClassSessions(c.slug,c.batch),cDayNumber(c.slug)?null:reminderPreview(c.slug,c.batch)]);
+ const [sessions,reminders,done,roster,mats]=await Promise.all([getClassSessions(c.slug,c.batch),cDayNumber(c.slug)?null:reminderPreview(c.slug,c.batch),completedDays(c.slug,c.batch),batchRoster(c.slug,c.batch),getMaterials(c.slug,c.batch)]);
  return <section className="portal-section">
+ {!cDayNumber(c.slug)&&<section className="panel admin-summary" aria-labelledby="batch-progress-title"><h2 id="batch-progress-title">Batch progress</h2>
+  <p>{c.title} · {c.batch} · {roster.enrolled} enrolled student{roster.enrolled===1?"":"s"} · {done.size}/5 days marked complete by faculty</p>
+  <progress max={100} value={done.size*20} aria-label="Batch progress"/>
+  <ul className="portal-checklist">{sessions.map(s=><li key={s.day}><strong>Day {s.day}</strong><span>{{upcoming:"Upcoming",live:"Live now",completed:"Completed"}[sessionState(s,done.has(s.day))]} · {roster.perDay[s.day-1]}/{roster.enrolled} attended · {mats.find(m=>m.day===s.day)?.slides_url?"Slides added":"No slides yet"}{s.live_url?"":" · No live link"}</span></li>)}</ul>
+ </section>}
  {!cDayNumber(c.slug)&&<form id="class-schedule" className="panel formpanel" action="/forms/admin/sessions" method="post">
  <h2>Class schedule &amp; recordings</h2><p>Batch {c.batch}. Enter times in India Standard Time. Use private links restricted to enrolled students on your chosen platform.</p>
  <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>

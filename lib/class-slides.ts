@@ -1,0 +1,53 @@
+import {db} from "./enrollment";
+import type {Faculty} from "./portals";
+
+export type SessionState="upcoming"|"live"|"completed";
+type Slot={day:number;starts_at:string;ends_at:string};
+const at=(s:string)=>new Date(s+"+05:30").getTime();
+
+// A class day is live between its start and end times (IST) and completed once it ends or the faculty marks it done.
+export function sessionState(slot:Slot,facultyDone:boolean,now=Date.now()):SessionState{
+ if(facultyDone)return "completed";
+ if(!slot.starts_at||!slot.ends_at)return "upcoming";
+ if(now>=at(slot.ends_at))return "completed";
+ return now>=at(slot.starts_at)?"live":"upcoming";
+}
+
+export async function completedDays(slug:string,batch:string){
+ const rows=(await db().prepare("SELECT day FROM faculty_progress WHERE slug=? AND batch=?").bind(slug,batch).all<{day:number}>()).results;
+ return new Set(rows.map(r=>r.day));
+}
+
+export type Timeline={day:number;state:SessionState;attended:boolean};
+export function buildTimeline(slots:Slot[],done:Set<number>,attendance:number[],now=Date.now()):Timeline[]{
+ return slots.map(s=>({day:s.day,state:sessionState(s,done.has(s.day),now),attended:attendance.includes(s.day)}));
+}
+export function courseProgress(timeline:Timeline[]){
+ const finished=timeline.filter(t=>t.state==="completed").length,attended=timeline.filter(t=>t.attended).length;
+ const next=timeline.find(t=>t.state==="live")??timeline.find(t=>t.state==="upcoming")??null;
+ return {finished,attended,percent:finished*20,next:next?.day??null};
+}
+
+const httpsOnly=(s:string)=>{
+ if(!s)return true;
+ if(s.length>1200||/[\u0000- \u007f]/.test(s))return false;
+ try{const u=new URL(s);return u.protocol==="https:"&&!!u.hostname&&!u.username&&!u.password;}catch{return false;}
+};
+// Faculty may set or clear only the slides of days in their own assigned, active batches.
+export async function saveFacultySlides(faculty:Faculty,slug:string,batch:string,day:string,title:string,url:string){
+ title=title.trim();url=url.trim();
+ if(!/^[1-5]$/.test(day)||slug.length>90||batch.length>30||title.length>120||!httpsOnly(url)||Boolean(title)!==Boolean(url))return false;
+ const owns="EXISTS (SELECT 1 FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE a.slug=? AND a.batch=? AND a.faculty_id=? AND f.active=1)";
+ const r=await db().prepare("INSERT INTO batch_learning_material(slug,batch,day,slides_title,slides_url) SELECT ?,?,?,?,? WHERE "+owns+" ON CONFLICT(slug,batch,day) DO UPDATE SET slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,Number(day),title,url,slug,batch,faculty.id).run();
+ return !!r.meta.changes;
+}
+
+import {enrolledSql} from "./enrollment";
+type Learn={attendance:string};
+// Enrolled head-count and per-day attendance for one batch, used by the faculty and admin views.
+export async function batchRoster(slug:string,batch:string){
+ const rows=(await db().prepare("SELECT l.attendance AS attendance FROM applications a LEFT JOIN learning_records l ON l.application_id=a.id WHERE a.slug=? AND a.batch=? AND "+enrolledSql("a.")).bind(slug,batch).all<Partial<Learn>>()).results;
+ const perDay=[0,0,0,0,0];
+ for(const r of rows){try{for(const d of JSON.parse(r.attendance??"[]") as number[])if(d>=1&&d<=5)perDay[d-1]++;}catch{}}
+ return {enrolled:rows.length,perDay};
+}
