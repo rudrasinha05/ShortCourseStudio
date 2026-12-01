@@ -4,7 +4,7 @@ import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
 import {studentAccountId,studentProfile,profileGaps,type ProfileError} from "@/lib/onboarding";
 import {normalizePhone} from "@/lib/contact-otp";
-import {OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
+import {GLBAJAJ,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
 import {notify} from "@/lib/student-notifications";
 
 export const dynamic="force-dynamic";
@@ -51,7 +51,7 @@ export async function POST(req:Request){
   if(req.headers.get(portalRoleHeader)!=="student")return fail("Student sign-in required.",401);
   const student=studentAccountId(requestIdentity(req.headers)?.id??"");
   if(!student)return fail("Student sign-in required.",401);
-  const collegeType=value(f,"college_type"),pick=value(f,"college_pick"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":pick===OTHER_COLLEGE?value(f,"college_name"):isListedCollege(pick)?pick:"",
+  const pickedBajaj=value(f,"college_pick")===GLBAJAJ,collegeType=pickedBajaj?"glbajaj":value(f,"college_pick")?"other":value(f,"college_type"),pick=value(f,"college_pick"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":pick===OTHER_COLLEGE?value(f,"college_name"):isListedCollege(pick)?pick:"",
    programme=value(f,"programme"),academicYear=value(f,"academic_year");
   if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140||
    programme.length<2||programme.length>100||!["1","2","3","4","5+","graduate","other"].includes(academicYear))return back(role,next,"academic");

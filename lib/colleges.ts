@@ -9,5 +9,6 @@ export const GREATER_NOIDA_COLLEGES=[
  "Noida International University","Sharda University","Shiv Nadar University","Sunderdeep Engineering College",
 ] as const;
 export const OTHER_COLLEGE="__other";
+export const GLBAJAJ="__glbajaj";
 // A saved name is a listed college, or free text from the "Other" option.
 export const isListedCollege=(name:string)=>(GREATER_NOIDA_COLLEGES as readonly string[]).includes(name);

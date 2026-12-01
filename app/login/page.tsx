@@ -1,3 +1,4 @@
+import {UsernameField} from "@/app/username-field";
 import {ArrowRight,Bookmark,BookOpen,ClipboardList,GraduationCap,KeyRound,LifeBuoy,Mail,ShieldCheck,UserRound} from "lucide-react";
 import {redirect} from "next/navigation";
 import {PortalLoginShell} from "../portal-login-shell";
@@ -26,7 +27,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
   <form className="admin-credentials" method="post" action={"/student/auth/"+(staff?"staff":signup?"signup":"signin")} target="_top">
    <input type="hidden" name="return_to" value={path}/>
    {signup&&<label>Full name<span><UserRound size={17} aria-hidden="true"/><input name="full_name" autoComplete="name" maxLength={100} required/></span></label>}
-   <label>{signup||staff?"Username":"Username or email"}<span><UserRound size={17} aria-hidden="true"/><input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} minLength={3} maxLength={signup||staff?32:160} required/></span></label>
+   {signup?<UsernameField hint="Choose a unique username. You can sign in with it or your email."/>:<label>{signup||staff?"Username":"Username or email"}<span><UserRound size={17} aria-hidden="true"/><input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} minLength={3} maxLength={signup||staff?32:160} required/></span></label>}
    {signup&&<label>Contact email<span><Mail size={17} aria-hidden="true"/><input name="email" type="email" autoComplete="email" maxLength={160} required/></span></label>}
    <label>Password<span><KeyRound size={17} aria-hidden="true"/><input name="password" type="password" autoComplete={signup?"new-password":"current-password"} minLength={signup?12:undefined} maxLength={128} required/></span></label>
    {signup&&<small>Use at least 12 characters. Save your username and password in a password manager.</small>}

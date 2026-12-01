@@ -1,11 +1,12 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {UsernameField} from "@/app/username-field";
 import type {StudentOnboarding,FacultyOnboarding} from "@/lib/onboarding";
-import {GREATER_NOIDA_COLLEGES,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
+import {GLBAJAJ,GREATER_NOIDA_COLLEGES,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
 export function CompleteProfileModal({role,next,name,email,student,faculty,username="",needsUsername=false,problem=""}:{role:"student"|"faculty";username?:string;needsUsername?:boolean;next:string;name:string;email:string;problem?:string;student?:StudentOnboarding|null;faculty?:FacultyOnboarding|null}){
  const [college,setCollege]=useState(student?.college_type??"other");
  const saved=student?.college_type==="other"?student.college_name:"";
- const [pick,setPick]=useState(!saved?"":isListedCollege(saved)?saved:OTHER_COLLEGE);
+ const [pick,setPick]=useState(student?.college_type==="glbajaj"?GLBAJAJ:!saved?"":isListedCollege(saved)?saved:OTHER_COLLEGE);
  const modal=useRef<HTMLDialogElement>(null);
  useEffect(()=>{if(!modal.current?.open)modal.current?.showModal();},[]);
  return <section className="wrap onboarding-page"><p className="eyebrow">SHORT COURSE STUDIO</p><h1>Set up your {role} profile</h1>
@@ -16,10 +17,14 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
    {problem&&<p className="error" role="alert">{problem}</p>}
    <input type="hidden" name="role" value={role}/><input type="hidden" name="next" value={next}/>
    <div className="portal-fields"><label>Account name<input readOnly tabIndex={-1} value={name}/></label><label>Sign-in email<input readOnly tabIndex={-1} value={email}/></label></div>
-   {role==="student"&&<label>Username *<input name="username" required={needsUsername} readOnly={!needsUsername} tabIndex={needsUsername?0:-1} minLength={3} maxLength={32} pattern="[a-z0-9_.\-]{3,32}" autoCapitalize="none" spellCheck={false} defaultValue={needsUsername?"":username} placeholder="choose a unique username"/><small>{needsUsername?"Lowercase letters, numbers, dot, dash or underscore. You can sign in with this username or your email.":"You can sign in with this username or your email."}</small></label>}
+   {role==="student"&&(needsUsername?<UsernameField hint="Lowercase letters, numbers, dot, dash or underscore. You can sign in with this username or your email."/>:<label>Username<input readOnly tabIndex={-1} value={username}/><small>You can sign in with this username or your email.</small></label>)}
    <label>Mobile number {role==="student"?"*":"(optional)"}<input name="phone" type="tel" required={role==="student"} maxLength={24} defaultValue={role==="student"?student?.phone:faculty?.phone} placeholder="+91 9876543210"/>{role==="student"&&<small>We verify it with a one-time code.</small>}</label>
    {role==="student"?<>
-    <label>College category<select name="college_type" value={college} onChange={e=>setCollege(e.target.value)}><option value="other">Other college or university</option><option value="glbajaj">GL Bajaj student</option></select></label>
+    <label>College or university *<select name="college_pick" required value={pick} onChange={e=>{setPick(e.target.value);setCollege(e.target.value===GLBAJAJ?"glbajaj":"other");}}><option value="" disabled>Select your college</option>
+     <option value={GLBAJAJ}>GL Bajaj Institute of Technology and Management</option>
+     <optgroup label="Other Greater Noida colleges">{GREATER_NOIDA_COLLEGES.filter(n=>!n.startsWith("GL Bajaj")).map(name=><option key={name} value={name}>{name}</option>)}</optgroup>
+     <option value={OTHER_COLLEGE}>Other — my college is not listed</option></select></label>
+    <input type="hidden" name="college_type" value={college}/>
     {college==="glbajaj"?<section className="panel onboarding-id"><h3>GL Bajaj college ID verification</h3>
      <p>Optional. Upload your college ID privately if you want free enrollment. An administrator must verify it first; uploading alone does not waive the fee. You can also add it later.</p>
      <label>College ID (optional){student?.college_id_key&&student.college_type==="glbajaj"?" — upload again only to replace":""}<input name="college_id" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"/></label>
