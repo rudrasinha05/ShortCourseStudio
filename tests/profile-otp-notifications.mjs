@@ -24,12 +24,18 @@ try{
  assert.ok(cookie(await form("/student/auth/signin",{username:acct.email.toUpperCase(),password:acct.password})));
  assert.ok(cookie(await form("/student/auth/signin",{username:acct.username,password:acct.password})));
  assert.match(loc(await form("/student/auth/signin",{username:acct.email,password:"wrong-password-1"})),/invalid-login/);
+ // Username availability and the single merged college field.
+ assert.deepEqual(await(await get("/profile/username?u=otp.student")).json(),{available:false,reason:"taken"});
+ assert.deepEqual(await(await get("/profile/username?u=free.name")).json(),{available:true,reason:"ok"});
+ assert.equal((await(await get("/profile/username?u=a")).json()).reason,"format");
  // Profile form: no intro paragraph, Greater Noida list, required mobile.
  const page=await(await get("/profile/complete?role=student&next=%2Fstudent",session)).text();
  assert.doesNotMatch(page,/These details help prefill course applications/);
  assert.match(page,/Galgotias University/);assert.match(page,/Sharda University/);assert.match(page,/Other — my college is not listed/);
+assert.doesNotMatch(page,/College category/);
+ assert.match(page,/GL Bajaj Institute of Technology and Management/);
  assert.match(page,/Mobile number (?:<!-- -->)?\*/);
- assert.match(page,/Username \*/);
+ assert.match(page,/Username/);
  const base={role:"student",next:"/student",college_type:"other",college_pick:"Galgotias University",programme:"B.Tech CSE",academic_year:"2"};
  assert.match(loc(await multipart("/profile/complete/save",{...base,phone:""},session)),/error=phone/);
  assert.match(loc(await multipart("/profile/complete/save",{...base,phone:"12345",college_pick:"Galgotias University"},session)),/error=phone/);
@@ -38,6 +44,10 @@ try{
  assert.equal(saved.status,303);
  const row=await db.prepare("SELECT college_name,phone FROM student_onboarding WHERE student_id=?").bind(id).first();
  assert.equal(row.college_name,"Galgotias University");
+ const bajaj=await multipart("/profile/complete/save",{...base,phone:"9876543210",college_pick:"__glbajaj",college_type:"other"},session);
+ assert.equal(bajaj.status,303);
+ assert.equal((await db.prepare("SELECT college_type FROM student_onboarding WHERE student_id=?").bind(id).first()).college_type,"glbajaj");
+ await multipart("/profile/complete/save",{...base,phone:"98765 43210"},session);
  // Banner shows while incomplete only when delivery is configured; here neither channel is set up, so the profile counts as complete.
  const home=await(await get("/student",session)).text();
  assert.doesNotMatch(home,/Your profile is incomplete/);
