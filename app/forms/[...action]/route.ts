@@ -11,6 +11,7 @@ import {setBatchIntake,setSiteControls} from "@/lib/intake-admin";
 import {authorizedAdmin,db,getApplication,lookup} from "@/lib/enrollment";
 import {CRASH_SLUG,saveBanner} from "@/lib/course-banners";
 import {saveClassSessions,setClassAccess} from "@/lib/class-sessions";
+import {saveFacultySlides} from "@/lib/class-slides";
 import {addFaculty,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
 import {portalLoginPath} from "@/app/site-auth";
 import {accessCookie,codePattern,refPattern,createApplication,csv,csvHeader,listApplications,saveCourse,updateReview} from "@/lib/form-workflows";
@@ -50,7 +51,7 @@ export async function POST(req:Request){
  const url=current(req),path=url.pathname;
  const origin=req.headers.get("origin"), site=req.headers.get("sec-fetch-site");
  if(site==="cross-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return text("This form must be submitted from Short Course Studio.",403);
- const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/reminder-contact";
+ const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/slides"||path==="/forms/faculty/reminder-contact";
  const user=facultyAction?await facultyIdentity(req.headers):requestIdentity(req.headers);
  const faculty=facultyAction&&user?await facultyFor(user):null;
  if(facultyAction&&!faculty)return text("Active faculty access is required.",403);
@@ -104,6 +105,10 @@ export async function POST(req:Request){
   if(faculty){
    const proposal=path.endsWith("/proposal");
    const file=f.get("syllabus");
+   if(path.endsWith("/slides")){
+    const ok=await saveFacultySlides(faculty,slug,val("batch"),val("day"),val("slidesTitle"),val("slidesUrl"));
+    return move("/faculty?view=teaching&message="+(ok?"slides-saved":"slides-invalid")+"#assigned");
+   }
    const ok=proposal?await submitProposal(faculty,val,typeof file==="object"&&file?.size?file:undefined):await setProgress(faculty,slug,val("batch"),val("day"),val("done"));
    return move("/faculty?message="+(ok?(proposal?"submitted":"progress-saved"):"invalid")+(proposal?"&view=proposals#proposals":"&view=teaching#assigned"));
   }

@@ -16,6 +16,8 @@ import {PortalAccount,PortalNotice,PortalSignIn} from "@/app/portal-ui";
 import {CourseSlideshow} from "./course-slideshow";
 import {canApply,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/lib/enrollment";
 import {getClassSessions,formatClassTime,hasClassAccess} from "@/lib/class-sessions";
+import {buildTimeline,completedDays} from "@/lib/class-slides";
+import {CourseTimeline} from "./course-timeline";
 import {reviewLabels} from "@/lib/form-workflows";
 import {studentApplications} from "@/lib/portals";
 import {cDayNumber} from "@/lib/courses";
@@ -64,7 +66,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const featured=publicCourses.filter(c=>!cDayNumber(c.slug)&&c.status!=="closed").sort((a,b)=>Number(canApply(b))-Number(canApply(a)));
  const perTrack=new Set<string>(),defaults=featured.filter(c=>{if(perTrack.has(c.track))return false;perTrack.add(c.track);return true;}).slice(0,6);
  const slides=content.slides.length?content.slides.flatMap(slug=>featured.filter(c=>c.slug===slug)):defaults;
- const [sessions,learning,materials]=view==="courses"?await Promise.all([Promise.all(enrolled.map(r=>getClassSessions(r.slug,r.batch))),learningFor(enrolled.map(r=>r.id)),Promise.all(enrolled.map(r=>getMaterials(r.slug,r.batch)))]):[[],[],[]] as const;
+ const [sessions,learning,materials,doneDays]=view==="courses"?await Promise.all([Promise.all(enrolled.map(r=>getClassSessions(r.slug,r.batch))),learningFor(enrolled.map(r=>r.id)),Promise.all(enrolled.map(r=>getMaterials(r.slug,r.batch))),Promise.all(enrolled.map(r=>completedDays(r.slug,r.batch)))]):[[],[],[],[]] as const;
  const stats=[{label:"Enrolled courses",value:enrolled.length,view:"courses"},{label:"Applications",value:rows.length,view:"applications"},{label:"Paid or waived",value:rows.filter(r=>isPaidState(r.payment_state)||r.payment_state==="waived").length,view:"applications"}] as const;
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Student Portal</h1><p>My learning dashboard</p></div><PortalAccount email={user.email} path={studentUrl(view)}/></header>
@@ -83,8 +85,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
     </>}
   {view==="courses"&&<section className="portal-section" id="enrolled"><h2>Enrolled courses</h2>
   {enrolled.length?<div className="grid">{enrolled.map((r,i)=>{const record=learning.find(item=>item.application_id===r.id);return <article className="panel portal-panel" key={r.id}><h3>{(courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug)}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
-    <details className="portal-details"><summary>Class schedule and recordings</summary><ul className="portal-checklist">{sessions[i].map(s=><li key={s.day}><strong>Day {s.day}</strong><span>{s.starts_at?formatClassTime(s.starts_at)+" IST":"Time to be announced"}</span><div className="actions">{s.live_url&&<a className="textlink" href={s.live_url} target="_blank" rel="noopener noreferrer">Join live</a>}{s.replay_url&&<a className="textlink" href={s.replay_url} target="_blank" rel="noopener noreferrer">Watch replay</a>}</div></li>)}</ul></details>
-    {materials[i].some(m=>m.resource_url||m.assignment_url)&&<details className="portal-details"><summary>Resources and assignments</summary><ul className="portal-checklist">{materials[i].filter(m=>m.resource_url||m.assignment_url).map(m=><li key={m.day}><strong>Day {m.day}</strong><div className="actions">{m.resource_url&&<a className="textlink" href={m.resource_url} target="_blank" rel="noopener noreferrer">{m.resource_title}</a>}{m.assignment_url&&<a className="textlink" href={m.assignment_url} target="_blank" rel="noopener noreferrer">{m.assignment_title}</a>}</div></li>)}</ul></details>}
+    <CourseTimeline title={courseMap.get(r.slug)?.days?.map(d=>d[0])} slots={sessions[i]} timeline={buildTimeline(sessions[i],doneDays[i],record?(JSON.parse(record.attendance) as number[]):[])} materials={materials[i]}/>
     {notices?.classReminder&&<p>{notices.classReminder}</p>}
     {record&&<p>Attendance: {(JSON.parse(record.attendance) as number[]).length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
     {courseMap.has(r.slug)&&publicCourses.some(c=>c.slug===r.slug)&&<WishlistButton student slug={r.slug} title={publicCourseTitle(courseMap.get(r.slug)!)}/>}

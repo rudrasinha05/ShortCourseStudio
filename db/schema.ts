@@ -107,6 +107,7 @@ export const batchLearningMaterial = sqliteTable("batch_learning_material",{
  slug:text().notNull(),batch:text().notNull(),day:integer().notNull(),
  resourceTitle:text("resource_title").notNull().default(""),resourceUrl:text("resource_url").notNull().default(""),
  assignmentTitle:text("assignment_title").notNull().default(""),assignmentUrl:text("assignment_url").notNull().default(""),
+ slidesTitle:text("slides_title").notNull().default(""),slidesUrl:text("slides_url").notNull().default(""),
 },t=>[primaryKey({columns:[t.slug,t.batch,t.day]})]);
 
 export const adminStaff = sqliteTable("admin_staff",{
