@@ -41,7 +41,7 @@ async function readForm(req:Request){
 }
 export async function POST(req:Request,{params}:Context){
  const url=new URL(req.url),origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if((origin!==url.origin&&(origin!==null||site!=="same-origin"))||site==="cross-site")return status(403);
+ if((origin!==url.origin&&((origin!==null&&origin!=="null")||site!=="same-origin"))||site==="cross-site")return status(403);
  const actions=(await params).action;
  if(actions.length!==1)return status(404);
  const action=actions[0],previous=readCookie(req.headers,sessionName);

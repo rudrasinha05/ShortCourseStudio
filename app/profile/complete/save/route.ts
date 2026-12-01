@@ -40,7 +40,7 @@ function signature(bytes:Uint8Array){
 }
 export async function POST(req:Request){
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site"),own=new URL(req.url).origin;
- if(site==="cross-site"||(origin!==own&&(origin!==null||site!=="same-origin")))return fail("Submit this form from Short Course Studio.",403);
+ if(site==="cross-site"||(origin!==own&&((origin!==null&&origin!=="null")||site!=="same-origin")))return fail("Submit this form from Short Course Studio.",403);
  const f=await formData(req);if(!f)return back("student","/student","file");
  const role=value(f,"role"),next=value(f,"next"),phone=value(f,"phone");
  if(!phoneOk(phone))return back(role,next,"phone");

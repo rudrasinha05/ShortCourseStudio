@@ -25,7 +25,7 @@ async function adminForm(req:Request){
 }
 export async function POST(req:Request,{params}:Context){
  const url=new URL(req.url),origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if((origin!==url.origin&&(origin!==null||site!=="same-origin"))||site==="cross-site")return deny(403);
+ if((origin!==url.origin&&((origin!==null&&origin!=="null")||site!=="same-origin"))||site==="cross-site")return deny(403);
  const action=(await params).action.join("/");
  if(action==="members/add"||action==="members/remove"){
   const removing=action==="members/remove";

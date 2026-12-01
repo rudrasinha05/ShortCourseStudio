@@ -5,7 +5,7 @@ const common={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosn
 export async function POST(req:Request){
  if(!await authorizedAdmin(req))return new Response("Administrator access is required.",{status:403,headers:common});
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site"),url=new URL(req.url);
- if(site==="cross-site"||(origin!==url.origin&&(origin!==null||site!=="same-origin")))return new Response("Invalid request origin.",{status:403,headers:common});
+ if(site==="cross-site"||(origin!==url.origin&&((origin!==null&&origin!=="null")||site!=="same-origin")))return new Response("Invalid request origin.",{status:403,headers:common});
  if(!req.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))return new Response("Invalid form.",{status:415,headers:common});
  if(Number(req.headers.get("content-length")??0)>4096)return new Response("Form too large.",{status:413,headers:common});
  const body=await req.text();if(body.length>4096)return new Response("Form too large.",{status:413,headers:common});

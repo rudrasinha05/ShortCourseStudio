@@ -21,7 +21,7 @@ async function body(req:Request){
 }
 export async function POST(req:Request,{params}:{params:Promise<{action:string}>}){
  const host=new URL(req.url).origin,origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if((origin!==host&&(origin!==null||site!=="same-origin"))||site==="cross-site")return new Response(null,{status:403,headers:{"cache-control":"no-store"}});
+ if((origin!==host&&((origin!==null&&origin!=="null")||site!=="same-origin"))||site==="cross-site")return new Response(null,{status:403,headers:{"cache-control":"no-store"}});
  const action=(await params).action;
  if(!["signup","signin","staff"].includes(action))return new Response(null,{status:404});
  const fields=await body(req);if(!fields)return new Response(null,{status:400});

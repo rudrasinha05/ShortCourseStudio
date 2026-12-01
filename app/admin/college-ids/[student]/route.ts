@@ -18,7 +18,7 @@ export async function GET(req:Request,{params}:Context){
 export async function POST(req:Request,{params}:Context){
  if(!await authorizedAdmin(req))return deny(403);
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if(site==="cross-site"||(origin!==new URL(req.url).origin&&(origin!==null||site!=="same-origin")))return deny(403);
+ if(site==="cross-site"||(origin!==new URL(req.url).origin&&((origin!==null&&origin!=="null")||site!=="same-origin")))return deny(403);
  const {student}=await params;if(!uuid.test(student))return deny(404);
  if(req.headers.get("content-type")?.split(";")[0]!=="application/x-www-form-urlencoded")return deny(415);
  if(Number(req.headers.get("content-length")??0)>2048)return deny(413);
