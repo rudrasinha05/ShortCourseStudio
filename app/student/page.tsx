@@ -98,8 +98,12 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
     const title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;
     const href=studentUrl("courses")+"&course="+encodeURIComponent(r.id);
     const final=materials[i].find(m=>m.day===6);
+    const assessmentRecorded=record?.result==="passed"||record?.result==="not_passed";
+    const earned=progress.attended+Number(assessmentRecorded),total=timeline.length+1;
+    const taskPercent=Math.round(100*earned/total);
     return <article className="panel portal-panel" key={r.id}>
      <h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
+     <div aria-label={"Learning achievement: "+earned+" of "+total+" stars"} style={{margin:"12px 0"}}><p style={{margin:"0 0 4px",fontWeight:600}}>Learning achievement · {earned}/{total} stars</p><div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"#a16207":"#64748b"}}>{n<earned?"★":"☆"}</span>)}</div><p style={{margin:"4px 0"}}>{taskPercent}% task progress · {progress.attended}/{timeline.length} attendance stars · {assessmentRecorded?"Final assessment recorded":"Final assessment pending"}</p><progress max={100} value={taskPercent} aria-label="Student task progress"/>{selectedEnrollment&&<small>Earn one star for each recorded attendance and one for a recorded final assessment result. Stars update automatically when your records are updated.</small>}</div>
      {selectedEnrollment?<><CourseTimeline title={courseMap.get(r.slug)?.days?.map(d=>d[0])} slots={sessions[i]} timeline={timeline} materials={materials[i]}/>
       {notices?.classReminder&&<p>{notices.classReminder}</p>}
       {record&&<p>Attendance: {attendance.length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
