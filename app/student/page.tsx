@@ -1,5 +1,5 @@
 import {wishlistStudentPath} from "@/lib/wishlist-path";
-import {WishlistButton,WishlistPanel} from "@/app/wishlist-client";
+import {WishlistPanel} from "@/app/wishlist-client";
 import {WishlistCourseCard} from "@/app/wishlist-course-card";
 import {courseHref,wishlistCourseSummary,wishlistStudentIdentity} from "@/lib/wishlist";
 import {loadReminderContact} from "@/lib/class-reminders";
@@ -17,8 +17,8 @@ import {Badge,Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {CourseSlideshow} from "./course-slideshow";
 import {canApply,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/lib/enrollment";
-import {getClassSessions,formatClassTime,hasClassAccess} from "@/lib/class-sessions";
-import {buildTimeline,completedDays} from "@/lib/class-slides";
+import {getClassSessions,hasClassAccess} from "@/lib/class-sessions";
+import {buildTimeline,completedDays,courseProgress} from "@/lib/class-slides";
 import {CourseTimeline} from "./course-timeline";
 import {reviewLabels} from "@/lib/form-workflows";
 import {studentApplications} from "@/lib/portals";
@@ -56,6 +56,9 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const [courses,rows,content,notices,support,preferences,reminderContact]=await Promise.all([getCourses(),studentApplications(user),getSiteContent(),view==="courses"?getNoticeTemplates():null,view==="support"?studentSupport(user.id):[],view==="explore"?loadLearningProfile(user.id):null,view==="support"?loadReminderContact(user.id):null]);
  const publicCourses=publicCatalogue(courses);
  const enrolled=rows.filter(hasClassAccess),taken=new Set(rows.map(row=>row.slug));
+ const selectedEnrollment=view==="courses"&&p.course?enrolled.find(r=>r.id===p.course):undefined;
+ if(view==="courses"&&p.course&&!selectedEnrollment)redirect(studentUrl("courses"));
+ const visibleEnrollments=selectedEnrollment?[selectedEnrollment]:enrolled;
  const courseMap=new Map(courses.map(c=>[c.slug,c]));
  const tracks=new Set(enrolled.map(r=>courseMap.get(r.slug)?.track));
  const candidates=publicCourses.filter(c=>!cDayNumber(c.slug)&&c.status!=="closed"&&!taken.has(c.slug));
@@ -68,7 +71,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const featured=publicCourses.filter(c=>!cDayNumber(c.slug)&&c.status!=="closed").sort((a,b)=>Number(canApply(b))-Number(canApply(a)));
  const perTrack=new Set<string>(),defaults=featured.filter(c=>{if(perTrack.has(c.track))return false;perTrack.add(c.track);return true;}).slice(0,6);
  const slides=content.slides.length?content.slides.flatMap(slug=>featured.filter(c=>c.slug===slug)):defaults;
- const [sessions,learning,materials,doneDays]=view==="courses"?await Promise.all([Promise.all(enrolled.map(r=>getClassSessions(r.slug,r.batch))),learningFor(enrolled.map(r=>r.id)),Promise.all(enrolled.map(r=>getMaterials(r.slug,r.batch))),Promise.all(enrolled.map(r=>completedDays(r.slug,r.batch)))]):[[],[],[],[]] as const;
+ const [sessions,learning,materials,doneDays]=view==="courses"?await Promise.all([Promise.all(visibleEnrollments.map(r=>getClassSessions(r.slug,r.batch))),learningFor(visibleEnrollments.map(r=>r.id)),Promise.all(selectedEnrollment?visibleEnrollments.map(r=>getMaterials(r.slug,r.batch)):visibleEnrollments.map(()=>Promise.resolve([]))),Promise.all(visibleEnrollments.map(r=>completedDays(r.slug,r.batch)))]):[[],[],[],[]] as const;
  const stats=[{label:"Enrolled courses",value:enrolled.length,view:"courses"},{label:"Applications",value:rows.length,view:"applications"},{label:"Paid or waived",value:rows.filter(r=>isPaidState(r.payment_state)||r.payment_state==="waived").length,view:"applications"}] as const;
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Student Portal</h1><p>My learning dashboard</p></div><PortalAccount email={user.email} path={studentUrl(view)}/></header>
@@ -86,14 +89,23 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
      <a className="textlink" href="/guidelines/students">Read the student guidelines <ArrowRight size={15} aria-hidden="true"/></a>
      <CourseSlideshow slides={slides.map(c=>({...c,title:publicCourseTitle(c)}))}/>
     </>}
-  {view==="courses"&&<section className="portal-section" id="enrolled"><h2>Enrolled courses</h2>
-  {enrolled.length?<div className="grid">{enrolled.map((r,i)=>{const record=learning.find(item=>item.application_id===r.id);return <article className="panel portal-panel" key={r.id}><h3>{(courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug)}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
-    <CourseTimeline title={courseMap.get(r.slug)?.days?.map(d=>d[0])} slots={sessions[i]} timeline={buildTimeline(sessions[i],doneDays[i],record?(JSON.parse(record.attendance) as number[]):[])} materials={materials[i]}/>
-    {notices?.classReminder&&<p>{notices.classReminder}</p>}
-    {record&&<p>Attendance: {(JSON.parse(record.attendance) as number[]).length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
-    {courseMap.has(r.slug)&&publicCourses.some(c=>c.slug===r.slug)&&<WishlistButton student slug={r.slug} title={publicCourseTitle(courseMap.get(r.slug)!)}/>}
-    {record?.certificate_id&&<a className="textlink" href={"/certificate?id="+record.certificate_id}>View completion certificate</a>}
-   </article>;})}</div>:<p className="mutedbox">No enrolled courses yet. An accepted application with class access will appear here.</p>}
+  {view==="courses"&&<section className="portal-section" id="enrolled">
+   {selectedEnrollment?<a className="textlink" href={studentUrl("courses")}>← Back to My courses</a>:<h2>Enrolled courses</h2>}
+   {visibleEnrollments.length?<div className={selectedEnrollment?"portal-section":"grid"}>{visibleEnrollments.map((r,i)=>{
+    const record=learning.find(item=>item.application_id===r.id);
+    let attendance:number[]=[];try{const parsed=JSON.parse(record?.attendance??"[]");if(Array.isArray(parsed))attendance=parsed.filter((d:unknown)=>typeof d==="number");}catch{}
+    const timeline=buildTimeline(sessions[i],doneDays[i],attendance),progress=courseProgress(timeline);
+    const title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;
+    const href=studentUrl("courses")+"&course="+encodeURIComponent(r.id);
+    const final=materials[i].find(m=>m.day===6);
+    return <article className="panel portal-panel" key={r.id}>
+     <h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
+     {selectedEnrollment?<><CourseTimeline title={courseMap.get(r.slug)?.days?.map(d=>d[0])} slots={sessions[i]} timeline={timeline} materials={materials[i]}/>
+      {notices?.classReminder&&<p>{notices.classReminder}</p>}
+      <section className="portal-section"><h3>Final assessment · CodeChef</h3>{progress.finished===timeline.length&&final?.assignment_url?<a className="btn primary" href={final.assignment_url} target="_blank" rel="noopener noreferrer">Open final assessment</a>:<p>{progress.finished===timeline.length?"Final assessment link to be announced.":"Unlocks after all classes are completed."}</p>}{record&&<p>Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}</section>
+      <section className="portal-section"><h3>Course completion certificate</h3>{record?.certificate_id?<a className="btn secondary" href={"/certificate?id="+encodeURIComponent(record.certificate_id)}>View / print certificate</a>:<p>Available once your certificate is issued.</p>}</section>
+     </>:<><p><strong>{progress.percent}% complete</strong> · {progress.finished}/{timeline.length} classes finished · attended {progress.attended}/{timeline.length}</p><progress max={100} value={progress.percent} aria-label="Course progress"/><div className="actions"><a className="btn primary" href={href}>Continue learning</a></div></>}
+    </article>;})}</div>:<p className="mutedbox">No enrolled courses yet. An accepted application with class access will appear here.</p>}
   </section>}
   {view==="explore"&&<>
    <form className="panel formpanel" method="post" action="/forms/student/learning-profile">
