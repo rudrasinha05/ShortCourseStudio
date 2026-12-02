@@ -1,3 +1,4 @@
+import {STUDENT_PRIVACY_VERSION} from "@/lib/student-privacy";
 import {cfg,db} from "@/lib/enrollment";
 import {requestIdentity} from "@/lib/portals";
 import {getFacultySession} from "@/lib/faculty-auth";
@@ -51,6 +52,7 @@ export async function POST(req:Request){
   if(req.headers.get(portalRoleHeader)!=="student")return fail("Student sign-in required.",401);
   const student=studentAccountId(requestIdentity(req.headers)?.id??"");
   if(!student)return fail("Student sign-in required.",401);
+  if(value(f,"consent")!=="yes"||value(f,"privacy_version")!==STUDENT_PRIVACY_VERSION)return back(role,next,"consent");
   const pickedBajaj=value(f,"college_pick")===GLBAJAJ,collegeType=pickedBajaj?"glbajaj":value(f,"college_pick")?"other":value(f,"college_type"),pick=value(f,"college_pick"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":pick===OTHER_COLLEGE?value(f,"college_name"):isListedCollege(pick)?pick:"",
    programme=value(f,"programme"),academicYear=value(f,"academic_year");
   if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140||
@@ -78,12 +80,12 @@ export async function POST(req:Request){
    status="pending";
   }
   try{
-   await db().prepare(`INSERT INTO student_onboarding (student_id,phone,college_type,college_name,programme,academic_year,college_id_key,id_status,completed_at,reviewed_at)
-    VALUES (?,?,?,?,?,?,?,?,?,'')
+   await db().prepare(`INSERT INTO student_onboarding (student_id,phone,college_type,college_name,programme,academic_year,college_id_key,id_status,completed_at,reviewed_at,privacy_version)
+    VALUES (?,?,?,?,?,?,?,?,?,'',?)
     ON CONFLICT(student_id) DO UPDATE SET phone=excluded.phone,college_type=excluded.college_type,college_name=excluded.college_name,
     programme=excluded.programme,academic_year=excluded.academic_year,college_id_key=excluded.college_id_key,
-    id_status=excluded.id_status,completed_at=excluded.completed_at,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
-   .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString()).run();
+    id_status=excluded.id_status,completed_at=excluded.completed_at,privacy_version=excluded.privacy_version,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
+   .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString(),STUDENT_PRIVACY_VERSION).run();
   }catch{if(file&&key)await cfg.BUCKET?.delete(key);return fail("Could not save profile. Try again.",503);}
   if(file&&existing?.college_id_key&&existing.college_id_key!==key)await cfg.BUCKET?.delete(existing.college_id_key);
   if(collegeType==="other"&&existing?.college_id_key)await cfg.BUCKET?.delete(existing.college_id_key);

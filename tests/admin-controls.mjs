@@ -9,7 +9,7 @@ const admin={"oai-authenticated-user-id":"admin","oai-authenticated-user-email":
 const student={"oai-authenticated-user-id":"student","oai-authenticated-user-email":"test@example.invalid"};
 const req=(path,data,headers={})=>scopedFetch(mf,"https://site.test"+path,{method:data?"POST":"GET",headers:{...headers,...(data?{"Content-Type":"application/x-www-form-urlencoded",Origin:"https://site.test"}:{})},body:data?new URLSearchParams(data).toString():undefined,redirect:"manual"});
 const html=async(path,identity=path==="/apply"||path===apply?student:undefined)=>{const r=await req(path,null,identity);assert.equal(r.status,200,path);return r.text();};
-const slug="c-by-horesh-sir",batch="batch-1",form={slug,batch,name:"Control Tester",email:"test@example.invalid",college:"Example College",consent:"yes"};
+const slug="c-by-horesh-sir",batch="batch-1",form={slug,batch,name:"Control Tester",email:"test@example.invalid",college:"Example College",consent:"yes",privacy_version:"2026-12-02"};
 const apply="/apply?course="+slug;
 const op=async(action,data)=>{const r=await req("/forms/admin/control/"+action,{slug,...data},admin);assert.equal(r.status,303);return r.headers.get("Location");};
 try{
@@ -47,7 +47,7 @@ try{
  assert.doesNotMatch(panel,/name="customFields"|name="classReminder"|name="bio"|name="returnQ"/);
  for(const [path,field] of [
   ["courses&view=batch","customFields"],["courses&view=catalogue","visibility"],["website&view=content","headline"],
-  ["website&view=messages","classReminder"],["students&view=applications","q"],["faculty","bio"],["classes","live1"],["reports&view=access","role"],
+  ["website&view=messages","classReminder"],["students&view=applications","reference"],["permissions&permissionAssign=faculty","department"],["classes","live1"],["permissions&permissionAssign=staff","role"],
  ])assert.match(await html("/admin?section="+path,admin),new RegExp('name="'+field+'"'));
  assert.match(await html("/admin?section=reports&view=audit",admin),/Recent admin changes/);
  const launch=await html("/admin?section=reports&view=launch",admin);
@@ -91,12 +91,12 @@ try{
  assert.match((await req("/forms/apply",{...form,email:"other@example.invalid",formVersion:"1",field1:"Second year"},student)).headers.get("Location"),/not-open/);
  assert.match(await op("batch-rules",{batch,applicationLimit:"0",paymentPaused:"yes",fee:"2900",closesAt:"2020-01-01T10:00"}),/controlMessage=saved/);
  assert.match(await html(apply),/application deadline has passed/);
- const filtered=await html("/admin?q=Control%20Tester&batch=batch-1",admin);
+ const filtered=await html("/admin?q=Control%20Tester&batch=batch-1&application="+id,admin);
  assert.match(filtered,/Third year/);
  assert.match(filtered,/B.Tech CSE/);
  assert.doesNotMatch(filtered,/Learn structured programming/);
  await db.prepare("UPDATE applications SET form_answers=json_set(form_answers,'$.details.motivation',?) WHERE id=?").bind("Legacy learning goal",id).run();
- assert.match(await html("/admin?q=Control%20Tester",admin),/Legacy learning goal/);
+ assert.match(await html("/admin?q=Control%20Tester&application="+id,admin),/Legacy learning goal/);
  assert.match(filtered,/Networking, Wireshark/);
  assert.match(filtered,/Working professional/);
  const matches=await html("/student?view=explore",student);
@@ -107,7 +107,7 @@ try{
  assert.match(csv,/Control Tester/);
  assert.doesNotMatch(await html("/forms/admin/export?q=missing",admin),/Control Tester/);
  assert.match(await op("note",{id,note:"Internal only note"}),/controlMessage=saved/);
- assert.match(await html("/admin?q=Control%20Tester",admin),/Internal only note/);
+ assert.match(await html("/admin?q=Control%20Tester&application="+id,admin),/Internal only note/);
  assert.doesNotMatch(await html("/student",student),/Internal only note/);
  assert.match(await op("materials",{batch,resourceTitle1:"Private lab handout",resourceUrl1:"https://example.invalid/class",assignmentTitle1:"Lab assignment",assignmentUrl1:"https://example.invalid/assignment",slidesTitle1:"Day one deck",slidesUrl1:"https://example.invalid/slides1",slidesTitle2:"Day two deck",slidesUrl2:"https://example.invalid/slides2"}),/controlMessage=saved/);
  assert.match(await op("materials",{batch,slidesTitle1:"Half",slidesUrl1:""}),/controlMessage=invalid/);
@@ -213,18 +213,97 @@ try{
  assert.equal((await req("/forms/admin/control/content",{catalogue:"Wrong role"},admissions)).status,403);
  assert.equal((await req("/forms/admin/control/offline-payment",{id,amount:"1750.50",reference:"TEST-X"},admissions)).status,403);
  assert.match((await req("/forms/student/support",{id,type:"correction",message:"Please correct my record."},student)).headers.get("Location"),/support-saved/);
- const support=await db.prepare("SELECT id FROM applicant_support WHERE application_id=?").bind(id).first();
+ assert.match((await req("/forms/student/support",{id,type:"correction",message:"Another correction."},student)).headers.get("Location"),/support-duplicate/);
+ assert.match((await req("/forms/student/support",{id,type:"payment",message:"Please check my payment."},student)).headers.get("Location"),/support-saved/);
+ const support=await db.prepare("SELECT id FROM applicant_support WHERE application_id=? AND type='correction'").bind(id).first();
  assert.equal((await req("/forms/admin/control/support",{id:support.id,response:"Correction reviewed.",status:"resolved",staff:"yes"},admissions)).headers.get("Location"),"/staff?message=saved#support-requests");
  assert.match(await html("/student?view=support",student),/Correction reviewed/);
  assert.doesNotMatch(await html("/student?view=support",admissions),/Correction reviewed/);
- assert.match(await op("staff",{email:"admissions@example.invalid",role:"admissions",active:"no"}),/controlMessage=saved/);
+ const staffPage="/admin?section=staff";
+ const staffDirectory=await html(staffPage,admin);
+ assert.match(staffDirectory,/Staff directory table/);
+ assert.match(staffDirectory,/Add staff access/);
+ assert.match(staffDirectory,/admissions@example[.]invalid/);
+ assert.equal((await req("/admin?section=reports&view=access",null,admin)).headers.get("Location"),staffPage+"#staff-access");
+ assert.match((await req(staffPage+"&staffEdit=admissions%40example.invalid",null,admin)).headers.get("Location"),/section=permissions&permissionAssign=staff/);
+ assert.doesNotMatch(staffDirectory,/Save staff access|Enable staff access|Disable staff access/);
+ assert.match(await op("staff",{operation:"access",email:"admissions@example.invalid",role:"finance",active:"no",returnStaffRole:"admissions"}),/section=staff&controlMessage=saved&staffRole=admissions/);
+ const staffEntry=await db.prepare("SELECT role,active FROM admin_staff WHERE email=?").bind("admissions@example.invalid").first();
+ assert.deepEqual(staffEntry,{role:"admissions",active:0});
+ assert.equal((await db.prepare("SELECT next FROM admin_audit WHERE target=? ORDER BY id DESC LIMIT 1").bind("admissions@example.invalid").first()).next,"admissions:no");
+ assert.doesNotMatch(await html(staffPage+"&staffRole=admissions&staffStatus=enabled",admin),/admissions@example[.]invalid/);
+ assert.match(await html(staffPage+"&staffRole=admissions&staffStatus=disabled",admin),/admissions@example[.]invalid/);
  assert.equal((await req("/forms/admin/review",{id,review:"declined"},admissions)).status,403);
+ const permissionsPage="/admin?section=permissions";
+ const facultyId="af8c4d84-77b5-4e2d-ad6a-7cb907cc8521";
+ await db.prepare("INSERT INTO faculty_profiles (id,email,name,department,designation,active,created_at) VALUES (?,?,?,?,?,?,?)")
+  .bind(facultyId,"admissions@example.invalid","Shared Access","Engineering","Instructor",1,"2026-12-02T00:00:00Z").run();
+ await db.prepare("INSERT INTO faculty_accounts (id,username,email,first_name,last_name,verified_at,created_at) VALUES (?,?,?,?,?,?,?)")
+  .bind("permission-account","sharedaccess","admissions@example.invalid","Shared","Access",Date.now(),Date.now()).run();
+ await db.prepare("INSERT INTO faculty_accounts (id,username,email,first_name,last_name,created_at) VALUES (?,?,?,?,?,?)")
+  .bind("837cfb74-c085-4385-a7db-0b231419eae7","pendingaccess","pending@example.invalid","Pending","Access",Date.now()).run();
+ const permissions=await html(permissionsPage+"&permissionQ=Engineering",admin);
+ assert.match(permissions,/Portal permissions table/);
+ assert.match(permissions,/Shared Access/);
+ assert.match(permissions,/Disable faculty access/);
+ assert.match(permissions,/Enable staff access/);
+ assert.doesNotMatch(permissions,/pending@example[.]invalid/);
+ assert.match(await html(permissionsPage+"&permissionStatus=pending",admin),/pending@example[.]invalid/);
+ const assignStaff=await op("staff",{email:"pending@example.invalid",role:"reports",active:"yes",returnPermissions:"yes"});
+ assert.match(assignStaff,/section=permissions&controlMessage=saved/);
+ assert.deepEqual(await db.prepare("SELECT role,active FROM admin_staff WHERE email=?").bind("pending@example.invalid").first(),{role:"reports",active:1});
+ assert.equal((await db.prepare("SELECT verified_at FROM faculty_accounts WHERE id=?").bind("837cfb74-c085-4385-a7db-0b231419eae7").first()).verified_at,null);
+ const facultyGrant=await req("/forms/admin/faculty",{
+  email:"pending@example.invalid",name:"Pending Access",department:"Engineering",designation:"Instructor",
+  returnPermissions:"yes",identityConfirmed:"yes",confirmAccountId:"837cfb74-c085-4385-a7db-0b231419eae7"
+ },admin);
+ assert.match(facultyGrant.headers.get("Location"),/section=permissions&portalMessage=faculty-added/);
+ assert.ok((await db.prepare("SELECT verified_at FROM faculty_accounts WHERE email=?").bind("pending@example.invalid").first()).verified_at);
+ assert.equal((await db.prepare("SELECT active FROM faculty_profiles WHERE email=?").bind("pending@example.invalid").first()).active,1);
+
+ const disableFaculty=await req("/forms/admin/faculty-active",{id:facultyId,active:"no",returnPermissions:"yes",returnPermissionPortal:"faculty"},admin);
+ assert.match(disableFaculty.headers.get("Location"),/section=permissions&permissionPortal=faculty&portalMessage=faculty-updated/);
+ assert.equal((await db.prepare("SELECT active FROM faculty_profiles WHERE id=?").bind(facultyId).first()).active,0);
+ assert.match(await op("staff",{operation:"access",email:"admissions@example.invalid",active:"yes",returnPermissions:"yes",returnPermissionRole:"admissions"}),/section=permissions&permissionRole=admissions&controlMessage=saved/);
+ assert.equal((await db.prepare("SELECT active FROM faculty_profiles WHERE id=?").bind(facultyId).first()).active,0);
+ assert.match(await html(permissionsPage+"&permissionPortal=staff&permissionStatus=enabled",admin),/Disable staff access/);
+ assert.equal((await req("/forms/admin/control/staff",{operation:"access",email:"admissions@example.invalid",active:"no",returnPermissions:"yes"},admissions)).status,403);
  const draft={slug:"studio-test-draft",visibility:"draft",create:"yes",title:"Draft QA course",track:"C Programming",format:"regular",summary:"Course description",outcome:"Course outcome"};
  for(let i=0;i<5;i++){draft["topic"+i]="Topic "+i;draft["practical"+i]="Practical "+i;}
  assert.match(await op("catalogue",draft),/controlMessage=saved/);
  assert.equal((await req("/courses/studio-test-draft")).status,404);
  assert.match(await op("catalogue",{slug:draft.slug,visibility:"published"}),/controlMessage=saved/);
  assert.match(await html("/courses/studio-test-draft"),/Draft QA course/);
+ const financeEmail="finance-reviewer@example.invalid";
+ const financeUser={"oai-authenticated-user-id":"finance-staff","oai-authenticated-user-email":financeEmail};
+ assert.match(await op("staff",{email:financeEmail,role:"finance",active:"yes"}),/controlMessage=saved/);
+ const queuedId="SCS-AAAAAAAAAAAAAAAAAAAA", testId="SCS-BBBBBBBBBBBBBBBBBBBB";
+ const registerFinance=(ref,payment,amount,order,paymentRef)=>db.prepare(`INSERT INTO applications
+  (id,token_hash,slug,batch,name,email,college,created_at,amount,payment_state,order_id,payment_id)
+  VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`)
+  .bind(ref,"private-hash",slug,"finance-test","Private Finance Student",ref.toLowerCase()+"@example.invalid","Private College",new Date().toISOString(),amount,payment,order,paymentRef).run();
+ await registerFinance(queuedId,"unpaid",250000,"order_FinanceAwait",null);
+ await registerFinance(testId,"test_paid",123456,"order_FinanceTest","pay_FinanceTest");
+ const finance="/admin?section=finance";
+ const overview=await html(finance+"&financeBatch=finance-test",admin);
+ assert.match(overview,/Verified fees[\s\S]*₹0[\s\S]*Unpaid fees[\s\S]*₹2,500/);
+ assert.match(overview,/Test payments[\s\S]*₹1,234.56/);
+ assert.match(overview,/Assign Finance role/);
+ assert.match(await html("/admin?section=permissions&permissionAssign=staff&permissionRole=finance",admin),/<option value="finance" selected=""/);
+ const ledger=await html(finance+"&view=finance-ledger&financeBatch=finance-test&financeCheck=awaiting",admin);
+ assert.match(ledger,/order_FinanceAwait/);
+ assert.doesNotMatch(ledger,/pay_FinanceTest|Private Finance Student|private-hash/);
+ assert.match(await html(finance+"&view=finance-batches&financeBatch=finance-test",admin),/Batch reconciliation[\s\S]*finance-test/);
+ const financeExport="/forms/admin/finance-export?financeQ=order_FinanceAwait";
+ assert.equal((await req(financeExport,null,admissions)).status,403);
+ assert.match(await html(financeExport,financeUser),/order_FinanceAwait/);
+ assert.doesNotMatch(await html(financeExport,financeUser),/Private Finance Student|example[.]invalid|private-hash/);
+ assert.match(await html("/staff?financeView=finance-ledger&financeQ=order_FinanceAwait",financeUser),/Save verified payment/);
+ const financeSaved=await req("/forms/admin/control/offline-payment",{
+  staff:"yes",returnFinance:"yes",id:queuedId,amount:"2500",reference:"FINANCE-QA",financeQ:"order_FinanceAwait",
+ },financeUser);
+ assert.match(financeSaved.headers.get("Location"),/\/staff\?[^#]*financeMessage=saved[^#]*#finance-workspace/);
+ assert.equal((await db.prepare("SELECT payment_state FROM applications WHERE id=?").bind(queuedId).first()).payment_state,"paid");
  const event=await db.prepare("SELECT id FROM admin_audit WHERE action='save content' ORDER BY id LIMIT 1").first();
  assert.match(await op("restore",{event:String(event.id)}),/controlMessage=saved/);
  assert.doesNotMatch(await html("/"),/Training Catalogue QA/);
@@ -237,5 +316,5 @@ try{
  assert.equal(target.searchParams.get("q"),"Control Tester");
  assert.equal(target.searchParams.get("review"),"pending");
  assert.match(await html("/admin?section=students&review=pending",admin),/Control Tester/);
- console.log("PASS: restored default form, admin authorization, publishing, batch history, intake limits, custom fields, fee snapshots, filtered export, offline payment, private notes, attendance, certificates, messages and rollback.");
+ console.log("PASS: restored default form, admin authorization, publishing, batch history, intake limits, custom fields, fee snapshots, filtered export, offline payment, private notes, attendance, certificates, messages, rollback and Finance authorization, reporting, export and reconciliation.");
 }finally{await mf.dispose();}

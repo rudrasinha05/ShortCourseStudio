@@ -1,11 +1,13 @@
+import {STUDENT_PRIVACY_VERSION} from "@/lib/student-privacy";
 import {adminFacultyAccount,facultyIdentity} from "@/lib/faculty-auth";
 import {readAdminSchedule} from "@/lib/batch-schedule";
 import {checkoutUrl} from "@/lib/billing";
 import {saveReminderContact} from "@/lib/class-reminders";
 import {preferencesFromForm} from "@/lib/learning-preferences";
 import {writeLearningProfile} from "@/lib/student-learning-profile";
-import {adminTarget} from "@/lib/admin-navigation";
-import {isAllowed,openSupport,respondSupport,saveStaff,type StaffRole} from "@/lib/staff";
+import {financeCsv,financeData,financeFilters,staffFinanceUrl} from "@/lib/finance";
+import {adminTarget,adminUrl} from "@/lib/admin-navigation";
+import {isAllowed,openSupport,respondSupport,saveStaff,setStaffAccess,type StaffRole} from "@/lib/staff";
 import {actorFor,addApplicantNote,audit,certificateAction,markProposalRevision,recordLearning,recordOfflinePayment,restoreSettings,saveBatchRules,saveCatalogueCourse,saveMaterials,saveNotices,saveWebsite,switchBatch,updateFacultyProfile} from "@/lib/admin-controls";
 import {setBatchIntake,setSiteControls} from "@/lib/intake-admin";
 import {authorizedAdmin,db,getApplication,lookup} from "@/lib/enrollment";
@@ -62,8 +64,23 @@ export async function POST(req:Request){
  const slug=validSlug(val("slug"));
  const applicantReturn={
   filter:validSlug(val("filter")),page:/^[1-9][0-9]{0,4}$/.test(val("page"))?val("page"):"1",
+  reference:val("returnReference").slice(0,30),applicant:val("returnApplicant").slice(0,160),college:val("returnCollege").slice(0,140),
+  application:refPattern.test(val("returnApplication"))?val("returnApplication"):"",
+  historyCourse:validSlug(val("returnHistoryCourse")),historyBatch:val("returnHistoryBatch").slice(0,30),
+  historyReview:val("returnHistoryReview").slice(0,30),historyPayment:val("returnHistoryPayment").slice(0,30),
   q:val("returnQ").slice(0,120),batch:val("returnBatch").slice(0,30),
   review:val("returnReview").slice(0,30),payment:val("returnPayment").slice(0,30),
+ };
+ const permissionsReturn={
+  permissionQ:val("returnPermissionQ").slice(0,160),
+  permissionPortal:val("returnPermissionPortal").slice(0,10),
+  permissionStatus:val("returnPermissionStatus").slice(0,15),
+  permissionRole:val("returnPermissionRole").slice(0,20),
+ };
+ const confirmAssignedIdentity=async(actor:string)=>{
+  if(val("returnPermissions")!=="yes"||val("identityConfirmed")!=="yes")return;
+  const id=val("confirmAccountId"),email=val("email").trim().toLowerCase();
+  if(await adminFacultyAccount(id,"verify",email)==="account-verified")await audit(actor,"verify faculty account",id);
  };
  const apply=(error:string)=>move(redirectTo("/apply",{course:slug,error}));
  const admin=(message:string)=>move(adminTarget(path.startsWith("/forms/admin/")?({
@@ -97,7 +114,7 @@ export async function POST(req:Request){
   }
   if(path==="/forms/student/support"){
    if(!user)return text("Student sign-in is required.",403);
-   return move("/student?view=support&message="+(await openSupport(user.id,val("id"),val("type"),val("message"))?"support-saved":"support-invalid")+"#support");
+   return move("/student?view=support&message="+await openSupport(user.id,val("id"),val("type"),val("message"))+"#support");
   }
   if(path==="/forms/student/claim"){
    if(!user)return text("Student sign-in is required.",403);
@@ -125,8 +142,21 @@ export async function POST(req:Request){
    const actor=actorFor(req),op=path.slice("/forms/admin/control/".length);
    const scopes:StaffRole[]=op==="offline-payment"?["finance"]:op==="learning"?["academic"]:op==="support"?["admissions"]:[];
    if(!await isAllowed(req,scopes))return text("Administrator sign-in is required.",403);
-   const outcome=op==="staff"?[await saveStaff(actor,val("email"),val("role"),val("active")),"staff-access"]:
-    op==="support"?[await respondSupport(actor,val("id"),val("response"),val("status")),"support-requests"]:
+   if(op==="staff"){
+    const ok=val("operation")==="access"
+     ?await setStaffAccess(actor,val("email"),val("active"))
+     :await saveStaff(actor,val("email"),val("role"),val("active"));
+    if(ok&&val("operation")!=="access"&&val("active")==="yes")await confirmAssignedIdentity(actor);
+    if(val("returnPermissions")==="yes")return move(adminTarget("permissions-dashboard",{
+     ...permissionsReturn,controlMessage:ok?"saved":"invalid",
+     ...(!ok&&val("operation")!=="access"?{permissionAssign:"staff",permissionEmail:val("email").slice(0,160)}:{}),
+    }));
+    return move(adminTarget("staff-access",{
+     controlMessage:ok?"saved":"invalid",staffQ:val("returnStaffQ").slice(0,160),
+     staffRole:val("returnStaffRole").slice(0,20),staffStatus:val("returnStaffStatus").slice(0,15),
+    }));
+   }
+   const outcome=op==="support"?[await respondSupport(actor,val("id"),val("response"),val("status")),"support-requests"]:
     op==="batch-rules"?[await saveBatchRules(actor,val),"batch-rules"]:
     op==="batch-switch"?[await switchBatch(actor,val),"batch-rules"]:
     op==="catalogue"?[await saveCatalogueCourse(actor,val),"catalogue-controls"]:
@@ -143,14 +173,25 @@ export async function POST(req:Request){
     op==="offline-payment"?[await recordOfflinePayment(actor,val("id"),val("reference"),val("amount")),"applications"]:
     op==="certificate"?[await certificateAction(actor,val("id"),val("operation")),"applications"]:null;
    if(!outcome)return text("Not found.",404);
+   if(op==="offline-payment"&&val("returnFinance")==="yes"){
+    const financeReturn={...financeFilters({
+     financeCourse:val("financeCourse"),financeBatch:val("financeBatch"),financeState:val("financeState"),
+     financeChannel:val("financeChannel"),financeCheck:val("financeCheck"),financeQ:val("financeQ"),financePage:val("financePage"),
+    }),financeMessage:outcome[0]?"saved":"invalid"};
+    return move(val("staff")==="yes"?staffFinanceUrl({...financeReturn,financeView:"finance-ledger"}):
+     adminUrl("finance",{...financeReturn,view:"finance-ledger"},"finance-workspace"));
+   }
    if(scopes.length&&val("staff")==="yes")return move("/staff?message="+(outcome[0]?"saved":"invalid")+"#"+outcome[1]);
    return move(adminTarget(String(outcome[1]),{course:slug,controlMessage:outcome[0]?"saved":"invalid",...(outcome[1]==="applications"?applicantReturn:{})}));
   }
   if(path==="/forms/admin/faculty-account"){
    if(!await authorizedAdmin(req))return text("Administrator sign-in is required.",403);
-   const message=await adminFacultyAccount(val("id"),val("decision"));
+   const decision=val("decision"),fromPermissions=val("returnPermissions")==="yes";
+   const confirmed=decision==="verify"?val("identityConfirmed")==="yes":val("removeConfirmed")==="yes";
+   const message=fromPermissions&&!confirmed?"invalid":await adminFacultyAccount(val("id"),decision);
    if(message!=="invalid")await audit(actorFor(req),message==="account-verified"?"verify faculty account":"remove unverified faculty account",val("id"));
-   return move(adminTarget("faculty-accounts",{course:slug,portalMessage:message}));
+   if(val("returnPermissions")==="yes")return move(adminTarget("permissions-dashboard",{...permissionsReturn,portalMessage:message}));
+   return move(adminTarget("faculty-accounts",{portalMessage:message}));
   }
   if(["/forms/admin/faculty","/forms/admin/faculty-active","/forms/admin/assignment","/forms/admin/proposal"].includes(path)){
    if(!await authorizedAdmin(req))return text("Administrator sign-in is required.",403);
@@ -159,6 +200,13 @@ export async function POST(req:Request){
     path.endsWith("/assignment")?(await recordAssignment(val,actorFor(req))?"assignment-saved":"assignment-invalid"):
     (await reviewProposal(val("id"),val("decision"))?"proposal-reviewed":"invalid");
    if(["faculty-added","faculty-updated","assignment-saved","proposal-reviewed"].includes(message))await audit(actorFor(req),path.split("/").at(-1)??"faculty",val("id")||slug);
+   if(message==="faculty-added")await confirmAssignedIdentity(actorFor(req));
+   if(val("returnPermissions")==="yes"&&(path.endsWith("/faculty-active")||path.endsWith("/faculty"))){
+    const retry=path.endsWith("/faculty")&&message!=="faculty-added";
+    return move(adminTarget("permissions-dashboard",{
+     ...permissionsReturn,portalMessage:message,...(retry?{permissionAssign:"faculty",permissionEmail:val("email").slice(0,160)}:{}),
+    }));
+   }
    const anchor=path.endsWith("/assignment")?"assignments":path.endsWith("/proposal")?"faculty-proposals":"faculty-directory";
    return move(adminTarget(anchor,{course:slug,portalMessage:message}));
   }
@@ -174,7 +222,7 @@ export async function POST(req:Request){
   }
   if(path==="/forms/apply"){
    if(!user)return move(portalLoginPath("/apply"+(slug?"?course="+encodeURIComponent(slug):"")));
-   const r=await createApplication({slug,batch:val("batch")||undefined,name:val("name"),email:val("email"),college:val("college"),consent:val("consent")==="yes",details:["detailed","phone","programme","year","interests","skills","skillLevel"].some(key=>f.has(key))?{phone:val("phone"),programme:val("programme"),year:val("year"),whatsappReminders:val("whatsappReminders")==="yes",...(f.has("interests")||f.has("skills")||f.has("skillLevel")?{preferences:preferencesFromForm(f)}:{})}:undefined,formVersion:val("formVersion")?Number(val("formVersion")):undefined,answers:Object.fromEntries([1,2,3,4,5].map(i=>["field"+i,val("field"+i)]))},user);
+   const r=await createApplication({slug,batch:val("batch")||undefined,name:val("name"),email:val("email"),college:val("college"),consent:val("consent")==="yes"&&val("privacy_version")===STUDENT_PRIVACY_VERSION,privacyVersion:STUDENT_PRIVACY_VERSION,details:["detailed","phone","programme","year","interests","skills","skillLevel"].some(key=>f.has(key))?{phone:val("phone"),programme:val("programme"),year:val("year"),whatsappReminders:val("whatsappReminders")==="yes",...(f.has("interests")||f.has("skills")||f.has("skillLevel")?{preferences:preferencesFromForm(f)}:{})}:undefined,formVersion:val("formVersion")?Number(val("formVersion")):undefined,answers:Object.fromEntries([1,2,3,4,5].map(i=>["field"+i,val("field"+i)]))},user);
    return r.id&&r.token?receipt(req,r.id,r.token,r.waived?"receipt":"billing"):apply(r.error??"retry");
   }
   if(path==="/forms/status"){
@@ -221,6 +269,11 @@ export async function POST(req:Request){
 
 export async function GET(req:Request){
  const url=current(req);
+ if(url.pathname==="/forms/admin/finance-export"){
+  if(!await isAllowed(req,["finance"]))return text("Finance or administrator sign-in is required.",403);
+  const {rows,page}=await financeData(Object.fromEntries(url.searchParams),"finance-ledger");
+  return new Response(financeCsv(rows),{headers:{...common,"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="finance-payments-page-'+page+'.csv"'}});
+ }
  if(url.pathname!=="/forms/admin/export")return text("Not found.",404);
  if(!await authorizedAdmin(req))return text("Administrator sign-in is required.",403);
  const input=url.searchParams.get("filter")??"";
@@ -228,6 +281,6 @@ export async function GET(req:Request){
  const p=Number(url.searchParams.get("page")??1);
  const page=Number.isSafeInteger(p)&&p>0&&p<=100000?p:1;
  const params=url.searchParams;
- const {rows}=await listApplications(slug,page,{q:params.get("q")??"",review:params.get("review")??"",payment:params.get("payment")??"",batch:params.get("batch")??""});
+ const {rows}=await listApplications(slug,page,{q:params.get("q")??"",reference:params.get("reference")??"",applicant:params.get("applicant")??"",college:params.get("college")??"",review:params.get("review")??"",payment:params.get("payment")??"",batch:params.get("batch")??""});
  return new Response("\ufeff"+csvHeader+"\r\n"+csv(rows),{headers:{...common,"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="short-course-applications-page-'+page+'.csv"'}});
 }

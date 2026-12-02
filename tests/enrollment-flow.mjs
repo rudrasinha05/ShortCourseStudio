@@ -36,7 +36,7 @@ for(const mode of ["test","live"]){
    const created=await req("/api/applications",{method:"POST",headers:{...json,...student},body:JSON.stringify({slug:applySlug,name:"Flow Student",email:student["oai-authenticated-user-email"],college:"Test College",consent:true})});
    assert.equal(created.status,201,await created.clone().text());
    const {id,token}=await created.json(),ref={id,token},cookie="scs_application="+id+"."+token;
-   const billed=await req("/apply/billing/save",{method:"POST",headers:{cookie,"Content-Type":"application/x-www-form-urlencoded",Origin:O},body:new URLSearchParams({ref:id,name:"Flow Student",addressLine:"12 Test Street",addressExtra:"",city:"Greater Noida",state:"Uttar Pradesh",pin:"201310"})});
+   const billed=await req("/apply/billing/save",{method:"POST",headers:{cookie,"Content-Type":"application/x-www-form-urlencoded",Origin:O},body:new URLSearchParams({ref:id,consent:"yes",privacy_version:"2026-12-02",name:"Flow Student",addressLine:"12 Test Street",addressExtra:"",city:"Greater Noida",state:"Uttar Pradesh",pin:"201310"})});
    assert.equal(billed.headers.get("Location"),"/apply/payment?ref="+id);
    const payLink='href="/apply/billing?ref='+id+'"';
    assert.ok((await html("/student?view=applications")).includes(payLink),"Unpaid application offers Complete payment");

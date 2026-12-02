@@ -1,5 +1,4 @@
 import {adminTarget} from "@/lib/admin-navigation";
-import {pendingFacultyAccounts,verificationEmailAvailable} from "@/lib/faculty-auth";
 import {adminDashboard,money,proposalSlug} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
 import {cDayNumber} from "@/lib/courses";
@@ -9,39 +8,17 @@ export const facultyMessages:Record<string,string>={"faculty-added":"Faculty acc
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 
 export async function AdminPortalPanel({courses,selected,view}:{courses:Course[];selected:Course;view:"directory"|"proposals"|"assignments"}){
- const [{faculty,assignments,proposals,progress},pending]=await Promise.all([adminDashboard(),view==="directory"?pendingFacultyAccounts():[]]);
+ const {faculty,assignments,proposals,progress}=await adminDashboard();
  const byFaculty=new Map(faculty.map(f=>[f.id,f]));
  const current=assignments.find(a=>a.slug===selected.slug&&a.batch===selected.batch);
  const active=faculty.filter(f=>f.active);
  return <>
-  {view==="directory"&&<section className="portal-section" id="faculty-accounts"><h2>Faculty sign-ups waiting for verification</h2>
-   <p>{verificationEmailAvailable()?"These people created a faculty account but have not confirmed their email yet. Verify only someone you have confirmed directly.":"Verification emails are not configured, so new faculty accounts stay locked until you verify them here. Confirm the person directly, for example by phone, before verifying."}</p>
-   {pending.length?<ul className="portal-checklist panel faculty-pending">{pending.map(a=><li key={a.id}>
-    <strong>{a.first_name} {a.last_name} <small>@{a.username}</small></strong>
-    <span>{a.email}{a.phone?" · "+a.phone:""} · signed up {new Date(a.created_at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})}</span>
-    <span className={a.has_profile?"":"admin-field-hint"}>{a.has_profile?"Matches an active faculty profile: teaching access starts once verified.":"No active faculty profile uses this email. Add one in the directory below to give teaching access."}</span>
-    <div className="actions"><form method="post" action="/forms/admin/faculty-account"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={a.id}/><input type="hidden" name="decision" value="verify"/><button className="btn primary">Verify account</button></form>
-     <form method="post" action="/forms/admin/faculty-account"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={a.id}/><input type="hidden" name="decision" value="remove"/><button className="btn secondary">Remove sign-up</button></form></div>
-   </li>)}</ul>:<p className="mutedbox">No faculty sign-ups are waiting.</p>}
-  </section>}
-  {view==="directory"&&<section className="portal-section" id="faculty-directory"><h2>Faculty directory</h2><p>Add instructors, update their profiles and manage their portal access.</p>
-   <form className="panel formpanel" method="post" action="/forms/admin/faculty" id="add-faculty"><h3>Add a faculty member</h3><p className="admin-field-hint">Use the same email as their faculty account. Teaching access needs this profile and a verified faculty account.</p><input type="hidden" name="slug" value={selected.slug}/>
-    <div className="portal-fields">
-     <label>Full name<input name="name" required minLength={2} maxLength={100} autoComplete="name"/></label>
-     <label>Sign-in email<input name="email" required type="email" maxLength={160} autoComplete="email"/></label>
-     <label>Department<input name="department" required minLength={2} maxLength={100}/></label>
-     <label>Designation<input name="designation" required minLength={2} maxLength={100}/></label>
-     <label>Qualification (optional)<input name="qualification" maxLength={150}/></label>
-    </div>
-    <label>Short bio <span className="admin-field-hint">Optional · up to 300 characters. Add 1–2 lines about their expertise and what they teach.</span>
-     <textarea name="bio" rows={3} maxLength={300} placeholder="Example: Teaches AI and Python through hands-on projects. Research interests include machine learning and computer vision."/>
-    </label>
-    <button className="btn primary">Add faculty</button>
-   </form>
+  {view==="directory"&&<section className="portal-section" id="faculty-directory"><h2>Faculty directory</h2><p>Faculty members with assigned teaching profiles.</p>
+   <div className="actions" id="add-faculty"><a className="textlink" href={adminTarget("permissions-dashboard",{permissionAssign:"faculty"})}>Manage faculty permissions</a></div>
+   {!faculty.length&&<p className="mutedbox">No faculty profiles have been assigned yet.</p>}
    {faculty.length>0&&<ul className="panel portal-checklist">{faculty.map(f=>{
     const batches=assignments.filter(a=>a.faculty_id===f.id);
     return <li key={f.id}><strong>{f.name} · {f.active?"Active":"Inactive"}</strong><span>{f.email} · {f.designation} · {f.department}{f.qualification?" · "+f.qualification:""}</span>{f.bio&&<p className="admin-bio">{f.bio}</p>}<span>{batches.length} assigned batches · {money(batches.reduce((n,a)=>n+a.earned,0))} recorded earnings</span>
-     <form method="post" action="/forms/admin/faculty-active"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={f.id}/><button className="btn secondary" name="active" value={f.active?"no":"yes"}>{f.active?"Disable faculty access":"Enable faculty access"}</button></form>
      <details className="portal-details"><summary>Edit faculty profile</summary><form className="formpanel" method="post" action="/forms/admin/control/faculty-profile"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={f.id}/>
       <label>Name<input name="name" required maxLength={100} defaultValue={f.name}/></label><label>Department<input name="department" required maxLength={100} defaultValue={f.department}/></label><label>Designation<input name="designation" required maxLength={100} defaultValue={f.designation}/></label><label>Qualification<input name="qualification" maxLength={150} defaultValue={f.qualification}/></label><label>Short bio <span className="admin-field-hint">Optional · up to 300 characters.</span><textarea name="bio" rows={3} maxLength={300} defaultValue={f.bio}/></label><button className="btn secondary">Save faculty profile</button></form></details>
     </li>;

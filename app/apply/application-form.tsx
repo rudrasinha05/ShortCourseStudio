@@ -1,5 +1,6 @@
 "use client";
 
+import {StudentPrivacyConsent} from "@/app/student-privacy-consent";
 import {ProfileAvatar} from "../profile-avatar";
 import {useState} from "react";
 import {LearningPreferenceFields} from "@/app/learning-preference-fields";
@@ -57,7 +58,7 @@ export default function ApplicationForm({courses,selected,mode,profile,onboardin
    {!!active.fields?.length&&<fieldset className="apply-fieldset"><legend>4. Batch-specific questions</legend>
     {active.fields.map(field=><label key={active.slug+":"+field.key}>{field.label}{field.required?" *":""}<input name={field.key} required={field.required} maxLength={500}/></label>)}
    </fieldset>}
-   <label className="check"><input type="checkbox" name="consent" value="yes" required/><span>I agree to submit these details to the organiser for this course application. See the <a href="/privacy">privacy notice</a>.</span></label>
+   <StudentPrivacyConsent>I consent to the organiser using the details I submit to review my course application, manage enrollment and contact me about this batch.</StudentPrivacyConsent>
    <button className="btn primary">Submit application <ArrowRight size={17}/></button>
   </>}
  </form>;

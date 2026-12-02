@@ -1,3 +1,4 @@
+import {STUDENT_PRIVACY_VERSION} from "@/lib/student-privacy";
 import {z} from "zod";
 import {applicationsOpen,db,getApplication,getOwnedApplication,lookup,paymentAmount,paymentMode,type Application} from "./enrollment";
 import {getBatchRules} from "./admin-controls";
@@ -40,10 +41,10 @@ export function getBillingAddress(id:string){
 
 export async function saveBillingAddress(id:string,address:BillingAddress){
  const {name,addressLine,addressExtra,city,state,pin}=address;
- const result=await db().prepare(`INSERT INTO application_billing (application_id,name,address_line,address_extra,city,state,pin,updated_at)
- SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM applications WHERE id=? AND payment_state='unpaid' AND review_state<>'declined')
+ const result=await db().prepare(`INSERT INTO application_billing (application_id,name,address_line,address_extra,city,state,pin,updated_at,privacy_version)
+ SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM applications WHERE id=? AND payment_state='unpaid' AND review_state<>'declined')
  ON CONFLICT(application_id) DO UPDATE SET name=excluded.name,address_line=excluded.address_line,address_extra=excluded.address_extra,
- city=excluded.city,state=excluded.state,pin=excluded.pin,updated_at=excluded.updated_at`)
- .bind(id,name,addressLine,addressExtra,city,state,pin,new Date().toISOString(),id).run();
+ city=excluded.city,state=excluded.state,pin=excluded.pin,updated_at=excluded.updated_at,privacy_version=excluded.privacy_version`)
+ .bind(id,name,addressLine,addressExtra,city,state,pin,new Date().toISOString(),STUDENT_PRIVACY_VERSION,id).run();
  return result.meta.changes===1;
 }

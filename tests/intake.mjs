@@ -6,7 +6,7 @@ const root="dist/server";
 const modules=["index.js",...(await readdir(root,{recursive:true})).filter(p=>/\.m?js$/.test(p)&&p!=="index.js")].map(p=>({type:"ESModule",path:root+"/"+p}));
 const mf=new Miniflare({modulesRoot:root,modules,compatibilityDate:"2026-05-15",compatibilityFlags:["nodejs_compat"],d1Databases:["DB"],bindings:{SITE_ADMIN_EMAIL:"admin@example.invalid",SCS_INITIAL_C_BATCH_OPEN:"1"}});
 const admin={"oai-authenticated-user-id":"admin","oai-authenticated-user-email":"admin@example.invalid"};
-const slug="c-by-horesh-sir",form={slug,batch:"batch-1",name:"Intake Test",email:"test@example.invalid",college:"Example College",consent:"yes"};
+const slug="c-by-horesh-sir",form={slug,batch:"batch-1",name:"Intake Test",email:"test@example.invalid",college:"Example College",consent:"yes",privacy_version:"2026-12-02"};
 const edit={slug,batch:"batch-1",schedule:"26 November 2026 at 8:00 PM IST",mode:"Online",status:"open"};
 const student={"oai-authenticated-user-id":"intake-student","oai-authenticated-user-email":"test@example.invalid"};
 const req=(path,data,identity=path==="/forms/apply"||path.startsWith("/apply?course=")?student:{})=>scopedFetch(mf,"https://site.test"+path,{method:data?"POST":"GET",headers:{...identity,...(data?{"Content-Type":"application/x-www-form-urlencoded",Origin:"https://site.test"}:{})},body:data?new URLSearchParams(data).toString():undefined,redirect:"manual"});
@@ -68,7 +68,7 @@ try{
  assert.match(accepted.headers.get("Location"),/ref=SCS-/);
  const billing=accepted.headers.get("Location"),cookie=accepted.headers.get("Set-Cookie").split(";")[0];
  assert.match(await html(billing,{Cookie:cookie}),/Billing details/);
- const bill=await req("/apply/billing/save",{ref:new URL(billing,"https://site.test").searchParams.get("ref"),name:"Test Student",addressLine:"123 Test Street",city:"Greater Noida",state:"Uttar Pradesh",pin:"201310"},{Cookie:cookie});
+ const bill=await req("/apply/billing/save",{consent:"yes",privacy_version:"2026-12-02",ref:new URL(billing,"https://site.test").searchParams.get("ref"),name:"Test Student",addressLine:"123 Test Street",city:"Greater Noida",state:"Uttar Pradesh",pin:"201310"},{Cookie:cookie});
  const offline=await html(bill.headers.get("Location"),{Cookie:cookie});
  assert.match(offline,/Online payments are not yet enabled/);
  assert.match(offline,/Payment options/);

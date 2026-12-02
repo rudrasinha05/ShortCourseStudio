@@ -6,7 +6,7 @@ function roleFor(path,h){
  if(/^(?:\/faculty(?:\/|$)|\/forms\/faculty\/)/.test(path))return "faculty";
  if(path==="/api/faculty-syllabus")return /admin|owner/.test(id)?"admin":"faculty";
  if(/^\/(?:staff\/|staff$)/.test(path))return "staff";
- if(/^\/(?:forms\/|api\/)?admin(?:\/|$)/.test(path))return id==="admissions"?"staff":"admin";
+ if(/^\/(?:forms\/|api\/)?admin(?:\/|$)/.test(path))return id==="admissions"||id==="finance-staff"?"staff":"admin";
  return "student";
 }
 export async function activatePortal(mf,headers,target){

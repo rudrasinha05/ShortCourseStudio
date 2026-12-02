@@ -194,7 +194,7 @@ try{
   }
  }
  assert.equal((await req("/courses/does-not-exist")).status,404);
- const freeForm={slug:"c-programming-foundations",name:"C Test Applicant",email:"c-pilot@example.invalid",college:"Example College",consent:"yes"};
+ const freeForm={slug:"c-programming-foundations",name:"C Test Applicant",email:"c-pilot@example.invalid",college:"Example College",consent:"yes",privacy_version:"2026-12-02"};
  const jsonPost=(path,body,headers=path==="/api/applications"?student:{})=>scopedFetch(mf,"https://site.test"+path,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body)});
  const blocked=await req("/forms/apply",freeForm);
  assert.match(blocked.headers.get("Location"),/error=not-open/);
@@ -223,7 +223,7 @@ try{
  const paymentReq=(path)=>scopedFetch(mf,"https://site.test"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:freeId,token:freeCode})});
  assert.equal((await paymentReq("/api/payments/order")).status,503);
  assert.equal((await(await paymentReq("/api/applications/status")).json()).paymentState,"unpaid");
- const c=state.courses[0],form={slug:c.slug,name:"Synthetic Applicant",email:"sample@example.invalid",college:"Example College",consent:"yes"};
+ const c=state.courses[0],form={slug:c.slug,name:"Synthetic Applicant",email:"sample@example.invalid",college:"Example College",consent:"yes",privacy_version:"2026-12-02"};
  const other=state.courses[1];
  const intensive=state.courses.find(item=>item.slug==="data-analytics-anant-verma");
  const unnamed=state.courses.find(item=>item.slug==="dbms-faculty-template-01");

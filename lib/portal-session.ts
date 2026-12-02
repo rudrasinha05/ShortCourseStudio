@@ -118,7 +118,7 @@ function allowedRoles(path:string):PortalRoleSession[]{
  if(isAt(path,"/faculty")||isAt(path,"/forms/faculty"))return ["faculty"];
  if(path==="/api/faculty-syllabus")return ["faculty","admin"];
  if(isAt(path,"/staff"))return ["staff"];
- if(["/forms/admin/review","/forms/admin/control/learning","/forms/admin/control/support","/forms/admin/control/offline-payment"].includes(path))return ["admin","staff"];
+ if(["/forms/admin/finance-export","/forms/admin/review","/forms/admin/control/learning","/forms/admin/control/support","/forms/admin/control/offline-payment"].includes(path))return ["admin","staff"];
  if(isAt(path,"/admin")||isAt(path,"/forms/admin")||isAt(path,"/api/admin"))return ["admin"];
  if(isAt(path,"/profile"))return [...roles];
  // The catalogue and its wishlist controls must see the same student session.

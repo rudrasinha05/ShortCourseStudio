@@ -37,7 +37,7 @@ for(const mode of ["test","live"]){
   const cookie="scs_application="+id+"."+token,billingPath="/apply/billing?ref="+id,paymentPath="/apply/payment?ref="+id;
   const hasCookie={headers:{Cookie:cookie}};
   const form={ref:id,name:"Synthetic Student",addressLine:"123 Test Street",addressExtra:"",city:"Greater Noida",state:"Uttar Pradesh",pin:"201310"};
-  const bill=(values,auth=hasCookie.headers)=>request("/apply/billing/save",{method:"POST",headers:{...auth,"Content-Type":"application/x-www-form-urlencoded",Origin:"https://site.test"},body:new URLSearchParams(values)});
+  const bill=(values,auth=hasCookie.headers)=>request("/apply/billing/save",{method:"POST",headers:{...auth,"Content-Type":"application/x-www-form-urlencoded",Origin:"https://site.test"},body:new URLSearchParams({consent:"yes",privacy_version:"2026-12-02",...values})});
   assert.equal((await request(paymentPath,hasCookie)).headers.get("Location"),billingPath);
   assert.equal((await request(paymentPath)).headers.get("Location"),"/application-status?ref="+id);
   assert.equal((await post("/api/payments/order",ref)).status,409);

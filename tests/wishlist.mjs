@@ -30,7 +30,7 @@ try{
  const signIn="/login?return_to="+encodeURIComponent(apply);
  assert.ok(guest.includes('href="'+signIn+'"'));
  const form={slug,name:"Wishlist Student",email:"first@example.invalid",college:"Example College",consent:true};
- const formPost=(headers)=>req("/forms/apply",headers,{method:"POST",headers:{origin,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({...form,consent:"yes"})});
+ const formPost=(headers)=>req("/forms/apply",headers,{method:"POST",headers:{origin,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({...form,consent:"yes",privacy_version:"2026-12-02"})});
  assert.equal((await formPost({})).headers.get("location"),signIn);
  const apiPost=(headers)=>req("/api/applications",headers,{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify(form)});
  assert.equal((await apiPost({})).status,401);

@@ -26,7 +26,7 @@ export async function createApplication(input:unknown,owner:{id:string;email:str
  const answers=fields.map(f=>({label:f.label,value:(p.data.answers?.[f.key]??"").trim()}));
  if(answers.some((answer,i)=>fields[i].required&&!answer.value))return {error:"invalid" as const,status:400};
  const id=createRef(),token=newToken(),needsInstructor=c.needsInstructor?1:0,now=new Date().toISOString();
- const r=await db().prepare("INSERT INTO applications (id,token_hash,slug,batch,name,email,college,created_at,amount,student_user_id,submitted_by_user_id,form_answers) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE COALESCE((SELECT form_version FROM batch_rules WHERE slug=? AND batch=?),0)=? AND COALESCE((SELECT fee_paise FROM batch_rules WHERE slug=? AND batch=?),?)=? AND NOT EXISTS (SELECT 1 FROM site_controls WHERE id=1 AND intake_paused=1) AND NOT EXISTS (SELECT 1 FROM course_catalogue WHERE slug=? AND visibility<>'published') AND NOT EXISTS (SELECT 1 FROM batch_rules r WHERE r.slug=? AND r.batch=? AND ((r.closes_at<>'' AND r.closes_at<=?) OR (r.application_limit>0 AND (SELECT COUNT(*) FROM applications a WHERE a.slug=r.slug AND a.batch=r.batch AND a.review_state<>'declined')>=r.application_limit))) AND EXISTS (SELECT 1 FROM course_settings WHERE slug=? AND batch=? AND status='open' AND trim(schedule)<>'' AND trim(mode)<>'' AND (?=0 OR EXISTS (SELECT 1 FROM course_banners AS banner WHERE banner.slug=course_settings.slug AND banner.batch=course_settings.batch AND trim(banner.faculty)<>''))) ON CONFLICT(slug,batch,email) DO NOTHING").bind(id,await digest(token),a.slug,c.batch,a.name,a.email,a.college,now,rules.fee_paise??PAISE,studentUserId,owner.id,JSON.stringify({version:rules.form_version,answers,...(p.data.details?{details:p.data.details}:{})}),a.slug,c.batch,rules.form_version,a.slug,c.batch,PAISE,rules.fee_paise??PAISE,a.slug,a.slug,c.batch,now,a.slug,c.batch,needsInstructor).run();
+ const r=await db().prepare("INSERT INTO applications (id,token_hash,slug,batch,name,email,college,created_at,amount,student_user_id,submitted_by_user_id,form_answers,privacy_version) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE COALESCE((SELECT form_version FROM batch_rules WHERE slug=? AND batch=?),0)=? AND COALESCE((SELECT fee_paise FROM batch_rules WHERE slug=? AND batch=?),?)=? AND NOT EXISTS (SELECT 1 FROM site_controls WHERE id=1 AND intake_paused=1) AND NOT EXISTS (SELECT 1 FROM course_catalogue WHERE slug=? AND visibility<>'published') AND NOT EXISTS (SELECT 1 FROM batch_rules r WHERE r.slug=? AND r.batch=? AND ((r.closes_at<>'' AND r.closes_at<=?) OR (r.application_limit>0 AND (SELECT COUNT(*) FROM applications a WHERE a.slug=r.slug AND a.batch=r.batch AND a.review_state<>'declined')>=r.application_limit))) AND EXISTS (SELECT 1 FROM course_settings WHERE slug=? AND batch=? AND status='open' AND trim(schedule)<>'' AND trim(mode)<>'' AND (?=0 OR EXISTS (SELECT 1 FROM course_banners AS banner WHERE banner.slug=course_settings.slug AND banner.batch=course_settings.batch AND trim(banner.faculty)<>''))) ON CONFLICT(slug,batch,email) DO NOTHING").bind(id,await digest(token),a.slug,c.batch,a.name,a.email,a.college,now,rules.fee_paise??PAISE,studentUserId,owner.id,JSON.stringify({version:rules.form_version,answers,...(p.data.details?{details:p.data.details}:{})}),p.data.privacyVersion??null,a.slug,c.batch,rules.form_version,a.slug,c.batch,PAISE,rules.fee_paise??PAISE,a.slug,a.slug,c.batch,now,a.slug,c.batch,needsInstructor).run();
  if(!r.meta.changes){const current=await lookup(a.slug);if(current?.intakePaused)return {error:"paused" as const,status:409};if(!canApply(current)||current?.batch!==c.batch)return {error:current?.status==="closed"?"closed" as const:"not-open" as const,status:409};const latest=await getBatchRules(a.slug,c.batch);if(latest.form_version!==rules.form_version||latest.fee_paise!==rules.fee_paise)return {error:"form-changed" as const,status:409};return {error:"duplicate" as const,status:409};}
  const profileId=studentUserId?studentAccountId(studentUserId):"";
  let waived=false;
@@ -58,10 +58,35 @@ export async function saveCourse(slug:string,input:unknown,expectedBatch?:string
  return result.meta.changes?null:"course-batch-stale";
 }
 
-export type AppFilters={q?:string;review?:string;payment?:string;batch?:string};
-export async function listApplications(slug="",page=1,filters:AppFilters={}){
- const match=slug,q=(filters.q??"").trim().slice(0,120).toLowerCase(),review=(filters.review==="pending"||REVIEW_STATES.some(x=>x===filters.review))?filters.review!:"",payment=["paid","unpaid","test_paid","refunded"].includes(filters.payment??"")?filters.payment!:"",batch=/^[a-z0-9-]{1,30}$/.test(filters.batch??"")?filters.batch!:"";
- const result=await db().prepare("SELECT id,slug,batch,name,email,college,created_at,review_state,payment_state,payment_id,class_access,amount,form_answers,order_id FROM applications WHERE (?='' OR slug=?) AND (?='' OR instr(lower(id||' '||name||' '||email||' '||college),?)>0) AND (?='' OR review_state=? OR (?='pending' AND review_state IN ('submitted','under_review'))) AND (?='' OR payment_state=?) AND (?='' OR batch=?) ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET ?").bind(match,match,q,q,review,review,review,payment,payment,batch,batch,(page-1)*50).all<RecordRow>();
+export const paymentLabels = {unpaid:"Unpaid",paid:"Paid",test_paid:"Test paid",waived:"Fee waived",refunded:"Refunded"} as const;
+export type AppFilters={q?:string;reference?:string;applicant?:string;college?:string;review?:string;payment?:string;batch?:string};
+
+export function normalizeAppFilters(input:AppFilters) {
+ const field=(value:unknown, length:number)=>typeof value==="string"?value.trim().slice(0,length):"";
+ const review=field(input.review,30),payment=field(input.payment,30),batch=field(input.batch,30).toLowerCase();
+ return {
+  q:field(input.q,120),reference:field(input.reference,30),applicant:field(input.applicant,160),college:field(input.college,140),
+  review:review==="pending"||REVIEW_STATES.some(state=>state===review)?review:"",
+  payment:Object.hasOwn(paymentLabels,payment)?payment:"",
+  batch:/^[a-z0-9-]{1,30}$/.test(batch)?batch:"",
+ };
+}
+
+export async function listApplications(slug="",page=1,filters:AppFilters={}) {
+ const f=normalizeAppFilters(filters);
+ const q=f.q.toLowerCase(),reference=f.reference.toUpperCase(),applicant=f.applicant.toLowerCase(),college=f.college.toLowerCase();
+ const {review,payment,batch}=f;
+ const result=await db().prepare(`SELECT id,slug,batch,name,email,college,created_at,review_state,payment_state,payment_id,class_access,amount,form_answers,order_id
+  FROM applications
+  WHERE (?='' OR slug=?)
+   AND (?='' OR instr(lower(id||' '||name||' '||email||' '||college),?)>0)
+   AND (?='' OR instr(upper(id),?)>0)
+   AND (?='' OR instr(lower(name),?)>0 OR instr(lower(email),?)>0)
+   AND (?='' OR instr(lower(college),?)>0)
+   AND (?='' OR (?='pending' AND review_state IN ('submitted','under_review')) OR review_state=?)
+   AND (?='' OR payment_state=?) AND (?='' OR lower(batch)=?)
+  ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET ?`)
+ .bind(slug,slug,q,q,reference,reference,applicant,applicant,applicant,college,college,review,review,review,payment,payment,batch,batch,(page-1)*50).all<RecordRow>();
  return {rows:result.results.slice(0,50),next:result.results.length>50};
 }
 
@@ -76,10 +101,10 @@ export async function updateReview(id:string,status:string){
 }
 
 const columns=["id","slug","batch","name","email","college","created_at","review_state","payment_state","payment_id"] as const;
-function cell(value:unknown){
+export function csvCell(value:unknown){
  let s=String(value??"");
  if(/^\s*[=+\-@]/.test(s)||/^[\r\t\n]/.test(s))s="'"+s;
  return '"'+s.replace(/"/g,'""')+'"';
 }
-export function csv(rows:RecordRow[]){return rows.map(row=>columns.map(k=>cell(row[k])).join(",")).join("\r\n");}
+export function csv(rows:RecordRow[]){return rows.map(row=>columns.map(k=>csvCell(row[k])).join(",")).join("\r\n");}
 export const csvHeader=columns.join(",");
