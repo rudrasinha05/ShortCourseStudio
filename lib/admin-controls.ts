@@ -223,8 +223,10 @@ export async function getMaterials(slug:string,batch:string){
 export async function saveMaterials(actor:string,val:Reader){
  const slug=val("slug"),batch=val("batch"),c=await lookup(slug);
  if(!c||registrationSlug(slug)!==slug||c.batch!==batch)return false;
- const entries=[1,2,3,4,5].map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),at:val("assignmentTitle"+i).trim(),au:val("assignmentUrl"+i).trim(),st:val("slidesTitle"+i).trim(),su:val("slidesUrl"+i).trim()}));
+ const entries=[1,2,3,4,5,6].map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),at:val("assignmentTitle"+i).trim(),au:val("assignmentUrl"+i).trim(),st:val("slidesTitle"+i).trim(),su:val("slidesUrl"+i).trim()}));
  if(entries.some(x=>x.rt.length>120||x.at.length>120||!https.safeParse(x.ru).success||!https.safeParse(x.au).success||!https.safeParse(x.su).success||x.st.length>120||Boolean(x.rt)!==Boolean(x.ru)||Boolean(x.at)!==Boolean(x.au)||Boolean(x.st)!==Boolean(x.su)))return false;
+ const final=entries.find(x=>x.i===6)!;
+ if(final.au&&!(new URL(final.au).hostname==="codechef.com"||new URL(final.au).hostname.endsWith(".codechef.com")))return false;
  const before=await getMaterials(slug,batch);
  const d=db();await d.batch([...entries.map(x=>d.prepare("INSERT INTO batch_learning_material(slug,batch,day,resource_title,resource_url,assignment_title,assignment_url,slides_title,slides_url) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET resource_title=excluded.resource_title,resource_url=excluded.resource_url,assignment_title=excluded.assignment_title,assignment_url=excluded.assignment_url,slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,x.i,x.rt,x.ru,x.at,x.au,x.st,x.su)),auditStmt(actor,"save learning materials",slug+"/"+batch)]);
  if(entries.some(x=>x.su&&x.su!==before.find(b=>b.day===x.i)?.slides_url))await notifyBatch(slug,batch,"materials","New class materials","Resources, assignments or slides were updated for your course.","/student?view=courses");
