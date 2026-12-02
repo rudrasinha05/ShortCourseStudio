@@ -12,6 +12,7 @@ import {authorizedAdmin,db,getApplication,lookup} from "@/lib/enrollment";
 import {CRASH_SLUG,saveBanner} from "@/lib/course-banners";
 import {saveClassSessions,setClassAccess} from "@/lib/class-sessions";
 import {saveFacultySlides} from "@/lib/class-slides";
+import {saveFacultyAssessment,saveAdminAssessment,resetAdminAttempt} from "@/lib/assessment-actions";
 import {addFaculty,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
 import {portalLoginPath} from "@/app/site-auth";
 import {accessCookie,codePattern,refPattern,createApplication,csv,csvHeader,listApplications,saveCourse,updateReview} from "@/lib/form-workflows";
@@ -51,7 +52,7 @@ export async function POST(req:Request){
  const url=current(req),path=url.pathname;
  const origin=req.headers.get("origin"), site=req.headers.get("sec-fetch-site");
  if(site==="cross-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return text("This form must be submitted from Short Course Studio.",403);
- const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/slides"||path==="/forms/faculty/reminder-contact";
+ const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/slides"||path==="/forms/faculty/assessment"||path==="/forms/faculty/reminder-contact";
  const user=facultyAction?await facultyIdentity(req.headers):requestIdentity(req.headers);
  const faculty=facultyAction&&user?await facultyFor(user):null;
  if(facultyAction&&!faculty)return text("Active faculty access is required.",403);
@@ -72,7 +73,7 @@ export async function POST(req:Request){
   "/forms/admin/sessions":"class-schedule","/forms/admin/banner":slug===CRASH_SLUG?"crash-banner":"course-banner",
   "/forms/admin/intake":"enrollment-controls","/forms/admin/site-controls":"site-controls",
   "/forms/admin/control/batch-rules":"batch-rules","/forms/admin/control/batch-switch":"batch-rules","/forms/admin/control/catalogue":"catalogue-controls",
-  "/forms/admin/control/content":"website-content","/forms/admin/control/notices":"notice-templates","/forms/admin/control/materials":"learning-materials",
+  "/forms/admin/control/content":"website-content","/forms/admin/control/notices":"notice-templates","/forms/admin/control/materials":"learning-materials","/forms/admin/control/assessment":"learning-materials","/forms/admin/control/assessment-reset":"applications",
   "/forms/admin/control/staff":"staff-access","/forms/admin/control/support":"support-requests","/forms/admin/control/restore":"change-history",
   "/forms/admin/control/note":"applications","/forms/admin/control/learning":"applications","/forms/admin/control/certificate":"applications",
   "/forms/admin/control/offline-payment":"applications",
@@ -105,6 +106,10 @@ export async function POST(req:Request){
   if(faculty){
    const proposal=path.endsWith("/proposal");
    const file=f.get("syllabus");
+   if(path.endsWith("/assessment")){
+    const ok=await saveFacultyAssessment(faculty,slug,val("batch"),val("day"),val("title"),val("questions"),val("pass"),val("minutes"));
+    return move("/faculty?view=teaching&message="+(ok?"test-saved":"test-invalid")+"#assigned");
+   }
    if(path.endsWith("/slides")){
     const ok=await saveFacultySlides(faculty,slug,val("batch"),val("day"),val("slidesTitle"),val("slidesUrl"));
     return move("/faculty?view=teaching&message="+(ok?"slides-saved":"slides-invalid")+"#assigned");
@@ -129,6 +134,8 @@ export async function POST(req:Request){
     op==="faculty-profile"?[await updateFacultyProfile(actor,val),"faculty-directory"]:
     op==="proposal-revision"?[await markProposalRevision(actor,val("id"),val("note")),"faculty-proposals"]:
     op==="materials"?[await saveMaterials(actor,val),"learning-materials"]:
+    op==="assessment"?[await saveAdminAssessment(actor,val),"learning-materials"]:
+    op==="assessment-reset"?[await resetAdminAttempt(actor,val),"applications"]:
     op==="offline-payment"?[await recordOfflinePayment(actor,val("id"),val("reference"),val("amount")),"applications"]:
     op==="certificate"?[await certificateAction(actor,val("id"),val("operation")),"applications"]:null;
    if(!outcome)return text("Not found.",404);

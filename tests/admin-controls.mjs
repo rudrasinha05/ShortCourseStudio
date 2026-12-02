@@ -140,6 +140,57 @@ try{
   assert.match(after,/Slides unlock after this class ends/);
   assert.match(after,/20(?:<!-- -->)?% complete/);
  }
+ {
+  // Day tests: authored by admin, taken once by the student on the website after class, auto-graded, tracked.
+  const good="Q: What is 2+2?\nA) 3\nB) 4\nC) 5\nAnswer: B\n\nQ: Capital of India?\nA) Delhi\nB) Pune\nAnswer: A";
+  assert.match(await op("assessment",{batch,day:"1",title:"Broken",questions:"Q: no options\nAnswer: A",pass:"50"}),/controlMessage=invalid/);
+  assert.match(await op("assessment",{batch,day:"1",title:"Day 1 quiz",questions:good,pass:"50"}),/controlMessage=saved/);
+  assert.match(await op("assessment",{batch,day:"2",title:"Day 2 quiz",questions:good,pass:"60"}),/controlMessage=saved/);
+  const course=await html("/student?view=courses&course="+id,student);
+  assert.match(course,/Start test/);assert.match(course,/target="_blank"/);assert.match(course,/opens after this class ends/);
+  assert.doesNotMatch(course,/Answer: B/);
+  const testPage=await html("/student/assessment?course="+id+"&day=1",student);
+  assert.match(testPage,/Before you start/);assert.match(testPage,/proctored|Proctored/i);assert.doesNotMatch(testPage,/Correct answer|"answer"/);
+  const api=(path,body,headers=student)=>scopedFetch(mf,"https://site.test/student/assessment/"+path,{method:"POST",headers:{...headers,"Content-Type":"application/json",Origin:"https://site.test"},body:JSON.stringify({course:id,...body})});
+  assert.equal((await api("start",{day:2})).status,403); // Day 2 class has not ended.
+  assert.equal((await api("start",{day:1},{})).status,401);
+  assert.equal((await scopedFetch(mf,"https://site.test/student/assessment/start",{method:"POST",headers:{...student,"Content-Type":"application/json",Origin:"https://evil.invalid"},body:JSON.stringify({course:id,day:1})})).status,403);
+  const started=await(await api("start",{day:1})).json();
+  assert.equal(started.state,"started");assert.equal(started.questions.length,2);assert.ok(!JSON.stringify(started).includes('"answer"'));
+  assert.ok(started.deadline>Date.now());
+  // Autosave is not a violation; leaving the tab is.
+  assert.deepEqual(await(await api("event",{day:1,kind:"save",answers:[1,-1]})).json(),{violations:0,ended:false});
+  assert.deepEqual(await(await api("event",{day:1,kind:"tab-hidden",answers:[1,-1]})).json(),{violations:1,ended:false});
+  assert.equal((await(await api("start",{day:1})).json()).answers[0],1); // resume keeps saved answers
+  assert.equal((await(await api("event",{day:1,kind:"fullscreen-exit",answers:[1,0]})).json()).violations,2);
+  const result1=await(await api("submit",{day:1,answers:[1,0]})).json();
+  assert.equal(result1.result,"submitted");
+  assert.equal((await(await api("submit",{day:1,answers:[1,0]})).json()).result,"none");
+  assert.equal((await(await api("start",{day:1})).json()).state,"already");
+  const row=await db.prepare("SELECT correct,total,score_percent,status,violations FROM assessment_attempts WHERE application_id=? AND day=1").bind(id).first();
+  assert.deepEqual({...row},{correct:2,total:2,score_percent:100,status:"submitted",violations:2});
+  // Third violation ends the test automatically, graded on the last autosave.
+  await db.prepare("DELETE FROM assessment_attempts WHERE application_id=?").bind(id).run();
+  await api("start",{day:1});
+  await api("event",{day:1,kind:"save",answers:[0,0]});
+  await api("event",{day:1,kind:"tab-hidden"});await api("event",{day:1,kind:"window-blur"});
+  assert.equal((await(await api("event",{day:1,kind:"camera-off"})).json()).ended,true);
+  assert.deepEqual({...await db.prepare("SELECT correct,status,violations FROM assessment_attempts WHERE application_id=? AND day=1").bind(id).first()},{correct:1,status:"terminated",violations:3});
+  // A session past its deadline is graded from the autosave when the page is next opened.
+  await db.prepare("DELETE FROM assessment_attempts WHERE application_id=?").bind(id).run();
+  await api("start",{day:1});await api("event",{day:1,kind:"save",answers:[1,0]});
+  await db.prepare("UPDATE assessment_sessions SET deadline=? WHERE application_id=?").bind(Date.now()-120000,id).run();
+  assert.match(await html("/student/assessment?course="+id+"&day=1",student),/The time limit ended/);
+  assert.equal((await db.prepare("SELECT status FROM assessment_attempts WHERE application_id=? AND day=1").bind(id).first()).status,"expired");
+  const result=await html("/student/assessment?course="+id+"&day=1",student);
+  assert.match(result,/2(?:<!-- -->)?\/(?:<!-- -->)?2/);assert.match(result,/Your result/);
+  const perf=await html("/student?view=courses&course="+id,student);
+  assert.match(perf,/Your performance/);assert.match(perf,/Average score (?:<!-- -->)?100(?:<!-- -->)?%/);
+  assert.match(await html("/admin?section=classes&course="+slug,admin),/Student performance/);
+  assert.match((await req("/forms/admin/control/assessment-reset",{slug,id,day:"1"},admin)).headers.get("Location"),/controlMessage=saved/);
+  assert.equal(await db.prepare("SELECT 1 FROM assessment_attempts WHERE application_id=?").bind(id).first(),null);
+  assert.match(await op("assessment",{batch,day:"1",title:"",questions:"",pass:"50"}),/controlMessage=saved/);
+ }
  assert.match(await html("/student?view=courses&course="+id,student),/Attendance:.*?2.*?5/s);
  assert.match(await op("certificate",{id,operation:"revoke"}),/controlMessage=saved/);
  assert.match(await html("/certificate?id="+cert.certificate_id),/No valid certificate/);

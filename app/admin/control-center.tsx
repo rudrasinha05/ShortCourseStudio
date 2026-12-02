@@ -2,16 +2,17 @@ import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
 import {batchHistory,batchReports,formFields,getAudit,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
 import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
+import {getAssessments,formatQuestions} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 const Field=({name,label,value="",max=90}:{name:string;label:string;value?:string;max?:number})=><label>{label}<input name={name} maxLength={max} defaultValue={value}/></label>;
 export async function ControlCenter({courses,selected,view}:{courses:Course[];selected:Course;view:string}){
  const c=cDayNumber(selected.slug)?courses.find(x=>x.slug==="c-by-horesh-sir")!:selected;
- const [content,notices,rules,history,events,reports,materials]=await Promise.all([
+ const [content,notices,rules,history,events,reports,materials,tests]=await Promise.all([
   view==="content"?getSiteContent():null,view==="messages"?getNoticeTemplates():null,
   view==="batch"?getBatchRules(c.slug,c.batch):null,view==="batch"?batchHistory(c.slug):[],
-  view==="audit"?getAudit():[],view==="summary"?batchReports():[],view==="resources"?getMaterials(c.slug,c.batch):[],
+  view==="audit"?getAudit():[],view==="summary"?batchReports():[],view==="resources"?getMaterials(c.slug,c.batch):[],view==="resources"?getAssessments(c.slug,c.batch):[],
  ]);
  const recent=events.slice(0,20);
  const deadline=rules?.closes_at?new Date(Date.parse(rules.closes_at)+330*60000).toISOString().slice(0,16):"";
@@ -95,6 +96,15 @@ export async function ControlCenter({courses,selected,view}:{courses:Course[];se
      <Field name={"slidesTitle"+day} label="Lecture slides title (shown after the class ends)" value={m?.slides_title} max={120}/><Field name={"slidesUrl"+day} label="Lecture slides HTTPS URL (PPT, PDF or Google Slides)" value={m?.slides_url} max={1200}/>
     </details>;})}<details className="portal-details"><summary>Final assessment · CodeChef</summary><Field name="assignmentTitle6" label="Final assessment title" value={materials.find(x=>x.day===6)?.assignment_title} max={120}/><Field name="assignmentUrl6" label="CodeChef HTTPS assessment URL" value={materials.find(x=>x.day===6)?.assignment_url} max={1200}/><p>Available to enrolled students after all five classes are completed.</p></details><button className="btn primary">Save class resources</button>
    </form>
+   <h2>Day tests</h2>
+   <p>Auto-graded multiple-choice tests that students take on the website after each class. Clear the title and questions to remove a test.</p>
+   {[1,2,3,4,5].map(day=>{const t=tests.find(x=>x.day===day);return <details key={day} className="portal-details"><summary>Day {day} test{t?" · "+t.title+" ("+t.questions.length+" questions)":" · not set"}</summary>
+    <form action="/forms/admin/control/assessment" method="post" className="panel formpanel"><input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/><input type="hidden" name="day" value={day}/>
+     <Field name="title" label="Test title" value={t?.title} max={120}/>
+     <label>Pass mark (%)<input name="pass" type="number" min={0} max={100} defaultValue={t?.pass_percent??50}/></label>
+         <label>Time limit (minutes)<input name="minutes" type="number" min={1} max={180} defaultValue={t?.duration_minutes??30}/></label>
+     <label>Questions<textarea name="questions" rows={10} spellCheck={false} defaultValue={t?formatQuestions(t.questions):""} placeholder={"Q: Question text\nA) Option one\nB) Option two\nAnswer: B"}/></label>
+     <button className="btn primary">Save Day {day} test</button></form></details>;})}
   </section>}
   {view==="summary"&&<section id="batch-reports" className="portal-section"><h2>Batch and fee reports</h2>
    {reports.length?<div className="panel portal-panel student-table-wrap report-table-wrap" role="region" aria-label="Batch and fee report" tabIndex={0}><table className="report-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Applications</th><th scope="col">Accepted</th><th scope="col">Enrolled</th><th scope="col">Verified fees</th></tr></thead><tbody>{reports.map(row=><tr key={row.slug+"/"+row.batch}><td><a className="textlink" href={adminTarget("applications",{course:row.slug,filter:row.slug,batch:row.batch})}>{courses.find(x=>x.slug===row.slug)?.title??row.slug} · {row.batch}</a></td><td>{row.applications}</td><td>{row.accepted}</td><td>{row.enrolled}</td><td>{priceText(row.verified)}</td></tr>)}</tbody></table></div>:<p className="mutedbox">Reports appear after the first application.</p>}

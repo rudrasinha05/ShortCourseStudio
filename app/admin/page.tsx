@@ -18,6 +18,7 @@ import {crashCourse,getBannerFields} from "@/lib/course-banners";
 import {cDayNumber,CRASH_SLUG,isCShortCourse} from "@/lib/courses";
 import {getClassSessions} from "@/lib/class-sessions";
 import {batchRoster,completedDays,sessionState} from "@/lib/class-slides";
+import {batchPerformance,batchStudents,getAssessments} from "@/lib/assessments";
 import {getMaterials} from "@/lib/admin-controls";
 import {Frame} from "@/app/ui";
 import {requestIdentity} from "@/lib/portals";
@@ -134,12 +135,13 @@ function CourseEditor({c}:{c:Course}){
  </section>;
 }
 async function ClassSchedule({c}:{c:Course}){
- const [sessions,reminders,done,roster,mats]=await Promise.all([getClassSessions(c.slug,c.batch),cDayNumber(c.slug)?null:reminderPreview(c.slug,c.batch),completedDays(c.slug,c.batch),batchRoster(c.slug,c.batch),getMaterials(c.slug,c.batch)]);
+ const [sessions,reminders,done,roster,mats,tests,perf,students]=await Promise.all([getClassSessions(c.slug,c.batch),cDayNumber(c.slug)?null:reminderPreview(c.slug,c.batch),completedDays(c.slug,c.batch),batchRoster(c.slug,c.batch),getMaterials(c.slug,c.batch),getAssessments(c.slug,c.batch),batchPerformance(c.slug,c.batch),batchStudents(c.slug,c.batch)]);
  return <section className="portal-section">
  {!cDayNumber(c.slug)&&<section className="panel admin-summary" aria-labelledby="batch-progress-title"><h2 id="batch-progress-title">Batch progress</h2>
   <p>{c.title} · {c.batch} · {roster.enrolled} enrolled student{roster.enrolled===1?"":"s"} · {done.size}/5 days marked complete by faculty</p>
   <progress max={100} value={done.size*20} aria-label="Batch progress"/>
-  <ul className="portal-checklist">{sessions.map(s=><li key={s.day}><strong>Day {s.day}</strong><span>{{upcoming:"Upcoming",live:"Live now",completed:"Completed"}[sessionState(s,done.has(s.day))]} · {roster.perDay[s.day-1]}/{roster.enrolled} attended · {mats.find(m=>m.day===s.day)?.slides_url?"Slides added":"No slides yet"}{s.live_url?"":" · No live link"}</span></li>)}</ul>
+  <ul className="portal-checklist">{sessions.map(s=><li key={s.day}><strong>Day {s.day}</strong><span>{{upcoming:"Upcoming",live:"Live now",completed:"Completed"}[sessionState(s,done.has(s.day))]} · {roster.perDay[s.day-1]}/{roster.enrolled} attended · {mats.find(m=>m.day===s.day)?.slides_url?"Slides added":"No slides yet"}{s.live_url?"":" · No live link"}{tests.some(t=>t.day===s.day)?" · Test: "+(perf.get(s.day)?.submitted??0)+" submitted"+(perf.get(s.day)?", average "+perf.get(s.day)!.average+"%":""):" · No test"}</span></li>)}</ul>
+  {students.length>0&&<div className="student-table-wrap" role="region" aria-label="Student performance"><table><caption>Student performance</caption><thead><tr><th>Student</th><th>Tests taken</th><th>Average</th><th>Violations</th><th>Reset a test</th></tr></thead><tbody>{students.map(st=><tr key={st.id}><td>{st.full_name}<br/><small>{st.email}</small></td><td>{st.taken}/{tests.length}</td><td>{st.avg===null?"—":st.avg+"%"}</td><td>{st.violations}</td><td>{st.taken>0&&<form method="post" action="/forms/admin/control/assessment-reset"><input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="id" value={st.id}/><select name="day" aria-label="Day to reset">{[1,2,3,4,5].map(d=><option key={d} value={d}>Day {d}</option>)}</select> <button className="btn secondary">Reset</button></form>}</td></tr>)}</tbody></table></div>}
  </section>}
  {!cDayNumber(c.slug)&&<form id="class-schedule" className="panel formpanel" action="/forms/admin/sessions" method="post">
  <h2>Class schedule &amp; recordings</h2><p>Batch {c.batch}. Enter times in India Standard Time. Use private links restricted to enrolled students on your chosen platform.</p>
