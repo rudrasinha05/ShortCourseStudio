@@ -93,7 +93,7 @@ export async function ControlCenter({courses,selected,view}:{courses:Course[];se
      <Field name={"resourceTitle"+day} label="Resource title" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Resource HTTPS URL" value={m?.resource_url} max={1200}/>
      <Field name={"assignmentTitle"+day} label="Assignment title" value={m?.assignment_title} max={120}/><Field name={"assignmentUrl"+day} label="Assignment HTTPS URL" value={m?.assignment_url} max={1200}/>
      <Field name={"slidesTitle"+day} label="Lecture slides title (shown after the class ends)" value={m?.slides_title} max={120}/><Field name={"slidesUrl"+day} label="Lecture slides HTTPS URL (PPT, PDF or Google Slides)" value={m?.slides_url} max={1200}/>
-    </details>;})}<button className="btn primary">Save class resources</button>
+    </details>;})}<details className="portal-details"><summary>Final assessment · CodeChef</summary><Field name="assignmentTitle6" label="Final assessment title" value={materials.find(x=>x.day===6)?.assignment_title} max={120}/><Field name="assignmentUrl6" label="CodeChef HTTPS assessment URL" value={materials.find(x=>x.day===6)?.assignment_url} max={1200}/><p>Available to enrolled students after all five classes are completed.</p></details><button className="btn primary">Save class resources</button>
    </form>
   </section>}
   {view==="summary"&&<section id="batch-reports" className="portal-section"><h2>Batch and fee reports</h2>
