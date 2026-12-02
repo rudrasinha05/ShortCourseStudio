@@ -10,7 +10,7 @@ import {actorFor,addApplicantNote,audit,certificateAction,markProposalRevision,r
 import {setBatchIntake,setSiteControls} from "@/lib/intake-admin";
 import {authorizedAdmin,db,getApplication,lookup} from "@/lib/enrollment";
 import {CRASH_SLUG,saveBanner} from "@/lib/course-banners";
-import {saveClassSessions,setClassAccess} from "@/lib/class-sessions";
+import {saveClassSessions,setClassAccess,saveFacultySession} from "@/lib/class-sessions";
 import {saveFacultySlides} from "@/lib/class-slides";
 import {saveFacultyAssessment,saveAdminAssessment,resetAdminAttempt} from "@/lib/assessment-actions";
 import {addFaculty,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
@@ -52,7 +52,7 @@ export async function POST(req:Request){
  const url=current(req),path=url.pathname;
  const origin=req.headers.get("origin"), site=req.headers.get("sec-fetch-site");
  if(site==="cross-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return text("This form must be submitted from Short Course Studio.",403);
- const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/slides"||path==="/forms/faculty/assessment"||path==="/forms/faculty/reminder-contact";
+ const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/session"||path==="/forms/faculty/slides"||path==="/forms/faculty/assessment"||path==="/forms/faculty/reminder-contact";
  const user=facultyAction?await facultyIdentity(req.headers):requestIdentity(req.headers);
  const faculty=facultyAction&&user?await facultyFor(user):null;
  if(facultyAction&&!faculty)return text("Active faculty access is required.",403);
@@ -109,6 +109,10 @@ export async function POST(req:Request){
    if(path.endsWith("/assessment")){
     const ok=await saveFacultyAssessment(faculty,slug,val("batch"),val("day"),val("title"),val("questions"),val("pass"),val("minutes"));
     return move("/faculty?view=teaching&message="+(ok?"test-saved":"test-invalid")+"#assigned");
+   }
+   if(path==="/forms/faculty/session"){
+    const ok=await saveFacultySession(faculty.id,slug,val("batch"),val("day"),val);
+    return move("/faculty?view=teaching&message="+(ok?"session-saved":"session-invalid")+"#assigned");
    }
    if(path.endsWith("/slides")){
     const ok=await saveFacultySlides(faculty,slug,val("batch"),val("day"),val("slidesTitle"),val("slidesUrl"));

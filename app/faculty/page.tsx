@@ -18,7 +18,7 @@ import {FacultyPayoutBank} from "./payout-bank-panel";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Faculty Portal",robots:{index:false,follow:false}};
-const notices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.","test-saved":"Day test saved. Students can take it after the class ends.","test-invalid":"The test needs a title and questions in the format shown (at least one question, each with 2–6 options and an Answer line).","slides-saved":"Slides saved. Students see them once the class day ends.","slides-invalid":"Enter both a slides title and an HTTPS link, or clear both, for a batch assigned to you.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
+const notices:Record<string,string>={"session-saved":"Class schedule and meeting links saved.","session-invalid":"Enter valid start and end times (IST) and HTTPS links for your assigned batch.","reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.","test-saved":"Day test saved. Students can take it after the class ends.","test-invalid":"The test needs a title and questions in the format shown (at least one question, each with 2–6 options and an Answer line).","slides-saved":"Slides saved. Students see them once the class day ends.","slides-invalid":"Enter both a slides title and an HTTPS link, or clear both, for a batch assigned to you.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
 const sections=[
  {id:"overview",label:"Overview",description:"See your teaching progress and next actions.",icon:LayoutDashboard},
  {id:"teaching",label:"Assigned batches",description:"Manage your schedule and mark completed classes.",icon:BookOpen},
@@ -73,7 +73,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    <nav className="admin-sidebar" aria-label="Faculty sections"><p className="admin-nav-label">Workspace</p>{sections.map(({id,label,icon:Icon})=><a href={url(id)} key={id} aria-current={id===view?"page":undefined}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</nav>
    <div className="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
-    <PortalNotice message={p.message?notices[p.message]:undefined} ok={p.message==="slides-saved"||p.message==="test-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"}/>
+    <PortalNotice message={p.message?notices[p.message]:undefined} ok={p.message==="session-saved"||p.message==="slides-saved"||p.message==="test-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"}/>
     {view==="overview"&&<>
      <div className="admin-metrics" aria-label="Key numbers">{stats.map(([label,value,target])=><a key={label} href={url(target)}><span>{label}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">{actions.map(({label,help,view,icon:Icon})=><a className="panel admin-quick-card" href={url(view)} key={view}><span className="admin-icon"><Icon size={19} aria-hidden="true"/></span><span><strong>{label}</strong><small>{help}</small></span><ArrowRight size={16} aria-hidden="true"/></a>)}</div></section>
@@ -106,6 +106,18 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
       return <li key={day}><strong>{complete?"✓ ":""}Day {day} · {c?.days[day-1]?.[0]??"Class"}</strong><span>{slot.starts_at?formatClassTime(slot.starts_at)+" IST":"Not scheduled"} · {complete?"Completed":"Remaining"}</span>
        <form method="post" action="/forms/faculty/progress"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/><button className="btn secondary" name="done" value={complete?"no":"yes"}>{complete?"Undo completion":"Mark complete"}</button></form>
        <small>{sessionState(slot,complete)==="live"?"Live now":sessionState(slot,complete)==="completed"?"Class finished":"Upcoming"} · {rosters[i].perDay[day-1]}/{rosters[i].enrolled} attended</small>
+       {slot.live_url&&<a className="textlink" href={slot.live_url} target="_blank" rel="noopener noreferrer">Open meeting link</a>}
+       <details className="portal-details"><summary>{slot.live_url?"Meeting link added · edit":"Add meeting link / schedule"}</summary>
+        <form method="post" action="/forms/faculty/session" className="portal-fields">
+         <input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/>
+         <label>Start date and time (IST)<input type="datetime-local" name="start" defaultValue={slot.starts_at}/></label>
+         <label>End date and time (IST)<input type="datetime-local" name="end" defaultValue={slot.ends_at}/></label>
+         <label>Meeting HTTPS link<input type="url" name="live" maxLength={1500} defaultValue={slot.live_url} placeholder="https://meet.google.com/…"/></label>
+         <label>Recording HTTPS link (optional)<input type="url" name="replay" maxLength={1500} defaultValue={slot.replay_url} placeholder="https://…"/></label>
+         <p className="mutedbox">Enter start and end times when adding a meeting link. Enrolled students see the saved link in their course timeline. Clear fields to remove the schedule or link.</p>
+         <button className="btn secondary">Save meeting and schedule</button>
+        </form>
+       </details>
        <details className="portal-details"><summary>{materials[i].find(m=>m.day===day)?.slides_url?"Slides added · edit":"Add lecture slides"}</summary>
         <form method="post" action="/forms/faculty/slides" className="portal-fields"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/>
          <label>Slides title<input name="slidesTitle" maxLength={120} defaultValue={materials[i].find(m=>m.day===day)?.slides_title??""} placeholder="Day 1 slides"/></label>
