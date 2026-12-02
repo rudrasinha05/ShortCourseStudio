@@ -83,7 +83,8 @@ try{
  assert.match((await adminPost("/forms/admin/faculty-account",{id:spamId,decision:"remove"})).headers.get("location"),/portalMessage=account-removed/);
  assert.equal(await db.prepare("SELECT 1 FROM faculty_accounts WHERE id=?").bind(spamId).first(),null);
  assert.equal(await db.prepare("SELECT 1 FROM faculty_auth_sessions WHERE account_id=?").bind(spamId).first(),null);
- assert.match(await facultyPage("/faculty",cookieOf(spam)),/Sign in \/ Sign up/);
+ // A removed account's session no longer opens the portal: it is sent back to the faculty sign-in.
+ assert.match((await mf.dispatchFetch(O+"/faculty",{redirect:"manual",headers:{cookie:cookieOf(spam)}})).headers.get("location")??"",/\/faculty\/login|\/login/);
  assert.match((await adminPost("/forms/admin/faculty-account",{id,decision:"remove"})).headers.get("location"),/portalMessage=invalid/);
  assert.ok(await db.prepare("SELECT 1 FROM faculty_accounts WHERE id=?").bind(id).first());
  console.log("faculty admin verification: ok");

@@ -175,11 +175,14 @@ try{
  assert.match(await result("/forms/admin/review",admin,{id:reference,slug,review:"accepted"}),/reviewed/);
  assert.match(await result("/forms/admin/class-access",admin,{id:reference,slug,grant:"yes"}),/access-saved/);
  assert.match(await result("/forms/admin/sessions",admin,{slug,batch:"batch-1",start1:"2030-12-01T09:00",end1:"2030-12-01T12:00",live1:"https://class.example.invalid/live"}),/classes-saved/);
- const s=await req("/student?view=courses",student);
+ // The course list links to a dedicated course page; the page holds the timeline and links.
+ const list=await html("/student?view=courses",student);
+ assert.match(list,new RegExp('href="/student\\?view=courses&amp;course='+reference+'"'));
+ const s=await req("/student?view=courses&course="+reference,student);
  assert.equal(s.headers.get("Cache-Control"),"private, no-store");
  const dashboard=await s.text();
  assert.match(dashboard,/https:\/\/class.example.invalid\/live/);
- assert.doesNotMatch(await html("/student?view=courses",other),/class.example.invalid/);
+ assert.doesNotMatch(await html("/student?view=courses&course="+reference,other),/class.example.invalid/);
  const overview=await html("/student",student);
  assert.match(overview,/Previous course/);
  assert.match(overview,/Next course/);
