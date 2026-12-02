@@ -1,9 +1,11 @@
+import {FacultyGuidelines} from "./guidelines";
 import {loadReminderContact} from "@/lib/class-reminders";
 import {ReminderContactForm} from "@/app/reminder-contact-form";
 import {headers} from "next/headers";
+import {redirect} from "next/navigation";
 import {ArrowRight,BookOpen,ClipboardPlus,KeyRound,LayoutDashboard,LifeBuoy,UserRound,Wallet} from "lucide-react";
 import {Frame} from "@/app/ui";
-import {PortalAccount,PortalNotice,PortalSignIn,Stats} from "@/app/portal-ui";
+import {PortalAccount,PortalNotice,Stats} from "@/app/portal-ui";
 import {facultyDashboard,facultyFor,money,proposalSlug,teachingDays} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
 import {getClassSessions,formatClassTime} from "@/lib/class-sessions";
@@ -21,6 +23,7 @@ const sections=[
  {id:"teaching",label:"Assigned batches",description:"Manage your schedule and mark completed classes.",icon:BookOpen},
  {id:"proposals",label:"Course submissions",description:"Send a syllabus for review and see your proposal status.",icon:ClipboardPlus},
  {id:"income",label:"Income",description:"View the amounts recorded for your batches.",icon:Wallet},
+ {id:"guidelines",label:"Faculty guidelines",description:"Enrollment, assignments, final projects and teaching responsibilities.",icon:BookOpen},
  {id:"profile",label:"My profile",description:"Review your faculty details and sign-in account.",icon:UserRound},
 ] as const;
 type FacultyView=typeof sections[number]["id"];
@@ -29,7 +32,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
  const [h,p]=await Promise.all([headers(),searchParams]);
  const group=sections.find(s=>s.id===p.view)??sections[0],view=group.id;
  const {account,identity:user}=await facultyAccess(h);
- if(!user&&!account)return <PortalSignIn role="Faculty" path={url(view)}/>;
+ if(!user&&!account)redirect(view==="overview"?"/faculty/login":"/faculty/login?view="+view);
  const faculty=user?await facultyFor(user):null;
  const signedInEmail=account?.email??user?.email??"";
  if(!faculty)return <Frame portalHeader={{role:"Faculty",path:url(view),signedIn:true}}><div className="wrap portal admin-shell faculty-shell">
@@ -53,7 +56,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    <section id="faculty-access-help" className="panel formpanel"><h3>Still need help?</h3><p>Use the sign-in guide if you’re having trouble switching accounts or finding the right one.</p><div className="actions"><a className="btn secondary" href="/help#sign-in">Get sign-in help <ArrowRight size={16} aria-hidden="true"/></a></div></section>
   </div></div>
  </div></Frame>;
- const [{assignments,proposals,progress,payouts},courses]=await Promise.all([facultyDashboard(faculty),view==="profile"||view==="overview"?[]:getCourses()]);
+ const [{assignments,proposals,progress,payouts},courses]=await Promise.all([facultyDashboard(faculty),view==="teaching"||view==="proposals"||view==="income"?getCourses():[]]);
  const reminderContact=view==="profile"?await loadReminderContact("faculty:"+faculty.id):null;
  const sessions=view==="teaching"?await Promise.all(assignments.map(a=>getClassSessions(a.slug,a.batch))):[];
  const [materials,rosters]=view==="teaching"?await Promise.all([Promise.all(assignments.map(a=>getMaterials(a.slug,a.batch))),Promise.all(assignments.map(a=>batchRoster(a.slug,a.batch)))]):[[],[]];
@@ -75,7 +78,23 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">{actions.map(({label,help,view,icon:Icon})=><a className="panel admin-quick-card" href={url(view)} key={view}><span className="admin-icon"><Icon size={19} aria-hidden="true"/></span><span><strong>{label}</strong><small>{help}</small></span><ArrowRight size={16} aria-hidden="true"/></a>)}</div></section>
      {faculty.bio&&<section className="panel portal-panel" aria-label="My faculty bio"><h2>My bio</h2><p>{faculty.bio}</p><a className="textlink" href={url("profile")}>View profile</a></section>}
     </>}
-    {view==="profile"&&<><section className="panel formpanel"><h3>{faculty.name}</h3><dl className="faculty-profile-facts"><div><dt>Designation</dt><dd>{faculty.designation}</dd></div><div><dt>Department</dt><dd>{faculty.department}</dd></div><div><dt>Qualification</dt><dd>{faculty.qualification||"Not provided"}</dd></div></dl><p>{faculty.bio||"No bio has been added."}</p><p>Contact the administrator to update these details.</p></section><ReminderContactForm role="faculty" contact={reminderContact}/></>}
+    {view==="guidelines"&&<FacultyGuidelines/>}
+    {view==="profile"&&<div className="faculty-profile-grid">
+     <section className="panel formpanel faculty-profile-card" aria-labelledby="faculty-profile-name">
+      <div className="faculty-profile-heading">
+       <span className="admin-icon"><UserRound size={22} aria-hidden="true"/></span>
+       <div><h3 id="faculty-profile-name">{faculty.name}</h3><p>{faculty.designation} · {faculty.department}</p></div>
+      </div>
+      <dl className="faculty-profile-details">
+       <div><dt>Sign-in email</dt><dd>{signedInEmail}</dd></div>
+       {account?.username&&<div><dt>Username</dt><dd>{account.username}</dd></div>}
+       <div><dt>Qualification</dt><dd>{faculty.qualification||"Not provided"}</dd></div>
+      </dl>
+      {faculty.bio&&<div className="faculty-profile-bio"><h4>About me</h4><p>{faculty.bio}</p></div>}
+      <p className="faculty-profile-note">Contact the administrator to update your faculty details.</p>
+     </section>
+     <ReminderContactForm role="faculty" contact={reminderContact}/>
+    </div>}
   {view==="teaching"&&<section className="portal-section" id="assigned"><h2>My assigned batches</h2>
    {assignments.length?assignments.map((a,i)=>{
     const c=courses.find(x=>x.slug===a.slug),done=new Set(progress.filter(x=>x.slug===a.slug&&x.batch===a.batch).map(x=>x.day)),percent=done.size*20;
@@ -98,17 +117,45 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     </article>;
    }):<p className="mutedbox">No batches assigned yet. Approved courses and batches assigned by the administrator will appear here.</p>}
   </section>}
-  {view==="proposals"&&<section className="portal-section" id="proposals"><h2>Course submissions</h2>
+  {view==="proposals"&&<section className="portal-section" id="proposals">
    {proposals.length>0&&<div className="grid">{proposals.map(p=><article className="panel portal-panel" key={p.id}><h3>{p.title}</h3><p>{p.track} · {p.format==="exclusive"?"Exclusive":"Regular"} · {p.status}</p>{p.revision_note&&<p className="mutedbox">{p.revision_note}</p>}{p.status==="approved"&&<a className="textlink" href={"/courses/"+proposalSlug(p.id)}>View course</a>}<details className="portal-details"><summary>Submitted syllabus</summary><p>{p.summary}</p><ol>{(JSON.parse(p.days) as [string,string][]).map(([topic,lab],i)=><li key={i}>{topic} — {lab}</li>)}</ol>{p.syllabus_url&&<a className="textlink" href={p.syllabus_url} target="_blank" rel="noopener noreferrer">Open syllabus document</a>}</details></article>)}</div>}
-   <form className="panel formpanel" action="/forms/faculty/proposal" method="post" encType="multipart/form-data"><h3>Submit a new or revised course</h3><p>Enter five three-hour sessions. Upload a PDF syllabus up to 2 MB or provide an HTTPS link. An administrator reviews your submission before it appears in the catalogue.</p>
-    <div className="portal-fields"><label>Course title<input name="title" required minLength={2} maxLength={100}/></label><label>Subject track<select name="track">{TRACKS.map(t=><option key={t}>{t}</option>)}</select></label><label>Course format<select name="format"><option value="regular">Regular</option><option value="exclusive">Exclusive</option></select></label><label>Level or prerequisites<input name="level" required minLength={2} maxLength={80}/></label></div>
-    <label>Course summary<textarea name="summary" required minLength={2} maxLength={450}/></label>
-    <label>Learning outcome or final project<textarea name="outcome" required minLength={2} maxLength={300}/></label>
-    <label>Tools and resources<input name="tools" required minLength={2} maxLength={250}/></label>
-    <label>Upload syllabus PDF (optional)<input name="syllabus" type="file" accept="application/pdf,.pdf"/></label>
-    <label>Syllabus document link (optional)<input name="syllabusUrl" type="url" placeholder="https://…" maxLength={700}/></label>
-    {teachingDays.map(day=><fieldset key={day}><legend>Day {day} · 3 hours</legend><label>Lecture topics<input name={"topic"+day} required minLength={2} maxLength={140}/></label><label>Practical or class activity<textarea name={"practical"+day} required minLength={2} maxLength={320}/></label></fieldset>)}
-    <button className="btn primary">Submit for review</button>
+   <form className="panel formpanel faculty-proposal-form" action="/forms/faculty/proposal" method="post" encType="multipart/form-data">
+    <header className="faculty-proposal-heading">
+     <div><h3>Submit a new or revised course</h3><p>An administrator reviews your proposal before it appears in the catalogue.</p></div>
+     <span className="faculty-course-duration">5 sessions · 15 hours</span>
+    </header>
+    <section className="faculty-proposal-part" aria-labelledby="faculty-course-details">
+     <h4 id="faculty-course-details">Course details</h4>
+     <div className="portal-fields">
+      <label>Course title<input name="title" required minLength={2} maxLength={100}/></label>
+      <label>Subject track<select name="track">{TRACKS.map(t=><option key={t}>{t}</option>)}</select></label>
+      <label>Course format<select name="format"><option value="regular">Regular</option><option value="exclusive">Exclusive</option></select></label>
+      <label>Level or prerequisites<input name="level" required minLength={2} maxLength={80}/></label>
+     </div>
+     <label>Course summary<textarea name="summary" required minLength={2} maxLength={450} rows={3}/></label>
+     <label>Learning outcome or final project<textarea name="outcome" required minLength={2} maxLength={300} rows={3}/></label>
+     <label>Tools and resources<input name="tools" required minLength={2} maxLength={250}/></label>
+    </section>
+    <section className="faculty-proposal-part" aria-labelledby="faculty-session-plan">
+     <h4 id="faculty-session-plan">Session plan</h4>
+     <p>Plan a lecture and a practical activity for each three-hour session.</p>
+     <div className="faculty-session-plan">{teachingDays.map(day=><fieldset key={day}>
+      <legend>Day {day}</legend>
+      <div className="portal-fields">
+       <label>Lecture topics<input name={"topic"+day} required minLength={2} maxLength={140}/></label>
+       <label>Practical or class activity<textarea name={"practical"+day} required minLength={2} maxLength={320} rows={2}/></label>
+      </div>
+     </fieldset>)}</div>
+    </section>
+    <section className="faculty-proposal-part" aria-labelledby="faculty-proposal-syllabus">
+     <h4 id="faculty-proposal-syllabus">Supporting syllabus (optional)</h4>
+     <p>Upload a PDF up to 2 MB or share an HTTPS link.</p>
+     <div className="portal-fields">
+      <label>Syllabus PDF<input name="syllabus" type="file" accept="application/pdf,.pdf"/></label>
+      <label>Syllabus link<input name="syllabusUrl" type="url" placeholder="https://…" maxLength={700}/></label>
+     </div>
+    </section>
+    <div className="faculty-proposal-actions"><button className="btn primary"><ClipboardPlus size={17} aria-hidden="true"/> Submit for review</button></div>
    </form>
   </section>}
   {view==="income"&&<section className="portal-section" id="income"><h2>Faculty income</h2><p>Amounts recorded by the administrator. This dashboard does not send payments.</p>

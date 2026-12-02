@@ -15,23 +15,23 @@ try{
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort()){
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
  }
- for(const [path,encoded] of [["/student?view=applications","%2Fstudent%3Fview%3Dapplications"],["/faculty","%2Ffaculty"],["/admin","%2Fadmin"],["/staff","%2Fstaff"]]){
-  const signIn=await html(path);
-  assert.match(signIn,path==="/admin"?/Admin sign in/:/Sign in \/ Sign up/);
-  assert.ok(signIn.includes(path==="/faculty"?"/faculty/login":path==="/admin"?"/admin/login":'/login?return_to='+encoded));
- }
+ const adminEntry=await req("/admin");
+ assert.equal(adminEntry.status,307);
+ assert.equal(adminEntry.headers.get("location"),"/admin/login");
+ const staffEntry=await req("/staff");
+ assert.equal(staffEntry.status,307);
+ assert.equal(staffEntry.headers.get("location"),"/login?return_to=%2Fstaff");
  const header=(page)=>page.match(/<nav aria-label="Main">[\s\S]*?<\/nav>/)?.[0]??"";
- const studentSignIn=await html("/student?view=applications");
- const openHeader=header(studentSignIn);
- assert.match(openHeader,/Sign in \/ Sign up/);
- assert.match(openHeader,/href="\/login\?return_to=%2Fstudent%3Fview%3Dapplications" target="_top"/);
- assert.doesNotMatch(openHeader,/Faculty Portal|href="\/faculty"|return_to=%2Fadmin|return_to=%2Ffaculty/);
+ for(const path of ["/student","/student?view=applications","/student?view=wishlist&course=python-for-data-analytics"]){
+  const response=await req(path);
+  assert.equal(response.status,307);
+  assert.equal(response.headers.get("location"),"/login?return_to="+encodeURIComponent(path));
+ }
  const activeHeader=header(await html("/student",student));
  assert.doesNotMatch(activeHeader,/Sign in \/ Sign up|Faculty Portal/);
  assert.match(activeHeader,/href="\/profile"/);
  assert.match(activeHeader,/class="wishlist-nav-link" href="\/student\?view=wishlist"/);
- assert.doesNotMatch(openHeader,/wishlist-nav-link/);
- assert.match(header(await html("/faculty")),/href="#portal-sign-in"/);
+ assert.equal((await req("/faculty")).headers.get("location"),"/faculty/login");
  const homepage=await html("/"),homepageHeader=header(homepage);
  assert.doesNotMatch(homepageHeader,/href="\/faculty"|wishlist-nav-link/);
  assert.match(homepage.split("<footer")[1]??"",/href="\/faculty"/);
@@ -45,18 +45,7 @@ try{
  const {cookie:adminSession}=await activatePortal(mf,admin,"/admin");
  const adminHomepage=header(await (await mf.dispatchFetch("https://site.test/",{headers:{...admin,cookie:adminSession}})).text());
  assert.doesNotMatch(adminHomepage,/href="\/profile"|signin-with-chatgpt|Sign out of your student account/);
- const facultySignIn=await html("/faculty?view=proposals");
- assert.match(header(facultySignIn),/Faculty sign in/);
- assert.match(header(facultySignIn),/href="#portal-sign-in"/);
- assert.match(facultySignIn,/href="\/faculty\/login\?view=proposals"/);
- assert.doesNotMatch(facultySignIn,/Existing ChatGPT faculty login/);
- assert.doesNotMatch(header(facultySignIn),/return_to=%2Fstudent|return_to=%2Fadmin/);
- const adminSignIn=await html("/admin");
- assert.match(header(adminSignIn),/Admin sign in/);
- assert.match(header(adminSignIn),/href="\/admin\/login"/);
- assert.match(adminSignIn,/href="\/admin\/login"/);
- assert.match(adminSignIn,/There is no public admin signup/);
- assert.doesNotMatch(header(adminSignIn),/return_to=%2Fstudent|return_to=%2Ffaculty/);
+ assert.equal((await req("/faculty?view=proposals")).headers.get("location"),"/faculty/login?view=proposals");
  assert.doesNotMatch(header(await html("/admin",admin)),/Sign in \/ Sign up/);
  assert.doesNotMatch(header(await html("/faculty",student)),/Sign in \/ Sign up/);
  assert.match(await html("/student",student),/aria-label="Student sections"/);

@@ -1,3 +1,4 @@
+import {VoiceAssistant} from "./voice-assistant";
 import {CourseFormatFilter} from "./course-format-filter";
 import {WishlistButton} from "./wishlist-client";
 import {WishlistCourseCard} from "./wishlist-course-card";
@@ -12,9 +13,9 @@ import {HomeCarousel} from "./home-carousel";
 import {HomeCourseDiscovery} from "./home-course-discovery";
 import {Badge,Facts,Frame} from "./ui";
 import {HomepageSignOutReturn} from "./homepage-signout-return";
-import {canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
+import {applicationsStatus,canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
 import {REGULAR_TRACKS,TRACK_DETAILS,CRASH_SLUG,cDayNumber,type Track} from "@/lib/courses";
-import {DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME,publicCourseTitle} from "@/lib/programme";
+import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_ABOUT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME,publicCourseTitle} from "@/lib/programme";
 
 export const dynamic="force-dynamic";
 export const metadata={description:"Explore five-day practical courses with guided labs and projects for learners across disciplines."};
@@ -60,6 +61,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    </div>}
    <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
    <HomeCourseDiscovery courses={discoveryCourses}/>
+   <VoiceAssistant courses={courses.filter(c=>!cDayNumber(c.slug)).map(c=>({title:publicCourseTitle(c),track:c.track,level:c.level,blurb:c.blurb,fee:priceText(c.feePaise),status:applicationsStatus(intakeStatus(c))}))}/>
   </div></section>
   <section className="wrap catalog" id="courses">
    <div className="section-head"><div><h2>{content.catalogue||"Find your course"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
@@ -97,10 +99,15 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     </WishlistCourseCard>)}</div>
    </section>}/>
   </section>
-  <section className="programme" id="programme"><div className="wrap programme-grid">
-   <section><span className="eyebrow">DEPARTMENT</span><h2>{DEPARTMENT}</h2><p>{DEPARTMENT_ABOUT}</p><a className="textlink" href={DEPARTMENT_URL}>About the department <ArrowRight size={15}/></a></section>
-   <section><span className="eyebrow">REGISTRATION</span><h2>From application to batch</h2><ol><li>Choose a course and check the prerequisites.</li><li>Wait for the batch to be announced. Once applications open, submit your form and save your tracking details.</li><li>Check your application status and batch details in the Student Portal.</li></ol><a className="textlink" href="/student?view=applications">My applications <ArrowRight size={15}/></a></section>
-   <section><span className="eyebrow">DEPARTMENT</span><h2>Career Development Centre</h2><p>The CDC helps students develop technical and communication skills. Its training includes aptitude exercises and interview practice throughout their studies.</p><a className="textlink" href="https://www.glbitm.org/training-placements/cdc-overview/57/298/317/">About the CDC <ArrowRight size={15}/></a></section>
+  <section className="programme" id="programme"><div className="wrap programme-content">
+   <section aria-label="Departments">
+    <span className="eyebrow">DEPARTMENTS</span>
+    <div className="programme-grid">
+     <div><h2>{DEPARTMENT}</h2><p>{DEPARTMENT_ABOUT}</p><a className="textlink" href={DEPARTMENT_URL}>About the department <ArrowRight size={15}/></a></div>
+     <div><h2>{CAREER_DEPARTMENT}</h2><p>{CAREER_DEPARTMENT_ABOUT}</p><a className="textlink" href={CAREER_DEPARTMENT_URL}>About the CDC <ArrowRight size={15}/></a></div>
+    </div>
+   </section>
+   <section className="programme-registration"><span className="eyebrow">REGISTRATION</span><h2>From application to batch</h2><ol><li>Choose a course and check the prerequisites.</li><li>Wait for the batch to be announced. Once applications open, submit your form and save your tracking details.</li><li>Check your application status and batch details in the Student Portal.</li></ol><a className="textlink" href="/student?view=applications">My applications <ArrowRight size={15}/></a></section>
   </div></section>
  </Frame>;
 }

@@ -1,8 +1,9 @@
 import {headers} from "next/headers";
+import {redirect} from "next/navigation";
 import {ArrowRight,BookOpen,CalendarDays,ClipboardCheck,GraduationCap,KeyRound,Mail,Phone,UserRound} from "lucide-react";
 import {GoogleSignInMark} from "@/app/google-sign-in";
 import {PortalLoginShell} from "@/app/portal-login-shell";
-import {getFacultySession,facultyPath,facultyView,providerAvailable,verificationEmailAvailable} from "@/lib/faculty-auth";
+import {facultyAccess,facultyPath,facultyView,providerAvailable,verificationEmailAvailable} from "@/lib/faculty-auth";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Faculty Sign in and Sign up",robots:{index:false,follow:false},referrer:"same-origin" as const};
@@ -24,12 +25,13 @@ const messages:Record<string,string>={
 const intro={heading:"Faculty workspace",description:"Plan your short courses, manage teaching assignments and follow each batch’s progress.",icon:GraduationCap,tasks:[[BookOpen,"Course proposals","Submit course plans and supporting material."],[CalendarDays,"Teaching assignments","See assigned batches and sessions."],[ClipboardCheck,"Class progress","Keep track of sessions and delivery."]]} as const;
 export default async function FacultyLogin({searchParams}:{searchParams:Promise<{mode?:string;message?:string;token?:string;view?:string}>}){
  const [p,h]=await Promise.all([searchParams,headers()]);
- const signup=p.mode==="signup",verify=p.mode==="verify",view=facultyView(p.view),returnPath=facultyPath(view);
+ const signup=p.mode==="signup",verify=p.mode==="verify",view=facultyView(p.view);
  const google=providerAvailable("google");
  const query=view?"&view="+view:"";
  const token=typeof p.token==="string"&&/^[a-f0-9]{64}$/.test(p.token)?p.token:"";
- const account=verify?await getFacultySession(h):null;
- return <PortalLoginShell role="Faculty" path="/faculty/login" backHref={returnPath} label="Faculty access" intro={intro}>
+ const {account,identity}=await facultyAccess(h);
+ if(!verify&&(account||identity))redirect(facultyPath(view));
+ return <PortalLoginShell role="Faculty" path="/faculty/login" backHref="/#site-portals" label="Faculty access" intro={intro}>
    <h1>{verify?"Verify your email":signup?"Create faculty account":"Faculty sign in"}</h1>
    <p>{verify?"Confirm the email on your faculty account.":signup?"Use the email registered with your administrator. A new account does not grant teaching access.":"Access your teaching workspace with your faculty account."}</p>
    {p.message&&Object.hasOwn(messages,p.message)&&<p className="error" role="alert">{messages[p.message]}</p>}

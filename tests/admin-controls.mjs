@@ -67,7 +67,7 @@ try{
  assert.match(scheduled,/1\/5 live links/);
  assert.match(scheduled,/Day 1 time differs/);
  assert.doesNotMatch(scheduled,/classes\.example\.invalid/);
- assert.doesNotMatch(await html("/admin?section=reports&view=launch",student),/aria-label="Launch checklist"/);
+ assert.equal((await req("/admin?section=reports&view=launch",null,student)).headers.get("location"),"/admin/login");
  assert.doesNotMatch(await html("/admin?section=faculty",admin),/name="live1"|name="customFields"|name="siteAnnouncement"/);
  assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support"}),/controlMessage=saved/);
  assert.match(await html("/"),/Training Catalogue QA/);
@@ -80,7 +80,7 @@ try{
  assert.match(enhanced,/₹1,750.50/);
  assert.match((await req("/forms/apply",form,student)).headers.get("Location"),/form-changed/);
  assert.match((await req("/forms/apply",{...form,formVersion:"1"},student)).headers.get("Location"),/invalid/);
- const detailed={detailed:"yes",phone:"+91 90000 00000",programme:"B.Tech CSE (AI)",year:"3",motivation:"Learn structured programming.",interests:"Computer Networks",skills:"Networking, Wireshark",skillLevel:"foundations"};
+ const detailed={detailed:"yes",phone:"+91 90000 00000",programme:"B.Tech CSE (AI)",year:"3",motivation:"Learn structured programming.",interests:"Computer Networks",skills:"Networking, Wireshark",skillLevel:"professional"};
  assert.match((await req("/forms/apply",{...form,...detailed,phone:"wrong",formVersion:"1",field1:"Third year"},student)).headers.get("Location"),/invalid/);
  assert.match((await req("/forms/apply",{...form,detailed:"yes",formVersion:"1",field1:"Third year"},student)).headers.get("Location"),/invalid/);
  const success=await req("/forms/apply",{...form,...detailed,formVersion:"1",field1:"Third year"},student);
@@ -98,6 +98,7 @@ try{
  await db.prepare("UPDATE applications SET form_answers=json_set(form_answers,'$.details.motivation',?) WHERE id=?").bind("Legacy learning goal",id).run();
  assert.match(await html("/admin?q=Control%20Tester",admin),/Legacy learning goal/);
  assert.match(filtered,/Networking, Wireshark/);
+ assert.match(filtered,/Working professional/);
  const matches=await html("/student?view=explore",student);
  assert.match(matches,/Interest: Computer Networks/);
  assert.match(matches,/Connects with your skills: Networking/);
@@ -157,7 +158,7 @@ try{
  const admissions={"oai-authenticated-user-id":"admissions","oai-authenticated-user-email":"admissions@example.invalid"};
  assert.match(await op("staff",{email:"admissions@example.invalid",role:"admissions",active:"yes"}),/controlMessage=saved/);
  assert.match(await html("/staff",admissions),/Update review/);
- assert.doesNotMatch(await html("/admin?section=courses&view=batch",admissions),/Save batch rules/);
+ assert.equal((await req("/admin?section=courses&view=batch",null,admissions)).headers.get("location"),"/admin/login");
  assert.equal((await req("/forms/admin/control/content",{catalogue:"Wrong role"},admissions)).status,403);
  assert.equal((await req("/forms/admin/control/offline-payment",{id,amount:"1750.50",reference:"TEST-X"},admissions)).status,403);
  assert.match((await req("/forms/student/support",{id,type:"correction",message:"Please correct my record."},student)).headers.get("Location"),/support-saved/);

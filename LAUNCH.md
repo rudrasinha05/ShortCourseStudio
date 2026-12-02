@@ -1,4 +1,4 @@
-# GL Bajaj CSAI short-term course launch
+# GL Bajaj CSAI and Career Development Center (CDC) short-term course launch
 
 - Regular tracks have five separate course cards each, with a five-day plan, individual instructor, batch and application per card. Exclusive courses condense all five modules into one 15-hour course (three hours per day for five days) taught by one instructor, with one application and one fee.
 - In /admin, enter a batch schedule and delivery mode, then choose **Announce batch and open applications**. Courses marked **Batch announcement soon** or **Applications closed** do not render an application form or accept new submissions. Existing applications and tracking remain intact. Use a new batch identifier for each new cohort. For an exclusive course without a default instructor, save an instructor in its banner settings before opening applications.

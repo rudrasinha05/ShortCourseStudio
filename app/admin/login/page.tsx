@@ -1,3 +1,4 @@
+import {GoogleSignInMark} from "@/app/google-sign-in";
 import {PortalLoginShell} from "@/app/portal-login-shell";
 import {AdminOwnerEntry} from "../admin-owner-entry";
 import {adminGoogleConfigured,adminPassword} from "@/lib/admin-login";
@@ -17,7 +18,7 @@ const messages:Record<string,string>={
 const tasks=[[BookOpen,"Course catalogue","Publish syllabuses and update course details."],[CalendarDays,"Batch management","Set schedules and control course intake."],[Users,"Student applications","Review enrolment and manage class access."]] as const;
 export default async function AdminLogin({searchParams}:{searchParams:Promise<{error?:string}>}){
  const {error}=await searchParams,google=adminGoogleConfigured();
- return <PortalLoginShell role="Admin" path="/admin/login" backHref="/admin" label="Restricted access" intro={{heading:"Administrator workspace",description:"Manage the short-course programme from one place.",icon:ShieldCheck,tasks}}>
+ return <PortalLoginShell role="Admin" path="/admin/login" backHref="/#site-portals" label="Restricted access" intro={{heading:"Administrator workspace",description:"Manage the short-course programme from one place.",icon:ShieldCheck,tasks}}>
     <h1>Admin sign in</h1><p>Use the email registered for the site owner.</p>
     {error&&Object.hasOwn(messages,error)&&<p className="error" role="alert">{messages[error]}</p>}
     <form className="admin-credentials" method="post" action="/admin/auth/password" target="_top">
@@ -27,7 +28,7 @@ export default async function AdminLogin({searchParams}:{searchParams:Promise<{e
     </form>
     <div className="admin-google-login"><p>Or sign in with</p>
      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the OAuth start route needs a full-page navigation */}
-     {google?<a href="/admin/auth/google/start" className="btn secondary" target="_top">Sign in with Google</a>:<button className="btn secondary" type="button" disabled aria-describedby="google-login-status">Sign in with Google</button>}
+     {google?<a href="/admin/auth/google/start" className="btn secondary" target="_top"><GoogleSignInMark/> Sign in with Google</a>:<button className="btn secondary" type="button" disabled aria-describedby="google-login-status"><GoogleSignInMark/> Sign in with Google</button>}
      {!google&&<small id="google-login-status">Google sign-in is not configured yet.</small>}
     </div>
     {!await adminPassword()&&<AdminOwnerEntry/>}

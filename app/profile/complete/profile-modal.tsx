@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {ProgrammeField} from "./programme-field";
 import {UsernameField} from "@/app/username-field";
 import type {StudentOnboarding,FacultyOnboarding} from "@/lib/onboarding";
 import {GLBAJAJ,GREATER_NOIDA_COLLEGES,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
@@ -36,7 +37,7 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
       <option value={OTHER_COLLEGE}>Other — my college is not listed</option></select></label>
      {pick===OTHER_COLLEGE&&<label>College or university name *<input name="college_name" required minLength={3} maxLength={140} defaultValue={saved&&!isListedCollege(saved)?saved:""}/></label>}
     </>}
-    <div className="portal-fields"><label>Programme and branch *<input name="programme" required minLength={2} maxLength={100} defaultValue={student?.programme??""} placeholder="B.Tech — CSE (AI)"/></label>
+    <div className="portal-fields"><ProgrammeField saved={student?.programme??""}/>
     <label>Academic year *<select name="academic_year" defaultValue={student?.academic_year??""} required><option value="" disabled>Select year</option>{[["1","1st year"],["2","2nd year"],["3","3rd year"],["4","4th year"],["5+","5th year or above"],["graduate","Graduate"],["other","Other"]].map(([val,title])=><option key={val} value={val}>{title}</option>)}</select></label></div>
    </>:<>
     <div className="portal-fields"><label>Department *<input name="department" required minLength={2} maxLength={120} defaultValue={faculty?.department??""} placeholder="CSE — Artificial Intelligence"/></label>

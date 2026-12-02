@@ -30,6 +30,10 @@ try{
  assert.ok(cookie(registered));
  assert.match(registered.headers.getSetCookie()[0],/Secure; HttpOnly; SameSite=Lax/);
  const studentCookie=cookie(registered);
+ const signedInHome=await(await get("/",studentCookie)).text();
+ assert.match(signedInHome,/<a href="\/student">Student Dashboard<\/a>/);
+ const help=await(await get("/help",studentCookie)).text();
+ assert.match(help,/href="\/student">Student Portal<\/a>/);
  const stored=await db.prepare("SELECT id,password FROM student_accounts WHERE username=?").bind(signup.username).first();
  assert.notEqual(stored.password,signup.password);
  assert.match(stored.password,/^pbkdf2-sha256:/);

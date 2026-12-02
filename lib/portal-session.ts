@@ -70,9 +70,11 @@ export function isPortalSessionAction(path:string){
 export async function portalSessionAction(req:Request,db:D1Database,configuredOwner?:string){
  const url=new URL(req.url),origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
  if(req.method!=="POST")return new Response(null,{status:405,headers:{allow:"POST","cache-control":"no-store"}});
- if((origin!==url.origin&&((origin!==null&&origin!=="null")||site!=="same-origin"))||site==="cross-site")return new Response("Open the portal and submit the form there.",{status:403,headers:{"cache-control":"no-store"}});
+ const logout=url.pathname==="/session/logout";
+ const sameOrigin=origin===url.origin||((origin===null||origin==="null")&&site==="same-origin");
+ if(!sameOrigin||site==="cross-site"||site==="same-site")return new Response("Open the portal and submit the form there.",{status:403,headers:{"cache-control":"no-store"}});
  const facultyExpiry=[cookie(facultyCookie,"",0),cookie(oauthCookie,"",0)];
- if(url.pathname==="/session/logout"){
+ if(logout){
   // Resolve the active role before revoking its session. Ignore untrusted form fields
   // so a forged "return_to" cannot redirect logout to a different portal.
   const portal=valueOf(req.headers,portalCookie),faculty=valueOf(req.headers,facultyCookie);

@@ -5,11 +5,12 @@ export const skillLevels=[
  ["starting","Just getting started"],
  ["foundations","Know the basics"],
  ["practiced","Have built projects / practiced regularly"],
+ ["professional","Working professional"],
 ] as const;
 export const learningPreferencesSchema=z.object({
  interests:z.array(z.enum(TRACKS)).max(TRACKS.length).transform(v=>[...new Set(v)]).default([]),
  skills:z.string().trim().max(400).default(""),
- level:z.union([z.enum(["starting","foundations","practiced"]),z.literal("")]).default(""),
+ level:z.union([z.enum(["starting","foundations","practiced","professional"]),z.literal("")]).default(""),
 });
 export type LearningPreferences=z.infer<typeof learningPreferencesSchema>;
 export const emptyLearningPreferences:LearningPreferences={interests:[],skills:"",level:""};
@@ -55,7 +56,7 @@ export function matchCourses<T extends ReadyCourse>(courses:T[],preferences:Lear
  const stated=preferences.skills.normalize("NFKC").toLowerCase();
  const known=skills.filter(([,pattern])=>pattern.test(stated));
  const requested=new Set<Track>(preferences.interests);
- const level=skillLevels.findIndex(([id])=>id===preferences.level);
+ const level=preferences.level==="professional"?-1:skillLevels.findIndex(([id])=>id===preferences.level);
  return courses.flatMap(course=>{
   if(course.status==="closed"||course.intakeConstraint||course.visibility&&course.visibility!=="published")return [];
   const content=[course.track,course.title,course.tools,course.blurb,course.level,...course.days.map(([topic])=>topic)].join(" ").normalize("NFKC").toLowerCase();

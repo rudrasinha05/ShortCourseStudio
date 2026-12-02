@@ -19,7 +19,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
  if(role==="faculty"){const view=facultyView(url.searchParams.get("view"));redirect("/faculty/login"+(view?"?view="+encodeURIComponent(view):""));}
  const staff=role==="staff",signup=!staff&&p.mode==="signup",google=!staff&&studentGoogleConfigured();
  const modePath=(mode:string)=>"/login?"+new URLSearchParams({return_to:path,mode});
- return <PortalLoginShell role={staff?"Staff":"Student"} path={path} backHref={staff?"/staff":"/"} label={staff?"Staff access":"Student access"} intro={staff?staffIntro:studentIntro}>
+ return <PortalLoginShell role={staff?"Staff":"Student"} path={path} backHref={staff?"/#site-portals":"/"} label={staff?"Staff access":"Student access"} intro={staff?staffIntro:studentIntro}>
   <h1>{staff?"Staff sign in":signup?"Create student account":"Student sign in"}</h1>
   <p>{staff?"Use the verified faculty account your administrator approved for staff access.":signup?"Choose a username and add the contact email you’ll use on course applications.":"Sign in to your Short Course Studio account."}</p>
   {p.error&&Object.hasOwn(errors,p.error)&&<p className="error" role="alert">{errors[p.error]}</p>}

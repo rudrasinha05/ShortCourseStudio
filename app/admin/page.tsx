@@ -1,10 +1,11 @@
+import {redirect} from "next/navigation";
 import {LaunchReadiness} from "./launch-readiness";
 import {BatchScheduleFields} from "./batch-schedule-fields";
 import {StudentDirectory,type DirectoryParams} from "./student-directory";
 import {reminderPreview} from "@/lib/class-reminders";
 import {ArrowRight,BookOpen,CalendarDays,ChartNoAxesColumn,Globe,GraduationCap,LayoutDashboard,Plus,Users} from "lucide-react";
 import {adminSections,adminTarget,adminUrl,adminViews,resolveSection,type AdminSection} from "@/lib/admin-navigation";
-import {PortalAccessDenied,PortalAccount,PortalNotice,PortalSignIn} from "@/app/portal-ui";
+import {PortalAccessDenied,PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {StaffPanel,SupportPanel} from "./staff-panel";
 import {ApplicantTools,ControlCenter} from "./control-center";
 import {learningFor,notesFor} from "@/lib/admin-controls";
@@ -39,7 +40,7 @@ const quickLinks=[
 ] as const;
 export default async function Page({searchParams}:{searchParams:Promise<Params>}){
  const h=await headers(),user=requestIdentity(h);
- if(!user)return <PortalSignIn role="Admin" path="/admin"/>;
+ if(!user)redirect("/admin/login");
  if(!isPortalAdmin(h))return <PortalAccessDenied role="Admin" path="/admin" email={user.email}><p>The Admin Portal is restricted to registered administrators. If you were assigned a staff role, open the <a className="textlink" href="/staff">Staff Portal</a>.</p></PortalAccessDenied>;
  const owner=isAdminIdentity(h);
  const [p,courses]=await Promise.all([searchParams,getCourses()]);

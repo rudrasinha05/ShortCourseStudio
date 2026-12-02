@@ -44,9 +44,8 @@ try{
  const d=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const sql of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(sql.trim())await d.prepare(sql.trim()).run();
- const admin=await page("/admin"),login=await page("/admin/login");
- assert.doesNotMatch(admin,/ChatGPT account|Continue with ChatGPT/);
- assert.ok(admin.includes('href="/admin/login"'));
+ const login=await page("/admin/login");
+ assert.equal(loc(await get("/admin")),"/admin/login");
  assert.doesNotMatch(login,/ChatGPT|signin-with-chatgpt/);
  assert.match(login,/name="email".*name="password".*Sign in with Google/s);
  const password="a-long-synthetic-initial-password",fp={password,confirm:password};

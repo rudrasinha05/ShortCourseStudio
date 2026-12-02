@@ -26,8 +26,11 @@ try{
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
 
- const centre=await page("/faculty");
- assert.match(centre,/<a class="btn primary" href="\/faculty\/login">Sign in \/ Sign up/);
+ for(const [path,destination] of [["/faculty","/faculty/login"],["/faculty?view=guidelines","/faculty/login?view=guidelines"],["/faculty?view=unknown","/faculty/login"]]){
+  const response=await get(path);
+  assert.equal(response.status,307);
+  assert.equal(loc(response),destination);
+ }
  assert.match(await page("/faculty/login"),/name="username".*name="password"/s);
  const signupPage=await page("/faculty/login?mode=signup");
  for(const key of ["first_name","last_name","username","phone","email","password"])assert.match(signupPage,new RegExp('name="'+key+'"'));
@@ -63,8 +66,8 @@ try{
  await db.prepare("INSERT INTO faculty_profiles (id,email,name,department,designation,created_at) VALUES (?,?,?,?,?,?)").bind("teaching-faculty",row.email,"Faculty Test Profile","Computing","Instructor",new Date().toISOString()).run();
  assert.match(await page("/faculty",firstCookie,administrator),/Verify your faculty email/);
  assert.equal((await post("/forms/faculty/progress",{},firstCookie,administrator)).status,403);
- assert.match(await page("/student",firstCookie),/Sign in \/ Sign up/);
- assert.match(await page("/admin",firstCookie),/Admin sign in/);
+ assert.equal(loc(await get("/student",firstCookie)),"/login?return_to=%2Fstudent");
+ assert.equal(loc(await get("/admin",firstCookie)),"/admin/login");
  assert.match(await page(magicLink.pathname+magicLink.search,firstCookie),/Confirm email/);
  assert.match(loc(await post("/faculty/auth/verify",{token:magicLink.searchParams.get("token")},firstCookie)),/email-verified/);
  assert.match(await page("/faculty?view=teaching",firstCookie),/My assigned batches/);
@@ -74,14 +77,24 @@ try{
  assert.equal(loc(signIn),"/faculty?view=income");
  const secondCookie=cookie(signIn);
  assert.notEqual(firstCookie,secondCookie);
- assert.match(await page("/faculty",firstCookie),/Sign in \/ Sign up/);
- assert.match(await page("/faculty",secondCookie),/Faculty Test Profile/);
+ assert.equal(loc(await get("/faculty",firstCookie)),"/faculty/login");
+ const dashboard=await page("/faculty",secondCookie);
+ assert.match(dashboard,/Faculty Test Profile/);
+ assert.doesNotMatch(dashboard,/href="\/#site-portals">Portals<\/a>/);
+ const homeWithSession=await page("/",secondCookie);
+ assert.match(homeWithSession,/href="\/faculty">Faculty Portal/);
+ const returning=await get("/faculty/login?view=income",secondCookie);
+ assert.equal(returning.status,307);
+ assert.equal(loc(returning),"/faculty?view=income");
  assert.equal((await post("/forms/faculty/reminder-contact",{enabled:"no"},secondCookie)).status,303);
+ const logoutHeaders={origin:"null","sec-fetch-site":"same-origin","sec-fetch-mode":"navigate","sec-fetch-dest":"document","sec-fetch-user":"?1"};
+ assert.equal((await post("/session/logout",{},secondCookie,{...logoutHeaders,"sec-fetch-site":"cross-site"})).status,403);
+ assert.equal((await get("/faculty",secondCookie)).headers.get("referrer-policy"),"same-origin");
  const facultyLogout=await post("/session/logout",{},secondCookie);
- assert.equal(loc(facultyLogout),"/faculty/login");
+ assert.equal(loc(facultyLogout),"/faculty/login",await facultyLogout.text());
  assert.equal(facultyLogout.status,303);
  assert.match(await page("/faculty/login"),/Faculty sign in/);
- assert.match(await page("/faculty",secondCookie),/Sign in \/ Sign up/);
+ assert.equal(loc(await get("/faculty",secondCookie)),"/faculty/login");
 
  const googleToken=fetchMock.get("https://oauth2.googleapis.com");
  const googleInfo=fetchMock.get("https://openidconnect.googleapis.com");
@@ -117,7 +130,7 @@ try{
  assert.equal(loc(githubSignedIn),"/profile/complete?role=faculty&next=%2Ffaculty%3Fview%3Dproposals");
  const legacyLogout=await post("/faculty/auth/logout",{},cookie(githubSignedIn));
  assert.equal(loc(legacyLogout),"/faculty/login");
- assert.match(await page("/faculty",cookie(githubSignedIn)),/Sign in \/ Sign up/);
+ assert.equal(loc(await get("/faculty",cookie(githubSignedIn))),"/faculty/login");
  assert.equal(await db.prepare("SELECT username FROM faculty_accounts WHERE provider='github'").first("username"),"another.faculty");
  console.log("PASS: faculty signup, unique case-insensitive username, email proof, role isolation, password sign-in, logout, Google and GitHub OAuth callbacks and username collision.");
 }finally{await mf.dispose();await fetchMock.close();}

@@ -37,8 +37,9 @@ try{
 
  const target="/student?view=wishlist&course="+slug;
  const wishlistLogin="/login?return_to="+encodeURIComponent(target);
- const unauthenticatedLanding=await(await req(target)).text();
- assert.ok(unauthenticatedLanding.includes('href="'+wishlistLogin+'"'));
+ const unauthenticatedLanding=await req(target);
+ assert.equal(unauthenticatedLanding.status,307);
+ assert.equal(unauthenticatedLanding.headers.get("location"),wishlistLogin);
  const first=await enter("first",target),second=await enter("second"),admin=await enter("owner","/admin");
  const networkSlug="computer-networks";
  const networkTitle="Networking Fundamentals";

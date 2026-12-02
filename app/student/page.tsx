@@ -10,9 +10,11 @@ import {loadLearningProfile} from "@/lib/student-learning-profile";
 import {studentSupport,supportTypes} from "@/lib/staff";
 import {getMaterials,getNoticeTemplates,getSiteContent,learningFor} from "@/lib/admin-controls";
 import {headers} from "next/headers";
+import {redirect} from "next/navigation";
+import {portalLoginPath} from "@/app/site-auth";
 import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList,Heart} from "lucide-react";
 import {Badge,Frame} from "@/app/ui";
-import {PortalAccount,PortalNotice,PortalSignIn} from "@/app/portal-ui";
+import {PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {CourseSlideshow} from "./course-slideshow";
 import {canApply,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/lib/enrollment";
 import {getClassSessions,formatClassTime,hasClassAccess} from "@/lib/class-sessions";
@@ -50,7 +52,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const group=studentSections.find(({id})=>id===p.view)??studentSections[0];
  const view=group.id;
  const selectedSlug=view==="wishlist"&&typeof p.course==="string"&&/^[a-z0-9][a-z0-9-]{0,99}$/.test(p.course)?p.course:undefined;
- if(!user)return <PortalSignIn role="Student" path={selectedSlug?wishlistStudentPath(selectedSlug):studentUrl(view)}/>;
+ if(!user)redirect(portalLoginPath(selectedSlug?wishlistStudentPath(selectedSlug):studentUrl(view)));
  const [courses,rows,content,notices,support,preferences,reminderContact]=await Promise.all([getCourses(),studentApplications(user),getSiteContent(),view==="courses"?getNoticeTemplates():null,view==="support"?studentSupport(user.id):[],view==="explore"?loadLearningProfile(user.id):null,view==="support"?loadReminderContact(user.id):null]);
  const publicCourses=publicCatalogue(courses);
  const enrolled=rows.filter(hasClassAccess),taken=new Set(rows.map(row=>row.slug));
@@ -81,6 +83,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
       <a className="panel admin-quick-card" href="/apply"><span className="admin-icon"><ClipboardList size={19} aria-hidden="true"/></span><span><strong>Apply for a course</strong><small>Choose a batch that is accepting applications.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
       <a className="panel admin-quick-card" href={studentUrl("courses")}><span className="admin-icon"><BookOpen size={19} aria-hidden="true"/></span><span><strong>Open my courses</strong><small>Find class links, recordings and learning materials.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
      </div></section>
+     <a className="textlink" href="/guidelines/students">Read the student guidelines <ArrowRight size={15} aria-hidden="true"/></a>
      <CourseSlideshow slides={slides.map(c=>({...c,title:publicCourseTitle(c)}))}/>
     </>}
   {view==="courses"&&<section className="portal-section" id="enrolled"><h2>Enrolled courses</h2>

@@ -77,7 +77,8 @@ footer{background:#fff}.footer{padding-block:16px}.footer p{font-size:12px}.foot
 .days li{padding:15px 0}.days p+p{margin-top:7px}.days p strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#315987}
 .course-sidebar{display:grid;gap:12px}.outcome{margin:0;background:#fff;border-top:3px solid #315987}.outcome h3{font-size:18px;margin:0 0 6px}.outcome p+h3,.outcome ul+h3{margin-top:14px}.outcome ul{margin:0;padding-left:20px;font-size:14px;color:var(--muted)}.outcome li+li{margin-top:5px}
 .mutedbox{background:#edf3fc;color:#304d73;border-color:#d8e5f6}.formpanel input:not([type=checkbox]),.formpanel select,.formpanel textarea{border-color:#aabbd1;border-radius:4px}
-.programme{background:#eaf0f9;border-top:1px solid var(--line)}.programme-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding-block:34px}.programme h2{font-size:25px;margin:7px 0}.programme ol{color:var(--muted);padding-left:20px;margin:8px 0}.textlink{display:inline-flex;align-items:center;gap:6px;color:#214779;font-weight:720;margin-top:9px}.textlink:hover{text-decoration:underline}
+.programme-content{padding-block:34px}.programme-registration{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.programme{background:#eaf0f9;border-top:1px solid var(--line)}.programme-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}.programme h2{font-size:25px;margin:7px 0}.programme ol{color:var(--muted);padding-left:20px;margin:8px 0}.textlink{display:inline-flex;align-items:center;gap:6px;color:#214779;font-weight:720;margin-top:9px}.textlink:hover{text-decoration:underline}
 @media(max-width:660px){.nav{flex-wrap:wrap;gap:9px;padding:10px 0}.brand strong{font-size:14px}.brand small{font-size:11px}.nav nav{gap:14px}.hero-grid,.syllabus,.programme-grid{grid-template-columns:1fr}.hero-grid{padding:31px 0}.hero h1{font-size:clamp(37px,10vw,58px)}.facts{gap:9px 14px}.facts dd{font-size:14px}.programme-grid{gap:20px}.footer>div{flex-wrap:wrap}.filter-form{grid-template-columns:minmax(0,1fr) auto}}
 @media(max-width:660px){.institution-inner{flex-wrap:wrap;gap:8px 14px}.institution-departments{padding-left:0;border-left:0;flex-basis:100%}}
 @media(max-width:390px){.track-heading h3{font-size:19px}.cardbottom{gap:5px}.filter-form{grid-template-columns:1fr}}
@@ -730,6 +731,8 @@ a.portal-login-help{display:inline-flex}
 .admin-header-account .admin-account-actions .admin-site-link:hover{background:#305775}
 .admin-header-account .admin-account-actions .admin-site-link:focus-visible{outline:2px solid #afe2ed;outline-offset:2px}
 @media(max-width:700px){.admin-hero .admin-header-account .portal-account{justify-items:start;text-align:left}.admin-account-actions{justify-content:flex-start}}
+
+.guidelines h2,.guidelines h3{margin-top:24px}.guidelines ol{padding-left:24px}.guidelines li+li{margin-top:10px}
 .course-timeline progress{width:100%;height:10px;margin:6px 0 4px}
 .course-timeline>ol>li{border-left:3px solid var(--line);padding-left:12px}
 .course-timeline>ol>li[data-state="live"]{border-left-color:#c2410c}
@@ -745,3 +748,130 @@ a.portal-login-help{display:inline-flex}
 .notice-list li{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .notice-list li[data-unread="true"]{border-left:4px solid #c2410c}
 .notice-list small{display:block;color:#6b7280}
+
+.faculty-proposal-form,
+.faculty-profile-card {
+ background: #fff;
+}
+.faculty-proposal-form {
+ display: grid;
+ gap: 1.5rem;
+}
+.faculty-proposal-heading,
+.faculty-profile-heading {
+ display: flex;
+ align-items: flex-start;
+ gap: 1rem;
+}
+.faculty-proposal-heading {
+ justify-content: space-between;
+ flex-wrap: wrap;
+}
+.faculty-proposal-heading h3,
+.faculty-profile-heading h3,
+.faculty-proposal-part h4,
+.faculty-profile-bio h4 {
+ margin: 0 0 .35rem;
+}
+.faculty-proposal-heading p,
+.faculty-profile-heading p,
+.faculty-proposal-part p,
+.faculty-profile-bio p {
+ margin: 0;
+}
+.faculty-course-duration {
+ background: #e8f1fa;
+ color: #1e466c;
+ border-radius: .5rem;
+ padding: .4rem .7rem;
+ font-weight: 700;
+}
+.faculty-proposal-part {
+ display: grid;
+ gap: .8rem;
+ border-top: 1px solid var(--line);
+ padding-top: 1.25rem;
+ min-width: 0;
+}
+.faculty-session-plan {
+ display: grid;
+ gap: .85rem;
+}
+.faculty-proposal-form .faculty-session-plan fieldset {
+ min-width: 0;
+ margin: 0;
+ padding: .7rem .9rem .9rem;
+ border: 1px solid #cbdced;
+ border-radius: .65rem;
+ background: #f4f8fc;
+}
+.faculty-session-plan legend {
+ padding: 0 .4rem;
+ font-weight: 750;
+}
+.faculty-proposal-actions {
+ display: flex;
+ justify-content: flex-end;
+}
+.faculty-profile-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr));
+ gap: 1rem;
+ align-items: start;
+}
+.faculty-profile-grid > .formpanel {
+ min-width: 0;
+ margin: 0;
+}
+.faculty-profile-details {
+ display: grid;
+ gap: .65rem;
+ margin: 1rem 0;
+}
+.faculty-profile-details > div {
+ padding: .65rem .8rem;
+ background: #f4f8fc;
+ border-radius: .5rem;
+}
+.faculty-profile-details dt {
+ font-weight: 750;
+}
+.faculty-profile-details dd {
+ margin: .15rem 0 0;
+ overflow-wrap: anywhere;
+}
+.faculty-profile-note {
+ margin: 1rem 0 0;
+ padding-top: .8rem;
+ border-top: 1px solid var(--line);
+}
+@media(max-width: 600px) {
+ .faculty-proposal-form .portal-fields {
+  grid-template-columns: 1fr;
+ }
+ .faculty-proposal-actions .btn {
+  width: 100%;
+ }
+}
+
+.voice-assistant-dialog {
+  width: min(31rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 16px 48px #14274333;
+}
+.voice-assistant-dialog::backdrop { background: #14274388; }
+.voice-assistant-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.voice-assistant-dialog form { display: grid; gap: .5rem; margin: 1rem 0 .5rem; }
+.voice-assistant-dialog label { font-weight: 700; }
+.voice-assistant-dialog input { width: 100%; min-height: 2.75rem; border: 1px solid var(--line); border-radius: .5rem; padding: .4rem .6rem; }
+.voice-assistant-messages:not(:empty) { max-height: 35dvh; overflow: auto; margin-top: 1rem; }
+.voice-assistant-messages article { border-top: 1px solid var(--line); padding: .75rem 0; overflow-wrap: anywhere; }
+.voice-assistant-messages article p { margin-bottom: .4rem; color: var(--ink); }
+.voice-assistant-messages strong { display: block; }
+
+.programme-field { display: grid; gap: .75rem; min-width: 0; }

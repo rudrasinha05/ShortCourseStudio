@@ -1,6 +1,8 @@
+import {redirect} from "next/navigation";
+import {portalLoginPath} from "@/app/site-auth";
 import {headers} from "next/headers";
 import {Frame} from "@/app/ui";
-import {PortalAccessDenied,PortalAccount,PortalSignIn} from "@/app/portal-ui";
+import {PortalAccessDenied,PortalAccount} from "@/app/portal-ui";
 import {SupportPanel} from "@/app/admin/staff-panel";
 import {batchReports,learningFor,priceText} from "@/lib/admin-controls";
 import {getCourses,paymentAmount} from "@/lib/enrollment";
@@ -12,7 +14,7 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Staff Portal",robots:{index:false,follow:false}};
 export default async function Staff({searchParams}:{searchParams:Promise<{q?:string;message?:string}>}){
  const h=await headers(),user=requestIdentity(h);
- if(!user)return <PortalSignIn role="Staff" path="/staff"/>;
+ if(!user)redirect(portalLoginPath("/staff"));
  const [role,p]=await Promise.all([staffRole(h),searchParams]);
  if(!role)return <PortalAccessDenied role="Staff" path="/staff" email={user.email}><p>Ask the administrator for a staff role or open the <a className="textlink" href="/admin">Owner Admin Portal</a>.</p></PortalAccessDenied>;
  const courseMap=new Map((await getCourses()).map(c=>[c.slug,c.title]));

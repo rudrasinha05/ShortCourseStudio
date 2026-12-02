@@ -48,9 +48,7 @@ try{
  assert.doesNotMatch(await html("/student",unenteredOwner),studentNav);
  assert.doesNotMatch(await html("/faculty",unenteredOwner),facultyNav);
  assert.doesNotMatch(await html("/admin",unenteredOwner),adminNav);
- const adminLanding=await html("/admin",unenteredOwner);
- assert.doesNotMatch(adminLanding,/admin-sign-in-dialog|data-admin-sign-in/);
- assert.match(adminLanding,/href="\/admin\/login"/);
+ assert.equal((await req("/admin",unenteredOwner)).headers.get("location"),"/admin/login");
  assert.doesNotMatch(await html("/faculty",unenteredOwner),/Existing ChatGPT faculty login/);
  for(const [headers,expected] of [[{}, {kind:"guest"}],[student,{kind:"denied"}],[owner,{kind:"owner",email:"owner@example.invalid"}]]){
   const response=await req("/session/admin-account",headers);
@@ -96,7 +94,7 @@ try{
  assert.doesNotMatch(await html("/student",owner,adminMode),studentNav);
  assert.doesNotMatch(await html("/student",owner,studentMode),studentNav);
  const nonOwnerMode=await activate("/admin",student);
- assert.match(await html("/admin",student,nonOwnerMode),/Sign in to the Admin Portal/);
+ assert.equal((await req("/admin",student,nonOwnerMode)).headers.get("location"),"/admin/login");
  assert.equal((await req("/api/admin",student,nonOwnerMode)).status,401);
  assert.equal((await req("/forms/admin/export",student,nonOwnerMode)).status,403);
  await db.prepare("INSERT INTO faculty_profiles(id,email,name,department,designation,created_at) VALUES (?,?,?,?,?,?)").bind("test-faculty",student["oai-authenticated-user-email"],"Test faculty","Computing","Faculty",new Date().toISOString()).run();

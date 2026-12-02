@@ -46,7 +46,7 @@ try{
  assert.match(await get(list+"&studentCourse=dbms"),/roster@example\.invalid/);
  assert.match(await get(list+"&view=applications&q="+ref(1)),/Application details, notes, payments/);
  assert.doesNotMatch(await get(url,student),/\+91 90000 00000|Student course history/);
- assert.match(await get(url,student),/Admin sign in|Sign in to the Admin Portal/);
+ assert.equal((await req(url,student)).headers.get("location"),"/admin/login");
  assert.match(await get(list+"&view=roster&student="+ref(999)),/Student profile not found/);
  for(let n=10;n<37;n++)await record(n,"test"+n+"@example.invalid","coa","submitted","unpaid",0,{name:"Student "+n});
  const first=await get(list),second=await get(list+"&studentPage=2");

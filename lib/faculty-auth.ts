@@ -37,7 +37,7 @@ export function makeCookie(name:string,value:string,seconds:number){
  return `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${seconds}`;
 }
 export function facultyView(v:unknown){
- return typeof v==="string"&&["teaching","proposals","income","profile"].includes(v)?v:"";
+ return typeof v==="string"&&["teaching","proposals","income","guidelines","profile"].includes(v)?v:"";
 }
 export const facultyPath=(v:unknown)=>facultyView(v)?"/faculty?view="+facultyView(v):"/faculty";
 
