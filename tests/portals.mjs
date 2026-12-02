@@ -137,6 +137,12 @@ try{
  assert.match(slidePage,/value="https:\/\/slides\.example\.invalid\/day1"/);
  assert.match(await html("/admin?section=classes&course="+slug,admin),/Batch progress/);
  assert.match(await result("/forms/faculty/slides",alice,{...a,day:"1",slidesTitle:"",slidesUrl:""}),/slides-saved/);
+ const quiz="Q: 1+1?\nA) 1\nB) 2\nAnswer: B";
+ assert.match(await result("/forms/faculty/assessment",alice,{...a,day:"1",title:"Day 1 quiz",questions:quiz,pass:"50"}),/test-saved/);
+ assert.match(await result("/forms/faculty/assessment",bob,{...a,day:"1",title:"Hijack",questions:quiz,pass:"50"}),/test-invalid/);
+ assert.match(await result("/forms/faculty/assessment",alice,{...a,day:"1",title:"Bad",questions:"Q: no options",pass:"50"}),/test-invalid/);
+ assert.match(await html("/faculty?view=teaching",alice),/Day 1 test · no submissions yet · edit/);
+ assert.match(await result("/forms/faculty/assessment",alice,{...a,day:"1",title:"",questions:"",pass:"50"}),/test-saved/);
  assert.match(await result("/forms/faculty/progress",alice,{...a,day:"1",done:"no"}),/progress-saved/);
  assert.match(await html("/faculty?view=teaching",alice),/0(?:<!-- -->)?% complete/);
  assert.match(await result("/forms/admin/faculty-active",admin,{id:faculty,active:"no"}),/faculty-updated/);

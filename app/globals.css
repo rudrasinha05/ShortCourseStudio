@@ -875,3 +875,10 @@ a.portal-login-help{display:inline-flex}
 .voice-assistant-messages strong { display: block; }
 
 .programme-field { display: grid; gap: .75rem; min-width: 0; }
+.proctor-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:10px 14px;background:#0f1f3d;color:#fff;border-radius:10px}
+.proctor-cam{width:96px;height:72px;object-fit:cover;border-radius:8px;background:#000}
+.proctor-warning{margin:10px 0}
+.proctor-overlay{position:fixed;inset:0;z-index:50;display:grid;place-content:center;gap:12px;text-align:center;background:rgba(15,31,61,.94);color:#fff}
+.proctor-run fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 14px;padding:12px 14px;user-select:none}
+.proctor-run legend{font-weight:700}
+.test-line{margin:6px 0}

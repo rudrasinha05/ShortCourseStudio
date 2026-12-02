@@ -20,6 +20,7 @@ import {canApply,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/li
 import {getClassSessions,hasClassAccess} from "@/lib/class-sessions";
 import {buildTimeline,completedDays,courseProgress} from "@/lib/class-slides";
 import {CourseTimeline} from "./course-timeline";
+import {getAssessments,getAttempts,performance} from "@/lib/assessments";
 import {reviewLabels} from "@/lib/form-workflows";
 import {studentApplications} from "@/lib/portals";
 import {cDayNumber} from "@/lib/courses";
@@ -71,7 +72,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const featured=publicCourses.filter(c=>!cDayNumber(c.slug)&&c.status!=="closed").sort((a,b)=>Number(canApply(b))-Number(canApply(a)));
  const perTrack=new Set<string>(),defaults=featured.filter(c=>{if(perTrack.has(c.track))return false;perTrack.add(c.track);return true;}).slice(0,6);
  const slides=content.slides.length?content.slides.flatMap(slug=>featured.filter(c=>c.slug===slug)):defaults;
- const [sessions,learning,materials,doneDays]=view==="courses"?await Promise.all([Promise.all(visibleEnrollments.map(r=>getClassSessions(r.slug,r.batch))),learningFor(visibleEnrollments.map(r=>r.id)),Promise.all(selectedEnrollment?visibleEnrollments.map(r=>getMaterials(r.slug,r.batch)):visibleEnrollments.map(()=>Promise.resolve([]))),Promise.all(visibleEnrollments.map(r=>completedDays(r.slug,r.batch)))]):[[],[],[],[]] as const;
+ const [sessions,learning,materials,doneDays,tests,attempts]=view==="courses"?await Promise.all([Promise.all(visibleEnrollments.map(r=>getClassSessions(r.slug,r.batch))),learningFor(visibleEnrollments.map(r=>r.id)),Promise.all(selectedEnrollment?visibleEnrollments.map(r=>getMaterials(r.slug,r.batch)):visibleEnrollments.map(()=>Promise.resolve([]))),Promise.all(visibleEnrollments.map(r=>completedDays(r.slug,r.batch))),Promise.all(selectedEnrollment?visibleEnrollments.map(r=>getAssessments(r.slug,r.batch)):[]),Promise.all(selectedEnrollment?visibleEnrollments.map(r=>getAttempts(r.id)):[])]):[[],[],[],[],[],[]] as const;
  const stats=[{label:"Enrolled courses",value:enrolled.length,view:"courses"},{label:"Applications",value:rows.length,view:"applications"},{label:"Paid or waived",value:rows.filter(r=>isPaidState(r.payment_state)||r.payment_state==="waived").length,view:"applications"}] as const;
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Student Portal</h1><p>My learning dashboard</p></div><PortalAccount email={user.email} path={studentUrl(view)}/></header>
@@ -104,9 +105,13 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
     return <article className="panel portal-panel" key={r.id}>
      <h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
      <div aria-label={"Learning achievement: "+earned+" of "+total+" stars"} style={{margin:"12px 0"}}><p style={{margin:"0 0 4px",fontWeight:600}}>Learning achievement · {earned}/{total} stars</p><div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"#a16207":"#64748b"}}>{n<earned?"★":"☆"}</span>)}</div><p style={{margin:"4px 0"}}>{taskPercent}% task progress · {progress.attended}/{timeline.length} attendance stars · {assessmentRecorded?"Final assessment recorded":"Final assessment pending"}</p><progress max={100} value={taskPercent} aria-label="Student task progress"/>{selectedEnrollment&&<small>Earn one star for each recorded attendance and one for a recorded final assessment result. Stars update automatically when your records are updated.</small>}</div>
-     {selectedEnrollment?<><CourseTimeline title={courseMap.get(r.slug)?.days?.map(d=>d[0])} slots={sessions[i]} timeline={timeline} materials={materials[i]}/>
+     {selectedEnrollment?<><CourseTimeline title={courseMap.get(r.slug)?.days?.map(d=>d[0])} slots={sessions[i]} timeline={timeline} materials={materials[i]} tests={tests[i]} attempts={attempts[i]} courseId={r.id}/>
       {notices?.classReminder&&<p>{notices.classReminder}</p>}
       {record&&<p>Attendance: {attendance.length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
+      {tests[i].length>0&&(()=>{const perf=performance(tests[i],attempts[i]);return <section className="portal-section" aria-label="Performance"><h3>Your performance</h3>
+       <p><strong>{perf.average===null?"No tests taken yet":"Average score "+perf.average+"%"}</strong> · {perf.taken}/{perf.available} tests taken · {perf.passed} passed</p>
+       <progress max={100} value={perf.available?Math.round(perf.taken*100/perf.available):0} aria-label="Tests completed"/>
+       <ul className="portal-checklist">{perf.rows.map(r=><li key={r.day}><strong>Day {r.day} · {r.title}</strong><span>{r.score===null?"Not taken yet":r.score+"% · "+(r.passed?"passed":"below pass mark ("+r.pass+"%)")}</span></li>)}</ul></section>;})()}
       <section className="portal-section"><h3>Final assessment · CodeChef</h3>{progress.finished===timeline.length&&final?.assignment_url?<a className="btn primary" href={final.assignment_url} target="_blank" rel="noopener noreferrer">Open final assessment</a>:<p>{progress.finished===timeline.length?"Final assessment link to be announced.":"Unlocks after all classes are completed."}</p>}{record&&<p>Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}</section>
       <section className="portal-section"><h3>Course completion certificate</h3>{record?.certificate_id?<a className="btn secondary" href={"/certificate?id="+encodeURIComponent(record.certificate_id)}>View / print certificate</a>:<p>Available once your certificate is issued.</p>}</section>
      </>:<><p><strong>{progress.percent}% complete</strong> · {progress.finished}/{timeline.length} classes finished · attended {progress.attended}/{timeline.length}</p><progress max={100} value={progress.percent} aria-label="Course progress"/><div className="actions"><a className="btn primary" href={href}>Continue learning</a></div></>}

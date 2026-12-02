@@ -210,3 +210,16 @@ export const studentNotifications=sqliteTable("student_notifications",{
  id:text().primaryKey(),studentId:text("student_id").notNull(),kind:text().notNull(),title:text().notNull(),body:text().notNull().default(""),
  href:text().notNull().default(""),createdAt:integer("created_at").notNull(),readAt:integer("read_at"),
 },t=>[index("student_notifications_student").on(t.studentId,t.createdAt)]);
+
+export const assessments=sqliteTable("assessments",{
+ slug:text().notNull(),batch:text().notNull(),day:integer().notNull(),title:text().notNull(),questions:text().notNull(),
+ passPercent:integer("pass_percent").notNull().default(50),durationMinutes:integer("duration_minutes").notNull().default(30),updatedAt:integer("updated_at").notNull(),
+},t=>[primaryKey({columns:[t.slug,t.batch,t.day]})]);
+export const assessmentAttempts=sqliteTable("assessment_attempts",{
+ applicationId:text("application_id").notNull(),slug:text().notNull(),batch:text().notNull(),day:integer().notNull(),answers:text().notNull(),
+ correct:integer().notNull(),total:integer().notNull(),scorePercent:integer("score_percent").notNull(),submittedAt:integer("submitted_at").notNull(),status:text().notNull().default("submitted"),violations:integer().notNull().default(0),
+},t=>[primaryKey({columns:[t.applicationId,t.day]}),index("assessment_attempts_batch").on(t.slug,t.batch,t.day)]);
+export const assessmentSessions=sqliteTable("assessment_sessions",{
+ applicationId:text("application_id").notNull(),day:integer().notNull(),startedAt:integer("started_at").notNull(),deadline:integer().notNull(),
+ answers:text().notNull().default("[]"),violations:integer().notNull().default(0),log:text().notNull().default("[]"),
+},t=>[primaryKey({columns:[t.applicationId,t.day]})]);

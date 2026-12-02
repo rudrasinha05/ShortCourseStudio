@@ -11,13 +11,14 @@ import {getCourses} from "@/lib/enrollment";
 import {getClassSessions,formatClassTime} from "@/lib/class-sessions";
 import {batchRoster,sessionState} from "@/lib/class-slides";
 import {getMaterials} from "@/lib/admin-controls";
+import {getAssessments,batchPerformance,formatQuestions} from "@/lib/assessments";
 import {facultyAccess,verificationEmailAvailable} from "@/lib/faculty-auth";
 import {TRACKS} from "@/lib/courses";
 import {FacultyPayoutBank} from "./payout-bank-panel";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Faculty Portal",robots:{index:false,follow:false}};
-const notices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.","slides-saved":"Slides saved. Students see them once the class day ends.","slides-invalid":"Enter both a slides title and an HTTPS link, or clear both, for a batch assigned to you.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
+const notices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.","test-saved":"Day test saved. Students can take it after the class ends.","test-invalid":"The test needs a title and questions in the format shown (at least one question, each with 2–6 options and an Answer line).","slides-saved":"Slides saved. Students see them once the class day ends.","slides-invalid":"Enter both a slides title and an HTTPS link, or clear both, for a batch assigned to you.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
 const sections=[
  {id:"overview",label:"Overview",description:"See your teaching progress and next actions.",icon:LayoutDashboard},
  {id:"teaching",label:"Assigned batches",description:"Manage your schedule and mark completed classes.",icon:BookOpen},
@@ -59,7 +60,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
  const [{assignments,proposals,progress,payouts},courses]=await Promise.all([facultyDashboard(faculty),view==="teaching"||view==="proposals"||view==="income"?getCourses():[]]);
  const reminderContact=view==="profile"?await loadReminderContact("faculty:"+faculty.id):null;
  const sessions=view==="teaching"?await Promise.all(assignments.map(a=>getClassSessions(a.slug,a.batch))):[];
- const [materials,rosters]=view==="teaching"?await Promise.all([Promise.all(assignments.map(a=>getMaterials(a.slug,a.batch))),Promise.all(assignments.map(a=>batchRoster(a.slug,a.batch)))]):[[],[]];
+ const [materials,rosters,tests,perf]=view==="teaching"?await Promise.all([Promise.all(assignments.map(a=>getMaterials(a.slug,a.batch))),Promise.all(assignments.map(a=>batchRoster(a.slug,a.batch))),Promise.all(assignments.map(a=>getAssessments(a.slug,a.batch))),Promise.all(assignments.map(a=>batchPerformance(a.slug,a.batch)))]):[[],[],[],[]];
  const income=assignments.reduce((n,a)=>n+a.earned,0),paid=assignments.reduce((n,a)=>n+a.paid,0);
  const stats=[["Assigned batches",assignments.length,"teaching"],["Completed classes",progress.length,"teaching"],["Awaiting review",proposals.filter(x=>x.status==="submitted").length,"proposals"]] as const;
  const actions=[
@@ -72,7 +73,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    <nav className="admin-sidebar" aria-label="Faculty sections"><p className="admin-nav-label">Workspace</p>{sections.map(({id,label,icon:Icon})=><a href={url(id)} key={id} aria-current={id===view?"page":undefined}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</nav>
    <div className="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
-    <PortalNotice message={p.message?notices[p.message]:undefined} ok={p.message==="slides-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"}/>
+    <PortalNotice message={p.message?notices[p.message]:undefined} ok={p.message==="slides-saved"||p.message==="test-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"}/>
     {view==="overview"&&<>
      <div className="admin-metrics" aria-label="Key numbers">{stats.map(([label,value,target])=><a key={label} href={url(target)}><span>{label}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">{actions.map(({label,help,view,icon:Icon})=><a className="panel admin-quick-card" href={url(view)} key={view}><span className="admin-icon"><Icon size={19} aria-hidden="true"/></span><span><strong>{label}</strong><small>{help}</small></span><ArrowRight size={16} aria-hidden="true"/></a>)}</div></section>
@@ -112,6 +113,14 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
          <p className="mutedbox">Students see these slides only after this class day ends. Clear both fields to remove them.</p>
          <button className="btn secondary">Save slides</button></form>
        </details>
+       {(()=>{const t=tests[i].find(x=>x.day===day),stat=perf[i].get(day);return <details className="portal-details"><summary>{t?"Day "+day+" test · "+(stat?stat.submitted+" submitted · average "+stat.average+"%"+(stat.flagged?" · "+stat.flagged+" with violations":""):"no submissions yet")+" · edit":"Add Day "+day+" test"}</summary>
+        <form method="post" action="/forms/faculty/assessment" className="portal-fields"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/>
+         <label>Test title<input name="title" maxLength={120} defaultValue={t?.title??""} placeholder={"Day "+day+" quick test"}/></label>
+         <label>Pass mark (%)<input name="pass" type="number" min={0} max={100} defaultValue={t?.pass_percent??50}/></label>
+         <label>Time limit (minutes)<input name="minutes" type="number" min={1} max={180} defaultValue={t?.duration_minutes??30}/></label>
+         <label>Questions<textarea name="questions" rows={10} spellCheck={false} defaultValue={t?formatQuestions(t.questions):""} placeholder={"Q: What does HTML stand for?\nA) HyperText Markup Language\nB) High Text Machine Language\nAnswer: A\n\nQ: Next question…"}/></label>
+         <p className="mutedbox">One block per question, separated by a blank line. Options A), B), C)… and an Answer line. Students take the test once, in a proctored full-screen window, after the class ends; it is graded automatically. Clear title and questions to remove it.</p>
+         <button className="btn secondary">Save test</button></form></details>;})()}
       </li>;
      })}</ul>
     </article>;
