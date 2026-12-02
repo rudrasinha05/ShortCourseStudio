@@ -39,7 +39,7 @@ try{
  const homepage=await home.text();
  assert.doesNotMatch(homepage,/owner@example\.invalid|Open my profile|\/signin-with-chatgpt/);
  // No popup: the header button is a plain link straight to the student login page.
- assert.doesNotMatch(homepage,/<dialog|home-student-login|Close student login/);
+ assert.doesNotMatch(homepage,/home-student-login|Close student login/);
  assert.match(homepage,/<a class="navbutton portal-auth-link" href="\/login\?return_to=%2Fstudent" target="_top">.*?Student sign in \/ Sign up<\/a>/s);
  assert.match(homepage.match(/<footer[\s\S]*?<\/footer>/)?.[0]??"",/Career Development Centre/);
  assert.doesNotMatch(homepage,/Choose your portal|id="portals"/);

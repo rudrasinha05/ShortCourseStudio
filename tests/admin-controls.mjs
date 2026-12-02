@@ -125,22 +125,22 @@ try{
  assert.match(await op("certificate",{id,operation:"issue"}),/controlMessage=saved/);
  const cert=await db.prepare("SELECT certificate_id FROM learning_records WHERE application_id=?").bind(id).first();
  assert.match(await html("/certificate?id="+cert.certificate_id),/Control Tester/);
- assert.match(await html("/student?view=courses",student),/Private lab handout/);
+ assert.match(await html("/student?view=courses&course="+id,student),/Private lab handout/);
  {
   const past=new Date(Date.now()-3600e3).toISOString().slice(0,16),start=new Date(Date.now()-2*3600e3).toISOString().slice(0,16),future=new Date(Date.now()+86400e3).toISOString().slice(0,16);
   const ist=(iso)=>new Date(new Date(iso+"Z").getTime()+330*60e3).toISOString().slice(0,16);
   await db.prepare("INSERT OR REPLACE INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,1,?,?,'','')").bind(slug,batch,ist(future),ist(new Date(Date.now()+90000e3).toISOString().slice(0,16))).run();
-  const before=await html("/student?view=courses",student);
+  const before=await html("/student?view=courses&course="+id,student);
   assert.match(before,/Course timeline/);
   assert.doesNotMatch(before,/https:\/\/example\.invalid\/slides1/);
   await db.prepare("INSERT OR REPLACE INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,1,?,?,'','https://example.invalid/replay1'),(?,?,2,?,?,'','')").bind(slug,batch,ist(start),ist(past),slug,batch,ist(future),ist(new Date(Date.now()+90000e3).toISOString().slice(0,16))).run();
-  const after=await html("/student?view=courses",student);
+  const after=await html("/student?view=courses&course="+id,student);
   assert.match(after,/href="https:\/\/example\.invalid\/slides1"/);
   assert.doesNotMatch(after,/https:\/\/example\.invalid\/slides2/);
   assert.match(after,/Slides unlock after this class ends/);
   assert.match(after,/20(?:<!-- -->)?% complete/);
  }
- assert.match(await html("/student?view=courses",student),/Attendance:.*?2.*?5/s);
+ assert.match(await html("/student?view=courses&course="+id,student),/Attendance:.*?2.*?5/s);
  assert.match(await op("certificate",{id,operation:"revoke"}),/controlMessage=saved/);
  assert.match(await html("/certificate?id="+cert.certificate_id),/No valid certificate/);
  assert.match(await op("notices",{accepted:"Review notice QA"}),/controlMessage=saved/);
