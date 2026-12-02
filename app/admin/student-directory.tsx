@@ -103,7 +103,7 @@ async function StudentProfile({courses,reference,back}:{courses:Course[];referen
     <thead><tr><th scope="col">Course &amp; batch</th><th scope="col">Application status</th><th scope="col">Payment</th><th scope="col">Enrollment</th><th scope="col">Applied on</th><th scope="col">Details</th></tr></thead>
     <tbody>{rows.map(row=><tr key={row.id}><th scope="row">{names.get(row.slug)??row.slug}<small>{row.batch}</small></th><td>{reviewLabels[row.review_state]??row.review_state}</td><td>{paymentLabel(row.payment_state)}</td>
      <td><span className="student-enrollment" data-enrolled={hasClassAccess(row)||undefined}>{hasClassAccess(row)?"Enrolled":row.review_state==="declined"?"Not enrolled":"Not confirmed"}</span></td><td>{displayDate(row.created_at)}</td>
-     <td><a className="textlink" href={adminTarget("applications",{q:row.id})} aria-label={"Review application "+row.id}>Review</a><small>{row.id}</small></td></tr>)}</tbody>
+     <td><a className="textlink" href={adminTarget("applications",{application:row.id})} aria-label={"Review application "+row.id}>Review</a><small>{row.id}</small></td></tr>)}</tbody>
    </table></div>
   </section>
   <section className="panel student-profile-card"><h3>Suggested courses to share</h3>

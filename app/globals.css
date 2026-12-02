@@ -875,6 +875,10 @@ a.portal-login-help{display:inline-flex}
 .voice-assistant-messages strong { display: block; }
 
 .programme-field { display: grid; gap: .75rem; min-width: 0; }
+
+.staff-management-actions .textlink{display:inline-flex;align-items:center;gap:.35rem}.staff-management-table td .actions{gap:.65rem}.staff-management-table th:first-child{overflow-wrap:anywhere}
+
+.permission-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}.permission-table td,.permission-table th{min-width:12rem;overflow-wrap:anywhere}.permission-table td strong,.permission-table td small{display:block;margin-top:.35rem}.permission-table td form,.permission-table td .actions{margin-top:.65rem}.permission-table td .actions form{margin-top:0}
 .proctor-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:10px 14px;background:#0f1f3d;color:#fff;border-radius:10px}
 .proctor-cam{width:96px;height:72px;object-fit:cover;border-radius:8px;background:#000}
 .proctor-warning{margin:10px 0}
@@ -882,3 +886,5 @@ a.portal-login-help{display:inline-flex}
 .proctor-run fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 14px;padding:12px 14px;user-select:none}
 .proctor-run legend{font-weight:700}
 .test-line{margin:6px 0}
+
+.finance-table th,.finance-table td{min-width:9rem;overflow-wrap:anywhere}.finance-table td:last-child{min-width:13rem}.finance-table form{margin-top:.5rem}.finance-table .admin-detail{margin:0}

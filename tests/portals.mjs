@@ -148,7 +148,7 @@ try{
  assert.match(await result("/forms/admin/faculty-active",admin,{id:faculty,active:"no"}),/faculty-updated/);
  assert.equal((await req("/forms/faculty/progress",alice,{...a,day:"2",done:"yes"})).status,403);
  assert.equal((await req(doc,alice)).status,404);
- const form={slug,batch:"batch-1",name:"Student Example",email:"student@example.invalid",college:"Example College",consent:"yes"};
+ const form={slug,batch:"batch-1",name:"Student Example",email:"student@example.invalid",college:"Example College",consent:"yes",privacy_version:"2026-12-02"};
  const different=await req("/forms/apply",student,{...form,email:"different@example.invalid"});
  assert.equal(different.status,303);
  const alternate=new URL(different.headers.get("Location"),"https://site.test").searchParams.get("ref");

@@ -12,6 +12,7 @@ export const applications = sqliteTable("applications",{
  reviewState:text("review_state").notNull().default("submitted"),
  paymentOrderMode:text("payment_order_mode"),
  paymentState:text("payment_state").notNull().default("unpaid"),
+ privacyVersion:text("privacy_version"),
  formAnswers:text("form_answers").notNull().default("{}"),
 },t=>[uniqueIndex("applications_course_batch_email").on(t.slug,t.batch,t.email),index("applications_student_user").on(t.studentUserId)]);
 
@@ -134,7 +135,7 @@ export const classReminderDispatch = sqliteTable("class_reminder_dispatch",{
 export const applicationBilling = sqliteTable("application_billing",{
  applicationId:text("application_id").primaryKey().notNull().references(()=>applications.id,{onDelete:"cascade"}),
  name:text().notNull(),addressLine:text("address_line").notNull(),addressExtra:text("address_extra").notNull().default(""),
- city:text().notNull(),state:text().notNull(),pin:text().notNull(),updatedAt:text("updated_at").notNull(),
+ city:text().notNull(),state:text().notNull(),pin:text().notNull(),updatedAt:text("updated_at").notNull(),privacyVersion:text("privacy_version"),
 });
 
 export const facultyAccounts=sqliteTable("faculty_accounts",{
@@ -194,7 +195,7 @@ export const studentOnboarding=sqliteTable("student_onboarding",{
  collegeName:text("college_name").notNull().default(""),programme:text().notNull().default(""),academicYear:text("academic_year").notNull().default(""),
  collegeIdKey:text("college_id_key").notNull().default(""),idStatus:text("id_status").notNull().default("none"),
  completedAt:text("completed_at").notNull(),reviewedAt:text("reviewed_at").notNull().default(""),
- emailVerifiedAt:text("email_verified_at").notNull().default(""),verifiedPhone:text("verified_phone").notNull().default(""),
+ emailVerifiedAt:text("email_verified_at").notNull().default(""),verifiedPhone:text("verified_phone").notNull().default(""),privacyVersion:text("privacy_version"),
 },t=>[index("student_onboarding_id_status").on(t.idStatus)]);
 export const facultyOnboarding=sqliteTable("faculty_onboarding",{
  accountId:text("account_id").primaryKey().references(()=>facultyAccounts.id,{onDelete:"cascade"}),

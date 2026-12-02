@@ -28,7 +28,7 @@ export async function completeFacultyProfile(id:string){
 }
 
 // Problems found when saving the profile go back to the form with one of these codes.
-const profileErrors={phone:"Enter a valid mobile number. It is required.",username:"Choose a username of 3–32 lowercase letters, numbers, dots, dashes or underscores.","username-taken":"That username is already taken. Try another.",academic:"Complete your academic details.",faculty:"Complete your faculty details, including qualification.",file:"Choose a valid JPG, PNG, WebP or PDF under 4 MB.",format:"The college ID does not match its file type. Upload a JPG, PNG, WebP or PDF.",other:"College ID uploads are only for GL Bajaj students."};
+const profileErrors={consent:"Read the Student Privacy Notice and confirm your consent before saving.",phone:"Enter a valid mobile number. It is required.",username:"Choose a username of 3–32 lowercase letters, numbers, dots, dashes or underscores.","username-taken":"That username is already taken. Try another.",academic:"Complete your academic details.",faculty:"Complete your faculty details, including qualification.",file:"Choose a valid JPG, PNG, WebP or PDF under 4 MB.",format:"The college ID does not match its file type. Upload a JPG, PNG, WebP or PDF.",other:"College ID uploads are only for GL Bajaj students."};
 export type ProfileError=keyof typeof profileErrors;
 export const profileErrorMessage=(code:string|undefined)=>code&&code in profileErrors?profileErrors[code as ProfileError]:"";
 

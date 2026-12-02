@@ -1,3 +1,4 @@
+import {STUDENT_PRIVACY_VERSION} from "@/lib/student-privacy";
 import {cookies} from "next/headers";
 import {accessCookie,refPattern} from "@/lib/form-workflows";
 import {billingSchema,checkoutApplication,checkoutUrl,saveBillingAddress} from "@/lib/billing";
@@ -34,6 +35,7 @@ export async function POST(req:Request){
  const {row}=await checkoutApplication(id,(await cookies()).get(accessCookie)?.value,user?.id);
  if(!row)return move("/application-status?ref="+encodeURIComponent(id));
  if(row.payment_state!=="unpaid"||row.review_state==="declined"||cDayNumber(row.slug))return move(checkoutUrl("receipt",id));
+ if(form.get("consent")!=="yes"||form.get("privacy_version")!==STUDENT_PRIVACY_VERSION)return move(checkoutUrl("billing",id)+"&error=consent");
  const parsed=billingSchema.safeParse({name:form.get("name"),addressLine:form.get("addressLine"),addressExtra:form.get("addressExtra")??"",city:form.get("city"),state:form.get("state"),pin:form.get("pin")});
  if(!parsed.success)return move(checkoutUrl("billing",id)+"&error=invalid");
  try{

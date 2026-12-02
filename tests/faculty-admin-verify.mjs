@@ -47,11 +47,13 @@ try{
 
  // The administrator sees the waiting sign-up, and that no faculty profile matches yet.
  const directoryPath="/admin?section=faculty&view=directory";
- let directory=await adminPage(directoryPath);
- assert.match(directory,/Faculty sign-ups waiting for verification/);
- assert.match(directory,/Verification emails are not configured/);
- assert.match(directory,/asha\.rao@example\.invalid · \+919876543210/);
- assert.match(directory,/No active faculty profile uses this email/);
+ const permissionsPath="/admin?section=permissions";
+ const directory=await adminPage(directoryPath);
+ assert.doesNotMatch(directory,/asha[.]rao@example[.]invalid|Verify sign-in email/);
+ const pending=await adminPage(permissionsPath);
+ assert.match(pending,/asha[.]rao@example[.]invalid/);
+ assert.match(pending,/Verify sign-in email/);
+ assert.match(pending,/Faculty teaching profile required/);
  const id=(await db.prepare("SELECT id FROM faculty_accounts WHERE username='asha.rao'").first()).id;
 
  // Only an administrator can verify.
@@ -61,14 +63,16 @@ try{
  assert.match((await adminPost("/forms/admin/faculty-account",{id:"not-a-uuid",decision:"verify"})).headers.get("location"),/portalMessage=invalid/);
 
  // Add the faculty profile, then verify the account.
- assert.match((await adminPost("/forms/admin/faculty",{name:"Asha Rao",email:"asha.rao@example.invalid",department:"Computer Science",designation:"Assistant Professor",qualification:"M.Tech",bio:"Teaches applied analytics through practical labs."})).headers.get("location"),/portalMessage=faculty-added/);
- assert.match(await adminPage(directoryPath),/Matches an active faculty profile/);
- const verified=await adminPost("/forms/admin/faculty-account",{id,decision:"verify"});
+ assert.match((await adminPost("/forms/admin/faculty",{name:"Asha Rao",email:"asha.rao@example.invalid",department:"Computer Science",designation:"Assistant Professor",qualification:"M.Tech",bio:"Teaches applied analytics through practical labs.",returnPermissions:"yes"})).headers.get("location"),/section=permissions&portalMessage=faculty-added/);
+ assert.match(await adminPage(directoryPath),/asha[.]rao@example[.]invalid/);
+ assert.match(await adminPage(permissionsPath),/Disable faculty access/);
+ assert.match((await adminPost("/forms/admin/faculty-account",{id,decision:"verify",returnPermissions:"yes"})).headers.get("location"),/portalMessage=invalid/);
+ const verified=await adminPost("/forms/admin/faculty-account",{id,decision:"verify",returnPermissions:"yes",identityConfirmed:"yes"});
  assert.match(verified.headers.get("location"),/portalMessage=account-verified/);
- assert.match(verified.headers.get("location"),/#faculty-accounts$/);
+ assert.match(verified.headers.get("location"),/section=permissions.*#permissions-dashboard$/);
  assert.match(await adminPage(verified.headers.get("location")),/Faculty account verified\. They can now sign in to the Faculty Portal\./);
  assert.ok(await db.prepare("SELECT 1 FROM admin_audit WHERE action='verify faculty account' AND target=?").bind(id).first());
- assert.match(await adminPage(directoryPath),/No faculty sign-ups are waiting/);
+ assert.doesNotMatch(await adminPage(permissionsPath),/Verify sign-in email/);
  // Verifying twice is rejected rather than silently repeated.
  assert.match((await adminPost("/forms/admin/faculty-account",{id,decision:"verify"})).headers.get("location"),/portalMessage=invalid/);
 

@@ -1,3 +1,4 @@
+import {StudentPrivacyConsent} from "@/app/student-privacy-consent";
 import {ArrowRight} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {priceText} from "@/lib/admin-controls";
@@ -19,6 +20,7 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
   {!status.available&&<p className="mutedbox">{status.message}</p>}
   <form className="panel formpanel" action="/apply/billing/save" method="post" aria-label="Billing address">
    <h2>Billing details</h2>
+   {p.error==="consent"&&<p className="error" role="alert">Read the Student Privacy Notice and confirm your consent before saving.</p>}
    {p.error==="invalid"&&<p className="error" role="alert">Check the billing details and enter a valid 6-digit Indian PIN code.</p>}
    {p.error==="retry"&&<p className="error" role="alert">We couldn’t save the address. Please try again.</p>}
    <input type="hidden" name="ref" value={id}/>
@@ -31,6 +33,7 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
     <label>PIN code<input name="pin" autoComplete="billing postal-code" inputMode="numeric" pattern="[1-9][0-9]{5}" required maxLength={6} defaultValue={billing?.pin}/></label>
     <label>Country<input value="India" autoComplete="billing country-name" readOnly/></label>
    </div>
+   <StudentPrivacyConsent>I consent to Short Course Studio saving my billing name and address for this payment record and using them to respond to billing or refund questions.</StudentPrivacyConsent>
    <div className="actions"><button className="btn primary">Continue to payment <ArrowRight size={16} aria-hidden="true"/></button><a className="btn secondary" href={checkoutUrl("receipt",id)}>View application status</a></div>
   </form>
  </section></Frame>;

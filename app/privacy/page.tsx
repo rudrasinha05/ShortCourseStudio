@@ -1,3 +1,35 @@
 import {getSiteContent} from "@/lib/admin-controls";
+import {STUDENT_PRIVACY_VERSION} from "@/lib/student-privacy";
 import {Frame} from "@/app/ui";
-export default async function Privacy(){const {contact}=await getSiteContent();return <Frame><section className="wrap narrow prose"><span className="eyebrow"><i/> STUDENT INFORMATION</span><h1>Application privacy</h1><p>The application asks for your name, email, college, programme and year of study, plus any optional phone number, interests, skills and experience level you choose to share to identify your submission, manage your course application and contact you about the batch. The organiser can see those details, any additional answers requested for the batch and your application’s payment status.</p><p>An application links automatically to your Student Portal only when its email matches your sign-in email. Otherwise, use the application reference and private tracking code to check its status. To link it later, sign in with the application email and use the tracking code. We use the interests and skills you provide to match courses in your Student Portal. You can change or clear these preferences there. Enrolled students may receive class reminders by email. WhatsApp reminders are optional and use the number you opted in with. You can turn them off in Student Portal → Help & support. Faculty can see their own teaching assignments and earnings, not student applications.</p><p>When you create a faculty account, we store your name, username and email, plus the phone number you provide. Passwords are stored as salted hashes. When you choose Google or GitHub, we use the verified email and provider account ID to sign you in. We use email to verify that you control the address associated with your faculty profile.</p><p>The billing step saves the billing name and address against your application for the payment record. If online payment is enabled, payment credentials are entered only in Razorpay checkout. This website does not ask for or store your card number, bank credentials or UPI PIN.</p><p>For a correction, deletion request or payment question, contact the organiser through the contact information provided in your batch announcement. Keep your application reference for that conversation.</p>{contact&&<p><a href={"mailto:"+contact}>Contact the organiser</a></p>}</section></Frame>}
+
+export const metadata = {title:"Student Privacy Notice"};
+
+export default async function Privacy() {
+ const {contact} = await getSiteContent();
+ return <Frame><section className="wrap narrow prose info-page">
+  <h1>Student Privacy Notice</h1>
+  <p>Short Course Studio uses your information to run your student account, process course applications and manage your enrollment. We treat your account, application and billing information as confidential and limit access to people and services that need it for the purposes below.</p>
+  <p><strong>Updated</strong> <time dateTime={STUDENT_PRIVACY_VERSION}>2 December 2026</time></p>
+  <section className="panel formpanel">
+   <h2>Account and student profile</h2>
+   <p>We use your name, username and email to create and identify your account. Passwords are stored as salted hashes. If you sign in with Google, we use your verified email and Google account identifier to sign you in. We use your mobile number for verification where available, and your college, programme and year of study to maintain your student profile.</p>
+   <p>GL Bajaj students may upload a college ID for fee-waiver review. Upload is optional. The document is stored privately and is available only to authorised administrators reviewing eligibility.</p>
+  </section>
+  <section className="panel formpanel">
+   <h2>Applications and course communication</h2>
+   <p>We use the contact and academic details you provide, any answers requested for your batch, and your application and enrollment status to review your submission, manage class access and respond to support requests. Keep your application reference and private tracking code safe.</p>
+   <p>Optional interests, skills and experience can help match you with courses. You can change or clear your preferences in the Student Portal. Enrolled students may receive class reminders by email. WhatsApp reminders use the number you opt in with and can be turned off in Student Portal under Help &amp; support.</p>
+  </section>
+  <section className="panel formpanel">
+   <h2>Billing and payments</h2>
+   <p>We save the billing name and address against your application for the payment record. Short Course Studio records the fee, payment status and transaction references to reconcile payments, manage enrollment and respond to payment or refund questions.</p>
+   <p>When online payment is available, you enter payment credentials in Razorpay checkout. Short Course Studio does not ask for or store your card number, bank login credentials or UPI PIN.</p>
+  </section>
+  <section className="panel formpanel">
+   <h2>Your consent and choices</h2>
+   <p>When you save your student profile, submit an application or save a billing address, we ask you to confirm that you are sharing those details for the purposes described here. You can leave optional information blank. If you choose not to provide the required details and consent, we cannot complete that step.</p>
+   <p>Contact the organiser to ask about your data, request a correction or deletion, withdraw consent, raise a privacy concern or ask about a payment. If your request concerns a course, include your application reference. Keep your private tracking code and payment credentials to yourself.</p>
+   <p>{contact?<a className="textlink" href={"mailto:"+contact}>Email the organiser</a>:<>Use the contact details in your batch announcement or visit <a className="textlink" href="/help">Help &amp; support</a>.</>}</p>
+  </section>
+ </section></Frame>;
+}

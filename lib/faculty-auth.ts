@@ -101,13 +101,13 @@ export type PendingFacultyAccount={id:string;username:string;email:string;first_
 export async function pendingFacultyAccounts(){
  return (await db().prepare("SELECT a.id,a.username,a.email,a.first_name,a.last_name,a.phone,a.created_at,EXISTS (SELECT 1 FROM faculty_profiles f WHERE lower(f.email)=a.email AND f.active=1) AS has_profile FROM faculty_accounts a WHERE a.verified_at IS NULL ORDER BY a.created_at DESC LIMIT 100").all<PendingFacultyAccount>()).results;
 }
-export async function adminFacultyAccount(id:string,decision:string){
+export async function adminFacultyAccount(id:string,decision:string,email?:string){
  if(!/^[0-9a-f-]{36}$/.test(id))return "invalid";
  const d=db();
  if(decision==="verify"){
   const [r]=await d.batch([
-   d.prepare("UPDATE faculty_accounts SET verified_at=? WHERE id=? AND verified_at IS NULL").bind(Date.now(),id),
-   d.prepare("DELETE FROM faculty_email_verifications WHERE account_id=?").bind(id),
+   d.prepare("UPDATE faculty_accounts SET verified_at=? WHERE id=? AND verified_at IS NULL AND (? IS NULL OR email=?)").bind(Date.now(),id,email??null,email??null),
+   d.prepare("DELETE FROM faculty_email_verifications WHERE account_id=? AND changes()=1").bind(id),
   ]);
   return r.meta.changes?"account-verified":"invalid";
  }

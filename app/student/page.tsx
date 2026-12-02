@@ -1,5 +1,5 @@
 import {wishlistStudentPath} from "@/lib/wishlist-path";
-import {WishlistPanel} from "@/app/wishlist-client";
+import {WishlistButton,WishlistPanel} from "@/app/wishlist-client";
 import {WishlistCourseCard} from "@/app/wishlist-course-card";
 import {courseHref,wishlistCourseSummary,wishlistStudentIdentity} from "@/lib/wishlist";
 import {loadReminderContact} from "@/lib/class-reminders";
@@ -29,7 +29,7 @@ import {publicCourseTitle} from "@/lib/programme";
 export const dynamic="force-dynamic";
 export const metadata={title:"Student Portal",robots:{index:false,follow:false}};
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
-const portalNotices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.","support-saved":"Support request received.","support-invalid":"Could not submit. Check the details or see whether a request of this type is already open.",linked:"Application linked to your account.","preferences-saved":"Learning preferences saved.","preferences-invalid":"Could not save those preferences. Check your entries and try again.","not-linked":"Could not link that application. Check your reference, tracking code and signed-in email.",retry:"Could not complete the request. Please try again."};
+const portalNotices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.","support-saved":"Support request received.","support-invalid":"Select an application and request type, and enter a message of 3 to 1,000 characters.","support-duplicate":"A request of this type is already open for this application. Check Your requests below for the status or reply.","support-unlinked":"This application is no longer linked to your account. Link it from Applications before submitting a request.",linked:"Application linked to your account.","preferences-saved":"Learning preferences saved.","preferences-invalid":"Could not save those preferences. Check your entries and try again.","not-linked":"Could not link that application. Check your reference, tracking code and signed-in email.",retry:"Could not complete the request. Please try again."};
 const paymentLabel=(state:string)=>state==="paid"?"Paid":state==="test_paid"?"Test payment":state==="refunded"?"Refunded":state==="waived"?"Fee waived":"Not paid";
 
 function Suggestions({id,title,description,courses,reasons,empty}:{id:string;title:string;description:string;courses:Course[];reasons?:Map<string,string[]>;empty?:string}){
@@ -80,7 +80,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
    <nav className="admin-sidebar" aria-label="Student sections"><p className="admin-nav-label">Workspace</p>{studentSections.map(({id,label,icon:Icon})=><a href={studentUrl(id)} aria-current={id===view?"page":undefined} key={id}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</nav>
    <div className="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
-    <PortalNotice ok={p.message==="linked"||p.message==="support-saved"||p.message==="preferences-saved"||p.message==="reminders-saved"} message={p.message?portalNotices[p.message]:undefined}/>
+    {view!=="support"&&<PortalNotice ok={p.message==="linked"||p.message==="preferences-saved"} message={p.message?portalNotices[p.message]:undefined}/>}
     {view==="overview"&&<>
      <div className="admin-metrics" aria-label="Key numbers">{stats.map(s=><a key={s.label} href={studentUrl(s.view)}><span>{s.label}</span><strong>{s.value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">
@@ -103,7 +103,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
     const earned=progress.attended+Number(assessmentRecorded),total=timeline.length+1;
     const taskPercent=Math.round(100*earned/total);
     return <article className="panel portal-panel" key={r.id}>
-     <h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
+     <h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>{/^batch[- ]/i.test(r.batch)?r.batch.replace(/^batch[- ]/i,"Batch "):"Batch "+r.batch} · {paymentLabel(r.payment_state)}</p>
      <div aria-label={"Learning achievement: "+earned+" of "+total+" stars"} style={{margin:"12px 0"}}><p style={{margin:"0 0 4px",fontWeight:600}}>Learning achievement · {earned}/{total} stars</p><div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"#a16207":"#64748b"}}>{n<earned?"★":"☆"}</span>)}</div><p style={{margin:"4px 0"}}>{taskPercent}% task progress · {progress.attended}/{timeline.length} attendance stars · {assessmentRecorded?"Final assessment recorded":"Final assessment pending"}</p><progress max={100} value={taskPercent} aria-label="Student task progress"/>{selectedEnrollment&&<small>Earn one star for each recorded attendance and one for a recorded final assessment result. Stars update automatically when your records are updated.</small>}</div>
      {selectedEnrollment?<><CourseTimeline title={courseMap.get(r.slug)?.days?.map(d=>d[0])} slots={sessions[i]} timeline={timeline} materials={materials[i]} tests={tests[i]} attempts={attempts[i]} courseId={r.id}/>
       {notices?.classReminder&&<p>{notices.classReminder}</p>}
@@ -113,6 +113,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
        <progress max={100} value={perf.available?Math.round(perf.taken*100/perf.available):0} aria-label="Tests completed"/>
        <ul className="portal-checklist">{perf.rows.map(r=><li key={r.day}><strong>Day {r.day} · {r.title}</strong><span>{r.score===null?"Not taken yet":r.score+"% · "+(r.passed?"passed":"below pass mark ("+r.pass+"%)")}</span></li>)}</ul></section>;})()}
       <section className="portal-section"><h3>Final assessment · CodeChef</h3>{progress.finished===timeline.length&&final?.assignment_url?<a className="btn primary" href={final.assignment_url} target="_blank" rel="noopener noreferrer">Open final assessment</a>:<p>{progress.finished===timeline.length?"Final assessment link to be announced.":"Unlocks after all classes are completed."}</p>}{record&&<p>Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}</section>
+      {courseMap.has(r.slug)&&publicCourses.some(c=>c.slug===r.slug)&&<WishlistButton student slug={r.slug} title={title}/>}
       <section className="portal-section"><h3>Course completion certificate</h3>{record?.certificate_id?<a className="btn secondary" href={"/certificate?id="+encodeURIComponent(record.certificate_id)}>View / print certificate</a>:<p>Available once your certificate is issued.</p>}</section>
      </>:<><p><strong>{progress.percent}% complete</strong> · {progress.finished}/{timeline.length} classes finished · attended {progress.attended}/{timeline.length}</p><progress max={100} value={progress.percent} aria-label="Course progress"/><div className="actions"><a className="btn primary" href={href}>Continue learning</a></div></>}
     </article>;})}</div>:<p className="mutedbox">No enrolled courses yet. An accepted application with class access will appear here.</p>}
@@ -137,13 +138,15 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
    <div className="portal-links"><a className="textlink" href="/apply">Apply for an open batch</a></div>
   </section>}
   {view==="support"&&<section className="portal-section" id="support"><h2>Application support</h2>
-   <ReminderContactForm role="student" contact={reminderContact}/>
+   <PortalNotice ok={p.message==="support-saved"||p.message==="reminders-saved"} message={p.message?portalNotices[p.message]:undefined}/>
    {rows.length?<form className="panel formpanel" method="post" action="/forms/student/support">
-    <label>Application<select name="id">{rows.map(r=><option value={r.id} key={r.id}>{(courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug)} · {r.id}</option>)}</select></label>
-    <label>Request type<select name="type">{Object.entries(supportTypes).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
-    <label>How can we help?<textarea name="message" required minLength={3} maxLength={1000}/></label><button className="btn secondary">Submit support request</button>
-   </form>:<p className="mutedbox">Link an application to send a support request.</p>}
-   {support.length>0&&<ul className="panel portal-checklist">{support.map(s=><li key={s.id}><strong>{supportTypes[s.type]} · {s.status}</strong><p>{s.message}</p>{s.response&&<p><strong>Organiser reply</strong> {s.response}</p>}</li>)}</ul>}
+    <h3>Send a support request</h3><p>You can have one open request per type for each application.</p>
+    <label>Application<select name="id" required>{rows.map(r=><option value={r.id} key={r.id}>{(courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug)} · {r.id}</option>)}</select></label>
+    <label>Request type<select name="type" required defaultValue=""><option value="" disabled>Select a request type</option>{Object.entries(supportTypes).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
+    <label>How can we help?<textarea name="message" required minLength={3} maxLength={1000}/></label><button className="btn primary">Submit support request</button>
+   </form>:<p className="mutedbox"><a className="textlink" href="/student?view=applications">Link an application</a> to send a support request.</p>}
+   {support.length>0&&<section aria-labelledby="your-requests"><h3 id="your-requests">Your requests</h3><ul className="panel portal-checklist">{support.map(s=><li key={s.id}><strong>{supportTypes[s.type]} · {s.status==="open"?"Open":"Resolved"}</strong><span>{s.application_id}</span><p>{s.message}</p>{s.response&&<p><strong>Organiser reply</strong> {s.response}</p>}</li>)}</ul></section>}
+   <ReminderContactForm role="student" contact={reminderContact}/>
   </section>}
    </div>
   </div>
