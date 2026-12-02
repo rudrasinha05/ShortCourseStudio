@@ -22,8 +22,10 @@ export function CourseTimeline({title,slots,timeline,materials}:{title?:string[]
      {s.replay_url&&<a className="textlink" href={s.replay_url} target="_blank" rel="noopener noreferrer">Watch recording</a>}
      {slides&&<a className="textlink" href={slides.url} target="_blank" rel="noopener noreferrer">Slides: {slides.title}</a>}
      {m?.resource_url&&<a className="textlink" href={m.resource_url} target="_blank" rel="noopener noreferrer">{m.resource_title||"Resource"}</a>}
-     {m?.assignment_url&&<a className="textlink" href={m.assignment_url} target="_blank" rel="noopener noreferrer">Assignment: {m.assignment_title||"Open"}</a>}
+     {t.state==="completed"&&m?.assignment_url&&<a className="textlink" href={m.assignment_url} target="_blank" rel="noopener noreferrer">Assessment: {m.assignment_title||"Open"}</a>}
     </div>
+    {t.state==="completed"&&!m?.assignment_url&&<small>Assessment to be announced.</small>}
+    {t.state!=="completed"&&<small>Daily assessment unlocks after class completion.</small>}
     {!m?.slides_url?(t.state==="completed"?<small>Slides will appear here when your faculty adds them.</small>:null):t.state!=="completed"?<small>Slides unlock after this class ends.</small>:null}
    </li>;})}</ol>
  </section>;
