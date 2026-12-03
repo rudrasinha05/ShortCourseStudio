@@ -917,3 +917,8 @@ a.portal-login-help{display:inline-flex}
 .audit-filter-actions,.audit-pager{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .audit-filter-actions{grid-column:1/-1}
 .audit-pager{margin-top:12px}
+.overview-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.overview-columns.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.overview-columns h3{margin:0 0 8px;font-size:15px}
+.overview-attention li{display:flex;justify-content:space-between;gap:12px;align-items:center}
+@media(min-width:900px){.admin-overview .admin-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}

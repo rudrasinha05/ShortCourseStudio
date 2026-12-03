@@ -50,6 +50,10 @@ try{
   ["website&view=messages","classReminder"],["students&view=applications","reference"],["permissions&permissionAssign=faculty","department"],["classes","live1"],["permissions&permissionAssign=staff","role"],
  ])assert.match(await html("/admin?section="+path,admin),new RegExp('name="'+field+'"'));
  assert.match(await html("/admin?section=reports&view=audit",admin),/Recent admin changes/);
+ {
+  const ov=await html("/admin",admin);
+  for(const t of [/Needs your attention/,/Classes/,/Tests and performance/,/Recent activity/,/Latest admin changes/,/Quick actions/])assert.match(ov,t);
+ }
  const launch=await html("/admin?section=reports&view=launch",admin);
  assert.match(launch,/Launch readiness/);
  assert.match(launch,/Razorpay checkout/);
