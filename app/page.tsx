@@ -53,13 +53,13 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   {signedOut&&<HomepageSignOutReturn/>}
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
   <section className="hero"><div className="wrap hero-stack">
+   <HomeCourseDiscovery courses={discoveryCourses}/>
    {slides.length?<HomeCarousel slides={slides.map(item=>({id:item.slug,title:publicCourseTitle(item),content:<FeaturedBanner item={item} now={now}/>}))}/>:<div className="homepage-intro">
     <span className="eyebrow">SHORT-TERM TRAINING COURSES</span><h1>{content.headline||SITE_NAME}</h1>
     <p>{content.intro||"Choose a regular five-day module or take an exclusive 15-hour course that covers five modules with one instructor."}</p>
     <Facts/><div className="actions"><a className="btn primary" href="#courses">Browse course catalogue <ArrowRight size={18}/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17}/></a></div>
    </div>}
    <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
-   <HomeCourseDiscovery courses={discoveryCourses}/>
   </div></section>
   <section className="wrap catalog" id="courses">
    <div className="section-head"><div><h2>{content.catalogue||"Find your course"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>

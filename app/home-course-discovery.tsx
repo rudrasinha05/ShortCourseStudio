@@ -1,7 +1,7 @@
 "use client";
 
-import {useMemo,useState} from "react";
-import {ArrowRight,Search,SlidersHorizontal} from "lucide-react";
+import {useEffect,useMemo,useRef,useState} from "react";
+import {ArrowRight,Search,SlidersHorizontal,X} from "lucide-react";
 
 export type DiscoveryCourse={
  slug:string;title:string;track:string;format:"Regular"|"Exclusive";
@@ -9,6 +9,14 @@ export type DiscoveryCourse={
 };
 
 export function HomeCourseDiscovery({courses}:{courses:DiscoveryCourse[]}){
+ const [open,setOpen]=useState(false);
+ const root=useRef<HTMLElement>(null);
+ const search=useRef<HTMLInputElement>(null);
+ useEffect(()=>{
+  const outside=(event:PointerEvent)=>{if(root.current&&!root.current.contains(event.target as Node))setOpen(false);};
+  document.addEventListener("pointerdown",outside);
+  return ()=>document.removeEventListener("pointerdown",outside);
+ },[]);
  const [query,setQuery]=useState("");
  const [track,setTrack]=useState("all");
  const [format,setFormat]=useState("all");
@@ -21,23 +29,19 @@ export function HomeCourseDiscovery({courses}:{courses:DiscoveryCourse[]}){
    (!term||[course.title,course.track,course.blurb,course.level].some(value=>value.toLowerCase().includes(term)))
   );
  },[courses,query,track,format]);
- const shown=matches.slice(0,4);
- return <section className="smart-finder" aria-labelledby="smart-finder-heading">
-   <div className="discovery-heading">
-    <div><span className="eyebrow"><SlidersHorizontal size={15} aria-hidden="true"/> EXPLORE BY INTEREST</span>
-     <h2 id="smart-finder-heading">Smart Course Finder</h2>
-     <p>Find a practical five-day course that matches what you want to learn.</p>
-    </div>
-    <span className="finder-total">{courses.length} courses</span>
+ const shown=matches;
+ return <section ref={root} className="compact-course-search" aria-label="Smart Course Finder" onKeyDown={e=>{if(e.key==="Escape"&&open){e.preventDefault();setOpen(false);search.current?.blur();}}}>
+   <div className="compact-search-bar">
+    <Search size={21} aria-hidden="true"/>
+    <input ref={search} id="home-course-query" type="search" aria-label="Search courses or skills" placeholder="Search courses, topics or skills…" value={query} onFocus={()=>setOpen(true)} onChange={e=>{setQuery(e.target.value);setOpen(true);}} aria-controls={open?"course-search-results":undefined} autoComplete="off"/>
+    <button type="button" className="compact-search-toggle" aria-expanded={open} aria-controls={open?"course-search-results":undefined} onClick={()=>setOpen(v=>!v)} aria-label={open?"Close course search":"Open course filters"}>{open?<X size={19}/>:<SlidersHorizontal size={19}/>}</button>
    </div>
+   {open&&<div id="course-search-results" className="compact-search-panel smart-finder">
    <div className="finder-controls">
-    <label className="finder-search" htmlFor="home-course-query"><span>Search topic or skill</span>
-     <span className="finder-input-wrap"><Search size={18} aria-hidden="true"/><input id="home-course-query" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Python, AI, SQL, Networks"/></span>
-    </label>
     <label htmlFor="home-course-track"><span>Subject</span><select id="home-course-track" value={track} onChange={e=>setTrack(e.target.value)}><option value="all">All subjects</option>{tracks.map(item=><option key={item} value={item}>{item}</option>)}</select></label>
     <label htmlFor="home-course-format"><span>Format</span><select id="home-course-format" value={format} onChange={e=>setFormat(e.target.value)}><option value="all">All formats</option><option value="regular">Regular</option><option value="exclusive">Exclusive</option></select></label>
    </div>
-   <div className="finder-summary"><p role="status">{matches.length} matching {matches.length===1?"course":"courses"}{matches.length>4?" · showing first 4":""}</p>
+   <div className="finder-summary"><p role="status">{matches.length} matching {matches.length===1?"course":"courses"}</p>
     {(query||track!=="all"||format!=="all")&&<button type="button" className="finder-reset" onClick={()=>{setQuery("");setTrack("all");setFormat("all");}}>Clear filters</button>}
    </div>
    {shown.length?<div className="finder-results">{shown.map(course=><article className="finder-result" key={course.slug}>
@@ -46,6 +50,7 @@ export function HomeCourseDiscovery({courses}:{courses:DiscoveryCourse[]}){
     <p>{course.level} · 5 days / 15 hours</p>
     <a className="finder-link" href={course.href}>View course plan <ArrowRight size={15} aria-hidden="true"/></a>
    </article>)}</div>:<div className="finder-empty">No courses match these filters. Try another subject or search term.</div>}
-   <a className="finder-browse" href="#courses">Browse full course catalogue <ArrowRight size={16} aria-hidden="true"/></a>
+   <a className="finder-browse" href="#courses" onClick={()=>setOpen(false)}>Browse full course catalogue <ArrowRight size={16} aria-hidden="true"/></a>
+   </div>}
  </section>;
 }

@@ -888,3 +888,15 @@ a.portal-login-help{display:inline-flex}
 .test-line{margin:6px 0}
 
 .finance-table th,.finance-table td{min-width:9rem;overflow-wrap:anywhere}.finance-table td:last-child{min-width:13rem}.finance-table form{margin-top:.5rem}.finance-table .admin-detail{margin:0}
+
+/* Compact, centred homepage course search above the spotlight. */
+.compact-course-search{position:relative;width:min(100%,680px);margin:0 auto;z-index:20;min-width:0}
+.compact-search-bar{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #b8cce2;border-radius:28px;padding:5px 8px 5px 18px;color:#214877;box-shadow:0 3px 12px #102c5210}
+.compact-search-bar:focus-within{outline:2px solid #235a9d;outline-offset:2px}
+.compact-search-bar input{width:100%;min-width:0;flex:1;border:0;background:transparent;box-shadow:none;outline:none;padding:12px 0;font:inherit;color:#142d49}
+.compact-search-bar input:focus{outline:none;box-shadow:none}
+.compact-search-toggle{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border:0;border-radius:50%;background:#eaf2fb;color:#214877;cursor:pointer}
+.compact-search-panel{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:min(65vh,520px);overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 38px #102c5230}
+.compact-search-panel .finder-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compact-search-panel .finder-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:520px){.compact-search-panel .finder-results{grid-template-columns:1fr}.compact-search-bar{gap:8px;padding-left:12px}.compact-search-bar input{font-size:16px}}
