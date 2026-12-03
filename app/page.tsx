@@ -49,11 +49,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const exclusiveLinks:Array<readonly [Track,string]>=cCourse?[[cCourse.track,"c-programming"]]:[];
  for(const track of firstExclusiveBySubject.keys())if(track!==cCourse?.track)exclusiveLinks.push([track,exclusiveAnchor(track)]);
 
- return <Frame homeNavigation>
+ return <Frame homeNavigation headerSearch={<HomeCourseDiscovery courses={discoveryCourses}/>}>
   {signedOut&&<HomepageSignOutReturn/>}
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
   <section className="hero"><div className="wrap hero-stack">
-   <HomeCourseDiscovery courses={discoveryCourses}/>
    {slides.length?<HomeCarousel slides={slides.map(item=>({id:item.slug,title:publicCourseTitle(item),content:<FeaturedBanner item={item} now={now}/>}))}/>:<div className="homepage-intro">
     <span className="eyebrow">SHORT-TERM TRAINING COURSES</span><h1>{content.headline||SITE_NAME}</h1>
     <p>{content.intro||"Choose a regular five-day module or take an exclusive 15-hour course that covers five modules with one instructor."}</p>

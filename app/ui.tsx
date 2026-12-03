@@ -10,7 +10,7 @@ import {applicationsStatus} from "@/lib/enrollment";
 import {CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_URL,INSTITUTE,POWERED_BY,SITE_NAME} from "@/lib/programme";
 export type PortalRole="Student"|"Faculty"|"Admin"|"Staff";
 type PortalHeader={role:PortalRole;path:string;signedIn?:boolean};
-export async function Header({portal,homeNavigation=false}:{portal?:PortalHeader;homeNavigation?:boolean}={}){
+export async function Header({portal,homeNavigation=false,headerSearch}:{portal?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode}={}){
  const [content,homeUser]=await Promise.all([getSiteContent(),getSiteUser()]);
  const studentId=studentAccountId(homeUser?.userId??"");
  const [gaps,unread]=studentId&&(!portal||portal.signedIn||portal.role==="Student")?await Promise.all([profileGaps(studentId).catch(()=>[]),unreadCount(studentId).catch(()=>0)]):[[],0];
@@ -18,11 +18,12 @@ export async function Header({portal,homeNavigation=false}:{portal?:PortalHeader
  const privatePortal=login?.role==="Faculty"||login?.role==="Admin";
  return <header className="top">
   {gaps.length>0&&<ProfileBanner missing={gaps.map(g=>g.label).join(", ")} href={gaps[0].href}/>}
-  <div className="wrap nav">
+  <div className={"wrap nav"+(headerSearch?" nav-with-search":"")}>
    <a className="brand" href="/">
     <img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" width={40} height={40}/>
     <span><strong>{SITE_NAME}</strong><small>{content.tagline||"Five-day practical courses"}</small></span>
    </a>
+   {headerSearch&&<div className="header-course-search">{headerSearch}</div>}
    <nav aria-label="Main"><a href="/#courses">Courses</a>{studentId&&(!portal||portal.signedIn)&&<a href="/student">Student Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
     {studentId&&(!portal||portal.signedIn)&&<a className="notify-nav" href="/student/notifications" aria-label={unread?"Notifications, "+unread+" unread":"Notifications"} title="Notifications"><Bell size={19} aria-hidden="true"/>{unread>0&&<span className="notify-badge">{unread>9?"9+":unread}</span>}</a>}
     {homeUser&&(!portal||portal.signedIn)?<a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a>:homeNavigation?<a className="navbutton portal-auth-link" href={portalLoginPath("/student")} target="_top"><UserRound size={16} aria-hidden="true"/> Student sign in / Sign up</a>:portal?.signedIn?(portal.role==="Faculty"?null:<a className="navbutton portal-auth-link" href="/#site-portals">Portals</a>):<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
@@ -52,6 +53,6 @@ export async function Footer(){
   <small className="footer-status">Independently organised · Private review draft</small>
  </div></footer>;
 }
-export function Frame({children,portalHeader,homeNavigation}:{children:React.ReactNode;portalHeader?:PortalHeader;homeNavigation?:boolean}){return <><a href="#main" className="skip">Skip to content</a><Header portal={portalHeader} homeNavigation={homeNavigation}/><main id="main">{children}</main><Footer/></>}
+export function Frame({children,portalHeader,homeNavigation,headerSearch}:{children:React.ReactNode;portalHeader?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode}){return <><a href="#main" className="skip">Skip to content</a><Header portal={portalHeader} homeNavigation={homeNavigation} headerSearch={headerSearch}/><main id="main">{children}</main><Footer/></>}
 export function Badge({status}:{status:string}){return <span className={"badge "+status}><i/>{applicationsStatus(status)}</span>}
 export function Facts({fee=feeText}:{fee?:string}={}){return <dl className="facts"><div><dt>Duration</dt><dd>5 days</dd></div><div><dt>Daily schedule</dt><dd>3 hours/day</dd></div><div><dt>Fee per course</dt><dd>{fee}</dd></div></dl>}
