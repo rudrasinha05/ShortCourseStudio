@@ -225,6 +225,13 @@
       "when": 1796216400000,
       "tag": "0031_student_privacy_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1796302800000,
+      "tag": "0032_course_batch_ids",
+      "breakpoints": true
     }
   ]
 }

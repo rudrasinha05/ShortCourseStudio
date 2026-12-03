@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {nextCertificateNumber,certificatePattern} from "./ids";
 import {db,enrolledSql,getCourses,lookup,paidStatesSql,paymentAmount,type Application} from "./enrollment";
 import {PAISE,registrationSlug} from "./courses";
 import {notifyBatch} from "./student-notifications";
@@ -111,13 +112,15 @@ export async function recordLearning(actor:string,val:Reader){
 export async function certificateAction(actor:string,id:string,action:string){
  if(!ref.test(id)||!["issue","revoke"].includes(action))return false;
  const d=db();
- const a=await d.prepare("SELECT slug,name FROM applications WHERE id=? AND "+enrolledSql()).bind(id).first<{slug:string;name:string}>();
+ const a=await d.prepare("SELECT slug,batch,name FROM applications WHERE id=? AND "+enrolledSql()).bind(id).first<{slug:string;batch:string;name:string}>();
  let r;
  if(action==="revoke")r=await d.prepare("UPDATE learning_records SET certificate_id=NULL,issued_at=NULL,issued_name=NULL,issued_course=NULL WHERE application_id=? AND certificate_id IS NOT NULL").bind(id).run();
  else{
   if(!a)return false;
   const c=await lookup(a.slug);
-  const cert="CERT-"+crypto.randomUUID().replace(/-/g,"").slice(0,24).toUpperCase();
+  const ok=await d.prepare("SELECT 1 AS ok FROM learning_records WHERE application_id=? AND result='passed' AND certificate_id IS NULL").bind(id).first();
+  if(!ok)return false;
+  const cert=await nextCertificateNumber(a.slug,a.batch,c?.title??a.slug);
   r=await d.prepare("UPDATE learning_records SET certificate_id=?,issued_at=?,issued_name=?,issued_course=? WHERE application_id=? AND result='passed' AND certificate_id IS NULL AND EXISTS (SELECT 1 FROM applications a WHERE a.id=? AND "+enrolledSql("a.")+")").bind(cert,iso(),a.name,c?.title??a.slug,id,id).run();
  }
  if(r.meta.changes)await audit(actor,action+" certificate",id);
@@ -132,7 +135,7 @@ export async function notesFor(ids:string[]){
  return (await db().prepare("SELECT id,application_id,note,actor,created_at FROM (SELECT *,ROW_NUMBER() OVER (PARTITION BY application_id ORDER BY id DESC) AS rn FROM applicant_notes WHERE application_id IN ("+ids.map(()=>"?").join(",")+")) WHERE rn<=8 ORDER BY id DESC").bind(...ids).all<Note>()).results;
 }
 export async function verifyCertificate(id:string){
- if(!/^CERT-[A-F0-9]{24}$/.test(id))return null;
+ if(!certificatePattern.test(id))return null;
  return await db().prepare("SELECT issued_at,issued_name,issued_course FROM learning_records WHERE certificate_id=?").bind(id).first<Pick<Learning,"issued_at"|"issued_name"|"issued_course">>();
 }
 
