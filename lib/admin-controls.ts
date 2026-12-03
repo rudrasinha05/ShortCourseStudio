@@ -45,7 +45,34 @@ function auditStmt(actor:string,action:string,target:string,previous:string|null
  return db().prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) VALUES(?,?,?,?,?,?)").bind(actor,action,target,iso(),previous,next);
 }
 export async function audit(actor:string,action:string,target:string){await auditStmt(actor,action,target).run();}
-export async function getAudit(limit=40){return (await db().prepare("SELECT * FROM admin_audit ORDER BY id DESC LIMIT ?").bind(limit).all<Audit>()).results;}
+export type AuditFilters={q?:string;actor?:string;action?:string;from?:string;to?:string;page?:string};
+const AUDIT_PAGE=25;
+const istDay=(v:string|undefined,end:boolean)=>{
+ if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;
+ const t=Date.parse(v+"T00:00:00+05:30");
+ return Number.isNaN(t)?null:new Date(t+(end?86400000:0)).toISOString();
+};
+// Filters on the change history; the date range is read as whole days in IST.
+export async function getAudit(f:AuditFilters={}){
+ const where:string[]=[],args:(string|number)[]=[];
+ const q=(f.q??"").trim().slice(0,80);
+ if(q){where.push("(target LIKE ? ESCAPE '\\' OR actor LIKE ? ESCAPE '\\' OR action LIKE ? ESCAPE '\\')");const l="%"+q.replace(/[\\%_]/g,"\\$&")+"%";args.push(l,l,l);}
+ if(f.actor)where.push("actor=?"),args.push(f.actor.slice(0,200));
+ if(f.action)where.push("action=?"),args.push(f.action.slice(0,120));
+ const from=istDay(f.from,false),to=istDay(f.to,true);
+ if(from)where.push("created_at>=?"),args.push(from);
+ if(to)where.push("created_at<?"),args.push(to);
+ const w=where.length?" WHERE "+where.join(" AND "):"";
+ const page=Math.max(1,Math.min(400,parseInt(f.page??"1",10)||1));
+ const d=db();
+ const [rows,count,actors,actions]=await Promise.all([
+  d.prepare("SELECT * FROM admin_audit"+w+" ORDER BY id DESC LIMIT ? OFFSET ?").bind(...args,AUDIT_PAGE+1,(page-1)*AUDIT_PAGE).all<Audit>(),
+  d.prepare("SELECT COUNT(*) AS n FROM admin_audit"+w).bind(...args).first<{n:number}>(),
+  d.prepare("SELECT DISTINCT actor FROM admin_audit ORDER BY actor LIMIT 100").all<{actor:string}>(),
+  d.prepare("SELECT DISTINCT action FROM admin_audit ORDER BY action LIMIT 100").all<{action:string}>(),
+ ]);
+ return {rows:rows.results.slice(0,AUDIT_PAGE),more:rows.results.length>AUDIT_PAGE,page,total:count?.n??0,actors:actors.results.map(x=>x.actor),actions:actions.results.map(x=>x.action)};
+}
 async function saveConfig(actor:string,key:"content"|"notices",value:string){
  const d=db(),now=iso();
  await d.batch([
