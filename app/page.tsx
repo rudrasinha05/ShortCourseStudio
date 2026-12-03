@@ -1,4 +1,3 @@
-import {VoiceAssistant} from "./voice-assistant";
 import {CourseFormatFilter} from "./course-format-filter";
 import {WishlistButton} from "./wishlist-client";
 import {WishlistCourseCard} from "./wishlist-course-card";
@@ -13,7 +12,7 @@ import {HomeCarousel} from "./home-carousel";
 import {HomeCourseDiscovery} from "./home-course-discovery";
 import {Badge,Facts,Frame} from "./ui";
 import {HomepageSignOutReturn} from "./homepage-signout-return";
-import {applicationsStatus,canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
+import {canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
 import {REGULAR_TRACKS,TRACK_DETAILS,CRASH_SLUG,cDayNumber,type Track} from "@/lib/courses";
 import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_ABOUT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME,publicCourseTitle} from "@/lib/programme";
 
@@ -61,7 +60,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    </div>}
    <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
    <HomeCourseDiscovery courses={discoveryCourses}/>
-   <VoiceAssistant courses={courses.filter(c=>!cDayNumber(c.slug)).map(c=>({title:publicCourseTitle(c),track:c.track,level:c.level,blurb:c.blurb,fee:priceText(c.feePaise),status:applicationsStatus(intakeStatus(c))}))}/>
   </div></section>
   <section className="wrap catalog" id="courses">
    <div className="section-head"><div><h2>{content.catalogue||"Find your course"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
