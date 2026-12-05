@@ -1328,3 +1328,25 @@ html[data-theme=dark] .logo3d .logo-scs{color:#e4eefc;text-shadow:0 2px 3px #000
 @keyframes hi-drop{0%{transform:translateY(-52px);opacity:0}55%{transform:translateY(3px);opacity:1}75%{transform:translateY(-2px)}100%{transform:none;opacity:1}}
 html.home-intro .logo3d .logo-scs{animation:hi-drop .5s cubic-bezier(.45,0,.55,1) 1.3s backwards}
 @media(max-width:660px){.logo3d .logo-scs{font-size:9px}}
+
+/* Popular courses: one rail, 3 cards visible, slides one card at a time */
+.course-rail-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 2px 14px;margin:-8px -2px 0;overscroll-behavior-x:contain}
+.course-rail-track::-webkit-scrollbar{display:none}
+.course-rail-track:focus-visible{outline:2px solid #275f9c;outline-offset:2px;border-radius:12px}
+.course-rail-track>.home-course-card{flex:0 0 calc((100% - 36px)/3);scroll-snap-align:start;min-width:0}
+.course-rail-controls{display:flex;align-items:center;gap:14px;margin-top:4px}
+.course-rail-count{font-size:13px;font-weight:700;color:var(--muted);min-width:78px}
+.course-rail-dots{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.course-rail-dots i{inline-size:22px;block-size:5px;border-radius:99px;background:#cfdbea;transition:background .25s,inline-size .25s}
+.course-rail-dots i[data-on]{background:#1f4f82;inline-size:34px}
+.course-rail-buttons{display:flex;gap:8px}
+.course-rail-buttons button{display:grid;place-items:center;inline-size:40px;block-size:40px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#1f4f82;cursor:pointer;transition:background .2s,transform .2s}
+.course-rail-buttons button:hover{background:#eef4fb;transform:translateY(-1px)}
+.course-rail-buttons button:focus-visible{outline:2px solid #275f9c;outline-offset:2px}
+@media(max-width:920px){.course-rail-track>.home-course-card{flex-basis:calc((100% - 18px)/2)}}
+@media(max-width:600px){.course-rail-track>.home-course-card{flex-basis:88%}.course-rail-dots{display:none}.course-rail-controls{justify-content:space-between}}
+html[data-theme=dark] .course-rail-dots i{background:#2c3d5c}
+html[data-theme=dark] .course-rail-dots i[data-on]{background:#9cc2ff}
+html[data-theme=dark] .course-rail-buttons button{background:#16233a;border-color:#2c3d5c;color:#cfe0f7}
+@media(prefers-reduced-motion:reduce){.course-rail-track{scroll-behavior:auto}}
+@media(max-width:600px){.home-section .section-head{flex-direction:column;align-items:flex-start;gap:8px}}

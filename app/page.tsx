@@ -1,4 +1,5 @@
 import {headers} from "next/headers";
+import {CourseRail} from "./course-rail";
 import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
@@ -41,7 +42,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const open=listed.filter(c=>canApply(c)).length;
  const picked=(content.recommendations??[]).map(s=>listed.find(c=>c.slug===s)).filter((c):c is typeof listed[number]=>!!c);
  const spread=[...new Map(listed.filter(c=>!c.exclusive).map(c=>[c.track,c])).values()];
- const spotlight=[...picked,...spread,...listed].filter((c,i,a)=>a.indexOf(c)===i).slice(0,6);
+ const spotlight=[...picked,...spread,...listed].filter((c,i,a)=>a.indexOf(c)===i).slice(0,9);
  const notices=[...(content.notices??[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
  const partners=content.partners?.length?content.partners:DEFAULT_PARTNERS;
  const stats=[[String(listed.length),"Courses"],["5 days","Per course"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
@@ -74,12 +75,12 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
 
   <section className="wrap home-section" data-reveal id="popular">
    <div className="section-head"><div><span className="eyebrow">COURSES</span><h2>Popular courses</h2></div><a className="textlink" href="/courses">View all courses <ArrowRight size={15}/></a></div>
-   <div className="grid home-course-grid">{spotlight.map(c=><a className="card home-course-card" href={courseHref(c.slug)} key={c.slug}>
+   <CourseRail label="Popular courses">{spotlight.map(c=><a className="card home-course-card" href={courseHref(c.slug)} key={c.slug}>
     <div className="cardtop"><span className="course-code">{c.exclusive?"EXCLUSIVE":TRACK_DETAILS[c.track].tag}</span><Badge status={intakeStatus(c)}/></div>
     <h3>{publicCourseTitle(c)}</h3><p>{c.blurb}</p>
     <ul className="course-meta" aria-label="Popular course summary"><li>{c.level}</li><li>{priceText(c.feePaise)}</li><li>{c.exclusive?"15 hours":"5 days"}</li></ul>
     <span className="textlink">View syllabus <ArrowRight size={15}/></span>
-   </a>)}</div>
+   </a>)}</CourseRail>
   </section>
 
   <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
