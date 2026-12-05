@@ -1,30 +1,42 @@
-import {CourseFormatFilter} from "./course-format-filter";
-import {WishlistButton} from "./wishlist-client";
-import {WishlistCourseCard} from "./wishlist-course-card";
-import {courseHref,wishlistStudentIdentity} from "@/lib/wishlist";
 import {headers} from "next/headers";
+import {ArrowRight,ArrowDownToLine,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
-import {ArrowRight,ArrowDownToLine} from "lucide-react";
 import {getUpcomingBanners} from "@/lib/course-banners";
 import {FeaturedBanner} from "./upcoming-banner";
 import {HomeCarousel} from "./home-carousel";
 import {HomeCourseDiscovery} from "./home-course-discovery";
-import {Badge,Facts,Frame} from "./ui";
+import {discoveryList} from "./catalogue";
+import {Hero3D} from "./hero-3d";
+import {RevealOnScroll} from "./reveal";
+import {Badge,Frame} from "./ui";
 import {HomepageSignOutReturn} from "./homepage-signout-return";
-import {canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
-import {REGULAR_TRACKS,TRACK_DETAILS,CRASH_SLUG,cDayNumber,type Track} from "@/lib/courses";
+import {canApply,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
+import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
+import {courseHref} from "@/lib/wishlist";
 import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_ABOUT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME,publicCourseTitle} from "@/lib/programme";
 
 export const dynamic="force-dynamic";
-export const metadata={description:"Explore five-day practical courses with guided labs and projects for learners across disciplines."};
-function SubjectNav({format,links}:{format:"regular"|"exclusive";links:ReadonlyArray<readonly [Track,string]>}){
- if(!links.length)return null;
- return <nav className="subject-nav" aria-label={"Jump to "+format+" subject"}>{links.map(([track,id])=><a href={"#"+id} key={track}><span>{TRACK_DETAILS[track].tag}</span> {TRACK_DETAILS[track].label}</a>)}</nav>;
-}
+export const metadata={description:"Five-day practical courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj."};
+
+// Shown until an admin saves their own partner list in Admin > Website.
+const DEFAULT_PARTNERS=[
+ {name:"CodeChef",role:"Final assessment platform",logo:"",url:"https://www.codechef.com"},
+ {name:"Cisco Webex",role:"Live online classes",logo:"",url:"https://www.webex.com"},
+ {name:"GL Bajaj",role:"Institution and certifying partner",logo:"",url:DEPARTMENT_URL},
+];
+const JOURNEY=[
+ {icon:UserPlus,title:"Apply",text:"Pick a course and apply when its batch opens. Track your application any time."},
+ {icon:MonitorPlay,title:"Attend live",text:"Daily online classes on Cisco Webex with slides and recordings in your dashboard."},
+ {icon:ClipboardCheck,title:"Practise and test",text:"A proctored test after each class is graded automatically and tracked as your performance."},
+ {icon:Trophy,title:"Final assessment",text:"Show what you built in the final assessment on CodeChef."},
+ {icon:BadgeCheck,title:"Get certified",text:"Pass to receive a certificate with a number anyone can verify online."},
+];
+const dateText=(d:string)=>new Date(d+"T00:00:00+05:30").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
+
 export default async function Home({searchParams}:{searchParams:Promise<{signed_out?:string|string[]}>}){
  const [all,controls,content,params,requestHeaders]=await Promise.all([getCourses(),getSiteControls(),getSiteContent(),searchParams,headers()]);
- const student=!!wishlistStudentIdentity(requestHeaders);
+ void requestHeaders;
  const signedOut=params?.signed_out==="1";
  const courses=publicCatalogue(all);
  // Server component rendered per request (force-dynamic), so reading the clock here is safe.
@@ -32,71 +44,64 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const now=Date.now();
  const featured=await getUpcomingBanners(courses,now,true);
  const slides=featured.slice(0,5);
- const cCourse=courses.find(c=>c.slug===CRASH_SLUG);
- const regular=courses.filter(c=>!c.exclusive&&!cDayNumber(c.slug));
- const regularTracks=[...REGULAR_TRACKS,...(regular.some(c=>c.track==="C Programming")?["C Programming" as const]:[])];
- const regularAnchor=(track:typeof regularTracks[number])=>track==="C Programming"?"regular-c-programming":TRACK_DETAILS[track].id;
- const exclusive=courses.filter(c=>c.exclusive&&c.slug!==CRASH_SLUG);
- const firstExclusiveBySubject=new Map<Track,string>();
- for(const course of exclusive)if(!firstExclusiveBySubject.has(course.track))firstExclusiveBySubject.set(course.track,course.slug);
- const discoveryCourses=courses.filter(course=>!cDayNumber(course.slug)).map(course=>({
-  slug:course.slug,title:publicCourseTitle(course),track:course.track,
-  format:(course.exclusive?"Exclusive":"Regular") as "Regular"|"Exclusive",
-  level:course.level,blurb:course.blurb,href:courseHref(course.slug),
- }));
+ const listed=courses.filter(c=>!cDayNumber(c.slug));
+ const open=listed.filter(c=>canApply(c)).length;
+ const picked=(content.recommendations??[]).map(s=>listed.find(c=>c.slug===s)).filter((c):c is typeof listed[number]=>!!c);
+ const spread=[...new Map(listed.filter(c=>!c.exclusive).map(c=>[c.track,c])).values()];
+ const spotlight=[...picked,...spread,...listed].filter((c,i,a)=>a.indexOf(c)===i).slice(0,6);
+ const notices=[...(content.notices??[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ const partners=content.partners?.length?content.partners:DEFAULT_PARTNERS;
+ const stats=[[String(listed.length),"Courses"],["5 days","Per course"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
 
- const exclusiveAnchor=(track:Track)=>"exclusive-"+TRACK_DETAILS[track].id;
- const exclusiveLinks:Array<readonly [Track,string]>=cCourse?[[cCourse.track,"c-programming"]]:[];
- for(const track of firstExclusiveBySubject.keys())if(track!==cCourse?.track)exclusiveLinks.push([track,exclusiveAnchor(track)]);
-
- return <Frame homeNavigation headerSearch={<HomeCourseDiscovery courses={discoveryCourses}/>}>
+ return <Frame homeNavigation headerSearch={<HomeCourseDiscovery courses={discoveryList(courses)}/>}>
+  <RevealOnScroll/>
   {signedOut&&<HomepageSignOutReturn/>}
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
-  <section className="hero"><div className="wrap hero-stack">
-   {slides.length?<HomeCarousel slides={slides.map(item=>({id:item.slug,title:publicCourseTitle(item),content:<FeaturedBanner item={item} now={now}/>}))}/>:<div className="homepage-intro">
-    <span className="eyebrow">SHORT-TERM TRAINING COURSES</span><h1>{content.headline||SITE_NAME}</h1>
-    <p>{content.intro||"Choose a regular five-day module or take an exclusive 15-hour course that covers five modules with one instructor."}</p>
-    <Facts/><div className="actions"><a className="btn primary" href="#courses">Browse course catalogue <ArrowRight size={18}/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17}/></a></div>
-   </div>}
-   <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
+  <section className="home-hero"><div className="wrap home-hero-grid">
+   <div className="home-hero-copy">
+    <span className="eyebrow">GL Bajaj · CSE (AI) · Career Development Centre</span>
+    <h1>{content.headline||"Learn practical skills in five days."}</h1>
+    <p>{content.intro||"Live online classes, daily tests, a final assessment on CodeChef and a certificate you can verify. Built by GL Bajaj for students who want skills they can show."}</p>
+    <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18}/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17}/></a></div>
+    <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> 5-day format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
+   </div>
+   <Hero3D chips={["5-day courses","Live on Cisco Webex","Final assessment on CodeChef"]}/>
   </div></section>
-  <section className="wrap catalog" id="courses">
-   <div className="section-head"><div><h2>{content.catalogue||"Find your course"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
-   <CourseFormatFilter regular={<section className="course-format" id="regular-courses" aria-labelledby="regular-heading">
-    <h3 id="regular-heading">Regular Short-Term Courses</h3>
-    <p>Build practical skills one course at a time. Pick a subject below, then explore focused five-day courses and see what you’ll learn, practise and build.</p>
-    <SubjectNav format="regular" links={regularTracks.map(track=>[track,regularAnchor(track)])}/>
-    {regularTracks.map((track,i)=>{
-     const items=regular.filter(c=>c.track===track);
-     const details=TRACK_DETAILS[track];
-     return <section className="track" id={regularAnchor(track)} key={track}>
-      <div className="track-heading"><span className="track-num">{String(i+1).padStart(2,"0")}</span><div><h4>{track}</h4><p>{details.description}</p></div><small>{items.length} courses</small></div>
-      <div className="grid">{items.map((c,j)=><WishlistCourseCard student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus" key={c.slug}>
-       <div className="cardtop"><span className="course-code">{details.tag}-{String(j+1).padStart(2,"0")}</span><Badge status={intakeStatus(c)}/></div>
-       <h4>{publicCourseTitle(c)}</h4><p>{c.blurb}</p>
-       <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>5 days</li><li>{priceText(c.feePaise)}</li></ul>
-      </WishlistCourseCard>)}</div>
-     </section>;
-    })}
-   </section>} exclusive={<section className="course-format" id="exclusive-courses" aria-labelledby="exclusive-heading">
-    <h3 id="exclusive-heading">Exclusive Short-Term Courses</h3>
-    <SubjectNav format="exclusive" links={exclusiveLinks}/>
-    {cCourse&&<section className="track exclusive-c-track" id="c-programming">
-     <div className="track-heading"><div><h4>{publicCourseTitle(cCourse)}</h4><p>5 days · 15 hours total</p></div><Badge status={intakeStatus(cCourse)}/></div>
-     <div className="actions exclusive-actions"><strong>{priceText(cCourse.feePaise)} for all five days</strong><a className="btn secondary" href={"/courses/"+cCourse.slug}>View full course <ArrowRight size={15}/></a>{canApply(cCourse)?<a className="btn primary" href={"/apply?course="+cCourse.slug}>{content.cta||"Start application"} <ArrowRight size={15}/></a>:<p>{enrollmentUnavailable(intakeStatus(cCourse))}</p>}<WishlistButton student={student} title={cCourse.title} slug={cCourse.slug}/></div>
-     <div className="grid">{courses.filter(c=>cDayNumber(c.slug)).map(c=><WishlistCourseCard student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View day plan" key={c.slug}>
-      <div className="cardtop"><span className="course-code">Day {cDayNumber(c.slug)}</span></div><h4>{c.title}</h4><p>{c.blurb}</p>
-      <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>3 hours</li></ul>
-     </WishlistCourseCard>)}</div>
-    </section>}
-    <div className="grid exclusive-course-grid" id="exclusive-subjects">{exclusive.map(c=><WishlistCourseCard id={c.track!==cCourse?.track&&firstExclusiveBySubject.get(c.track)===c.slug?exclusiveAnchor(c.track):undefined} student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus" key={c.slug}>
-      <div className="cardtop"><span className="course-code">{TRACK_DETAILS[c.track].tag} · EXCLUSIVE</span><Badge status={intakeStatus(c)}/></div>
-      <h4>{publicCourseTitle(c)}</h4><p>{c.blurb}</p>
-      <ul className="course-meta" aria-label="Exclusive course summary"><li>5 sessions</li><li>15 hours total</li><li>{priceText(c.feePaise)}</li></ul>
-    </WishlistCourseCard>)}</div>
-   </section>}/>
+
+  <section className="home-stats" aria-label="At a glance"><div className="wrap"><ul>{stats.map(([v,l])=><li key={l}><strong>{v}</strong><span>{l}</span></li>)}</ul></div></section>
+
+  {slides.length>0&&<section className="wrap home-section" data-reveal aria-label="Featured batches"><div className="section-head"><div><span className="eyebrow">FEATURED BATCHES</span><h2>Now opening</h2></div></div>
+   <HomeCarousel slides={slides.map(item=>({id:item.slug,title:publicCourseTitle(item),content:<FeaturedBanner item={item} now={now}/>}))}/>
+  </section>}
+
+  <section className="wrap home-section home-split" data-reveal>
+   <div className="home-notices" id="notices"><div className="section-head"><div><span className="eyebrow">NOTICES</span><h2>Latest updates</h2></div></div>
+    {notices.length?<ul className="notice-board">{notices.map(n=><li key={n.title+n.date}><span className="notice-date">{dateText(n.date)}</span><div><strong>{n.link?<a href={n.link}>{n.title}</a>:n.title}</strong></div></li>)}</ul>:<p className="mutedbox"><Megaphone size={16} aria-hidden="true"/> No new notices right now. New batches and announcements will appear here.</p>}
+   </div>
+   <div className="home-notices"><div className="section-head"><div><span className="eyebrow">HOW IT WORKS</span><h2>Your five-day journey</h2></div></div>
+    <ol className="journey">{JOURNEY.map(({icon:Icon,title,text},i)=><li key={title}><span className="journey-icon"><Icon size={18} aria-hidden="true"/></span><div><strong>{i+1}. {title}</strong><p>{text}</p></div></li>)}</ol>
+   </div>
   </section>
-  <section className="programme" id="programme"><div className="wrap programme-content">
+
+  <section className="wrap home-section" data-reveal id="popular">
+   <div className="section-head"><div><span className="eyebrow">COURSES</span><h2>Popular courses</h2></div><a className="textlink" href="/courses">View all courses <ArrowRight size={15}/></a></div>
+   <div className="grid home-course-grid">{spotlight.map(c=><a className="card home-course-card" href={courseHref(c.slug)} key={c.slug}>
+    <div className="cardtop"><span className="course-code">{c.exclusive?"EXCLUSIVE":TRACK_DETAILS[c.track].tag}</span><Badge status={intakeStatus(c)}/></div>
+    <h3>{publicCourseTitle(c)}</h3><p>{c.blurb}</p>
+    <ul className="course-meta" aria-label="Popular course summary"><li>{c.level}</li><li>{priceText(c.feePaise)}</li><li>{c.exclusive?"15 hours":"5 days"}</li></ul>
+    <span className="textlink">View syllabus <ArrowRight size={15}/></span>
+   </a>)}</div>
+  </section>
+
+  <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
+
+  <section className="home-partners" data-reveal aria-label="Partners"><div className="wrap">
+   <div className="section-head"><div><span className="eyebrow">CONNECTED PLATFORMS</span><h2>Learn on tools the industry uses</h2></div></div>
+   <ul className="partner-row">{partners.map(p=><li key={p.name}>{p.url?<a className="partner-card" href={p.url} target="_blank" rel="noopener noreferrer">
+     {p.logo?<img src={p.logo} alt="" height={36}/>:<span className="partner-mark">{p.name}</span>}{p.logo&&<strong>{p.name}</strong>}<small>{p.role}</small></a>:<div className="partner-card">{p.logo?<img src={p.logo} alt="" height={36}/>:<span className="partner-mark">{p.name}</span>}{p.logo&&<strong>{p.name}</strong>}<small>{p.role}</small></div>}</li>)}</ul>
+  </div></section>
+
+  <section className="programme" id="programme" data-reveal><div className="wrap programme-content">
    <section aria-label="Departments">
     <span className="eyebrow">DEPARTMENTS</span>
     <div className="programme-grid">
@@ -104,7 +109,9 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
      <div><h2>{CAREER_DEPARTMENT}</h2><p>{CAREER_DEPARTMENT_ABOUT}</p><a className="textlink" href={CAREER_DEPARTMENT_URL}>About the CDC <ArrowRight size={15}/></a></div>
     </div>
    </section>
-   <section className="programme-registration"><span className="eyebrow">REGISTRATION</span><h2>From application to batch</h2><ol><li>Choose a course and check the prerequisites.</li><li>Wait for the batch to be announced. Once applications open, submit your form and save your tracking details.</li><li>Check your application status and batch details in the Student Portal.</li></ol><a className="textlink" href="/student?view=applications">My applications <ArrowRight size={15}/></a></section>
   </div></section>
+
+  <section className="home-cta" data-reveal><div className="wrap"><h2>Ready to pick your first course?</h2><p>Browse the syllabus, check the prerequisites and apply when your batch opens.</p>
+   <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18}/></a><a className="btn secondary" href="/faq">Read the FAQ</a></div></div></section>
  </Frame>;
 }

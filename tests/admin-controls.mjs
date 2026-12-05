@@ -74,8 +74,13 @@ try{
  assert.equal((await req("/admin?section=reports&view=launch",null,student)).headers.get("location"),"/admin/login");
  assert.doesNotMatch(await html("/admin?section=faculty",admin),/name="live1"|name="customFields"|name="siteAnnouncement"/);
  assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support"}),/controlMessage=saved/);
- assert.match(await html("/"),/Training Catalogue QA/);
+ assert.match(await html("/courses"),/Training Catalogue QA/);
  assert.match(await html("/student",student),/Verified tagline/);
+ assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support",notices:"Orientation moved | 2026-12-05 | https://example.com/orientation\nPlain notice | 2026-12-01",partners:"Acme Labs | Lab partner | | https://example.com"}),/controlMessage=saved/);
+ { const home=await html("/");
+   assert.match(home,/Orientation moved/);assert.match(home,/href="https:\/\/example.com\/orientation"/);assert.match(home,/Plain notice/);assert.match(home,/Acme Labs/);assert.doesNotMatch(home,/partner-mark">Cisco Webex/);
+   assert.equal((await op("content",{notices:"No date here",partners:""})).includes("controlMessage=saved"),false); }
+ assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support"}),/controlMessage=saved/);
  assert.match(await op("batch-rules",{batch,applicationLimit:"1",paymentPaused:"no",fee:"1750.50",customFields:"*Year of study"}),/controlMessage=saved/);
  const enhanced=await html(apply);
  assert.match(enhanced,/Batch-specific questions/);

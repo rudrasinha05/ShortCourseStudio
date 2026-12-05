@@ -50,7 +50,7 @@ export function HomeCourseDiscovery({courses}:{courses:DiscoveryCourse[]}){
     <p>{course.level} · 5 days / 15 hours</p>
     <a className="finder-link" href={course.href}>View course plan <ArrowRight size={15} aria-hidden="true"/></a>
    </article>)}</div>:<div className="finder-empty">No courses match these filters. Try another subject or search term.</div>}
-   <a className="finder-browse" href="#courses" onClick={()=>setOpen(false)}>Browse full course catalogue <ArrowRight size={16} aria-hidden="true"/></a>
+   <a className="finder-browse" href="/courses" onClick={()=>setOpen(false)}>Browse full course catalogue <ArrowRight size={16} aria-hidden="true"/></a>
    </div>}
  </section>;
 }

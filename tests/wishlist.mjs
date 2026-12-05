@@ -45,7 +45,7 @@ try{
  const networkTitle="Networking Fundamentals";
  const networkLogin="/login?return_to="+encodeURIComponent("/student?view=wishlist&course="+networkSlug);
  const networkGuestLink=new RegExp('<a class="wishlist-button" href="'+networkLogin.replace("?","\\?")+'" aria-label="Sign in to wishlist '+networkTitle+'"');
- const catalogue=async(headers={})=>await (await req("/",headers)).text();
+ const catalogue=async(headers={})=>await (await req("/courses",headers)).text();
  const assertGuest=html=>{
   assert.match(html,networkGuestLink);
   const guestControl=html.slice(html.search(networkGuestLink)).split("</a>")[0];
@@ -53,7 +53,7 @@ try{
   assert.doesNotMatch(html,/<button[^>]+data-course-wishlist="computer-networks"|Sign out of your student account/);
  };
  for(const context of [{},actor("first"),admin,{"scs-active-portal":"student",...actor("first")}])assertGuest(await catalogue(context));
- const catalogueResponse=await req("/",first);
+ const catalogueResponse=await req("/courses",first);
  assert.equal(catalogueResponse.headers.get("cache-control"),"private, no-store");
  const signedInCatalogue=await catalogueResponse.text();
  assert.match(signedInCatalogue,/<button[^>]+aria-label="Wishlist Networking Fundamentals"[^>]+data-course-wishlist="computer-networks"/);
@@ -87,7 +87,7 @@ try{
  assert.deepEqual(await wishlist(first),{account:true,slugs:[otherSlug]});
  // A production batch may still contain the original title in its saved settings.
  await db.prepare("UPDATE course_settings SET title=? WHERE slug=?").bind("C by Horesh Sir",slug).run();
- const homepage=(await(await req("/")).text()).replace(/<!--.*?-->/g,"");
+ const homepage=(await(await req("/courses")).text()).replace(/<!--.*?-->/g,"");
  assert.doesNotMatch(homepage,/C by Horesh Sir/i);
  const details=(await(await req("/courses/"+slug)).text()).replace(/<!--.*?-->/g,"");
  assert.match(details,/<h1>C Programming<\/h1>/);
