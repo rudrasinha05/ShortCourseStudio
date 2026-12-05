@@ -1,4 +1,5 @@
 import {ArrowLeft,ArrowRight,Search} from "lucide-react";
+import {BulkTools} from "./bulk-tools";
 import {getSiteContent} from "@/lib/admin-controls";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
 import {contactDetails,directoryPageSize,getStudentHistory,listRegisteredStudentAccounts,listStudents} from "@/lib/admin-students";
@@ -40,19 +41,21 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
    <div className="actions"><button className="btn primary"><Search size={15} aria-hidden="true"/> Search</button>{(query||course||status)&&<a className="textlink" href={directory()}>Clear filters</a>}</div>
   </form>
   {rows.length>0?<><p className="student-directory-count">Showing {(page-1)*directoryPageSize+1}–{(page-1)*directoryPageSize+rows.length} of {total} students</p>
+   <BulkTools group="students" label="Students" fileName="students" columns={["Name","Email","Mobile","College","Programme","Applications","Enrolled courses","Last applied"]}/>
    <div className="panel student-table-wrap" role="region" aria-label="Student directory table" tabIndex={0}><table className="student-table" aria-label="Students">
-    <thead><tr><th scope="col">Student</th><th scope="col">Contact</th><th scope="col">College / programme</th><th scope="col">Applications</th><th scope="col">Enrolled courses</th><th scope="col">Last applied</th><th scope="col">Manage</th></tr></thead>
+    <thead><tr><th scope="col" className="bulk-cell"><input type="checkbox" data-bulk-all="students" aria-label="Select all students on this page"/></th><th scope="col">Student</th><th scope="col">Contact</th><th scope="col">College / programme</th><th scope="col">Applications</th><th scope="col">Enrolled courses</th><th scope="col">Last applied</th><th scope="col">Manage</th></tr></thead>
     <tbody>{rows.map(row=>{
      const details=contactDetails(row.form_answers);
      const link=directory({...filters,studentPage:page>1?String(page):"",student:row.id});
      const enrolled=row.course_title_slugs.split(",").filter(Boolean).map(slug=>names.get(slug)??slug);
      return <tr key={row.id}>
+      <td className="bulk-cell"><input type="checkbox" data-bulk-row="students" data-kind="application" data-id={row.id} data-email={row.email} data-fields={JSON.stringify([row.name,row.email,details.phone,row.college,details.programme,row.applications,enrolled.join(" | "),displayDate(row.created_at)])} aria-label={"Select "+row.name}/></td>
       <th scope="row"><a className="textlink student-profile-link" href={link}>{row.name}<ArrowRight size={15} aria-hidden="true"/></a></th>
       <td>{row.email}{details.phone&&<small>{details.phone}</small>}</td>
       <td>{row.college}{details.programme&&<small>{details.programme}</small>}</td>
       <td className="student-cell-count">{row.applications}</td>
       <td><strong>{row.enrollments}</strong><small>{enrolled.length?enrolled.slice(0,2).join(" · ")+(enrolled.length>2?" +"+(enrolled.length-2)+" more":""):"Not enrolled yet"}</small></td>
-      <td>{displayDate(row.created_at)}</td><td><a className="textlink" href={"/admin/students/delete?application="+encodeURIComponent(row.id)}>Delete student</a></td>
+      <td>{displayDate(row.created_at)}</td><td className="admin-row-links"><a className="textlink" href={link}>Profile</a><a className="textlink" href={"mailto:"+row.email}>Email</a><a className="textlink" href={adminUrl("students",{view:"applications",q:row.email})}>Applications</a><a className="textlink" href={"/admin/students/delete?application="+encodeURIComponent(row.id)}>Delete student</a></td>
      </tr>
     })}</tbody>
    </table></div>
@@ -61,11 +64,11 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
   <section className="portal-section" aria-labelledby="registered-students-heading">
    <h3 id="registered-students-heading">Registered student accounts</h3>
    <p>These accounts include students who registered but have not applied for a course yet. Account deletion requires confirmation and is blocked when financial or enrollment records must be retained.</p>
-   {accounts.rows.length?<div className="panel student-table-wrap" role="region" aria-label="Registered student accounts" tabIndex={0}>
-    <table className="student-table"><thead><tr><th scope="col">Student</th><th scope="col">Account email</th><th scope="col">Applications</th><th scope="col">Manage</th></tr></thead>
-    <tbody>{accounts.rows.map(account=><tr key={account.id}><th scope="row">{account.full_name}</th><td>{account.email}</td><td>{account.applications}</td>
-    <td><a className="textlink" href={"/admin/students/delete?account="+encodeURIComponent(account.id)}>Delete student</a></td></tr>)}</tbody></table>
-   </div>:<p className="mutedbox">No registered student accounts yet.</p>}
+   {accounts.rows.length?<><BulkTools group="accounts" label="Registered accounts" fileName="registered-accounts" columns={["Name","Email","Applications"]}/><div className="panel student-table-wrap" role="region" aria-label="Registered student accounts" tabIndex={0}>
+    <table className="student-table"><thead><tr><th scope="col" className="bulk-cell"><input type="checkbox" data-bulk-all="accounts" aria-label="Select all registered accounts on this page"/></th><th scope="col">Student</th><th scope="col">Account email</th><th scope="col">Applications</th><th scope="col">Manage</th></tr></thead>
+    <tbody>{accounts.rows.map(account=><tr key={account.id}><td className="bulk-cell"><input type="checkbox" data-bulk-row="accounts" data-kind="account" data-id={account.id} data-email={account.email} data-fields={JSON.stringify([account.full_name,account.email,account.applications])} aria-label={"Select "+account.full_name}/></td><th scope="row">{account.full_name}</th><td>{account.email}</td><td>{account.applications}</td>
+    <td className="admin-row-links"><a className="textlink" href={"mailto:"+account.email}>Email</a>{account.applications>0&&<a className="textlink" href={adminUrl("students",{view:"applications",q:account.email})}>Applications</a>}<a className="textlink" href={"/admin/students/delete?account="+encodeURIComponent(account.id)}>Delete student</a></td></tr>)}</tbody></table>
+   </div></>:<p className="mutedbox">No registered student accounts yet.</p>}
    <nav className="actions" aria-label="Registered student account pages">
     {registeredPage>1&&<a className="btn secondary" href={directory({...filters,registeredPage:String(registeredPage-1)})}>Previous registered accounts</a>}
     {accounts.total>registeredPage*accounts.pageSize&&<a className="btn secondary" href={directory({...filters,registeredPage:String(registeredPage+1)})}>Next registered accounts</a>}
