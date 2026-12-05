@@ -1212,3 +1212,19 @@ html.intro-run .hero3d-spin{animation:shield-intro 2.6s cubic-bezier(.25,.6,.15,
 .home-stats li{transition:background .2s}.home-stats li:hover{background:var(--soft)}
 @media(max-width:560px){.hero3d-cube{display:none}.hero3d{min-height:340px}}
 @media(prefers-reduced-motion:reduce){.hero3d-spin,.hero3d-orbit,.hero3d-cube,.hero3d-sheen,.crest3d::after,.home-hero::before{animation:none!important}html.intro-run .brand-logo,html.intro-run .crest3d .institution-logo,html.intro-run .logo3d::after{animation:none!important}.home-section .course,.home-section .course:hover{transform:none}}
+
+/* ---- Opening choreography (first visit only) ---- */
+.brand strong,.brand small{display:block}
+.institution-mark span,.institution-mark strong{display:block}
+@keyframes logo-rev{0%{transform:translateZ(-300px) rotateX(24deg) rotateY(0) scale(.7);opacity:0}15%{opacity:1}60%{transform:translateZ(-60px) rotateX(10deg) rotateY(240deg) scale(.95)}100%{transform:translateZ(0) rotateX(0) rotateY(360deg) scale(1);opacity:1}}
+@keyframes from-top{0%{transform:translateY(-34px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes from-bottom{0%{transform:translateY(34px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes from-right{0%{transform:translateX(70px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes crest-drop{0%{transform:translateY(-80px) rotateY(-16deg) rotateX(5deg);opacity:0}70%{opacity:1}100%{transform:translateY(0) rotateY(-16deg) rotateX(5deg);opacity:1}}
+html.intro-run .brand-logo{animation:logo-rev 2.3s cubic-bezier(.35,.05,.2,1) .1s both}
+html.intro-run .brand strong{animation:from-top .8s cubic-bezier(.2,.8,.2,1) .8s both}
+html.intro-run .brand small{animation:from-bottom .8s cubic-bezier(.2,.8,.2,1) 1.05s both}
+html.intro-run .crest3d .institution-logo{animation:crest-drop .9s cubic-bezier(.2,.8,.2,1) .5s both}
+html.intro-run .institution-mark>div>span{animation:from-right .8s cubic-bezier(.2,.8,.2,1) 1s both}
+html.intro-run .institution-mark>div>strong{animation:from-bottom .8s cubic-bezier(.2,.8,.2,1) .8s both}
+@media(prefers-reduced-motion:reduce){html.intro-run .brand strong,html.intro-run .brand small,html.intro-run .institution-mark>div>span,html.intro-run .institution-mark>div>strong{animation:none!important}}
