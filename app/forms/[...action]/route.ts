@@ -15,7 +15,7 @@ import {CRASH_SLUG,saveBanner} from "@/lib/course-banners";
 import {saveClassSessions,setClassAccess,saveFacultySession} from "@/lib/class-sessions";
 import {saveFacultySlides} from "@/lib/class-slides";
 import {saveFacultyAssessment,saveAdminAssessment,resetAdminAttempt} from "@/lib/assessment-actions";
-import {addFaculty,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
+import {addFaculty,assignFacultyToBatch,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
 import {portalLoginPath} from "@/app/site-auth";
 import {accessCookie,codePattern,refPattern,createApplication,csv,csvHeader,listApplications,saveCourse,updateReview} from "@/lib/form-workflows";
 
@@ -218,7 +218,14 @@ export async function POST(req:Request){
    const schedule=isIntake?readAdminSchedule(val,existing??{schedule:"",mode:""},structured):null;
    const intakeMessage=isIntake?(schedule?await setBatchIntake(slug,{batch:val("batch"),...schedule,status:val("status")}):"schedule-invalid"):(await setSiteControls(val("paused"),val("announcement"))?"site-saved":"site-invalid");
    if(["intake-saved","site-saved"].includes(intakeMessage))await audit(actorFor(req),path.split("/").at(-1)??"intake",path.endsWith("/intake")?slug+"/"+val("batch"):"site");
-   return move(adminTarget(path.endsWith("/intake")?"enrollment-controls":"site-controls",{course:slug,intakeMessage}));
+   let finalMessage=intakeMessage;
+   if(isIntake&&intakeMessage==="intake-saved"){
+    const assigned=await assignFacultyToBatch(slug,val("batch"),val("faculty"));
+    if(assigned==="saved")await audit(actorFor(req),"assignment",slug+"/"+val("batch"));
+    if(assigned==="blocked")finalMessage="intake-faculty-blocked";
+    else if(assigned==="saved")finalMessage="intake-faculty-saved";
+   }
+   return move(adminTarget(path.endsWith("/intake")?"enrollment-controls":"site-controls",{course:slug,intakeMessage:finalMessage}));
   }
   if(path==="/forms/apply"){
    if(!user)return move(portalLoginPath("/apply"+(slug?"?course="+encodeURIComponent(slug):"")));

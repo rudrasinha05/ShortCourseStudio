@@ -129,6 +129,17 @@ export async function recordAssignment(val:(name:string)=>string,actor="owner AP
  return !!r.meta.changes;
 }
 
+/** Assign (or change) the faculty of one batch without touching recorded income. Returns "none" | "same" | "saved" | "blocked". */
+export async function assignFacultyToBatch(slug:string,batch:string,faculty:string,actor="admin"){
+ if(!faculty)return "none" as const;
+ if(!uuid.safeParse(faculty).success)return "blocked" as const;
+ const row=await db().prepare("SELECT faculty_id,earned,paid FROM faculty_assignments WHERE slug=? AND batch=?").bind(slug,batch).first<{faculty_id:string;earned:number;paid:number}>();
+ if(row?.faculty_id===faculty)return "same" as const;
+ const rupees=(n:number)=>(n/100).toFixed(2);
+ const ok=await recordAssignment(n=>({slug,batch,faculty,earned:rupees(row?.earned??0),paid:rupees(row?.paid??0)} as Record<string,string>)[n]??"",actor);
+ return ok?"saved" as const:"blocked" as const;
+}
+
 export async function setProgress(faculty:Faculty,slug:string,batch:string,day:string,done:string){
  if(!/^[1-5]$/.test(day)||!["yes","no"].includes(done)||slug.length>90||batch.length>30)return false;
  const args=[slug,batch,Number(day)] as const;
