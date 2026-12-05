@@ -5,6 +5,7 @@ import {ProfileAvatar} from "./profile-avatar";
 import {Bell,Heart,UserRound} from "lucide-react";
 import {ProfileBanner} from "./profile-banner";
 import {ThemeToggle} from "./theme-toggle";
+import {MenuToggle} from "./menu-toggle";
 import {profileGaps,studentAccountId} from "@/lib/onboarding";
 import {unreadCount} from "@/lib/student-notifications";
 import {feeText} from "@/lib/courses";
@@ -25,6 +26,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
     <span className="logo3d"><img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" width={40} height={40}/><span className="logo-scs" aria-hidden="true">SCS</span></span>
     <span><strong>{SITE_NAME}</strong><small>{content.tagline||"From classroom to career-ready skills"}</small></span>
    </a>
+   <MenuToggle/>
    {headerSearch&&<div className="header-course-search">{headerSearch}</div>}
    <nav aria-label="Main"><a href="/">Home</a><a href="/courses">Courses</a>{studentId&&(!portal||portal.signedIn)&&<a href="/student">Student Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
     <ThemeToggle/>{studentId&&(!portal||portal.signedIn)&&<a className="notify-nav" href="/student/notifications" aria-label={unread?"Notifications, "+unread+" unread":"Notifications"} title="Notifications"><Bell size={19} aria-hidden="true"/>{unread>0&&<span className="notify-badge">{unread>9?"9+":unread}</span>}</a>}
