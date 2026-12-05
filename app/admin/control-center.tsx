@@ -21,12 +21,19 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
    <div className="admin-grid">
     <form action="/forms/admin/control/batch-rules" method="post" className="panel formpanel">
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-     <label>Maximum applications (0 means unlimited)<input type="number" name="applicationLimit" min={0} max={100000} required defaultValue={rules.application_limit}/></label>
-     <label>Application deadline (IST)<input type="datetime-local" name="closesAt" defaultValue={deadline}/></label>
-     <label>New online checkout orders<select name="paymentPaused" defaultValue={rules.payment_paused?"yes":"no"}><option value="no">Allow when checkout is configured</option><option value="yes">Pause new orders</option></select></label>
-     <label>Course fee (₹, blank uses default)<input type="number" name="fee" min={1} max={999999.99} step=".01" defaultValue={rules.fee_paise===null?"":rules.fee_paise/100}/></label>
-     <label>Extra application fields (optional, one label per line)<textarea name="customFields" maxLength={410} defaultValue={formFields(rules).map(f=>(f.required?"*":"")+f.label).join("\n")}/></label>
-     <p>Leave blank to keep the original form. Prefix a label with * to make it required. Existing submissions keep their original fee and answers.</p>
+     <fieldset className="admin-fieldset"><legend>Seats &amp; deadline</legend>
+      <label>Maximum applications (0 means unlimited)<input type="number" name="applicationLimit" min={0} max={100000} required defaultValue={rules.application_limit}/></label>
+      <label>Application deadline (IST)<input type="datetime-local" name="closesAt" defaultValue={deadline}/></label>
+      <p className="admin-field-hint">Applications close automatically at the deadline or when the seat limit is reached.</p>
+     </fieldset>
+     <fieldset className="admin-fieldset"><legend>Fee &amp; checkout</legend>
+      <label>Course fee (₹, blank uses default)<input type="number" name="fee" min={1} max={999999.99} step=".01" defaultValue={rules.fee_paise===null?"":rules.fee_paise/100}/></label>
+      <label>New online checkout orders<select name="paymentPaused" defaultValue={rules.payment_paused?"yes":"no"}><option value="no">Allow when checkout is configured</option><option value="yes">Pause new orders</option></select></label>
+     </fieldset>
+     <fieldset className="admin-fieldset"><legend>Application form</legend>
+      <label>Extra application fields (optional, one label per line)<textarea name="customFields" maxLength={410} defaultValue={formFields(rules).map(f=>(f.required?"*":"")+f.label).join("\n")}/></label>
+      <p className="admin-field-hint">Leave blank to keep the original form. Prefix a label with * to make it required. Existing submissions keep their original fee and answers.</p>
+     </fieldset>
      <button className="btn primary">Save batch rules</button>
     </form>
     <form action="/forms/admin/control/batch-switch" method="post" className="panel formpanel">
@@ -37,6 +44,12 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <datalist id="prior-batches">{history.filter(b=>b.batch!==c.batch).map(b=><option key={b.batch} value={b.batch}>{b.schedule}</option>)}</datalist>
      <button className="btn secondary">Switch active batch</button>
     </form>
+   </div>
+   <div className="panel admin-batch-history"><div className="admin-panel-line"><h3>Batch history</h3><span>{history.filter(b=>b.batch!==c.batch).length+1===1?"1 batch":history.filter(b=>b.batch!==c.batch).length+1+" batches"}</span></div>
+    <div className="student-table-wrap" role="region" aria-label="Batch history" tabIndex={0}><table><thead><tr><th scope="col">Batch</th><th scope="col">Starts</th><th scope="col">Delivery</th><th scope="col">State</th></tr></thead><tbody>
+     <tr><th scope="row">{c.batch}</th><td>{c.schedule||"—"}</td><td>{c.mode||"—"}</td><td><strong>Active</strong></td></tr>
+     {history.filter(b=>b.batch!==c.batch).map(b=><tr key={b.batch}><th scope="row">{b.batch}</th><td>{b.schedule||"—"}</td><td>{b.mode||"—"}</td><td>Previous · {b.status}</td></tr>)}
+    </tbody></table></div>
    </div>
   </section>}
   {view==="catalogue"&&<section id="catalogue-controls" className="portal-section">

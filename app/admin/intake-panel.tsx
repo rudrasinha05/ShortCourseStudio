@@ -1,6 +1,7 @@
 import {BatchScheduleFields} from "./batch-schedule-fields";
 import {adminTarget} from "@/lib/admin-navigation";
 import {Badge} from "@/app/ui";
+import {CourseOverview} from "./course-overview";
 
 import {canApply,getCourses,getSiteControls,intakeStatus,paymentMode} from "@/lib/enrollment";
 import {cDayNumber} from "@/lib/courses";
@@ -22,6 +23,7 @@ export function IntakePanel({courses,selected}:{courses:Course[];selected?:Cours
  const load=(slug:string)=>adminTarget("batch-editor",{course:slug});
  return <section id="enrollment-controls" className="portal-section">
   <h2>Open or close applications</h2><p>Load a course to set its batch start, delivery mode and application status. Existing applications stay on their original batch.</p>
+  <CourseOverview courses={courses} title="Application status by course"/>
   <div className="panel admin-open-batches">
    <div className="admin-panel-line"><h3>Courses open for applications</h3><span>{open.length} open</span></div>
    {open.length?<div className="student-table-wrap" role="region" aria-label="Open courses" tabIndex={0}><table aria-label="Courses open for applications"><thead><tr><th scope="col">Course &amp; batch</th><th scope="col">Batch starts</th><th scope="col">Delivery</th><th scope="col">Action</th></tr></thead><tbody>
