@@ -1435,3 +1435,15 @@ html[data-theme=dark] .home-cert-frame{border-color:#2c3d5c}
  .hero3d-chip.chip0{left:2%}.hero3d-chip.chip1{right:2%}
 }
 html[data-theme=dark] .nav-sticky[data-menu=open] .menu-toggle{background:#1b2b47;border-color:#4a6aa0}
+
+/* Tiny logos before names in About GL Bajaj */
+.glb-chip{display:inline-flex;align-items:center;gap:7px}
+.glb-logos{display:inline-flex;align-items:center;gap:4px;flex:none}
+.glb-logos svg{display:block}
+.glb-brand path{fill:var(--brand)}
+.glb-dark path{fill:var(--brand)}
+html[data-theme=dark] .glb-dark path{fill:#dbe6f6}
+.glb-logos .lucide{color:#2a5a94}
+.glb-letter{width:16px;height:16px;border-radius:5px;background:#2a5a94;color:#fff;font-size:10px;font-weight:800;justify-content:center;line-height:1}
+html[data-theme=dark] .glb-logos .lucide{color:#9cc2ff}
+html[data-theme=dark] .glb-letter{background:#4f86d6}

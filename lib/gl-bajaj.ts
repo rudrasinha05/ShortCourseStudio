@@ -11,7 +11,9 @@ export const GLB_RECOGNITION:[string,string,string][]=[
 ];
 export const GLB_BTECH=["Computer Science & Engineering","CSE (Artificial Intelligence)","CSE (AI & Machine Learning)","CSE (Data Science)","Computer Science & Information Technology","Electrical & Computer Engineering","Electronics & Communication Engineering","Mechanical Engineering"];
 export const GLB_PG=["MBA","MBA (Business Analytics)","MCA"];
-export const GLB_CENTRES=["Cisco","Palo Alto Networks","NVIDIA AI Learning & Research Centre","AICTE Idea Lab","AR / VR","Advanced Robotics Lab","Wipro–Oracle"];
+// icon: keys of BRAND_ICONS (lib/brand-icons.ts); "glyph" picks a generic symbol for things that are not companies.
+export type GlbItem={name:string;icons?:string[];glyph?:"vr"|"robot"|"idea"};
+export const GLB_CENTRES:GlbItem[]=[{name:"Cisco",icons:["cisco"]},{name:"Palo Alto Networks",icons:["paloalto"]},{name:"NVIDIA AI Learning & Research Centre",icons:["nvidia"]},{name:"AICTE Idea Lab",glyph:"idea"},{name:"AR / VR",glyph:"vr"},{name:"Advanced Robotics Lab",glyph:"robot"},{name:"Wipro–Oracle",icons:["wipro","oracle"]}];
 export const GLB_FACILITIES=["Labs","Library","Computer centre","Auditorium","Hostels","Sports & gym","Transport","Medical facility","Language & communication lab","Psychology counsellor","Incubation centre","NPTEL local chapter"];
 export const GLB_PLACEMENT:[string,string][]=[["57 LPA","Highest package"],["6 LPA","Average, engineering"],["600+","Recruiters"]];
-export const GLB_RECRUITERS=["Accenture","Autodesk","Capgemini","Commvault","Cisco","Cognizant","JP Morgan Chase & Co"];
+export const GLB_RECRUITERS:GlbItem[]=[{name:"Accenture",icons:["accenture"]},{name:"Autodesk",icons:["autodesk"]},{name:"Capgemini"},{name:"Commvault"},{name:"Cisco",icons:["cisco"]},{name:"Cognizant",icons:["cognizant"]},{name:"JP Morgan Chase & Co"}];

@@ -1,10 +1,27 @@
-import {ArrowRight,Quote,FileText,Building2,ExternalLink,MapPin,Phone,Trophy} from "lucide-react";
+import {ArrowRight,Quote,FileText,Glasses,Bot,Lightbulb,Building2,ExternalLink,MapPin,Phone,Trophy} from "lucide-react";
 import {TRACK_DETAILS} from "@/lib/courses";
 import {GLB_ADDRESS,GLB_BTECH,GLB_CENTRES,GLB_FACILITIES,GLB_HELPLINE,GLB_PG,GLB_PLACEMENT,GLB_RECOGNITION,GLB_RECRUITERS,GLB_SITE} from "@/lib/gl-bajaj";
 import {INSTITUTE} from "@/lib/programme";
+import {BRAND_ICONS} from "@/lib/brand-icons";
+import type {GlbItem} from "@/lib/gl-bajaj";
 
 type Listed={track:string;exclusive?:boolean};
 const anchorFor=(track:string)=>track==="C Programming"?"regular-c-programming":(TRACK_DETAILS as Record<string,{id:string}>)[track]?.id??"";
+
+
+const isDark=(hex:string)=>{const n=parseInt(hex,16),l=0.2126*(n>>16&255)+0.7152*(n>>8&255)+0.0722*(n&255);return l<90;};
+const GLYPHS={vr:Glasses,robot:Bot,idea:Lightbulb};
+/** A chip with a tiny logo before the name. Brands without a mark get a lettered tile. */
+function LogoChip({item}:{item:GlbItem}){
+ const marks=(item.icons??[]).map(k=>BRAND_ICONS[k]).filter(Boolean);
+ const Glyph=item.glyph?GLYPHS[item.glyph]:null;
+ return <li className="glb-chip">
+  {marks.length>0&&<span className="glb-logos" aria-hidden="true">{marks.map((m,i)=>{const [x,y,w,h]=m.box,wide=Math.min(40,16*w/h);return <svg key={i} viewBox={`${x} ${y} ${w} ${h}`} width={wide} height={wide*h/w} focusable="false" style={{["--brand" as string]:"#"+m.hex}} className={"glb-brand"+(isDark(m.hex)?" glb-dark":"")}><path d={m.path}/></svg>;})}</span>}
+  {!marks.length&&Glyph&&<span className="glb-logos" aria-hidden="true"><Glyph size={16}/></span>}
+  {!marks.length&&!Glyph&&<span className="glb-logos glb-letter" aria-hidden="true">{item.name[0]}</span>}
+  {item.name}
+ </li>;
+}
 
 /** One card per subject that has at least one listed course. */
 export function SubjectTracks({courses}:{courses:Listed[]}){
@@ -29,11 +46,11 @@ export function GlBajajAtAGlance(){
     <h4>B.Tech</h4><ul className="home-glb-list">{GLB_BTECH.map(x=><li key={x}>{x}</li>)}</ul>
     <h4>Postgraduate</h4><ul className="home-glb-chips">{GLB_PG.map(x=><li key={x}>{x}</li>)}</ul></div>
    <div className="panel home-glb-card"><h3><Trophy size={18} aria-hidden="true"/> Centres of excellence</h3>
-    <ul className="home-glb-chips">{GLB_CENTRES.map(x=><li key={x}>{x}</li>)}</ul>
+    <ul className="home-glb-chips">{GLB_CENTRES.map(x=><LogoChip key={x.name} item={x}/>)}</ul>
     <h4>Campus &amp; facilities</h4><ul className="home-glb-chips">{GLB_FACILITIES.map(x=><li key={x}>{x}</li>)}</ul></div>
    <div className="panel home-glb-card"><h3><MapPin size={18} aria-hidden="true"/> Placements &amp; contact</h3>
     <ul className="home-glb-numbers" aria-label="Placement figures published by GL Bajaj">{GLB_PLACEMENT.map(([n,l])=><li key={l}><strong>{n}</strong><span>{l}</span></li>)}</ul>
-    <h4>Recruiters include</h4><ul className="home-glb-chips">{GLB_RECRUITERS.map(x=><li key={x}>{x}</li>)}</ul>
+    <h4>Recruiters include</h4><ul className="home-glb-chips">{GLB_RECRUITERS.map(x=><LogoChip key={x.name} item={x}/>)}</ul>
     <address className="home-glb-address">{GLB_ADDRESS}<br/><Phone size={14} aria-hidden="true"/> <a className="textlink" href={"tel:"+GLB_HELPLINE.tel}>{GLB_HELPLINE.label}</a></address></div>
   </div>
   <p className="home-glb-note">Recognition and placement figures are as published by GL Bajaj on glbitm.org. Short courses do not promise placement.</p>
