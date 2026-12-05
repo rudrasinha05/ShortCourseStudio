@@ -1,4 +1,4 @@
-import {ArrowRight,Quote,FileText,Glasses,Bot,Lightbulb,Building2,ExternalLink,MapPin,Phone,Trophy} from "lucide-react";
+import {ArrowRight,Quote,FileText,Glasses,Bot,Lightbulb,FlaskConical,Library,Monitor,Mic,BedDouble,Dumbbell,Bus,Stethoscope,Languages,HeartHandshake,Rocket,BookOpenCheck,Building2,ExternalLink,MapPin,Phone,Trophy} from "lucide-react";
 import {TRACK_DETAILS} from "@/lib/courses";
 import {GLB_ADDRESS,GLB_BTECH,GLB_CENTRES,GLB_FACILITIES,GLB_HELPLINE,GLB_PG,GLB_PLACEMENT,GLB_RECOGNITION,GLB_RECRUITERS,GLB_SITE} from "@/lib/gl-bajaj";
 import {INSTITUTE} from "@/lib/programme";
@@ -10,6 +10,7 @@ const anchorFor=(track:string)=>track==="C Programming"?"regular-c-programming":
 
 
 const isDark=(hex:string)=>{const n=parseInt(hex,16),l=0.2126*(n>>16&255)+0.7152*(n>>8&255)+0.0722*(n&255);return l<90;};
+const FACILITY_ICONS={lab:FlaskConical,library:Library,computer:Monitor,mic:Mic,bed:BedDouble,gym:Dumbbell,bus:Bus,medical:Stethoscope,language:Languages,care:HeartHandshake,rocket:Rocket,course:BookOpenCheck} as Record<string,typeof Library>;
 const GLYPHS={vr:Glasses,robot:Bot,idea:Lightbulb};
 /** A chip with a tiny logo before the name. Brands without a mark get a lettered tile. */
 function LogoChip({item}:{item:GlbItem}){
@@ -47,7 +48,7 @@ export function GlBajajAtAGlance(){
     <h4>Postgraduate</h4><ul className="home-glb-chips">{GLB_PG.map(x=><li key={x}>{x}</li>)}</ul></div>
    <div className="panel home-glb-card"><h3><Trophy size={18} aria-hidden="true"/> Centres of excellence</h3>
     <ul className="home-glb-chips">{GLB_CENTRES.map(x=><LogoChip key={x.name} item={x}/>)}</ul>
-    <h4>Campus &amp; facilities</h4><ul className="home-glb-chips">{GLB_FACILITIES.map(x=><li key={x}>{x}</li>)}</ul></div>
+    <h4>Campus &amp; facilities</h4><ul className="home-glb-chips">{GLB_FACILITIES.map(x=>{const Icon=FACILITY_ICONS[x.icon];return <li className="glb-chip" key={x.name}><span className="glb-logos" aria-hidden="true"><Icon size={16}/></span>{x.name}</li>;})}</ul></div>
    <div className="panel home-glb-card"><h3><MapPin size={18} aria-hidden="true"/> Placements &amp; contact</h3>
     <ul className="home-glb-numbers" aria-label="Placement figures published by GL Bajaj">{GLB_PLACEMENT.map(([n,l])=><li key={l}><strong>{n}</strong><span>{l}</span></li>)}</ul>
     <h4>Recruiters include</h4><ul className="home-glb-chips">{GLB_RECRUITERS.map(x=><LogoChip key={x.name} item={x}/>)}</ul>
