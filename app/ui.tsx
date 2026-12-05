@@ -1,4 +1,5 @@
 import {getSiteContent} from "@/lib/admin-controls";
+import {BackButton} from "./back-button";
 import {portalLoginPath,getSiteUser} from "./site-auth";
 import {ProfileAvatar} from "./profile-avatar";
 import {Bell,Heart,UserRound} from "lucide-react";
@@ -56,6 +57,6 @@ export async function Footer(){
   <small className="footer-status">Independently organised · Private review draft</small>
  </div></footer>;
 }
-export function Frame({children,portalHeader,homeNavigation,headerSearch}:{children:React.ReactNode;portalHeader?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode}){return <><a href="#main" className="skip">Skip to content</a><Header portal={portalHeader} homeNavigation={homeNavigation} headerSearch={headerSearch}/><main id="main">{children}</main><Footer/></>}
+export function Frame({children,portalHeader,homeNavigation,headerSearch,hideBack}:{children:React.ReactNode;portalHeader?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode;hideBack?:boolean}){return <><a href="#main" className="skip">Skip to content</a><Header portal={portalHeader} homeNavigation={homeNavigation} headerSearch={headerSearch}/>{!hideBack&&<BackButton/>}<main id="main">{children}</main><Footer/></>}
 export function Badge({status}:{status:string}){return <span className={"badge "+status}><i/>{applicationsStatus(status)}</span>}
 export function Facts({fee=feeText}:{fee?:string}={}){return <dl className="facts"><div><dt>Duration</dt><dd>5 days</dd></div><div><dt>Daily schedule</dt><dd>3 hours/day</dd></div><div><dt>Fee per course</dt><dd>{fee}</dd></div></dl>}
