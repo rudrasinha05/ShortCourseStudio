@@ -1,4 +1,5 @@
 import {headers} from "next/headers";
+import {GlBajajAtAGlance,SubjectTracks} from "./home-sections";
 import {CourseRail} from "./course-rail";
 import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
@@ -83,7 +84,11 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    </a>)}</CourseRail>
   </section>
 
+  <SubjectTracks courses={listed}/>
+
   <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
+
+  <GlBajajAtAGlance/>
 
   <section className="home-partners" data-reveal aria-label="Partners"><div className="wrap">
    <div className="section-head"><div><span className="eyebrow">CONNECTED PLATFORMS</span><h2>Learn on tools the industry uses</h2></div></div>

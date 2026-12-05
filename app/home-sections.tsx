@@ -1,0 +1,41 @@
+import {ArrowRight,Building2,ExternalLink,MapPin,Phone,Trophy} from "lucide-react";
+import {TRACK_DETAILS} from "@/lib/courses";
+import {GLB_ADDRESS,GLB_BTECH,GLB_CENTRES,GLB_FACILITIES,GLB_HELPLINE,GLB_PG,GLB_PLACEMENT,GLB_RECOGNITION,GLB_RECRUITERS,GLB_SITE} from "@/lib/gl-bajaj";
+import {INSTITUTE} from "@/lib/programme";
+
+type Listed={track:string;exclusive?:boolean};
+const anchorFor=(track:string)=>track==="C Programming"?"regular-c-programming":(TRACK_DETAILS as Record<string,{id:string}>)[track]?.id??"";
+
+/** One card per subject that has at least one listed course. */
+export function SubjectTracks({courses}:{courses:Listed[]}){
+ const tracks=Object.entries(TRACK_DETAILS).map(([track,d])=>({track,d,count:courses.filter(c=>c.track===track&&!c.exclusive).length})).filter(t=>t.count>0);
+ if(!tracks.length)return null;
+ return <section className="wrap home-section home-tracks" data-reveal id="subjects" aria-labelledby="subjects-title">
+  <div className="section-head"><div><span className="eyebrow">SUBJECTS</span><h2 id="subjects-title">Pick a subject, then a course</h2></div><a className="textlink" href="/courses">See every course <ArrowRight size={15}/></a></div>
+  <ul className="home-track-grid">{tracks.map(({track,d,count})=><li key={track}><a className="home-track" href={"/courses#"+anchorFor(track)}>
+   <span className="course-code">{d.tag}</span><h3>{d.label}</h3><p>{d.description}</p><span className="home-track-foot"><strong>{count}</strong> course{count===1?"":"s"} <ArrowRight size={15} aria-hidden="true"/></span>
+  </a></li>)}</ul>
+ </section>;
+}
+
+/** About GL Bajaj, built only from facts the institute publishes on its own website. */
+export function GlBajajAtAGlance(){
+ return <section className="home-glb" data-reveal id="gl-bajaj" aria-labelledby="glb-title"><div className="wrap">
+  <div className="section-head"><div><span className="eyebrow">YOUR INSTITUTE</span><h2 id="glb-title">About GL Bajaj</h2></div><a className="textlink" href={GLB_SITE} target="_blank" rel="noopener noreferrer">Visit glbitm.org <ExternalLink size={14} aria-hidden="true"/></a></div>
+  <p className="home-glb-intro">{INSTITUTE} is in Knowledge Park 3, Greater Noida. These short courses are offered with its Department of Computer Science and Engineering (Artificial Intelligence) and the Career Development Centre.</p>
+  <ul className="home-glb-badges" aria-label="Recognition">{GLB_RECOGNITION.map(([big,title,note])=><li key={title}><strong>{big}</strong><span>{title}</span><small>{note}</small></li>)}</ul>
+  <div className="home-glb-grid">
+   <div className="panel home-glb-card"><h3><Building2 size={18} aria-hidden="true"/> Programmes</h3>
+    <h4>B.Tech</h4><ul className="home-glb-list">{GLB_BTECH.map(x=><li key={x}>{x}</li>)}</ul>
+    <h4>Postgraduate</h4><ul className="home-glb-chips">{GLB_PG.map(x=><li key={x}>{x}</li>)}</ul></div>
+   <div className="panel home-glb-card"><h3><Trophy size={18} aria-hidden="true"/> Centres of excellence</h3>
+    <ul className="home-glb-chips">{GLB_CENTRES.map(x=><li key={x}>{x}</li>)}</ul>
+    <h4>Campus &amp; facilities</h4><ul className="home-glb-chips">{GLB_FACILITIES.map(x=><li key={x}>{x}</li>)}</ul></div>
+   <div className="panel home-glb-card"><h3><MapPin size={18} aria-hidden="true"/> Placements &amp; contact</h3>
+    <ul className="home-glb-numbers" aria-label="Placement figures published by GL Bajaj">{GLB_PLACEMENT.map(([n,l])=><li key={l}><strong>{n}</strong><span>{l}</span></li>)}</ul>
+    <h4>Recruiters include</h4><ul className="home-glb-chips">{GLB_RECRUITERS.map(x=><li key={x}>{x}</li>)}</ul>
+    <address className="home-glb-address">{GLB_ADDRESS}<br/><Phone size={14} aria-hidden="true"/> <a className="textlink" href={"tel:"+GLB_HELPLINE.tel}>{GLB_HELPLINE.label}</a></address></div>
+  </div>
+  <p className="home-glb-note">Recognition and placement figures are as published by GL Bajaj on glbitm.org. Short courses do not promise placement.</p>
+ </div></section>;
+}
