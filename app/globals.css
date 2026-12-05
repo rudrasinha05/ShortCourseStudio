@@ -1157,3 +1157,58 @@ html[data-theme=dark] .home-cta .btn.secondary{background:transparent;color:#fff
 html[data-theme=dark] .home-cta .btn.primary{border-color:#f1cb74}
 html[data-theme=dark] .subject-nav a{background:#15233a;color:#e7eefb;border-color:#2c3d5c}
 html[data-theme=dark] .subject-nav a:hover{background:#1d3150;border-color:#4f86d6}
+
+/* ---- Full 3D hero, logo depth and one-time opening spin ---- */
+#scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:1000;background:linear-gradient(90deg,#f1cb74,#4f86d6);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+.logo3d{position:relative;display:inline-flex;flex:none;perspective:320px}
+.logo3d::after{content:"";position:absolute;left:50%;bottom:-9px;width:92%;height:10px;transform:translateX(-50%);background:radial-gradient(closest-side,#0a1932cc,#0a193222 70%,transparent);filter:blur(2px);pointer-events:none}
+.brand-logo{filter:drop-shadow(0 6px 4px #0a193278) drop-shadow(0 14px 9px #0a193244);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.logo3d:hover .brand-logo{transform:rotateY(28deg) rotateX(6deg) scale(1.06)}
+.crest3d{position:relative;display:inline-flex;flex:none;perspective:340px}
+.crest3d .institution-logo{box-sizing:border-box;padding:3px;background:#fff;border-radius:7px;transform:rotateY(-16deg) rotateX(5deg);transition:transform .45s cubic-bezier(.2,.7,.2,1);box-shadow:0 1px 0 #ecc97f,0 2px 0 #d7ab58,0 3px 0 #bd8c3a,0 4px 0 #a37628,0 9px 10px #5a3a0a66,0 16px 20px #3a250840,inset 0 0 0 1px #f4dca0}
+.crest3d::after{content:"";position:absolute;inset:0;border-radius:7px;background:linear-gradient(120deg,#ffffff00 30%,#ffffff88 48%,#ffffff00 62%);background-size:260% 100%;background-position:130% 0;pointer-events:none;animation:crest-sheen 6s ease-in-out 3s infinite;transform:rotateY(-16deg) rotateX(5deg)}
+.crest3d:hover .institution-logo{transform:rotateY(0) rotateX(0) scale(1.08)}
+@keyframes crest-sheen{0%,60%{background-position:130% 0}100%{background-position:-30% 0}}
+@keyframes logo-rev{0%{transform:rotateY(0) scale(.5);opacity:0}12%{opacity:1}100%{transform:rotateY(360deg) scale(1);opacity:1}}
+@keyframes crest-rev{0%{transform:rotateY(-376deg) rotateX(5deg) scale(.5);opacity:0}12%{opacity:1}100%{transform:rotateY(-16deg) rotateX(5deg) scale(1);opacity:1}}
+html.intro-run .brand-logo{animation:logo-rev 1.9s cubic-bezier(.4,.05,.2,1) .15s both}
+html.intro-run .logo3d::after{animation:shadow-in 1.9s ease .15s both}
+html.intro-run .crest3d .institution-logo{animation:crest-rev 1.9s cubic-bezier(.4,.05,.2,1) .45s both}
+@keyframes shadow-in{0%{opacity:0;transform:translateX(-50%) scaleX(.2)}100%{opacity:1;transform:translateX(-50%) scaleX(1)}}
+
+.hero3d{perspective:1300px;min-height:420px}
+.hero3d-scene{width:min(400px,86vw)}
+.hero3d-scene::after{content:none}
+.hero3d-floor{position:absolute;left:50%;bottom:0;width:78%;height:13%;transform:translateX(-50%) translateZ(-30px);background:radial-gradient(closest-side,#000000b3,#00000040 60%,transparent);filter:blur(8px)}
+.hero3d-spin{position:absolute;inset:0;transform-style:preserve-3d;animation:shield-sway 10s ease-in-out infinite}
+html.intro-run .hero3d-spin{animation:shield-intro 2.6s cubic-bezier(.25,.6,.15,1) .2s both,shield-sway 10s ease-in-out 2.8s infinite none}
+.hero3d-solid{position:absolute;left:50%;top:2%;width:68%;aspect-ratio:300/353;transform:translateX(-50%) translateZ(44px);transform-style:preserve-3d}
+.hero3d-layer{position:absolute;inset:0;width:100%;height:100%;backface-visibility:visible}
+.hero3d-layer:first-child{filter:drop-shadow(0 0 1px #ffffff55)}
+.hero3d-sheen{position:absolute;inset:0;transform:translateZ(1px);-webkit-mask:url(/logo-shield.svg) center/contain no-repeat;mask:url(/logo-shield.svg) center/contain no-repeat;background:linear-gradient(105deg,transparent 38%,#ffffffa6 50%,transparent 62%);background-size:260% 100%;background-position:140% 0;animation:shield-sheen 6s ease-in-out 3.2s infinite;pointer-events:none}
+@keyframes shield-sheen{0%,55%{background-position:140% 0}100%{background-position:-40% 0}}
+@keyframes shield-sway{0%,100%{transform:rotateY(0)}25%{transform:rotateY(16deg)}75%{transform:rotateY(-16deg)}}
+@keyframes shield-intro{0%{transform:translateZ(-520px) rotateY(0) scale(.35);opacity:0}15%{opacity:1}100%{transform:translateZ(0) rotateY(360deg) scale(1);opacity:1}}
+.hero3d-orbit{position:absolute;left:50%;top:46%;width:116%;aspect-ratio:1;margin:-58% 0 0 -58%;border:1.5px solid #9fc2ff55;border-radius:50%;transform-style:preserve-3d;transform:translateZ(44px) rotateX(74deg)}
+.hero3d-orbit i{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#f1cb74;box-shadow:0 0 14px 3px #f1cb74aa}
+.hero3d-orbit.o1{animation:orbit-a 16s linear infinite}
+.hero3d-orbit.o2{width:92%;margin:-46% 0 0 -46%;border-color:#f1cb7455;animation:orbit-b 12s linear infinite}
+.hero3d-orbit.o2 i{background:#8fc0ff;box-shadow:0 0 14px 3px #8fc0ffaa}
+@keyframes orbit-a{to{transform:translateZ(44px) rotateX(74deg) rotateZ(360deg)}}
+@keyframes orbit-b{from{transform:translateZ(44px) rotateX(64deg) rotateY(-26deg) rotateZ(360deg)}to{transform:translateZ(44px) rotateX(64deg) rotateY(-26deg) rotateZ(0)}}
+.hero3d-cube{position:absolute;width:34px;height:34px;transform-style:preserve-3d;animation:cube-spin 14s linear infinite}
+.hero3d-cube b{position:absolute;inset:0;background:linear-gradient(135deg,#f6d98c,#c99536);border:1px solid #ffffff66;opacity:.92}
+.hero3d-cube b:nth-child(1){transform:translateZ(17px)}.hero3d-cube b:nth-child(2){transform:rotateY(180deg) translateZ(17px);filter:brightness(.7)}
+.hero3d-cube b:nth-child(3){transform:rotateY(90deg) translateZ(17px);filter:brightness(.85)}.hero3d-cube b:nth-child(4){transform:rotateY(-90deg) translateZ(17px);filter:brightness(.6)}
+.hero3d-cube b:nth-child(5){transform:rotateX(90deg) translateZ(17px);filter:brightness(1.1)}.hero3d-cube b:nth-child(6){transform:rotateX(-90deg) translateZ(17px);filter:brightness(.5)}
+.hero3d-cube.c1{left:6%;top:56%;translate:0 0 120px}
+.hero3d-cube.c2{right:10%;top:8%;width:24px;height:24px;translate:0 0 100px;animation-duration:19s;animation-direction:reverse}
+.hero3d-cube.c2 b{background:linear-gradient(135deg,#a8cbff,#4f86d6)}
+@keyframes cube-spin{to{transform:rotate3d(1,1,0,360deg)}}
+.home-hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0f 1px,transparent 1px),linear-gradient(90deg,#ffffff0f 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:radial-gradient(ellipse at 72% 40%,#000,transparent 70%);mask-image:radial-gradient(ellipse at 72% 40%,#000,transparent 70%);animation:grid-drift 30s linear infinite;pointer-events:none}
+@keyframes grid-drift{to{background-position:46px 46px,46px 46px}}
+.home-section .course{transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .18s ease-out,box-shadow .25s,border-color .25s}
+.home-section .course:hover{transform:perspective(900px) translateY(-5px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));box-shadow:0 20px 38px #0f214226;border-color:#7294bf}
+.home-stats li{transition:background .2s}.home-stats li:hover{background:var(--soft)}
+@media(max-width:560px){.hero3d-cube{display:none}.hero3d{min-height:340px}}
+@media(prefers-reduced-motion:reduce){.hero3d-spin,.hero3d-orbit,.hero3d-cube,.hero3d-sheen,.crest3d::after,.home-hero::before{animation:none!important}html.intro-run .brand-logo,html.intro-run .crest3d .institution-logo,html.intro-run .logo3d::after{animation:none!important}.home-section .course,.home-section .course:hover{transform:none}}
