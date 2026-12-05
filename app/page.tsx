@@ -21,7 +21,7 @@ export const metadata={description:"Five-day practical courses with live online 
 const DEFAULT_PARTNERS=[
  {name:"CodeChef",role:"Final assessment platform",logo:"",url:"https://www.codechef.com"},
  {name:"Cisco Webex",role:"Live online classes",logo:"",url:"https://www.webex.com"},
- {name:"GL Bajaj",role:"Institution and certifying partner",logo:"/gl-bajaj-crest.png",url:DEPARTMENT_URL},
+ {name:"GL Bajaj",role:"Institution and certifying partner",logo:"/gl-bajaj-emblem.png",url:DEPARTMENT_URL},
 ];
 const JOURNEY=[
  {icon:UserPlus,title:"Apply",text:"Pick a course and apply when its batch opens. Track your application any time."},

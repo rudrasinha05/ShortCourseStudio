@@ -33,7 +33,9 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
   </div>
   <div className="institution-strip"><div className="wrap institution-inner">
    <a className="institution-mark" href="https://www.glbitm.org/" target="_blank" rel="noopener noreferrer" aria-label={POWERED_BY+" (opens the GL Bajaj website)"} title="Visit the GL Bajaj website">
-    <span className="crest3d"><img className="institution-logo crest-top" src={content.instituteLogo||"/gl-bajaj-crest.png"} alt="" width={74} height={62}/><img className="institution-logo crest-bottom" src={content.instituteLogo||"/gl-bajaj-crest.png"} alt="" aria-hidden="true" width={74} height={62}/></span>
+    {content.instituteLogo
+     ?<span className="crest3d custom"><img className="institution-logo" src={content.instituteLogo} alt="" width={74} height={62}/></span>
+     :<span className="crest3d"><img className="crest-emblem" src="/gl-bajaj-emblem.png" alt="" width={420} height={423}/><img className="crest-ribbon" src="/gl-bajaj-ribbon.png" alt="" width={420} height={108}/></span>}
     <div><span>Powered by</span><strong>GL Bajaj</strong></div>
    </a>
    <ul className="institution-departments" aria-label="Departments"><li>{DEPARTMENT}</li><li>Career Development Centre</li></ul>
