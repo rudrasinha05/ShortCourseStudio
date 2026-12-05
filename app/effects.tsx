@@ -31,3 +31,14 @@ export function PageEffects(){
  },[]);
  return null;
 }
+
+// The opening sequence is switched on by the inline script in layout.tsx for full page loads.
+// This covers arriving at the home page by in-app navigation, and turns it off again when leaving.
+export function HomeIntro(){
+ useEffect(()=>{
+  const root=document.documentElement;
+  if(!root.classList.contains("home-intro")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)root.classList.add("home-intro");
+  return()=>root.classList.remove("home-intro");
+ },[]);
+ return null;
+}
