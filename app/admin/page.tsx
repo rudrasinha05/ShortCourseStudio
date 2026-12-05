@@ -23,6 +23,7 @@ import {batchRoster,completedDays,sessionState} from "@/lib/class-slides";
 import {batchPerformance,batchStudents,getAssessments} from "@/lib/assessments";
 import {getMaterials,priceText} from "@/lib/admin-controls";
 import {overviewData} from "@/lib/admin-overview";
+import {batchCode} from "@/lib/ids";
 import {Frame} from "@/app/ui";
 import {requestIdentity} from "@/lib/portals";
 import {canApply,db,getSiteControls,isAdminIdentity,isPortalAdmin,getCourses,paymentMode} from "@/lib/enrollment";
@@ -113,6 +114,8 @@ async function Overview({courses,selected}:{courses:Course[];selected:Course}){
  const [o,controls]=await Promise.all([overviewData(),getSiteControls()]);
  const t=o.totals,mode=paymentMode(),open=courses.filter(c=>!cDayNumber(c.slug)&&canApply(c)).length;
  const title=(slug:string)=>courses.find(c=>c.slug===slug)?.title??slug;
+ const snapshot=o.reports.slice(0,12);
+ const ids=await Promise.all(snapshot.map(r=>batchCode(r.slug,r.batch,title(r.slug))));
  const stats=[
   ["Open batches",open,"enrollment-controls",{}],["Applications",t?.applications??0,"applications",{}],["New this week",t?.newWeek??0,"applications",{}],
   ["Awaiting review",t?.pending??0,"applications",{review:"pending"}],["Enrolled students",t?.enrolled??0,"applications",{}],["Student accounts",t?.students??0,"applications",{}],
@@ -148,8 +151,8 @@ async function Overview({courses,selected}:{courses:Course[];selected:Course}){
    </div>
   </section>
   {o.reports.length>0&&<section className="portal-section"><h2>Course and batch snapshot</h2>
-   <div className="student-table-wrap" role="region" aria-label="Course and batch snapshot"><table><caption>Applications and enrollment by batch</caption><thead><tr><th>Course</th><th>Batch</th><th>Applications</th><th>Accepted</th><th>Enrolled</th><th>Verified payments</th></tr></thead><tbody>
-    {o.reports.slice(0,12).map(r=><tr key={r.slug+r.batch}><td>{title(r.slug)}</td><td>{r.batch}</td><td>{r.applications}</td><td>{r.accepted}</td><td>{r.enrolled}</td><td>{priceText(r.verified)}</td></tr>)}
+   <div className="student-table-wrap" role="region" aria-label="Course and batch snapshot"><table><caption>Applications and enrollment by batch</caption><thead><tr><th>Course</th><th>Batch</th><th>Batch ID</th><th>Starts</th><th>Applications</th><th>Accepted</th><th>Enrolled</th><th>Verified payments</th></tr></thead><tbody>
+    {snapshot.map((r,i)=><tr key={r.slug+r.batch}><td>{title(r.slug)}</td><td>{r.batch}</td><td><code>{ids[i].code}</code></td><td>{ids[i].start_date}</td><td>{r.applications}</td><td>{r.accepted}</td><td>{r.enrolled}</td><td>{priceText(r.verified)}</td></tr>)}
    </tbody></table></div></section>}
   <section className="portal-section"><h2>Recent activity</h2>
    <div className="overview-columns two">
