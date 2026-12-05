@@ -1248,12 +1248,12 @@ html.home-intro .institution-mark>div{animation:hi-right .45s cubic-bezier(.2,.8
 .institution-mark{text-decoration:none;color:#592106;cursor:pointer}.institution-mark:focus-visible{outline:2px solid #c99536;outline-offset:4px;border-radius:4px}
 
 /* ---- GL Bajaj mark built from two separate artworks: emblem + ribbon (transparent backgrounds) ---- */
-.crest3d:not(.custom){width:66px;height:46px}
-.crest3d .crest-emblem{position:absolute;left:22%;top:0;width:56%;height:auto}
+.crest3d:not(.custom){width:66px;height:44px}
+.crest3d .crest-emblem{position:absolute;left:16.5%;top:0;width:67%;height:auto}
 .crest3d .crest-ribbon{position:absolute;left:0;bottom:0;width:100%;height:auto}
 .crest3d.custom::after{display:none}
-.crest3d:not(.custom)::after{content:"";position:absolute;left:22%;top:0;width:56%;aspect-ratio:420/423;background:linear-gradient(115deg,transparent 38%,#fffffff0 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;-webkit-mask:url(/gl-bajaj-emblem.png) center/100% 100% no-repeat;mask:url(/gl-bajaj-emblem.png) center/100% 100% no-repeat;animation:crest-shine 5s ease-in-out 3.6s infinite;pointer-events:none}
+.crest3d:not(.custom)::after{content:"";position:absolute;left:16.5%;top:0;width:67%;aspect-ratio:420/423;background:linear-gradient(115deg,transparent 38%,#fffffff0 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;-webkit-mask:url(/gl-bajaj-emblem.png) center/100% 100% no-repeat;mask:url(/gl-bajaj-emblem.png) center/100% 100% no-repeat;animation:crest-shine 5s ease-in-out 3.6s infinite;pointer-events:none}
 .crest3d:not(.custom):hover::after{animation:crest-shine .9s ease}
 html.home-intro .crest3d .crest-emblem{animation:hi-top-x .5s cubic-bezier(.2,.8,.3,1) 1.85s backwards}
 html.home-intro .crest3d .crest-ribbon{animation:hi-bottom .45s cubic-bezier(.2,.8,.3,1) 2.2s backwards}
-@media(max-width:660px){.crest3d:not(.custom){width:52px;height:36px}}
+@media(max-width:660px){.crest3d:not(.custom){width:52px;height:35px}}
