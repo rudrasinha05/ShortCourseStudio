@@ -1407,3 +1407,31 @@ html{scroll-padding-top:84px}
 @media(max-width:600px){.home-review-grid{grid-template-columns:1fr}}
 html[data-theme=dark] .home-review-grid figure{background:#15233a;border-color:#2c3d5c;color:#9cc2ff}
 html[data-theme=dark] .home-cert-frame{border-color:#2c3d5c}
+
+/* Phone layout: three-line menu. Closed = slim bar (logo + menu button); open = search, links, then profile or sign in last. */
+.menu-toggle{display:none}
+@media(max-width:660px){
+ .nav.nav-with-search,.nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding-block:8px;min-height:0}
+ .nav-with-search .brand small,.brand small{display:none}
+ .nav>.brand{grid-column:1;grid-row:1}
+ .menu-toggle{display:inline-grid;place-items:center;grid-column:2;grid-row:1;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit}
+ .nav>.header-course-search,.nav>nav{grid-column:1/-1}
+ .nav-sticky[data-menu=open] .menu-toggle{background:#e8f0fa;border-color:#7294bf}
+ .nav>.header-course-search{grid-row:2;display:none;margin-top:8px}
+ .header-course-search .compact-course-search{max-width:none}
+ .nav>nav{grid-row:3;display:none;flex-direction:column;align-items:stretch;gap:0;margin-top:6px;max-height:60dvh;overflow-y:auto;font-size:16px;border-top:1px solid var(--line)}
+ .nav-sticky[data-menu=open] .nav>nav,.nav-sticky[data-menu=open] .nav>.header-course-search{display:flex}
+ .nav-sticky[data-menu=open] .nav>.header-course-search{display:block}
+ .nav>nav>a:not(.navbutton):not(.profile-nav),.nav>nav .header-signout{display:flex;align-items:center;min-height:46px;padding:0 4px;border-bottom:1px solid var(--line)}
+ .nav>nav .theme-toggle,.nav>nav>button{align-self:flex-start;margin:8px 0}
+ .nav>nav>a:not(.navbutton):not(.profile-nav){justify-content:flex-start}
+ .nav>nav .navbutton.portal-auth-link{justify-content:center;align-self:stretch;min-height:46px;margin-top:10px}
+ .nav>nav .header-signout .navbutton{width:100%;min-height:44px}
+ .nav>nav .profile-nav{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:52px;padding:4px 8px;margin-top:6px;border-radius:14px;font-weight:700}
+ .nav>nav .profile-nav::after{content:"My profile"}
+ .nav-sticky{top:0}
+ html{scroll-padding-top:70px}
+ .textlink{display:inline-flex;align-items:center;min-height:36px}
+ .hero3d-chip.chip0{left:2%}.hero3d-chip.chip1{right:2%}
+}
+html[data-theme=dark] .nav-sticky[data-menu=open] .menu-toggle{background:#1b2b47;border-color:#4a6aa0}
