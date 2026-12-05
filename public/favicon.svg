@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="3" fill="#142743"/><path d="M9 14l11-5 11 5v3H9zm3 5h3v9h-3zm6 0h4v9h-4zm7 0h3v9h-3zM9 30h22v2H9z" fill="#fff"/><path d="M0 36h40v4H0z" fill="#e6b44c"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 14 188 222" role="img" aria-label="ShortCourseStudio"><defs>
+<linearGradient id="n1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b6bb0"/><stop offset="1" stop-color="#16315a"/></linearGradient>
+<linearGradient id="n2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f2447"/><stop offset="1" stop-color="#050f22"/></linearGradient>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d27a"/><stop offset="1" stop-color="#c8922a"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98322"/><stop offset="1" stop-color="#7d5410"/></linearGradient>
+<linearGradient id="w1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9eef7"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#b8c4d9"/></linearGradient>
+<filter id="bl" filterUnits="userSpaceOnUse" x="-100" y="100" width="500" height="300"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+
+<path d="M128 24 L214 54 V124 C214 176 176 208 128 226 C80 208 42 176 42 124 V54Z" fill="url(#g2)"/>
+<path d="M128 20 L208 48 V122 C208 172 172 202 128 218 C84 202 48 172 48 122 V48Z" fill="url(#g1)"/>
+<path d="M128 36 L196 60 V120 C196 162 166 188 128 202 C90 188 60 162 60 120 V60Z" fill="url(#n1)"/>
+<path d="M128 36 L196 60 V120 C196 162 166 188 128 202Z" fill="#050f22" opacity=".35"/>
+<path d="M88 110 L128 84 L168 110Z" fill="url(#w1)"/><rect x="90" y="114" width="14" height="42" fill="url(#w1)"/><rect x="121" y="114" width="14" height="42" fill="url(#w1)"/><rect x="152" y="114" width="14" height="42" fill="url(#w1)"/><rect x="84" y="160" width="88" height="9" fill="url(#g1)"/></svg>
