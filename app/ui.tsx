@@ -21,7 +21,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
   {gaps.length>0&&<ProfileBanner missing={gaps.map(g=>g.label).join(", ")} href={gaps[0].href}/>}
   <div className={"wrap nav"+(headerSearch?" nav-with-search":"")}>
    <a className="brand" href="/">
-    <img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" width={40} height={40}/>
+    <span className="logo3d"><img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" width={40} height={40}/></span>
     <span><strong>{SITE_NAME}</strong><small>{content.tagline||"From classroom to career-ready skills"}</small></span>
    </a>
    {headerSearch&&<div className="header-course-search">{headerSearch}</div>}
@@ -33,7 +33,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
   </div>
   <div className="institution-strip"><div className="wrap institution-inner">
    <div className="institution-mark" aria-label={POWERED_BY}>
-    <img className="institution-logo" src={content.instituteLogo||"/gl-bajaj-crest.png"} alt="" width={74} height={62}/>
+    <span className="crest3d"><img className="institution-logo" src={content.instituteLogo||"/gl-bajaj-crest.png"} alt="" width={74} height={62}/></span>
     <div><span>Powered by</span><strong>GL Bajaj</strong></div>
    </div>
    <ul className="institution-departments" aria-label="Departments"><li>{DEPARTMENT}</li><li>Career Development Centre</li></ul>
