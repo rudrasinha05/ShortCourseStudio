@@ -1,5 +1,5 @@
 import {headers} from "next/headers";
-import {ArrowRight,ArrowDownToLine,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
+import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
 import {getUpcomingBanners} from "@/lib/course-banners";
@@ -24,7 +24,7 @@ export const metadata={description:"Five-day practical courses with live online 
 const DEFAULT_PARTNERS=[
  {name:"CodeChef",role:"Final assessment platform",logo:"",url:"https://www.codechef.com"},
  {name:"Cisco Webex",role:"Live online classes",logo:"",url:"https://www.webex.com"},
- {name:"GL Bajaj",role:"Institution and certifying partner",logo:"",url:DEPARTMENT_URL},
+ {name:"GL Bajaj",role:"Institution and certifying partner",logo:"/gl-bajaj-crest.png",url:DEPARTMENT_URL},
 ];
 const JOURNEY=[
  {icon:UserPlus,title:"Apply",text:"Pick a course and apply when its batch opens. Track your application any time."},
@@ -98,8 +98,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
 
   <section className="home-partners" data-reveal aria-label="Partners"><div className="wrap">
    <div className="section-head"><div><span className="eyebrow">CONNECTED PLATFORMS</span><h2>Learn on tools the industry uses</h2></div></div>
-   <ul className="partner-row">{partners.map(p=><li key={p.name}>{p.url?<a className="partner-card" href={p.url} target="_blank" rel="noopener noreferrer">
-     {p.logo?<img src={p.logo} alt="" height={36}/>:<span className="partner-mark">{p.name}</span>}{p.logo&&<strong>{p.name}</strong>}<small>{p.role}</small></a>:<div className="partner-card">{p.logo?<img src={p.logo} alt="" height={36}/>:<span className="partner-mark">{p.name}</span>}{p.logo&&<strong>{p.name}</strong>}<small>{p.role}</small></div>}</li>)}</ul>
+   <ul className="partner-row">{partners.map(p=>{const body=<><span className={"partner-logo"+(p.logo?" has-logo":"")}>{p.logo?<img src={p.logo} alt="" height={44}/>:/code/i.test(p.name)?<CodeXml size={30} aria-hidden="true"/>:/webex|cisco|meet|zoom/i.test(p.name)?<Video size={30} aria-hidden="true"/>:<Building2 size={30} aria-hidden="true"/>}</span><strong className="partner-mark">{p.name}</strong><small>{p.role}</small></>;
+    return <li key={p.name}>{p.url?<a className="partner-card" href={p.url} target="_blank" rel="noopener noreferrer">{body}</a>:<div className="partner-card">{body}</div>}</li>;})}</ul>
   </div></section>
 
   <section className="programme" id="programme" data-reveal><div className="wrap programme-content">
