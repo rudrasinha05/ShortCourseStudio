@@ -64,10 +64,10 @@ export function CertificatePreview(){
  return <section className="wrap home-section home-cert" data-reveal id="certificate-preview" aria-labelledby="cert-title">
   <div className="home-cert-grid">
    <div><span className="eyebrow">CERTIFICATE</span><h2 id="cert-title">What you take home</h2>
-    <p>Finish a course and you receive a Certificate of Completion with the GL Bajaj and CodeChef marks and signatures from the programme chairman, head of department and director. Every certificate gets its own ID that anyone can verify on this site.</p>
+    <p>Finish a course and you receive a Certificate of Completion with the GL Bajaj and CodeChef marks and spaces for the programme chairman, head of department and director to sign. Every certificate gets its own ID that anyone can verify on this site.</p>
     <ul className="home-cert-points"><li>Issued after the five days and the final assessment</li><li>Unique certificate ID you can verify online</li><li>The picture is a design sample; no credential has been issued</li></ul>
     <div className="home-cert-actions"><a className="btn primary" href="/sample-certificate.pdf" target="_blank" rel="noopener"><FileText size={16} aria-hidden="true"/> Open sample (PDF)</a><a className="btn secondary" href="/certificate">Verify a certificate</a></div></div>
-   <a className="home-cert-frame" href="/sample-certificate.pdf" target="_blank" rel="noopener" aria-label="Open the sample certificate as a PDF"><img src="/sample-certificate.webp" alt="Sample Certificate of Completion for C Programming, marked sample and not issued" width={1287} height={910} loading="lazy"/></a>
+   <a className="home-cert-frame" href="/sample-certificate.pdf" target="_blank" rel="noopener" aria-label="Open the sample certificate as a PDF"><img src="/sample-certificate.webp" alt="Sample Certificate of Completion, marked sample and not issued" width={1287} height={910} loading="lazy"/></a>
   </div>
  </section>;
 }
