@@ -1,5 +1,5 @@
 import {headers} from "next/headers";
-import {GlBajajAtAGlance,SubjectTracks} from "./home-sections";
+import {CertificatePreview,GlBajajAtAGlance,StudentReviews,SubjectTracks} from "./home-sections";
 import {CourseRail} from "./course-rail";
 import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
@@ -87,6 +87,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   <SubjectTracks courses={listed}/>
 
   <section className="wrap home-section home-glance" data-reveal id="programme"><ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/></section>
+
+  <CertificatePreview/>
+
+  <StudentReviews reviews={content.reviews??[]}/>
 
   <GlBajajAtAGlance/>
 

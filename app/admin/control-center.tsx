@@ -1,6 +1,6 @@
 import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
-import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
+import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,reviewLines,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
 import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments,formatQuestions} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
@@ -86,6 +86,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
     <label>FAQ and help text<textarea name="faq" maxLength={1800} defaultValue={content.faq}/></label>
     <label>Homepage notices (one per line: Title | YYYY-MM-DD | optional https link; latest 8 shown)<textarea name="notices" defaultValue={noticeLines(content.notices??[])}/></label>
     <label>Partner companies on the homepage (one per line: Name | What they do | optional https logo | optional https website; leave blank for the default CodeChef, Cisco Webex and GL Bajaj)<textarea name="partners" defaultValue={partnerLines(content.partners??[])}/></label>
+    <label>Student reviews on the homepage (one per line: Student name | Course | Review, 10 to 400 characters; only add real reviews you have permission to publish; up to 6; the section stays hidden while this is empty)<textarea name="reviews" defaultValue={reviewLines(content.reviews??[])}/></label>
     <label>Student slideshow course IDs (up to 6, in order)<textarea name="slides" defaultValue={content.slides.join("\n")}/></label>
     <label>Recommended course IDs (up to 12, in priority order)<textarea name="recommendations" defaultValue={content.recommendations.join("\n")}/></label>
     <details><summary>Show course IDs</summary><ul>{courses.filter(x=>!cDayNumber(x.slug)).map(x=><li key={x.slug}>{x.title} — {x.slug}</li>)}</ul></details>

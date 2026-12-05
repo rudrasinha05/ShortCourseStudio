@@ -21,12 +21,15 @@ export const contentSchema=z.object({
  // Homepage notices and partner companies; edited as one line each in Admin > Website.
  notices:z.array(z.object({title:z.string().trim().min(2).max(140),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),link:https})).max(8).default([]),
  partners:z.array(z.object({name:z.string().trim().min(2).max(60),role:z.string().trim().max(90),logo:https,url:https})).max(12).default([]),
+ // Student reviews: only real, permitted quotes added by admin. The homepage section stays hidden while this is empty.
+ reviews:z.array(z.object({name:z.string().trim().min(2).max(60),course:z.string().trim().max(90),text:z.string().trim().min(10).max(400)})).max(6).default([]),
 });
 // "Title | 2026-12-05 | https://link" and "Name | Role | https://logo | https://site".
 const lines=(text:string)=>text.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>l.split("|").map(x=>x.trim()));
 export const noticeLines=(n:{title:string;date:string;link:string}[])=>n.map(x=>[x.title,x.date,x.link].filter((v,i)=>v||i<2).join(" | ")).join("\n");
 export const partnerLines=(n:{name:string;role:string;logo:string;url:string}[])=>n.map(x=>[x.name,x.role,x.logo,x.url].join(" | ").replace(/( \|\s*)+$/,"")).join("\n");
-const emptyContent={headline:"",intro:"",catalogue:"",brochure:"",faq:"",contact:"",slides:[],recommendations:[],tagline:"",studioLogo:"",instituteLogo:"",cta:"",phone:"",address:"",terms:"",refund:"",notices:[],partners:[]};
+export const reviewLines=(n:{name:string;course:string;text:string}[])=>n.map(x=>[x.name,x.course,x.text].join(" | ")).join("\n");
+const emptyContent={headline:"",intro:"",catalogue:"",brochure:"",faq:"",contact:"",slides:[],recommendations:[],tagline:"",studioLogo:"",instituteLogo:"",cta:"",phone:"",address:"",terms:"",refund:"",notices:[],partners:[],reviews:[]};
 const noticesSchema=z.object({receipt:z.string().trim().max(500),accepted:z.string().trim().max(500),declined:z.string().trim().max(500),classReminder:z.string().trim().max(500)});
 const emptyNotices={receipt:"",accepted:"",declined:"",classReminder:""};
 export type FormField={key:string;label:string;required:boolean};
@@ -90,7 +93,7 @@ async function saveConfig(actor:string,key:"content"|"notices",value:string){
 }
 export async function saveWebsite(actor:string,val:Reader){
  const readList=(name:string)=>[...new Set(val(name).split(/[,\n]/).map(s=>s.trim()).filter(Boolean))];
- const data=contentSchema.safeParse(Object.fromEntries(Object.keys(emptyContent).map(key=>[key,key==="slides"||key==="recommendations"?readList(key):key==="notices"?lines(val(key)).map(([title="",date="",link=""])=>({title,date,link})):key==="partners"?lines(val(key)).map(([name="",role="",logo="",url=""])=>({name,role,logo,url})):val(key)])));
+ const data=contentSchema.safeParse(Object.fromEntries(Object.keys(emptyContent).map(key=>[key,key==="slides"||key==="recommendations"?readList(key):key==="notices"?lines(val(key)).map(([title="",date="",link=""])=>({title,date,link})):key==="partners"?lines(val(key)).map(([name="",role="",logo="",url=""])=>({name,role,logo,url})):key==="reviews"?lines(val(key)).map(([name="",course="",...rest])=>({name,course,text:rest.join(" | ")})):val(key)])));
  if(!data.success)return false;
  const allowed=new Set((await getCourses()).filter(c=>registrationSlug(c.slug)===c.slug).map(c=>c.slug));
  if([...data.data.slides,...data.data.recommendations].some(s=>!allowed.has(s)))return false;

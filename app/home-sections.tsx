@@ -1,4 +1,4 @@
-import {ArrowRight,Building2,ExternalLink,MapPin,Phone,Trophy} from "lucide-react";
+import {ArrowRight,Quote,FileText,Building2,ExternalLink,MapPin,Phone,Trophy} from "lucide-react";
 import {TRACK_DETAILS} from "@/lib/courses";
 import {GLB_ADDRESS,GLB_BTECH,GLB_CENTRES,GLB_FACILITIES,GLB_HELPLINE,GLB_PG,GLB_PLACEMENT,GLB_RECOGNITION,GLB_RECRUITERS,GLB_SITE} from "@/lib/gl-bajaj";
 import {INSTITUTE} from "@/lib/programme";
@@ -38,4 +38,26 @@ export function GlBajajAtAGlance(){
   </div>
   <p className="home-glb-note">Recognition and placement figures are as published by GL Bajaj on glbitm.org. Short courses do not promise placement.</p>
  </div></section>;
+}
+
+/** The real sample certificate (same file as /sample-certificate.pdf), clearly marked as not issued. */
+export function CertificatePreview(){
+ return <section className="wrap home-section home-cert" data-reveal id="certificate-preview" aria-labelledby="cert-title">
+  <div className="home-cert-grid">
+   <div><span className="eyebrow">CERTIFICATE</span><h2 id="cert-title">What you take home</h2>
+    <p>Finish a course and you receive a Certificate of Completion with the GL Bajaj and CodeChef marks and signatures from the programme chairman, head of department and director. Every certificate gets its own ID that anyone can verify on this site.</p>
+    <ul className="home-cert-points"><li>Issued after the five days and the final assessment</li><li>Unique certificate ID you can verify online</li><li>The picture is a design sample; no credential has been issued</li></ul>
+    <div className="home-cert-actions"><a className="btn primary" href="/sample-certificate.pdf" target="_blank" rel="noopener"><FileText size={16} aria-hidden="true"/> Open sample (PDF)</a><a className="btn secondary" href="/certificate">Verify a certificate</a></div></div>
+   <a className="home-cert-frame" href="/sample-certificate.pdf" target="_blank" rel="noopener" aria-label="Open the sample certificate as a PDF"><img src="/sample-certificate.webp" alt="Sample Certificate of Completion for C Programming, marked sample and not issued" width={1287} height={910} loading="lazy"/></a>
+  </div>
+ </section>;
+}
+
+/** Real student reviews added by an admin. Renders nothing until at least one exists. */
+export function StudentReviews({reviews}:{reviews:{name:string;course:string;text:string}[]}){
+ if(!reviews.length)return null;
+ return <section className="wrap home-section home-reviews" data-reveal id="reviews" aria-labelledby="reviews-title">
+  <div className="section-head"><div><span className="eyebrow">STUDENT VOICES</span><h2 id="reviews-title">What students say</h2></div></div>
+  <ul className="home-review-grid">{reviews.map(r=><li key={r.name+r.text.slice(0,12)}><figure><Quote size={20} aria-hidden="true"/><blockquote>{r.text}</blockquote><figcaption><strong>{r.name}</strong>{r.course&&<span>{r.course}</span>}</figcaption></figure></li>)}</ul>
+ </section>;
 }
