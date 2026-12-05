@@ -1212,3 +1212,12 @@ html.intro-run .hero3d-spin{animation:shield-intro 2.6s cubic-bezier(.25,.6,.15,
 .home-stats li{transition:background .2s}.home-stats li:hover{background:var(--soft)}
 @media(max-width:560px){.hero3d-cube{display:none}.hero3d{min-height:340px}}
 @media(prefers-reduced-motion:reduce){.hero3d-spin,.hero3d-orbit,.hero3d-cube,.hero3d-sheen,.crest3d::after,.home-hero::before{animation:none!important}html.intro-run .brand-logo,html.intro-run .crest3d .institution-logo,html.intro-run .logo3d::after{animation:none!important}.home-section .course,.home-section .course:hover{transform:none}}
+
+/* ---- Partner cards: logo plaque above the name ---- */
+.partner-logo{display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:linear-gradient(145deg,#eaf1fb,#d4e2f6);color:#1f4a86;box-shadow:0 8px 16px #0f21421f,inset 0 1px 0 #fff;margin-bottom:4px;transition:transform .25s}
+.partner-logo.has-logo{width:auto;min-width:64px;height:64px;padding:6px 10px;background:#fff;border:1px solid #e1e8f2}
+.partner-logo.has-logo img{height:44px;width:auto;max-width:120px;object-fit:contain}
+a.partner-card:hover .partner-logo{transform:translateY(-3px) rotate(-4deg)}
+html[data-theme=dark] .partner-logo:not(.has-logo){background:linear-gradient(145deg,#24406b,#17294a);color:#bcd5ff;box-shadow:0 8px 16px #00000066,inset 0 1px 0 #ffffff22}
+html[data-theme=dark] .partner-logo.has-logo{background:#fff;border-color:#fff}
+.home-partners .section-head{margin-bottom:22px}
