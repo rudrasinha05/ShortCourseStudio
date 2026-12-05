@@ -1,4 +1,5 @@
 import {Badge} from "@/app/ui";
+import {CourseBulkTools} from "./course-bulk-tools";
 import {adminUrl} from "@/lib/admin-navigation";
 import {cDayNumber} from "@/lib/courses";
 import {getCourses,intakeStatus} from "@/lib/enrollment";
@@ -35,9 +36,9 @@ export function CourseOverview({courses,title="All courses at a glance"}:{course
    <li><strong>{count("draft")}</strong><span>Drafts</span></li>
    <li><strong>{count("archived")}</strong><span>Archived</span></li>
   </ul>
-  {list.length?<div className="student-table-wrap" role="region" aria-label="All courses" tabIndex={0}><table><thead><tr><th scope="col">Course</th><th scope="col">Catalogue</th><th scope="col">Applications</th><th scope="col">Batch</th><th scope="col">Starts</th><th scope="col">Edit</th></tr></thead><tbody>
-   {list.map(c=><tr key={c.slug}><th scope="row">{c.title}</th><td><span className={"admin-pill "+c.visibility}>{visibilityText[c.visibility]??c.visibility}</span></td><td><Badge status={intakeStatus(c)}/></td><td>{c.batch}</td><td>{c.schedule||"—"}</td>
+  {list.length?<><CourseBulkTools/><div className="student-table-wrap" role="region" aria-label="All courses" tabIndex={0}><table className="student-table"><thead><tr><th scope="col" className="bulk-cell"><input type="checkbox" data-bulk-all="courses" aria-label="Select all courses"/></th><th scope="col">Course</th><th scope="col">Catalogue</th><th scope="col">Applications</th><th scope="col">Batch</th><th scope="col">Starts</th><th scope="col">Edit</th></tr></thead><tbody>
+   {list.map(c=><tr key={c.slug}><td className="bulk-cell"><input type="checkbox" data-bulk-row="courses" data-slug={c.slug} data-fields={JSON.stringify([c.title,c.slug,visibilityText[c.visibility]??c.visibility,intakeStatus(c),c.batch,c.schedule||""])} aria-label={"Select "+c.title}/></td><th scope="row">{c.title}</th><td><span className={"admin-pill "+c.visibility}>{visibilityText[c.visibility]??c.visibility}</span></td><td><Badge status={intakeStatus(c)}/></td><td>{c.batch}</td><td>{c.schedule||"—"}</td>
     <td className="admin-row-links"><a className="textlink" href={go("catalogue",c.slug)}>Visibility</a><a className="textlink" href={go("admissions",c.slug)}>Applications</a><a className="textlink" href={go("batch",c.slug)}>Fees</a><a className="textlink" href={go("syllabus",c.slug)}>Syllabus</a></td></tr>)}
-  </tbody></table></div>:<p className="mutedbox">No courses yet. Create a draft below.</p>}
+  </tbody></table></div></>:<p className="mutedbox">No courses yet. Create a draft below.</p>}
  </section>;
 }

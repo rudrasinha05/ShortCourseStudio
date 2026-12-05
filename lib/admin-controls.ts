@@ -195,6 +195,13 @@ export async function saveCatalogueCourse(actor:string,val:Reader){
  ]);
  return true;
 }
+/** Closes applications for the active batch if they are open. Existing applications are untouched. */
+export async function closeCourseApplications(actor:string,slug:string){
+ if(!auditKey.test(slug)||registrationSlug(slug)!==slug||!await lookup(slug))return false;
+ const r=await db().prepare("UPDATE course_settings SET status='closed' WHERE slug=? AND status='open'").bind(slug).run();
+ if(r.meta.changes)await audit(actor,"close applications",slug);
+ return !!r.meta.changes;
+}
 export async function switchBatch(actor:string,val:Reader){
  const slug=val("slug"),from=val("batch"),to=val("nextBatch").trim(),mode=val("batchAction");
  if(!auditKey.test(slug)||registrationSlug(slug)!==slug||!(/^[a-z0-9][a-z0-9-]{0,29}$/).test(to)||to===from||!["new","restore"].includes(mode))return false;
