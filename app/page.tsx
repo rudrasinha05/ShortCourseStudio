@@ -9,6 +9,7 @@ import {HomeCourseDiscovery} from "./home-course-discovery";
 import {discoveryList} from "./catalogue";
 import {Hero3D} from "./hero-3d";
 import {RevealOnScroll} from "./reveal";
+import {HomeIntro} from "./effects";
 import {Badge,Frame} from "./ui";
 import {HomepageSignOutReturn} from "./homepage-signout-return";
 import {canApply,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
@@ -54,7 +55,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const stats=[[String(listed.length),"Courses"],["5 days","Per course"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
 
  return <Frame homeNavigation headerSearch={<HomeCourseDiscovery courses={discoveryList(courses)}/>}>
-  <RevealOnScroll/>
+  <RevealOnScroll/><HomeIntro/>
   {signedOut&&<HomepageSignOutReturn/>}
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
   <section className="home-hero"><div className="wrap home-hero-grid">
