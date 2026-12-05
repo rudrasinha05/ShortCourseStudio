@@ -1382,3 +1382,9 @@ html[data-theme=dark] .home-glb{background:linear-gradient(180deg,#101c31,#0f1a2
 html[data-theme=dark] .home-glb-chips li{background:#1b2b47;color:#dbe6f6}
 html[data-theme=dark] .home-glb-numbers li{background:#16233a;border-color:#2c3d5c}
 html[data-theme=dark] .home-glb-numbers strong{color:#9cc2ff}
+
+/* Header stays fixed at the top while scrolling */
+.top{display:contents}
+.nav-sticky{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line)}
+html[data-theme=dark] .nav-sticky{background:#15233a;border-color:#2a3b58}
+html{scroll-padding-top:84px}

@@ -20,7 +20,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
  const privatePortal=login?.role==="Faculty"||login?.role==="Admin";
  return <header className="top">
   {gaps.length>0&&<ProfileBanner missing={gaps.map(g=>g.label).join(", ")} href={gaps[0].href}/>}
-  <div className={"wrap nav"+(headerSearch?" nav-with-search":"")}>
+  <div className="nav-sticky"><div className={"wrap nav"+(headerSearch?" nav-with-search":"")}>
    <a className="brand" href="/">
     <span className="logo3d"><img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" width={40} height={40}/><span className="logo-scs" aria-hidden="true">SCS</span></span>
     <span><strong>{SITE_NAME}</strong><small>{content.tagline||"From classroom to career-ready skills"}</small></span>
@@ -31,7 +31,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
     {homeUser&&(!portal||portal.signedIn)?<a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a>:homeNavigation?<a className="navbutton portal-auth-link" href={portalLoginPath("/student")} target="_top"><UserRound size={16} aria-hidden="true"/> Student sign in / Sign up</a>:portal?.signedIn?(portal.role==="Faculty"?null:<a className="navbutton portal-auth-link" href="/#site-portals">Portals</a>):<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
    {homeNavigation&&homeUser&&<form className="header-signout" action="/session/logout" method="post"><button className="navbutton" type="submit" aria-label="Sign out of your student account">Sign out</button></form>}
    </nav>
-  </div>
+  </div></div>
   <div className="institution-strip"><div className="wrap institution-inner">
    <a className="institution-mark" href="https://www.glbitm.org/" target="_blank" rel="noopener noreferrer" aria-label={POWERED_BY+" (opens the GL Bajaj website)"} title="Visit the GL Bajaj website">
     {content.instituteLogo
