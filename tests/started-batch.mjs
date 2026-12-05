@@ -24,7 +24,7 @@ try{
  const past="Starts 1 January 2020 at 10:00 AM IST";
  await setting(C,"open",past);
  await setting(PY,"open",past);
- const home=await page("/");
+ const home=await page("/courses");
  assert.equal(count(home,"Applications are still open"),1,"only the launch course stays in the slideshow");
  assert.match(home,/Started <time[^>]*>1 Jan 2020, 10:00 am IST<\/time>|Started\s*<time/i);
  assert.match(home,/class="poster-title"/);
@@ -42,6 +42,6 @@ try{
 
  // Once applications close, the started launch course leaves the slideshow.
  await setting(C,"closed",past);
- assert.equal(count(await page("/"),"Applications are still open"),0);
+ assert.equal(count(await page("/courses"),"Applications are still open"),0);
  console.log("started batch slideshow and /courses redirect: ok");
 }finally{await mf.dispose();}
