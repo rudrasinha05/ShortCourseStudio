@@ -81,6 +81,10 @@ try{
  { const home=await html("/");
    assert.match(home,/Orientation moved/);assert.match(home,/href="https:\/\/example.com\/orientation"/);assert.match(home,/Plain notice/);assert.match(home,/Acme Labs/);assert.doesNotMatch(home,/partner-mark">Cisco Webex/);
    assert.equal((await op("content",{notices:"No date here",partners:""})).includes("controlMessage=saved"),false); }
+ { const none=await html("/");assert.doesNotMatch(none,/What students say/);assert.match(none,/What you take home/);assert.match(none,/sample-certificate\.webp/);
+   assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support",reviews:"Test Student | Data Analytics | Clear daily practice and a helpful instructor."}),/controlMessage=saved/);
+   const withReview=await html("/");assert.match(withReview,/What students say/);assert.match(withReview,/Clear daily practice and a helpful instructor\./);
+   assert.equal((await op("content",{reviews:"Bad | Course | short"})).includes("controlMessage=saved"),false); }
  assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support"}),/controlMessage=saved/);
  assert.match(await op("batch-rules",{batch,applicationLimit:"1",paymentPaused:"no",fee:"1750.50",customFields:"*Year of study"}),/controlMessage=saved/);
  const enhanced=await html(apply);
