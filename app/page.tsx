@@ -86,7 +86,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
 
   <SubjectTracks courses={listed}/>
 
-  <ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/>
+  <section className="wrap home-section home-glance" data-reveal id="programme"><ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/></section>
 
   <GlBajajAtAGlance/>
 
