@@ -1250,3 +1250,5 @@ html.home-intro .institution-mark>div{animation:hi-right .45s cubic-bezier(.2,.8
 .crest3d::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#fffffff2 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;animation:crest-shine 5s ease-in-out 3.6s infinite;pointer-events:none}
 .crest3d:hover::after{animation:crest-shine .9s ease}
 @keyframes crest-shine{0%,62%{background-position:130% 0}100%{background-position:-30% 0}}
+
+.institution-mark{text-decoration:none;color:#592106;cursor:pointer}.institution-mark:focus-visible{outline:2px solid #c99536;outline-offset:4px;border-radius:4px}
