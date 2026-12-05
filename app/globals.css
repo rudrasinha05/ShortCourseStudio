@@ -1263,3 +1263,39 @@ html.home-intro .crest3d .crest-ribbon{animation:hi-bottom .45s cubic-bezier(.2,
 .crest3d .crest-emblem{z-index:2;filter:drop-shadow(0 3px 3px #1d0f0699) drop-shadow(0 7px 6px #1d0f0644)}
 .crest3d:not(.custom){width:66px;height:50px}
 @media(max-width:660px){.crest3d:not(.custom){width:52px;height:39px}}
+
+/* Admin: Courses & batches polish */
+.admin-course-strip{display:grid;gap:10px;margin:12px 0}
+.admin-course-strip-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.admin-course-strip h3{margin:2px 0 0;font-size:20px}
+.admin-course-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+.admin-course-facts>div{padding:9px 11px;border:1px solid var(--admin-line);border-radius:8px;background:#f8fbff}
+.admin-course-facts dt{color:var(--admin-muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.admin-course-facts dd{margin:3px 0 0;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.admin-course-links{display:flex;flex-wrap:wrap;gap:16px;margin:0;font-size:14px}
+.admin-pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:750;background:#eef2f7;color:#41505f;border:1px solid #d5dde7}
+.admin-pill.published{background:#e5f4ec;color:#1d5c3b;border-color:#b9dfc8}
+.admin-pill.draft{background:#fff3d9;color:#67490e;border-color:#efd49e}
+.admin-pill.archived{background:#eceff3;color:#505a64}
+.admin-course-overview{margin:12px 0}
+.admin-course-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;margin:10px 0 14px;padding:0}
+.admin-course-counts li{padding:10px 12px;border:1px solid var(--admin-line);border-radius:10px;background:#fff;display:grid}
+.admin-course-counts strong{font-size:26px;line-height:1.1;letter-spacing:-.03em}
+.admin-course-counts span{color:var(--admin-muted);font-size:13px;font-weight:700}
+.admin-row-links{display:flex;flex-wrap:wrap;gap:4px 12px;white-space:nowrap}
+.admin-fieldset{display:grid;gap:11px;border:1px solid var(--admin-line);border-radius:10px;padding:12px 14px 14px;margin:12px 0 0;min-inline-size:0}
+.admin-fieldset legend{padding-inline:6px;font-weight:800;font-size:14px;color:var(--admin-blue)}
+.admin-fieldset label small{display:block;margin-top:3px}
+.admin-sticky-actions{position:sticky;bottom:0;z-index:5;margin-top:14px;padding:12px 0;background:linear-gradient(to top,#fff 70%,#fff0);}
+.admin-batch-history{margin-top:14px}
+html[data-theme=dark] .admin-course-facts>div,html[data-theme=dark] .admin-course-counts li{background:#16233a;border-color:#2c3d5c}
+html[data-theme=dark] .admin-sticky-actions{background:linear-gradient(to top,#111c30 70%,#11182000)}
+html[data-theme=dark] .admin-pill{background:#1b2b47;color:#dbe6f6;border-color:#2c3d5c}
+html[data-theme=dark] .admin-pill.published{background:#14352a;color:#a6e3c1;border-color:#245a43}
+html[data-theme=dark] .admin-pill.draft{background:#3a2f12;color:#f2d98d;border-color:#5b4a1c}
+@media(max-width:760px){.admin-course-facts,.admin-course-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.admin-course-overview .student-table-wrap{max-block-size:480px;overflow:auto}
+.admin-course-overview thead th{position:sticky;top:0;z-index:2;background:#e9f0f9}
+.admin-course-overview td,.admin-course-overview th[scope=row]{vertical-align:middle}
+.admin-course-overview td:nth-child(2),.admin-course-overview td:nth-child(4){white-space:nowrap}
+html[data-theme=dark] .admin-course-overview thead th{background:#1b2b47}

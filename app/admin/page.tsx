@@ -1,6 +1,7 @@
 import {redirect} from "next/navigation";
 import {LaunchReadiness} from "./launch-readiness";
 import {BatchScheduleFields} from "./batch-schedule-fields";
+import {CourseOverview,CourseStrip} from "./course-overview";
 import {StudentDirectory,type DirectoryParams} from "./student-directory";
 import {reminderPreview} from "@/lib/class-reminders";
 import {ArrowRight,BookOpen,CalendarDays,ChartNoAxesColumn,Contact,Globe,GraduationCap,LayoutDashboard,Plus,ShieldCheck,Users,Wallet} from "lucide-react";
@@ -81,6 +82,8 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
     {views.length>0&&<nav aria-label={group.label+" tools"} className="admin-tabs">{views.map(([id,label])=><a key={id} aria-current={id===view?"page":undefined} href={adminUrl(section,{view:id})}>{label}</a>)}</nav>}
     <PortalNotice message={notice} ok={ok}/>
     {picker&&<CoursePicker courses={courses} selected={c} section={section} view={view} {...picker}/>}
+    {section==="courses"&&view!=="admissions"&&<CourseStrip c={c}/>}
+    {section==="courses"&&view==="catalogue"&&<CourseOverview courses={courses}/>}
     {section==="overview"?<Overview courses={courses} selected={c}/>:
      view==="roster"?<StudentDirectory courses={courses} params={p}/>:
      view==="applications"?<Applications courses={courses} p={p}/>:
@@ -172,15 +175,17 @@ function CourseEditor({c}:{c:Course}){
  return <section className="portal-section" id="course-management"><h2>Course details &amp; syllabus</h2><p>Edit what students see on the course page.</p>
  <form key={c.slug+"/"+c.batch} className="panel formpanel" action="/forms/admin/course" method="post">
  <h2>Edit course</h2><p>{cDayNumber(c.slug)?"Exclusive day plan · Applications are managed on the full course.":c.exclusive?"Exclusive Short-Term Course · One instructor · 15 hours total":"Regular Short-Term Course · One module · 15 hours"}</p><input type="hidden" name="slug" value={c.slug}/>
- <label>Title<input name="title" required minLength={3} maxLength={100} defaultValue={c.title}/></label>
- <label>Introduction<textarea name="blurb" required minLength={4} maxLength={450} defaultValue={c.blurb}/></label>
- <label>Project outcome<textarea name="outcome" required minLength={4} maxLength={300} defaultValue={c.outcome}/></label>
- {c.days.map(([topic,practical],i)=><fieldset key={i}><legend>{cDayNumber(c.slug)?"Topic":"Day"} {i+1}</legend><label>Lecture topic<input name={"topic"+i} required minLength={2} maxLength={140} defaultValue={topic}/></label><label>Practical<textarea name={"practical"+i} required minLength={2} maxLength={320} defaultValue={practical}/></label></fieldset>)}
+ <fieldset className="admin-fieldset"><legend>Course details</legend>
+ <label>Title<input name="title" required minLength={3} maxLength={100} defaultValue={c.title}/><small className="admin-field-hint">3–100 characters</small></label>
+ <label>Introduction<textarea name="blurb" required minLength={4} maxLength={450} defaultValue={c.blurb}/><small className="admin-field-hint">Up to 450 characters. Shown on the course card and page.</small></label>
+ <label>Project outcome<textarea name="outcome" required minLength={4} maxLength={300} defaultValue={c.outcome}/><small className="admin-field-hint">Up to 300 characters. What the student can show at the end.</small></label>
+ </fieldset>
+ {c.days.map(([topic,practical],i)=><fieldset className="admin-fieldset admin-day" key={i}><legend>{cDayNumber(c.slug)?"Topic":"Day"} {i+1} of {c.days.length}</legend><label>Lecture topic<input name={"topic"+i} required minLength={2} maxLength={140} defaultValue={topic}/></label><label>Practical<textarea name={"practical"+i} required minLength={2} maxLength={320} defaultValue={practical}/></label></fieldset>)}
  <details className="admin-detail"><summary>Batch and application settings</summary><div className="formpanel"><p>These settings are also available under Open or close applications.</p>
  <BatchScheduleFields schedule={c.schedule} mode={c.mode}/>
  <input type="hidden" name="batch" value={c.batch}/><p>Editing batch <strong>{c.batch}</strong>. Use Fees, deadlines &amp; batches to start a different cohort.</p>
  <label>Application status<select name="status" defaultValue={cDayNumber(c.slug)?"soon":c.status}><option value="soon">Batch announcement soon — applications locked</option>{!cDayNumber(c.slug)&&<option value="open">Announce batch and open applications</option>}<option value="closed">Applications closed</option></select></label></div></details>
- <div className="actions"><button className="btn primary">Save changes</button><a className="btn secondary" href={"/courses/"+c.slug}>View course page</a></div></form>
+ <div className="actions admin-sticky-actions"><button className="btn primary">Save changes</button><a className="btn secondary" href={"/courses/"+c.slug}>View course page</a></div></form>
  </section>;
 }
 async function ClassSchedule({c}:{c:Course}){

@@ -50,6 +50,7 @@ try{
   ["website&view=messages","classReminder"],["students&view=applications","reference"],["permissions&permissionAssign=faculty","department"],["classes","live1"],["permissions&permissionAssign=staff","role"],
  ])assert.match(await html("/admin?section="+path,admin),new RegExp('name="'+field+'"'));
  assert.match(await html("/admin?section=reports&view=audit",admin),/Recent admin changes/);
+ for(const [view,re] of [["admissions",/Application status by course/],["batch",/Batch history/],["batch",/Seats &amp; deadline/],["catalogue",/All courses at a glance/],["catalogue",/aria-label="Summary of /],["syllabus",/Course details/],["syllabus",/admin-fieldset admin-day/]])assert.match(await html("/admin?section=courses&view="+view,admin),re,view);
  {
   const ov=await html("/admin",admin);
   for(const t of [/Needs your attention/,/Classes/,/Tests and performance/,/Recent activity/,/Latest admin changes/,/Quick actions/])assert.match(ov,t);
