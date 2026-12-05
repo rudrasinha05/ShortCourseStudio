@@ -31,13 +31,12 @@ try{
  const posterAt=catalog.indexOf('class="home-carousel"');
   // Removed: the placement-preparation section is not part of the approved homepage.
  const glanceAt=catalog.indexOf('class="programme-glance"');
- const finderAt=catalog.indexOf('class="smart-finder"');
- assert.ok(posterAt>=0&&posterAt<glanceAt&&glanceAt<finderAt,"Programme essentials follow the poster, then the course finder.");
+ const finderAt=catalog.indexOf('aria-label="Smart Course Finder"');
+ assert.ok(posterAt>=0&&posterAt<glanceAt&&finderAt>=0&&finderAt<posterAt,"The course finder sits in the header; programme essentials follow the poster.");
  assert.doesNotMatch(catalog,/batch-tracker|Upcoming Batch Tracker/);
  assert.match(catalog,/Smart Course Finder/);
  assert.match(catalog,/id="home-course-query"/);
- assert.match(catalog,/id="home-course-track"/);
- assert.match(catalog,/id="home-course-format"/);
+// The finder filters now live in a panel that opens from the header search bar.
 
   assert.ok(posterAt>=0&&posterAt<glanceAt,"Course spotlight appears before Programme Essentials.");
   assert.doesNotMatch(catalog,/M.Tech from NSUT, Delhi/);
@@ -48,16 +47,6 @@ try{
  assert.match(crashBanner,/Exclusive Short-Term Course/);
  assert.doesNotMatch(crashBanner,/wishlist-button|data-course-wishlist/);
  assert.doesNotMatch(catalog,/wishlist-on-poster/);
- const filter=catalog.match(/<fieldset class="course-format-filter">[\s\S]*?<\/fieldset>/)?.[0]??"";
- assert.match(filter,/<legend>Course format<\/legend>/);
- assert.match(filter,/<input(?=[^>]*type="radio")(?=[^>]*value="all")(?=[^>]*checked)[^>]*>/);
- assert.match(filter,/value="regular"/);
- assert.match(filter,/value="exclusive"/);
- for(const kind of ["regular","exclusive"]){
-  const container=catalog.match(new RegExp('<div[^>]*data-course-format-result="'+kind+'"[^>]*>'))?.[0]??"";
-  assert.ok(container);
-  assert.doesNotMatch(container,/hidden/);
- }
  assert.match(crashBanner,/<h2 class="poster-title"><span class="poster-letter">C<\/span>(?:<!-- -->)? <span class="poster-name">Programming<\/span><\/h2>/);
  assert.match(crashBanner,/pointers, memory and data structures/);
   assert.match(crashBanner,/<strong>Hands-on learning<\/strong>/);

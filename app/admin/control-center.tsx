@@ -1,20 +1,19 @@
 import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
-import {batchHistory,batchReports,formFields,getAudit,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
+import {batchHistory,batchReports,formFields,getAudit,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
 import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments,formatQuestions} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 const Field=({name,label,value="",max=90}:{name:string;label:string;value?:string;max?:number})=><label>{label}<input name={name} maxLength={max} defaultValue={value}/></label>;
-export async function ControlCenter({courses,selected,view}:{courses:Course[];selected:Course;view:string}){
+export async function ControlCenter({courses,selected,view,audit={}}:{courses:Course[];selected:Course;view:string;audit?:AuditFilters}){
  const c=cDayNumber(selected.slug)?courses.find(x=>x.slug==="c-by-horesh-sir")!:selected;
- const [content,notices,rules,history,events,reports,materials,tests]=await Promise.all([
+ const [content,notices,rules,history,log,reports,materials,tests]=await Promise.all([
   view==="content"?getSiteContent():null,view==="messages"?getNoticeTemplates():null,
   view==="batch"?getBatchRules(c.slug,c.batch):null,view==="batch"?batchHistory(c.slug):[],
-  view==="audit"?getAudit():[],view==="summary"?batchReports():[],view==="resources"?getMaterials(c.slug,c.batch):[],view==="resources"?getAssessments(c.slug,c.batch):[],
+  view==="audit"?getAudit(audit):null,view==="summary"?batchReports():[],view==="resources"?getMaterials(c.slug,c.batch):[],view==="resources"?getAssessments(c.slug,c.batch):[],
  ]);
- const recent=events.slice(0,20);
  const deadline=rules?.closes_at?new Date(Date.parse(rules.closes_at)+330*60000).toISOString().slice(0,16):"";
  return <>
   {view==="batch"&&rules&&<section id="batch-rules" className="portal-section">
@@ -109,10 +108,24 @@ export async function ControlCenter({courses,selected,view}:{courses:Course[];se
   {view==="summary"&&<section id="batch-reports" className="portal-section"><h2>Batch and fee reports</h2>
    {reports.length?<div className="panel portal-panel student-table-wrap report-table-wrap" role="region" aria-label="Batch and fee report" tabIndex={0}><table className="report-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Applications</th><th scope="col">Accepted</th><th scope="col">Enrolled</th><th scope="col">Verified fees</th></tr></thead><tbody>{reports.map(row=><tr key={row.slug+"/"+row.batch}><td><a className="textlink" href={adminTarget("applications",{course:row.slug,filter:row.slug,batch:row.batch})}>{courses.find(x=>x.slug===row.slug)?.title??row.slug} · {row.batch}</a></td><td>{row.applications}</td><td>{row.accepted}</td><td>{row.enrolled}</td><td>{priceText(row.verified)}</td></tr>)}</tbody></table></div>:<p className="mutedbox">Reports appear after the first application.</p>}
   </section>}
-  {view==="audit"&&<section id="change-history" className="portal-section"><h2>Recent admin changes</h2>
-   {recent.length?<ul className="panel portal-checklist">{recent.map(e=><li key={e.id}><strong>{e.action} · {e.target}</strong><small>{new Date(e.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {e.actor}</small>
+  {view==="audit"&&log&&<section id="change-history" className="portal-section"><h2>Recent admin changes</h2>
+   <form method="get" action="/admin" className="panel formpanel audit-filters">
+    <input type="hidden" name="section" value="reports"/><input type="hidden" name="view" value="audit"/>
+    <label>Search<input name="q" maxLength={80} defaultValue={audit.q??""} placeholder="Email, course or action"/></label>
+    <label>Changed by<select name="actor" defaultValue={audit.actor??""}><option value="">Everyone</option>{log.actors.map(a=><option key={a} value={a}>{a}</option>)}</select></label>
+    <label>Type of change<select name="action" defaultValue={audit.action??""}><option value="">All changes</option>{log.actions.map(a=><option key={a} value={a}>{a}</option>)}</select></label>
+    <label>From (IST)<input type="date" name="from" defaultValue={audit.from??""}/></label>
+    <label>To (IST)<input type="date" name="to" defaultValue={audit.to??""}/></label>
+    <div className="audit-filter-actions"><button className="btn primary">Apply filters</button>{(audit.q||audit.actor||audit.action||audit.from||audit.to)&&<a className="btn secondary" href="/admin?section=reports&view=audit">Clear filters</a>}</div>
+   </form>
+   <p className="mutedbox">{log.total} {log.total===1?"change":"changes"} found{log.total>0?" · page "+log.page:""}.</p>
+   {log.rows.length?<ul className="panel portal-checklist">{log.rows.map(e=><li key={e.id}><strong>{e.action} · {e.target}</strong><small>{new Date(e.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {e.actor}</small>
     {e.next&&["save content","save notices"].includes(e.action)&&<form action="/forms/admin/control/restore" method="post"><input type="hidden" name="event" value={e.id}/><button className="btn secondary">Restore settings before this change</button></form>}
-   </li>)}</ul>:<p className="mutedbox">No admin changes recorded yet.</p>}
+   </li>)}</ul>:<p className="mutedbox">{audit.q||audit.actor||audit.action||audit.from||audit.to?"No changes match these filters.":"No admin changes recorded yet."}</p>}
+   {(log.page>1||log.more)&&<nav className="audit-pager" aria-label="Change history pages">
+    {log.page>1&&<a className="btn secondary" href={"/admin?"+new URLSearchParams({section:"reports",view:"audit",...audit,page:String(log.page-1)} as Record<string,string>).toString()}>Newer</a>}
+    {log.more&&<a className="btn secondary" href={"/admin?"+new URLSearchParams({section:"reports",view:"audit",...audit,page:String(log.page+1)} as Record<string,string>).toString()}>Older</a>}
+   </nav>}
   </section>}
  </>;
 }

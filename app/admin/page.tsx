@@ -32,7 +32,7 @@ export const metadata={title:"Admin Portal",robots:{index:false,follow:false}};
 const messages:Record<string,string>={"student-deleted":"Student account and unpaid application records were permanently deleted.","student-deleted-storage":"Student database records deleted. A private file could not be removed; check file storage cleanup.","reviewed-refund":"Status saved. This student already paid: issue the refund in Razorpay. The application shows Refunded once Razorpay processes it.","banner-saved":"Homepage banner saved.","banner-invalid":"Check the batch, start time and photo URL.","classes-saved":"Class schedule saved.","classes-invalid":"Check the batch, start and end times, and HTTPS links.","access-saved":"Class access updated.","access-invalid":"Accept the application before granting class access.",saved:"Course changes saved.",reviewed:"Application status updated.",invalid:"The details could not be saved. Check the form and try again.",schedule:"Enter the schedule and delivery mode before opening applications.","schedule-invalid":"Choose a valid date, time and delivery mode.","course-batch-stale":"The active batch changed. Reload this course before saving.",instructor:"Save one instructor in the course banner section for this batch before opening applications.","parent-course":"Open applications on the full C Programming course, not on an individual day plan.",retry:"The request could not be completed. Please try again."};
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
-type Params=ApplicationParams&DirectoryParams&StaffParams&PermissionParams&FinanceParams&{financeMessage?:string;section?:string;view?:string;course?:string;message?:string;portalMessage?:string;intakeMessage?:string;controlMessage?:string;adminStatus?:string};
+type Params=ApplicationParams&DirectoryParams&StaffParams&PermissionParams&FinanceParams&{financeMessage?:string;section?:string;view?:string;course?:string;message?:string;portalMessage?:string;intakeMessage?:string;controlMessage?:string;adminStatus?:string;q?:string;actor?:string;action?:string;from?:string;to?:string;page?:string};
 const icons={overview:LayoutDashboard,students:Users,courses:BookOpen,classes:CalendarDays,faculty:GraduationCap,staff:Contact,finance:Wallet,permissions:ShieldCheck,website:Globe,reports:ChartNoAxesColumn};
 const quickLinks=[
  {label:"Review applications",description:"Check new submissions and update application status.",anchor:"applications",icon:Users},
@@ -93,7 +93,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
      section==="finance"?<FinanceWorkspace courses={courses} params={{...p,financeView:view}} admin/>:section==="staff"?<StaffPanel params={p}/>:section==="permissions"?<PermissionsDashboard params={p}/>:
      view==="admins"?<AdministratorPanel owner={owner} status={p.adminStatus}/>:
      view==="launch"?<LaunchReadiness courses={courses}/>:
-     <ControlCenter courses={courses} selected={c} view={view}/>}
+     <ControlCenter courses={courses} selected={c} view={view} audit={{q:p.q,actor:p.actor,action:p.action,from:p.from,to:p.to,page:p.page}}/>}
    </div>
   </div>
  </div></Frame>;

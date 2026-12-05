@@ -308,6 +308,23 @@ try{
  assert.match(await op("restore",{event:String(event.id)}),/controlMessage=saved/);
  assert.doesNotMatch(await html("/"),/Training Catalogue QA/);
  assert.match(await html("/admin?section=reports&view=audit",admin),/record verified offline payment|revoke certificate/);
+ {
+  const all=await html("/admin?section=reports&view=audit",admin);
+  assert.match(all,/name="actor"/);assert.match(all,/name="from"/);assert.match(all,/changes?(<!-- -->)? found/);
+  await db.prepare("INSERT INTO admin_audit(actor,action,target,created_at) VALUES ('filter.actor@example.invalid','filter probe','Probe Target One','2026-01-10T06:00:00.000Z')").run();
+  await db.prepare("INSERT INTO admin_audit(actor,action,target,created_at) VALUES ('other.actor@example.invalid','other probe','Probe Target Two','2026-03-05T06:00:00.000Z')").run();
+  const base="/admin?section=reports&view=audit";
+  const byActor=await html(base+"&actor=filter.actor%40example.invalid",admin);
+  assert.match(byActor,/Probe Target One/);assert.doesNotMatch(byActor,/Probe Target Two/);
+  const byAction=await html(base+"&action=other%20probe",admin);
+  assert.match(byAction,/Probe Target Two/);assert.doesNotMatch(byAction,/Probe Target One/);
+  const byText=await html(base+"&q=target%20one",admin);
+  assert.match(byText,/Probe Target One/);assert.doesNotMatch(byText,/Probe Target Two/);
+  const byDate=await html(base+"&from=2026-03-01&to=2026-03-31",admin);
+  assert.match(byDate,/Probe Target Two/);assert.doesNotMatch(byDate,/Probe Target One/);
+  assert.match(await html(base+"&q=no-such-change-xyz",admin),/No changes match these filters/);
+  assert.match(await html(base+"&q=%25%27%22&from=bad&page=-3",admin),/No changes match|changes? found/);
+ }
  assert.doesNotMatch(await html("/admin?section=students&review=pending",admin),/Control Tester/);
  const back=await req("/forms/admin/review",{id,slug,review:"under_review",returnQ:"Control Tester",returnReview:"pending",returnBatch:batch},admin);
  const target=new URL(back.headers.get("Location"),"https://site.test");
