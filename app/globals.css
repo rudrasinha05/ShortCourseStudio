@@ -931,7 +931,7 @@ a.portal-login-help{display:inline-flex}
 .home-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(to bottom,transparent,#00000022)}
 .home-hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
 .home-hero .eyebrow{color:#f1cb74;letter-spacing:.14em;font-size:12px;font-weight:700}
-.home-hero h1{margin:10px 0 14px;font-size:clamp(34px,5vw,58px);line-height:1.04;color:#fff;max-width:14ch}
+.home-hero h1{margin:10px 0 14px;font-size:clamp(34px,5vw,58px);line-height:1.04;color:#fff;max-width:16ch}
 .home-hero p{font-size:18px;color:#dbe6f6;max-width:560px;margin:0 0 22px}
 .home-hero .actions{display:flex;gap:12px;flex-wrap:wrap}
 .home-hero .btn.primary{background:#f1cb74;color:#142743;border-color:#f1cb74}
@@ -1212,3 +1212,14 @@ html.intro-run .hero3d-spin{animation:shield-intro 2.6s cubic-bezier(.25,.6,.15,
 .home-stats li{transition:background .2s}.home-stats li:hover{background:var(--soft)}
 @media(max-width:560px){.hero3d-cube{display:none}.hero3d{min-height:340px}}
 @media(prefers-reduced-motion:reduce){.hero3d-spin,.hero3d-orbit,.hero3d-cube,.hero3d-sheen,.crest3d::after,.home-hero::before{animation:none!important}html.intro-run .brand-logo,html.intro-run .crest3d .institution-logo,html.intro-run .logo3d::after{animation:none!important}.home-section .course,.home-section .course:hover{transform:none}}
+
+/* ---- Header: everything stays on one line (brand | search | menu), signed in or out ---- */
+.nav.nav-with-search{grid-template-columns:auto minmax(120px,1fr) auto;gap:clamp(10px,1.6vw,22px)}
+.nav-with-search>nav{flex-wrap:nowrap;white-space:nowrap;gap:clamp(8px,1vw,16px);min-width:0}
+.nav-with-search>nav>*{flex:none}
+.nav-with-search .brand small{white-space:nowrap}
+.header-signout .navbutton,.nav .portal-auth-link{white-space:nowrap}
+@media(max-width:1280px){.wishlist-nav-link{font-size:0}.wishlist-nav-link svg{width:19px;height:19px}}
+@media(max-width:1120px){.nav-with-search>nav{font-size:13px}.nav .portal-auth-link{padding:8px 10px}.nav-with-search .brand small{font-size:11px}}
+@media(max-width:980px) and (min-width:661px){.nav.nav-with-search{grid-template-columns:auto minmax(0,1fr)}}
+@media(max-width:1120px) and (min-width:661px){.nav.nav-with-search:has(.profile-nav){grid-template-columns:auto minmax(0,1fr);padding-block:10px}.nav-with-search:has(.profile-nav)>.brand{grid-column:1;grid-row:1}.nav-with-search:has(.profile-nav)>nav{grid-column:2;grid-row:1}.nav-with-search:has(.profile-nav)>.header-course-search{grid-column:1/-1;grid-row:2}.nav-with-search:has(.profile-nav) .compact-course-search{max-width:560px}}

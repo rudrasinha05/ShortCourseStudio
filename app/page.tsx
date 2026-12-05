@@ -60,8 +60,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   <section className="home-hero"><div className="wrap home-hero-grid">
    <div className="home-hero-copy">
     <span className="eyebrow">GL Bajaj · CSE (AI) · Career Development Centre</span>
-    <h1>{content.headline||"Learn practical skills in five days."}</h1>
-    <p>{content.intro||"Live online classes, daily tests, a final assessment on CodeChef and a certificate you can verify. Built by GL Bajaj for students who want skills they can show."}</p>
+    <h1>{content.headline||"Five days. One skill. Proof you can show."}</h1>
+    <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Built by GL Bajaj for students who learn by doing."}</p>
     <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18}/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17}/></a></div>
     <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> 5-day format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
    </div>
