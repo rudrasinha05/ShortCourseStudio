@@ -1507,3 +1507,6 @@ html[data-theme=dark] .admin-savebar{background:linear-gradient(to top,#0d1626 7
 html[data-theme=dark] .admin-savebar span,html[data-theme=dark] .admin-count[data-near=yes]{color:#f0c668}
 html[data-theme=dark] .admin-stat.ok{background:#10281d;border-color:#255a3c}
 html[data-theme=dark] .admin-banner-photo>img,html[data-theme=dark] .admin-banner-photo>span{background:#101c30;border-color:#2a3b58}
+
+/* Partner cards: brand marks keep their own colours on a white tile */
+.partner-logo.has-logo svg{display:block;height:44px;width:auto;max-width:64px}

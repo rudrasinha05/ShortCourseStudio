@@ -13,6 +13,13 @@ const anchorFor=(track:string)=>track==="C Programming"?"regular-c-programming":
 const isDark=(hex:string)=>{const n=parseInt(hex,16),l=0.2126*(n>>16&255)+0.7152*(n>>8&255)+0.0722*(n&255);return l<90;};
 const FACILITY_ICONS={lab:FlaskConical,library:Library,computer:Monitor,mic:Mic,bed:BedDouble,gym:Dumbbell,bus:Bus,medical:Stethoscope,language:Languages,care:HeartHandshake,rocket:Rocket,course:BookOpenCheck} as Record<string,typeof Library>;
 const GLYPHS={vr:Glasses,robot:Bot,idea:Lightbulb};
+/** A brand mark in its own colour, for the partner cards. Returns null for brands without a mark. */
+export function BrandMark({brand,size=44}:{brand:string;size?:number}){
+ const m=BRAND_ICONS[brand];
+ if(!m)return null;
+ const [x,y,w,hh]=m.box;
+ return <svg viewBox={`${x} ${y} ${w} ${hh}`} width={size} height={size*hh/w} focusable="false" aria-hidden="true" fill={"#"+m.hex}><path d={m.path}/></svg>;
+}
 /** A chip with a tiny logo before the name. Brands without a mark get a lettered tile. */
 function LogoChip({item}:{item:GlbItem}){
  const marks=(item.icons??[]).map(k=>BRAND_ICONS[k]).filter(Boolean);
