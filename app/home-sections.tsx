@@ -2,6 +2,7 @@ import {ArrowRight,Quote,FileText,Glasses,Bot,Lightbulb,FlaskConical,Library,Mon
 import {TRACK_DETAILS} from "@/lib/courses";
 import {GLB_ADDRESS,GLB_BTECH,GLB_CENTRES,GLB_FACILITIES,GLB_HELPLINE,GLB_PG,GLB_PLACEMENT,GLB_RECOGNITION,GLB_RECRUITERS,GLB_SITE} from "@/lib/gl-bajaj";
 import {INSTITUTE} from "@/lib/programme";
+import {CourseRail} from "./course-rail";
 import {BRAND_ICONS} from "@/lib/brand-icons";
 import type {GlbItem} from "@/lib/gl-bajaj";
 
@@ -24,15 +25,15 @@ function LogoChip({item}:{item:GlbItem}){
  </li>;
 }
 
-/** One card per subject that has at least one listed course. */
+/** One rail of subject cards (3 visible on desktop, 1 on phones), placed above Popular courses. */
 export function SubjectTracks({courses}:{courses:Listed[]}){
  const tracks=Object.entries(TRACK_DETAILS).map(([track,d])=>({track,d,count:courses.filter(c=>c.track===track&&!c.exclusive).length})).filter(t=>t.count>0);
  if(!tracks.length)return null;
  return <section className="wrap home-section home-tracks" data-reveal id="subjects" aria-labelledby="subjects-title">
   <div className="section-head"><div><span className="eyebrow">SUBJECTS</span><h2 id="subjects-title">Pick a subject, then a course</h2></div><a className="textlink" href="/courses">See every course <ArrowRight size={15}/></a></div>
-  <ul className="home-track-grid">{tracks.map(({track,d,count})=><li key={track}><a className="home-track" href={"/courses#"+anchorFor(track)}>
+  <CourseRail label="Subjects" noun="subjects">{tracks.map(({track,d,count})=><a className="home-track rail-item" key={track} href={"/courses#"+anchorFor(track)}>
    <span className="course-code">{d.tag}</span><h3>{d.label}</h3><p>{d.description}</p><span className="home-track-foot"><strong>{count}</strong> course{count===1?"":"s"} <ArrowRight size={15} aria-hidden="true"/></span>
-  </a></li>)}</ul>
+  </a>)}</CourseRail>
  </section>;
 }
 

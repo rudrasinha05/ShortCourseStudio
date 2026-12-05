@@ -6,7 +6,7 @@ const REDUCED="(prefers-reduced-motion: reduce)";
 const subscribe=(cb:()=>void)=>{const q=window.matchMedia(REDUCED);q.addEventListener("change",cb);return()=>q.removeEventListener("change",cb);};
 
 /** One horizontal rail of cards (3 visible on desktop, 2 on tablet, 1 on phones) that slides one card at a time. */
-export function CourseRail({children,label}:{children:ReactNode;label:string}){
+export function CourseRail({children,label,noun="courses"}:{children:ReactNode;label:string;noun?:string}){
  const track=useRef<HTMLDivElement>(null);
  const total=Children.count(children);
  const [first,setFirst]=useState(0),[visible,setVisible]=useState(3);
@@ -44,9 +44,9 @@ export function CourseRail({children,label}:{children:ReactNode;label:string}){
    <span className="course-rail-count" role="status" aria-live={playing?"off":"polite"}>{first+1}–{last} of {total}</span>
    <div className="course-rail-dots" aria-hidden="true">{Array.from({length:pages},(_,i)=><i key={i} data-on={i===Math.min(first,pages-1)||undefined}/>)}</div>
    <div className="course-rail-buttons">
-    <button type="button" onClick={()=>{setUserPlaying(false);go(-1);}} aria-label="Previous courses"><ArrowLeft size={18} aria-hidden="true"/></button>
+    <button type="button" onClick={()=>{setUserPlaying(false);go(-1);}} aria-label={"Previous "+noun}><ArrowLeft size={18} aria-hidden="true"/></button>
     <button type="button" onClick={()=>setUserPlaying(!playing)} aria-label={playing?"Pause slideshow":"Play slideshow"}>{playing?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}</button>
-    <button type="button" onClick={()=>{setUserPlaying(false);go(1);}} aria-label="Next courses"><ArrowRight size={18} aria-hidden="true"/></button>
+    <button type="button" onClick={()=>{setUserPlaying(false);go(1);}} aria-label={"Next "+noun}><ArrowRight size={18} aria-hidden="true"/></button>
    </div>
   </div>}
  </div>;

@@ -1333,7 +1333,7 @@ html.home-intro .logo3d .logo-scs{animation:hi-drop .5s cubic-bezier(.45,0,.55,1
 .course-rail-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 2px 14px;margin:-8px -2px 0;overscroll-behavior-x:contain}
 .course-rail-track::-webkit-scrollbar{display:none}
 .course-rail-track:focus-visible{outline:2px solid #275f9c;outline-offset:2px;border-radius:12px}
-.course-rail-track>.home-course-card{flex:0 0 calc((100% - 36px)/3);scroll-snap-align:start;min-width:0}
+.course-rail-track>.home-course-card,.course-rail-track>.rail-item{flex:0 0 calc((100% - 36px)/3);scroll-snap-align:start;min-width:0}
 .course-rail-controls{display:flex;align-items:center;gap:14px;margin-top:4px}
 .course-rail-count{font-size:13px;font-weight:700;color:var(--muted);min-width:78px}
 .course-rail-dots{display:flex;gap:6px;flex:1;flex-wrap:wrap}
@@ -1343,8 +1343,8 @@ html.home-intro .logo3d .logo-scs{animation:hi-drop .5s cubic-bezier(.45,0,.55,1
 .course-rail-buttons button{display:grid;place-items:center;inline-size:40px;block-size:40px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#1f4f82;cursor:pointer;transition:background .2s,transform .2s}
 .course-rail-buttons button:hover{background:#eef4fb;transform:translateY(-1px)}
 .course-rail-buttons button:focus-visible{outline:2px solid #275f9c;outline-offset:2px}
-@media(max-width:920px){.course-rail-track>.home-course-card{flex-basis:calc((100% - 18px)/2)}}
-@media(max-width:600px){.course-rail-track>.home-course-card{flex-basis:88%}.course-rail-dots{display:none}.course-rail-controls{justify-content:space-between}}
+@media(max-width:920px){.course-rail-track>.home-course-card,.course-rail-track>.rail-item{flex-basis:calc((100% - 18px)/2)}}
+@media(max-width:600px){.course-rail-track>.home-course-card,.course-rail-track>.rail-item{flex-basis:88%}.course-rail-dots{display:none}.course-rail-controls{justify-content:space-between}}
 html[data-theme=dark] .course-rail-dots i{background:#2c3d5c}
 html[data-theme=dark] .course-rail-dots i[data-on]{background:#9cc2ff}
 html[data-theme=dark] .course-rail-buttons button{background:#16233a;border-color:#2c3d5c;color:#cfe0f7}
@@ -1447,3 +1447,5 @@ html[data-theme=dark] .glb-dark path{fill:#dbe6f6}
 .glb-letter{width:16px;height:16px;border-radius:5px;background:#2a5a94;color:#fff;font-size:10px;font-weight:800;justify-content:center;line-height:1}
 html[data-theme=dark] .glb-logos .lucide{color:#9cc2ff}
 html[data-theme=dark] .glb-letter{background:#4f86d6}
+
+.course-rail-track>.home-track{box-shadow:var(--shadow)}

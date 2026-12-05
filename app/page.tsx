@@ -74,6 +74,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    </div>
   </section>
 
+  <SubjectTracks courses={listed}/>
+
   <section className="wrap home-section" data-reveal id="popular">
    <div className="section-head"><div><span className="eyebrow">COURSES</span><h2>Popular courses</h2></div><a className="textlink" href="/courses">View all courses <ArrowRight size={15}/></a></div>
    <CourseRail label="Popular courses">{spotlight.map(c=><a className="card home-course-card" href={courseHref(c.slug)} key={c.slug}>
@@ -83,8 +85,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     <span className="textlink">View syllabus <ArrowRight size={15}/></span>
    </a>)}</CourseRail>
   </section>
-
-  <SubjectTracks courses={listed}/>
 
   <section className="wrap home-section home-glance" data-reveal id="programme"><ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/></section>
 
