@@ -21,7 +21,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
   <div className={"wrap nav"+(headerSearch?" nav-with-search":"")}>
    <a className="brand" href="/">
     <img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" width={40} height={40}/>
-    <span><strong>{SITE_NAME}</strong><small>{content.tagline||"Five-day practical courses"}</small></span>
+    <span><strong>{SITE_NAME}</strong><small>{content.tagline||"From classroom to career-ready skills"}</small></span>
    </a>
    {headerSearch&&<div className="header-course-search">{headerSearch}</div>}
    <nav aria-label="Main"><a href="/#courses">Courses</a>{studentId&&(!portal||portal.signedIn)&&<a href="/student">Student Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
