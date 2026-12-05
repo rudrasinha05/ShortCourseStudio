@@ -1521,9 +1521,30 @@ html[data-theme=dark] .admin-banner-photo>img,html[data-theme=dark] .admin-banne
  .header-course-search .compact-search-bar input{text-overflow:ellipsis}
 }
 @media(min-width:661px) and (max-width:900px){
- .nav-with-search>.brand>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .nav-with-search>nav{gap:10px}
  .nav-with-search>nav .navbutton{padding:8px 10px;font-size:13px}
  .nav-with-search>nav .navbutton svg{display:none}
 }
 @media(min-width:661px) and (max-width:1120px){.nav-with-search>.brand small{display:none}}
+
+/* The search icon button is invisible chrome on wide screens */
+.compact-search-icon{display:inline-grid;place-items:center;flex:none;padding:0;border:0;background:transparent;color:inherit;cursor:text}
+/* Tablet: the brand name always stays; when space runs out the search folds into an icon and opens on tap */
+@media(min-width:661px) and (max-width:1000px){
+ .nav.nav-with-search,.nav.nav-with-search:has(.profile-nav){grid-template-columns:auto minmax(44px,1fr) auto}
+ .header-course-search .compact-course-search{width:46px;max-width:46px;margin:0}
+ .header-course-search .compact-course-search:not(:focus-within) .compact-search-bar{width:46px;height:46px;padding:0;gap:0;justify-content:center;border-radius:50%}
+ .header-course-search .compact-course-search:not(:focus-within) .compact-search-bar input,.header-course-search .compact-course-search:not(:focus-within) .compact-search-toggle{display:none}
+ .header-course-search .compact-course-search:not(:focus-within) .compact-search-icon{cursor:pointer;width:46px;height:46px}
+ .header-course-search .compact-course-search:focus-within{position:absolute;left:0;top:50%;margin-top:-23px;width:min(420px,calc(100vw - 260px));max-width:none}
+ .header-course-search .compact-search-panel{position:fixed;left:16px;right:16px;top:86px;width:auto;transform:none;max-height:calc(100dvh - 110px)}
+}
+@media(min-width:661px) and (max-width:760px){
+ .nav.nav-with-search,.nav.nav-with-search:has(.profile-nav){gap:8px}
+ .nav-with-search>.brand{gap:8px}
+ .nav-with-search>.brand strong{font-size:14px}
+ .nav-with-search>nav{gap:8px;font-size:13px}
+ .nav-with-search>nav .navbutton{padding:8px 9px;font-size:12.5px}
+ .header-course-search .compact-course-search{width:40px;max-width:40px}
+ .header-course-search .compact-course-search:not(:focus-within) .compact-search-bar,.header-course-search .compact-course-search:not(:focus-within) .compact-search-icon{width:40px;height:40px}
+}

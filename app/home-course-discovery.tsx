@@ -32,7 +32,7 @@ export function HomeCourseDiscovery({courses}:{courses:DiscoveryCourse[]}){
  const shown=matches;
  return <section ref={root} className="compact-course-search" aria-label="Smart Course Finder" onKeyDown={e=>{if(e.key==="Escape"&&open){e.preventDefault();setOpen(false);search.current?.blur();}}}>
    <div className="compact-search-bar">
-    <Search size={21} aria-hidden="true"/>
+    <button type="button" className="compact-search-icon" aria-label="Search courses" onClick={()=>{setOpen(true);search.current?.focus();}}><Search size={21} aria-hidden="true"/></button>
     <input ref={search} id="home-course-query" type="search" aria-label="Search courses or skills" placeholder="Search courses, topics or skills…" value={query} onFocus={()=>setOpen(true)} onChange={e=>{setQuery(e.target.value);setOpen(true);}} aria-controls={open?"course-search-results":undefined} autoComplete="off"/>
     <button type="button" className="compact-search-toggle" aria-expanded={open} aria-controls={open?"course-search-results":undefined} onClick={()=>setOpen(v=>!v)} aria-label={open?"Close course search":"Open course filters"}>{open?<X size={19}/>:<SlidersHorizontal size={19}/>}</button>
    </div>
