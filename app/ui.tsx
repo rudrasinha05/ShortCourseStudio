@@ -3,6 +3,7 @@ import {portalLoginPath,getSiteUser} from "./site-auth";
 import {ProfileAvatar} from "./profile-avatar";
 import {Bell,Heart,UserRound} from "lucide-react";
 import {ProfileBanner} from "./profile-banner";
+import {ThemeToggle} from "./theme-toggle";
 import {profileGaps,studentAccountId} from "@/lib/onboarding";
 import {unreadCount} from "@/lib/student-notifications";
 import {feeText} from "@/lib/courses";
@@ -25,7 +26,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
    </a>
    {headerSearch&&<div className="header-course-search">{headerSearch}</div>}
    <nav aria-label="Main"><a href="/courses">Courses</a>{studentId&&(!portal||portal.signedIn)&&<a href="/student">Student Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
-    {studentId&&(!portal||portal.signedIn)&&<a className="notify-nav" href="/student/notifications" aria-label={unread?"Notifications, "+unread+" unread":"Notifications"} title="Notifications"><Bell size={19} aria-hidden="true"/>{unread>0&&<span className="notify-badge">{unread>9?"9+":unread}</span>}</a>}
+    <ThemeToggle/>{studentId&&(!portal||portal.signedIn)&&<a className="notify-nav" href="/student/notifications" aria-label={unread?"Notifications, "+unread+" unread":"Notifications"} title="Notifications"><Bell size={19} aria-hidden="true"/>{unread>0&&<span className="notify-badge">{unread>9?"9+":unread}</span>}</a>}
     {homeUser&&(!portal||portal.signedIn)?<a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a>:homeNavigation?<a className="navbutton portal-auth-link" href={portalLoginPath("/student")} target="_top"><UserRound size={16} aria-hidden="true"/> Student sign in / Sign up</a>:portal?.signedIn?(portal.role==="Faculty"?null:<a className="navbutton portal-auth-link" href="/#site-portals">Portals</a>):<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
    {homeNavigation&&homeUser&&<form className="header-signout" action="/session/logout" method="post"><button className="navbutton" type="submit" aria-label="Sign out of your student account">Sign out</button></form>}
    </nav>

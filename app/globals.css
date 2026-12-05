@@ -975,3 +975,185 @@ a.partner-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.partne
 @media(max-width:920px){.home-hero-grid,.home-split{grid-template-columns:1fr}.hero3d{min-height:320px}.home-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-stats ul{grid-template-columns:repeat(2,1fr)}.home-stats li:nth-child(3){border-left:0}}
 @media(max-width:600px){.home-hero{padding:40px 0 52px}.home-course-grid{grid-template-columns:1fr}.hero3d-chip{font-size:12px;padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.hero3d-scene,.hero3d-chip{animation:none!important}.reveal-pending{opacity:1;transform:none}}
+
+/* ---- Dark theme (generated from the light palette, then adjusted by hand above) ---- */
+:root{--surface:#fff}
+html[data-theme=dark]{color-scheme:dark;--ink:#e7eefb;--muted:#a9b7cf;--green:#8db6f3;--deep:#dbe7fb;--paper:#0d1626;--white:#15233a;--line:#2a3b58;--soft:#18273f;--shadow:0 8px 24px #00000066;--surface:#15233a}
+html[data-theme=dark] body{background:#0d1626;color:#e7eefb}
+html[data-theme=dark] .top{background:#101c30;border-color:#2a3b58}
+html[data-theme=dark] .primary,html[data-theme=dark] .logo,html[data-theme=dark] .track-heading .track-num{background:#2f5fa8;color:#fff}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:#101c30;color:#e7eefb;border-color:#2c3d5c}
+html[data-theme=dark] ::placeholder{color:#8493ad}
+html[data-theme=dark] .brand-logo{filter:drop-shadow(0 4px 4px #000000aa)}
+html[data-theme=dark] img.institution-logo{background:#fff;border-radius:8px;padding:4px}
+html[data-theme=dark] .home-hero,html[data-theme=dark] .page-hero,html[data-theme=dark] .home-cta{background:linear-gradient(135deg,#0a1426,#16305c)}
+html[data-theme=dark] .home-stats,html[data-theme=dark] .home-partners{background:#101c30}
+html[data-theme=dark] .partner-card,html[data-theme=dark] .home-course-card,html[data-theme=dark] .notice-board li{background:#15233a}
+html[data-theme=dark] .home-hero .btn.primary,html[data-theme=dark] .home-cta .btn.primary{background:#f1cb74;color:#142743}
+html[data-theme=dark] .hero3d-chip{background:#e9f0fcee;color:#142743}
+.theme-toggle{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;transition:background .2s}
+.theme-toggle:hover{background:var(--soft)}
+html[data-theme=dark] .top{background:#1b2b47}
+html[data-theme=dark] .navbutton{border:1px solid #2c3d5c}
+html[data-theme=dark] .hero{background:#1b2b47;border-bottom:1px solid #2c3d5c}
+html[data-theme=dark] .eyebrow{color:#9cc2ff}
+html[data-theme=dark] .facts{color:#dbe6f6}
+html[data-theme=dark] .secondary{border-color:#2c3d5c}
+html[data-theme=dark] .secondary:hover{background:#1b2b47}
+html[data-theme=dark] .format{background:#1b2b47;border:1px solid #2c3d5c}
+html[data-theme=dark] .format-row{border-top:1px solid #2c3d5c}
+html[data-theme=dark] .mini{background:#1b2b47}
+html[data-theme=dark] .course-icon{background:#1b2b47}
+html[data-theme=dark] .badge{background:#1b2b47;color:#dbe6f6;border:1px solid #2c3d5c}
+html[data-theme=dark] .badge.open{background:#1b2b47;color:#9cc2ff;border-color:#2c3d5c}
+html[data-theme=dark] .badge.closed{background:#1b2b47;color:#dbe6f6;border-color:#2c3d5c}
+html[data-theme=dark] .cardbottom{border-top:1px solid #2c3d5c}
+html[data-theme=dark] footer{background:#1b2b47}
+html[data-theme=dark] .detail-hero{background:#1b2b47}
+html[data-theme=dark] .mutedbox{background:#1b2b47;color:#dbe6f6;border:1px solid #2c3d5c}
+html[data-theme=dark] .outcome{background:#1b2b47}
+html[data-theme=dark] .outcome hr{border-top:1px solid #2c3d5c}
+html[data-theme=dark] .error{background:#1b2b47;color:#dbe6f6}
+html[data-theme=dark] .success{background:#1b2b47;color:#dbe6f6}
+html[data-theme=dark] .success{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .top{background:#15233a}
+html[data-theme=dark] .hero{background:#1b2b47}
+html[data-theme=dark] .hero .eyebrow{color:#9cc2ff}
+html[data-theme=dark] .institution-strip{background:#15233a}
+html[data-theme=dark] .institution-mark{color:#dbe6f6}
+html[data-theme=dark] .hero-download:hover{background:#1b2b47}
+html[data-theme=dark] .subject-nav span{color:#9cc2ff}
+html[data-theme=dark] .course-code{color:#9cc2ff}
+html[data-theme=dark] .course-meta li{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .cardbottom strong{color:#9cc2ff}
+html[data-theme=dark] .badge{background:#1b2b47;color:#dbe6f6;border-color:#2c3d5c}
+html[data-theme=dark] footer{background:#15233a}
+html[data-theme=dark] .days p strong{color:#9cc2ff}
+html[data-theme=dark] .outcome{background:#15233a}
+html[data-theme=dark] .mutedbox{background:#1b2b47;color:#9cc2ff;border-color:#2c3d5c}
+html[data-theme=dark] .programme{background:#1b2b47}
+html[data-theme=dark] .textlink{color:#9cc2ff}
+html[data-theme=dark] .placement-intro{border:1px solid #2c3d5c}
+html[data-theme=dark] .placement-intro .eyebrow{color:#9cc2ff}
+html[data-theme=dark] .placement-intro li{color:#9cc2ff}
+html[data-theme=dark] .placement-intro li svg{color:#9cc2ff}
+html[data-theme=dark] .upcoming-banner .primary{background:#15233a;color:#dbe6f6}
+html[data-theme=dark] .upcoming-banner .primary:hover{background:#1b2b47}
+html[data-theme=dark] .crash-banner .poster-cta{border-color:#2c3d5c}
+html[data-theme=dark] .crash-banner .poster-cta:hover{background:#1b2b47}
+html[data-theme=dark] .course-format-options span{color:#9cc2ff}
+html[data-theme=dark] .course-format-options label:hover span{background:#15233a}
+html[data-theme=dark] .portal-stats>div{background:#15233a}
+html[data-theme=dark] .portal-slideshow{border:1px solid #2c3d5c}
+html[data-theme=dark] .site-announcement{background:#1b2b47;color:#9cc2ff;border-bottom:1px solid #2c3d5c}
+html[data-theme=dark] .admin-sidebar{background:#15233a}
+html[data-theme=dark] .admin-sidebar a[aria-current=page]{background:#1b2b47;color:#9cc2ff;border-color:#2c3d5c}
+html[data-theme=dark] .admin-sidebar a:hover{background:#1b2b47}
+html[data-theme=dark] .admin-tabs a:hover{background:#1b2b47}
+html[data-theme=dark] .admin-tabs a{background:#15233a}
+html[data-theme=dark] .admin-metrics a{background:#15233a}
+html[data-theme=dark] .admin-metrics a:hover{background:#1b2b47}
+html[data-theme=dark] .admin-quick-card:hover{background:#1b2b47}
+html[data-theme=dark] .admin-icon{background:#1b2b47}
+html[data-theme=dark] .admin-status{background:#1b2b47}
+html[data-theme=dark] .apply-batch-facts{background:#1b2b47}
+html[data-theme=dark] .student-shell .admin-quick-card svg:last-child{color:#9cc2ff}
+html[data-theme=dark] /* Site directory and informational pages */
+.site-footer{background:#1b2b47}
+html[data-theme=dark] .footer-links a:hover{color:#9cc2ff}
+html[data-theme=dark] .home-carousel-buttons button{background:#15233a}
+html[data-theme=dark] .home-carousel-buttons button:hover{background:#1b2b47}
+html[data-theme=dark] .subject-poster-secondary{border-color:#2c3d5c}
+html[data-theme=dark] .subject-art-code{border:1px solid #2c3d5c55}
+html[data-theme=dark] .faculty-access-nav a:first-of-type{background:#1b2b47;border-color:#2c3d5c}
+html[data-theme=dark] .interest-options .interest-option{background:#1b2b47}
+html[data-theme=dark] .interest-option:has(:checked){background:#1b2b47}
+html[data-theme=dark] .course-match-reasons{color:#9cc2ff}
+html[data-theme=dark] .programme-glance{background:#15233a;border:1px solid #2c3d5c}
+html[data-theme=dark] .glance-facts>div{background:#1b2b47;border:1px solid #2c3d5c}
+html[data-theme=dark] .glance-icon{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .checkout-steps li{background:#15233a}
+html[data-theme=dark] .checkout-steps li[aria-current=step]{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .checkout-step-number{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .checkout-steps [data-done] .checkout-step-number{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .checkout-method svg{color:#9cc2ff}
+html[data-theme=dark] .checkout-method:has(input:checked){background:#1b2b47}
+html[data-theme=dark] .student-table thead th{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .student-table tbody tr:nth-child(even){background:#1b2b47}
+html[data-theme=dark] .student-table tbody tr:hover{background:#1b2b47}
+html[data-theme=dark] .student-table tbody tr:focus-within{background:#1b2b47}
+html[data-theme=dark] .student-profile-facts div{background:#1b2b47}
+html[data-theme=dark] .student-profile-metrics div{background:#1b2b47}
+html[data-theme=dark] .student-enrollment{background:#1b2b47}
+html[data-theme=dark] .student-enrollment[data-enrolled]{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .faculty-auth-tabs a[aria-current="page"]{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .faculty-login-providers{border-top:1px solid #2c3d5c}
+html[data-theme=dark] .admin-google-login{border-top:1px solid #2c3d5c}
+html[data-theme=dark] .wishlist-button{background:#15233a;color:#9cc2ff;border:1px solid #2c3d5c}
+html[data-theme=dark] .wishlist-button:hover{background:#1b2b47}
+html[data-theme=dark] .wishlist-button[aria-pressed="true"]{background:#1b2b47;color:#dbe6f6;border-color:#2c3d5c}
+html[data-theme=dark] .wishlist-course-card .cardbottom a{color:#9cc2ff}
+html[data-theme=dark] .wishlist-empty svg{color:#9cc2ff}
+html[data-theme=dark] .admin-login-panel{background:#15233a;border:1px solid #2c3d5c}
+html[data-theme=dark] .admin-login-mark{border:1px solid #2c3d5c47}
+html[data-theme=dark] .admin-login-intro li>span{border:1px solid #2c3d5c30}
+html[data-theme=dark] .admin-login-lock{color:#9cc2ff}
+html[data-theme=dark] .admin-credentials label{color:#9cc2ff}
+html[data-theme=dark] .admin-credentials label>span{border:1px solid #2c3d5c}
+html[data-theme=dark] .admin-known-owner{border:1px solid #2c3d5c}
+html[data-theme=dark] .portal-auth-divider::before{background:#1b2b47}
+html[data-theme=dark] .portal-auth-divider::after{background:#1b2b47}
+html[data-theme=dark] .google-auth-button{border-color:#2c3d5c}
+html[data-theme=dark] .portal-auth-alternative small{color:#9cc2ff}
+html[data-theme=dark] .faculty-access-note{color:#9cc2ff}
+html[data-theme=dark] .faculty-access-note{background:#1b2b47}
+html[data-theme=dark] .faculty-credentials small{color:#9cc2ff}
+html[data-theme=dark] .onboarding-dialog{background:#15233a;color:#dbe6f6;border:1px solid #2c3d5c}
+html[data-theme=dark] .onboarding-dialog .onboarding-head p{color:#9cc2ff}
+html[data-theme=dark] .onboarding-dialog .formpanel input[readonly]{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .onboarding-dialog .onboarding-id{background:#1b2b47;border:1px solid #2c3d5c}
+html[data-theme=dark] .onboarding-dialog .onboarding-id small{color:#9cc2ff}
+html[data-theme=dark] /* Smart Course Finder */
+.smart-finder{background:#15233a;border:1px solid #2c3d5c}
+html[data-theme=dark] .discovery-heading h2{color:#dbe6f6}
+html[data-theme=dark] .discovery-heading p{color:#9cc2ff}
+html[data-theme=dark] .finder-total{background:#1b2b47;color:#9cc2ff;border:1px solid #2c3d5c}
+html[data-theme=dark] .finder-controls label{color:#9cc2ff}
+html[data-theme=dark] .finder-controls select{background:#15233a;color:#dbe6f6}
+html[data-theme=dark] .finder-controls input{background:#15233a;color:#dbe6f6}
+html[data-theme=dark] .finder-input-wrap svg{color:#9cc2ff}
+html[data-theme=dark] .finder-summary p{color:#9cc2ff}
+html[data-theme=dark] .finder-result{background:#1b2b47;border:1px solid #2c3d5c}
+html[data-theme=dark] .finder-result-meta{color:#9cc2ff}
+html[data-theme=dark] .finder-result h3{color:#dbe6f6}
+html[data-theme=dark] .finder-link{color:#9cc2ff}
+html[data-theme=dark] .finder-browse{color:#9cc2ff}
+html[data-theme=dark] .finder-empty{background:#1b2b47;color:#9cc2ff;border:1px dashed #2c3d5c}
+html[data-theme=dark] .admin-header-account .admin-account-actions .admin-site-link:focus-visible{outline:2px solid #2c3d5c}
+html[data-theme=dark] .profile-banner{background:#1b2b47;color:#dbe6f6;border-bottom:1px solid #2c3d5c}
+html[data-theme=dark] .profile-banner button:hover{background:#1b2b47}
+html[data-theme=dark] .notice-list li{background:#15233a}
+html[data-theme=dark] .faculty-proposal-form{background:#15233a}
+html[data-theme=dark] .faculty-profile-card{background:#15233a}
+html[data-theme=dark] .faculty-course-duration{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .faculty-proposal-form .faculty-session-plan fieldset{background:#1b2b47;border:1px solid #2c3d5c}
+html[data-theme=dark] .faculty-profile-details > div{background:#1b2b47}
+html[data-theme=dark] .compact-search-bar{background:#15233a;color:#9cc2ff}
+html[data-theme=dark] .compact-search-toggle{background:#1b2b47;color:#9cc2ff}
+html[data-theme=dark] .home-hero .btn.primary{border-color:#2c3d5c}
+html[data-theme=dark] .home-stats{background:#15233a}
+html[data-theme=dark] .notice-board li{background:#15233a;border-left:4px solid #2c3d5c}
+html[data-theme=dark] .home-course-card{background:#15233a}
+html[data-theme=dark] .partner-card{background:#15233a}
+html[data-theme=dark] .home-cta .btn.primary{border-color:#2c3d5c}
+html[data-theme=dark] .programme-glance{background:#15233a!important;border-top-color:#4f86d6!important}
+html[data-theme=dark] .programme-glance dl>div{background:#1b2b47!important;border-color:#2c3d5c!important}
+html[data-theme=dark] .programme-glance [style*="color"]{color:#a9b7cf!important}
+html[data-theme=dark] .programme-glance h2,html[data-theme=dark] .programme-glance dd,html[data-theme=dark] .programme-glance dt,html[data-theme=dark] .programme-glance strong{color:#e7eefb!important}
+html[data-theme=dark] .programme-glance [style*="border-top"]{border-top-color:#2c3d5c!important}
+html[data-theme=dark] .programme-glance .btn.secondary{background:transparent;color:#cfe0fb;border-color:#4a6aa0}
+.home-cta .btn.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+html[data-theme=dark] .home-cta .btn.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+html[data-theme=dark] .home-cta .btn.primary{border-color:#f1cb74}
+html[data-theme=dark] .subject-nav a{background:#15233a;color:#e7eefb;border-color:#2c3d5c}
+html[data-theme=dark] .subject-nav a:hover{background:#1d3150;border-color:#4f86d6}
