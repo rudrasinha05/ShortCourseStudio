@@ -1237,18 +1237,23 @@ html.home-intro .brand small{animation:hi-bottom .4s cubic-bezier(.2,.8,.3,1) 1.
 
 /* ---- GL Bajaj mark: three independent entities (emblem, ribbon, "Powered by GL BAJAJ"). The logo itself is unchanged: the two halves of the same file sit exactly on top of each other. ---- */
 .crest3d{position:relative;display:inline-block;flex:none;line-height:0}
-.crest3d .crest-top{clip-path:inset(0 0 40.3% 0)}
-.crest3d .crest-bottom{position:absolute;left:0;top:0;width:100%;height:100%;clip-path:inset(59.7% 0 0 0)}
 @keyframes hi-top-x{0%{transform:translateY(-44px);opacity:0}100%{transform:none;opacity:1}}
-html.home-intro .crest3d .crest-top{animation:hi-top-x .5s cubic-bezier(.2,.8,.3,1) 1.85s backwards}
-html.home-intro .crest3d .crest-bottom{animation:hi-bottom .45s cubic-bezier(.2,.8,.3,1) 2.2s backwards}
 html.home-intro .institution-mark>div{animation:hi-right .45s cubic-bezier(.2,.8,.3,1) 2.55s backwards}
 
 /* hover movement + shine (home-intro animations no longer hold their end state, so these work on the home page too) */
 .crest3d{transition:transform .35s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 3px 3px #3a250833)}
 .crest3d:hover{transform:rotate(-5deg) scale(1.1)}
-.crest3d::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#fffffff2 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;animation:crest-shine 5s ease-in-out 3.6s infinite;pointer-events:none}
-.crest3d:hover::after{animation:crest-shine .9s ease}
 @keyframes crest-shine{0%,62%{background-position:130% 0}100%{background-position:-30% 0}}
 
 .institution-mark{text-decoration:none;color:#592106;cursor:pointer}.institution-mark:focus-visible{outline:2px solid #c99536;outline-offset:4px;border-radius:4px}
+
+/* ---- GL Bajaj mark built from two separate artworks: emblem + ribbon (transparent backgrounds) ---- */
+.crest3d:not(.custom){width:66px;height:46px}
+.crest3d .crest-emblem{position:absolute;left:22%;top:0;width:56%;height:auto}
+.crest3d .crest-ribbon{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.crest3d.custom::after{display:none}
+.crest3d:not(.custom)::after{content:"";position:absolute;left:22%;top:0;width:56%;aspect-ratio:420/423;background:linear-gradient(115deg,transparent 38%,#fffffff0 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;-webkit-mask:url(/gl-bajaj-emblem.png) center/100% 100% no-repeat;mask:url(/gl-bajaj-emblem.png) center/100% 100% no-repeat;animation:crest-shine 5s ease-in-out 3.6s infinite;pointer-events:none}
+.crest3d:not(.custom):hover::after{animation:crest-shine .9s ease}
+html.home-intro .crest3d .crest-emblem{animation:hi-top-x .5s cubic-bezier(.2,.8,.3,1) 1.85s backwards}
+html.home-intro .crest3d .crest-ribbon{animation:hi-bottom .45s cubic-bezier(.2,.8,.3,1) 2.2s backwards}
+@media(max-width:660px){.crest3d:not(.custom){width:52px;height:36px}}
