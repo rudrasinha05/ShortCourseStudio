@@ -1257,3 +1257,9 @@ html.home-intro .institution-mark>div{animation:hi-right .45s cubic-bezier(.2,.8
 html.home-intro .crest3d .crest-emblem{animation:hi-top-x .5s cubic-bezier(.2,.8,.3,1) 1.85s backwards}
 html.home-intro .crest3d .crest-ribbon{animation:hi-bottom .45s cubic-bezier(.2,.8,.3,1) 2.2s backwards}
 @media(max-width:660px){.crest3d:not(.custom){width:52px;height:35px}}
+
+/* GL Bajaj mark: ribbon behind, emblem in front, each with its own shadow */
+.crest3d .crest-ribbon{z-index:1;filter:drop-shadow(0 2px 2px #2a160a66)}
+.crest3d .crest-emblem{z-index:2;filter:drop-shadow(0 3px 3px #1d0f0699) drop-shadow(0 7px 6px #1d0f0644)}
+.crest3d:not(.custom){width:66px;height:55px}
+@media(max-width:660px){.crest3d:not(.custom){width:52px;height:43px}}
