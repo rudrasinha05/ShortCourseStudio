@@ -224,3 +224,11 @@ export const assessmentSessions=sqliteTable("assessment_sessions",{
  applicationId:text("application_id").notNull(),day:integer().notNull(),startedAt:integer("started_at").notNull(),deadline:integer().notNull(),
  answers:text().notNull().default("[]"),violations:integer().notNull().default(0),log:text().notNull().default("[]"),
 },t=>[primaryKey({columns:[t.applicationId,t.day]})]);
+
+export const courseCodes=sqliteTable("course_codes",{
+ slug:text().primaryKey(),code:text().notNull(),createdAt:text("created_at").notNull(),
+},t=>[uniqueIndex("course_codes_code").on(t.code)]);
+export const batchCodes=sqliteTable("batch_codes",{
+ slug:text().notNull(),batch:text().notNull(),code:text().notNull(),startDate:text("start_date").notNull(),
+ nextSerial:integer("next_serial").notNull().default(1),createdAt:text("created_at").notNull(),
+},t=>[primaryKey({columns:[t.slug,t.batch]}),uniqueIndex("batch_codes_code").on(t.code)]);

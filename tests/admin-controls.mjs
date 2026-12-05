@@ -128,7 +128,9 @@ try{
  assert.match(await op("learning",{id,present1:"yes",present3:"yes",score:"89",result:"passed"}),/controlMessage=saved/);
  assert.match(await op("certificate",{id,operation:"issue"}),/controlMessage=saved/);
  const cert=await db.prepare("SELECT certificate_id FROM learning_records WHERE application_id=?").bind(id).first();
+ assert.match(cert.certificate_id,/^SCS-[A-Z0-9]{2,6}-\d{4}-B\d+-0001$/);
  assert.match(await html("/certificate?id="+cert.certificate_id),/Control Tester/);
+ assert.match(await html("/certificate?id="+cert.certificate_id),/Batch ID/);
  assert.match(await html("/student?view=courses&course="+id,student),/Private lab handout/);
  {
   const past=new Date(Date.now()-3600e3).toISOString().slice(0,16),start=new Date(Date.now()-2*3600e3).toISOString().slice(0,16),future=new Date(Date.now()+86400e3).toISOString().slice(0,16);
