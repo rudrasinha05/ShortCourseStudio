@@ -33,7 +33,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
   </div>
   <div className="institution-strip"><div className="wrap institution-inner">
    <div className="institution-mark" aria-label={POWERED_BY}>
-    <span className="crest3d"><img className="institution-logo" src={content.instituteLogo||"/gl-bajaj-crest.png"} alt="" width={74} height={62}/></span>
+    <span className="crest3d"><img className="institution-logo crest-top" src={content.instituteLogo||"/gl-bajaj-crest.png"} alt="" width={74} height={62}/><img className="institution-logo crest-bottom" src={content.instituteLogo||"/gl-bajaj-crest.png"} alt="" aria-hidden="true" width={74} height={62}/></span>
     <div><span>Powered by</span><strong>GL Bajaj</strong></div>
    </div>
    <ul className="institution-departments" aria-label="Departments"><li>{DEPARTMENT}</li><li>Career Development Centre</li></ul>
