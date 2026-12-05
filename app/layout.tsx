@@ -5,5 +5,5 @@ import {WishlistStatus} from "./wishlist-client";
 export const metadata: Metadata = {title:{default:SITE_NAME,template:`%s | ${SITE_NAME}`},description:"Proposed five-day practical courses with guided labs and final projects across six subject tracks.",icons:{icon:"/favicon.svg"}};
 export const viewport: Viewport = {width:"device-width", initialScale:1};
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="en-IN"><body>{children}<WishlistStatus/></body></html>;
+ return <html lang="en-IN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:"try{var t=localStorage.getItem('scs-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t}catch(e){}"}}/></head><body>{children}<WishlistStatus/></body></html>;
 }
