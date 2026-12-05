@@ -2,23 +2,36 @@ import {adminTarget} from "@/lib/admin-navigation";
 import {adminDashboard,money,proposalSlug} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
 import {cDayNumber} from "@/lib/courses";
+import {ListFilter} from "./list-filter";
 
 
 export const facultyMessages:Record<string,string>={"faculty-added":"Faculty account added.","duplicate-email":"A faculty profile already exists for that email.","faculty-updated":"Faculty access updated.","assignment-saved":"Batch assignment and income saved.","assignment-invalid":"Could not save. Check the active faculty member, current batch, and amounts. A batch with income or completed classes cannot be reassigned.","proposal-reviewed":"Course proposal reviewed.","account-verified":"Faculty account verified. They can now sign in to the Faculty Portal.","account-removed":"Unverified faculty sign-up removed.",invalid:"The change could not be saved. Check the details and try again."};
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
+const initials=(name:string)=>name.replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"F";
+function Stat({label,value,tone}:{label:string;value:string|number;tone?:"warn"}){return <div className={"admin-stat"+(tone?" "+tone:"")}><strong>{value}</strong><span>{label}</span></div>}
 
 export async function AdminPortalPanel({courses,selected,view}:{courses:Course[];selected:Course;view:"directory"|"proposals"|"assignments"}){
  const {faculty,assignments,proposals,progress}=await adminDashboard();
  const byFaculty=new Map(faculty.map(f=>[f.id,f]));
  const current=assignments.find(a=>a.slug===selected.slug&&a.batch===selected.batch);
  const active=faculty.filter(f=>f.active);
+ const totals=assignments.reduce((t,a)=>({earned:t.earned+a.earned,paid:t.paid+a.paid,pending:t.pending+Math.max(0,a.earned-a.paid)}),{earned:0,paid:0,pending:0});
  return <>
   {view==="directory"&&<section className="portal-section" id="faculty-directory"><h2>Faculty directory</h2><p>Faculty members with assigned teaching profiles.</p>
-   <div className="actions" id="add-faculty"><a className="textlink" href={adminTarget("permissions-dashboard",{permissionAssign:"faculty"})}>Manage faculty permissions</a></div>
+   <div className="admin-stats">
+    <Stat label="Faculty" value={faculty.length}/><Stat label="Active" value={active.length}/><Stat label="Inactive" value={faculty.length-active.length}/><Stat label="Assigned batches" value={assignments.length}/><Stat label="Earned" value={money(totals.earned)}/><Stat label="Pending payout" value={money(totals.pending)} tone={totals.pending>0?"warn":undefined}/>
+   </div>
+   <div className="actions" id="add-faculty"><a className="btn secondary" href={adminTarget("permissions-dashboard",{permissionAssign:"faculty"})}>Add or manage faculty access</a></div>
    {!faculty.length&&<p className="mutedbox">No faculty profiles have been assigned yet.</p>}
-   {faculty.length>0&&<ul className="panel portal-checklist">{faculty.map(f=>{
+   {faculty.length>0&&<ListFilter target="faculty-list" noun="faculty" statuses={["active","inactive"]}/>}
+   {faculty.length>0&&<ul className="panel portal-checklist admin-faculty-list" id="faculty-list">{faculty.map(f=>{
     const batches=assignments.filter(a=>a.faculty_id===f.id);
-    return <li key={f.id}><strong>{f.name} · {f.active?"Active":"Inactive"}</strong><span>{f.email} · {f.designation} · {f.department}{f.qualification?" · "+f.qualification:""}</span>{f.bio&&<p className="admin-bio">{f.bio}</p>}<span>{batches.length} assigned batches · {money(batches.reduce((n,a)=>n+a.earned,0))} recorded earnings</span>
+    const earned=batches.reduce((n,a)=>n+a.earned,0),paid=batches.reduce((n,a)=>n+a.paid,0);
+    return <li key={f.id} data-status={f.active?"active":"inactive"} data-q={[f.name,f.email,f.department,f.designation,f.qualification].join(" ").toLowerCase()} className="admin-faculty-card">
+     <div className="admin-faculty-head"><span className="admin-avatar" aria-hidden="true">{initials(f.name)}</span><div><strong>{f.name}</strong><span>{f.designation} · {f.department}{f.qualification?" · "+f.qualification:""}</span><a className="textlink" href={"mailto:"+f.email}>{f.email}</a></div><span className={"badge "+(f.active?"open":"closed")}><i/>{f.active?"Active":"Inactive"}</span></div>
+     {f.bio&&<p className="admin-bio">{f.bio}</p>}
+     <div className="admin-faculty-money"><span>{batches.length} assigned batch{batches.length===1?"":"es"}</span><span>{money(earned)} earned</span><span>{money(paid)} paid</span>{earned>paid&&<span className="admin-pending">{money(earned-paid)} pending</span>}</div>
+     {batches.length>0&&<details className="portal-details"><summary>Assigned batches ({batches.length})</summary><ul className="admin-batch-list">{batches.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul></details>}
      <details className="portal-details"><summary>Edit faculty profile</summary><form className="formpanel" method="post" action="/forms/admin/control/faculty-profile"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={f.id}/>
       <label>Name<input name="name" required maxLength={100} defaultValue={f.name}/></label><label>Department<input name="department" required maxLength={100} defaultValue={f.department}/></label><label>Designation<input name="designation" required maxLength={100} defaultValue={f.designation}/></label><label>Qualification<input name="qualification" maxLength={150} defaultValue={f.qualification}/></label><label>Short bio <span className="admin-field-hint">Optional · up to 300 characters.</span><textarea name="bio" rows={3} maxLength={300} defaultValue={f.bio}/></label><button className="btn secondary">Save faculty profile</button></form></details>
     </li>;
@@ -41,9 +54,11 @@ export async function AdminPortalPanel({courses,selected,view}:{courses:Course[]
     <label>Assigned faculty<select name="faculty" required defaultValue={current?.faculty_id??""}><option value="" disabled>Choose faculty</option>{active.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select></label>
     <div className="portal-fields"><label>Earned (₹)<input type="number" name="earned" min={0} max={99999999.99} step=".01" required defaultValue={(current?.earned??0)/100}/></label><label>Paid (₹)<input type="number" name="paid" min={0} max={99999999.99} step=".01" required defaultValue={(current?.paid??0)/100}/></label></div><button className="btn primary">Save assignment and income</button>
    </form>:<p className="mutedbox">Add active faculty and select a full course to assign a batch.</p>}
-   {assignments.length>0&&<ul className="panel portal-checklist">{assignments.map(a=>{
+   {assignments.length>0&&<div className="admin-stats"><Stat label="Batches assigned" value={assignments.length}/><Stat label="Earned" value={money(totals.earned)}/><Stat label="Paid" value={money(totals.paid)}/><Stat label="Pending payout" value={money(totals.pending)} tone={totals.pending>0?"warn":undefined}/></div>}
+   {assignments.length>0&&<ul className="panel portal-checklist admin-assign-list">{assignments.map(a=>{
     const done=progress.filter(p=>p.slug===a.slug&&p.batch===a.batch).length;
-    return <li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{byFaculty.get(a.faculty_id)?.name??"Faculty"} · {done*20}% complete · {5-done} classes remaining</span><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>;
+    const owed=a.earned-a.paid;
+    return <li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{byFaculty.get(a.faculty_id)?.name??"Faculty"} · {done*20}% complete · {5-done} classes remaining</span><div className="admin-progress" role="img" aria-label={done*20+"% of classes complete"}><i style={{width:done*20+"%"}}/></div><span>{money(a.earned)} earned · {money(a.paid)} paid{owed>0&&<b className="admin-pending"> · {money(owed)} pending</b>}{owed<0&&<b className="admin-pending"> · paid {money(-owed)} above earned</b>}</span></li>;
    })}</ul>}
   </section>}
  </>;

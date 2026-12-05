@@ -74,6 +74,7 @@ try{
  assert.doesNotMatch(scheduled,/classes\.example\.invalid/);
  assert.equal((await req("/admin?section=reports&view=launch",null,student)).headers.get("location"),"/admin/login");
  assert.doesNotMatch(await html("/admin?section=faculty",admin),/name="live1"|name="customFields"|name="siteAnnouncement"/);
+ for(const [v,re] of [["content",/Branding and header[\s\S]*Student dashboard[\s\S]*Save website content/],["messages",/Application accepted[\s\S]*Save on-site messages/],["banners",/Schedule and visibility[\s\S]*Save homepage banner/],["controls",/New applications[\s\S]*Online checkout[\s\S]*Save site-wide settings/]]){assert.match(await html("/admin?section=website&view="+v,admin),re,"website tab "+v)}
  assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support"}),/controlMessage=saved/);
  assert.match(await html("/courses"),/Training Catalogue QA/);
  assert.match(await html("/student",student),/Verified tagline/);
@@ -258,6 +259,7 @@ try{
   .bind("permission-account","sharedaccess","admissions@example.invalid","Shared","Access",Date.now(),Date.now()).run();
  await db.prepare("INSERT INTO faculty_accounts (id,username,email,first_name,last_name,created_at) VALUES (?,?,?,?,?,?)")
   .bind("837cfb74-c085-4385-a7db-0b231419eae7","pendingaccess","pending@example.invalid","Pending","Access",Date.now()).run();
+ { const fac=await html("/admin?section=faculty&view=directory",admin);assert.match(fac,/Pending payout/);assert.match(fac,/id="faculty-list"/);assert.match(fac,/data-status="active"/);assert.match(fac,/Shared Access/);assert.match(fac,/role="search"/);assert.match(fac,/Edit faculty profile/); }
  const permissions=await html(permissionsPage+"&permissionQ=Engineering",admin);
  assert.match(permissions,/Portal permissions table/);
  assert.match(permissions,/Shared Access/);

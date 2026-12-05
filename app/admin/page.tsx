@@ -13,6 +13,8 @@ import {PermissionsDashboard,type PermissionParams} from "./permissions-dashboar
 import {StaffPanel,SupportPanel,type StaffParams} from "./staff-panel";
 import {ControlCenter} from "./control-center";
 import {IntakePanel,SiteControlsPanel,intakeMessages} from "./intake-panel";
+import {Group} from "./admin-ui";
+import {SaveBar} from "./form-helpers";
 import {AdminPortalPanel,facultyMessages} from "./portal-panel";
 import {AdministratorPanel} from "./administrator-panel";
 import {AdminPayoutBankPanel} from "./payout-bank-panel";
@@ -223,15 +225,20 @@ async function CourseBanners({c}:{c:Course}){
 }
 function BannerForm({id,heading,slug,batch,data}:{id:string;heading:string;slug:string;batch:string;data:Awaited<ReturnType<typeof getBannerFields>>}){
  return <form id={id} className="panel formpanel" action="/forms/admin/banner" method="post">
- <h2>Homepage banner</h2><p>{heading} · Batch {batch}</p>
+ <div className="admin-panel-line"><div><h2>Homepage banner</h2><p>{heading} · Batch {batch}</p></div><span className={"badge "+(data.visible?"open":"closed")}><i/>{data.visible?"Showing on homepage":"Hidden"}</span></div>
  <input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
- <label>Faculty name<input name="faculty" maxLength={100} defaultValue={data.faculty}/></label>
- <label>Qualification<input name="qualification" maxLength={150} defaultValue={data.qualification}/></label>
- <label>Working profile<input name="profile" maxLength={180} defaultValue={data.profile}/></label>
- <label>Faculty photo URL<input name="photo" type={slug===crashCourse.slug?"text":"url"} maxLength={1500} defaultValue={data.photo} placeholder="https://…"/></label>
- <label>Start date and time (IST)<input name="startsAt" type="datetime-local" defaultValue={data.starts_at}/></label>
- <label>Timing or batch notes<input name="timing" maxLength={180} defaultValue={data.timing}/></label>
- <label className="check"><input type="checkbox" name="visible" value="yes" defaultChecked={!!data.visible}/> Show on homepage</label>
- <p>{slug===crashCourse.slug?"Leave the start and photo blank to use the launch defaults.":"Leave start time blank to use the first scheduled class, when available. Saving the instructor does not open applications."} Past batches are automatically removed.</p>
- <button className="btn primary">Save homepage banner</button></form>
+ <Group title="Instructor" note="Who is teaching this batch.">
+  <div className="admin-banner-photo">{data.photo&&/^https:\/\//.test(data.photo)?<img src={data.photo} alt="Current instructor photo" width={72} height={72} loading="lazy"/>:<span aria-hidden="true">No photo</span>}<div>
+   <label>Faculty name<input name="faculty" maxLength={100} defaultValue={data.faculty}/></label>
+   <label>Faculty photo URL<input name="photo" type={slug===crashCourse.slug?"text":"url"} maxLength={1500} defaultValue={data.photo} placeholder="https://…"/></label></div></div>
+  <label>Qualification<input name="qualification" maxLength={150} defaultValue={data.qualification}/></label>
+  <label>Working profile<input name="profile" maxLength={180} defaultValue={data.profile}/></label>
+ </Group>
+ <Group title="Schedule and visibility" note="When the batch starts and whether the banner is on the homepage.">
+  <div className="portal-fields"><label>Start date and time (IST)<input name="startsAt" type="datetime-local" defaultValue={data.starts_at}/></label>
+  <label>Timing or batch notes<input name="timing" maxLength={180} defaultValue={data.timing}/></label></div>
+  <label className="check"><input type="checkbox" name="visible" value="yes" defaultChecked={!!data.visible}/> Show on homepage</label>
+  <p>{slug===crashCourse.slug?"Leave the start and photo blank to use the launch defaults.":"Leave start time blank to use the first scheduled class, when available. Saving the instructor does not open applications."} Past batches are automatically removed.</p>
+ </Group>
+ <SaveBar formId={id} label="Save homepage banner"/></form>
 }
