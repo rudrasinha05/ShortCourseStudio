@@ -1510,3 +1510,20 @@ html[data-theme=dark] .admin-banner-photo>img,html[data-theme=dark] .admin-banne
 
 /* Partner cards: brand marks keep their own colours on a white tile */
 .partner-logo.has-logo svg{display:block;height:44px;width:auto;max-width:64px}
+
+/* Header: brand, search and menu stay on one line from tablet width up; the search bar shrinks to fit */
+@media(min-width:661px) and (max-width:1120px){
+ .nav.nav-with-search,.nav.nav-with-search:has(.profile-nav){grid-template-columns:auto minmax(130px,1fr) auto;gap:clamp(8px,1.6vw,14px);padding-block:0}
+ .nav-with-search>.brand,.nav-with-search:has(.profile-nav)>.brand{grid-column:1;grid-row:1}
+ .nav-with-search>.header-course-search,.nav-with-search:has(.profile-nav)>.header-course-search{grid-column:2;grid-row:1}
+ .nav-with-search>nav,.nav-with-search:has(.profile-nav)>nav{grid-column:3;grid-row:1}
+ .header-course-search .compact-course-search,.nav-with-search:has(.profile-nav) .compact-course-search{max-width:none}
+ .header-course-search .compact-search-bar input{text-overflow:ellipsis}
+}
+@media(min-width:661px) and (max-width:900px){
+ .nav-with-search>.brand>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .nav-with-search>nav{gap:10px}
+ .nav-with-search>nav .navbutton{padding:8px 10px;font-size:13px}
+ .nav-with-search>nav .navbutton svg{display:none}
+}
+@media(min-width:661px) and (max-width:1120px){.nav-with-search>.brand small{display:none}}
