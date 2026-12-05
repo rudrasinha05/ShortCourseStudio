@@ -2,9 +2,6 @@ import {headers} from "next/headers";
 import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
-import {getUpcomingBanners} from "@/lib/course-banners";
-import {FeaturedBanner} from "./upcoming-banner";
-import {HomeCarousel} from "./home-carousel";
 import {HomeCourseDiscovery} from "./home-course-discovery";
 import {discoveryList} from "./catalogue";
 import {Hero3D} from "./hero-3d";
@@ -40,11 +37,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  void requestHeaders;
  const signedOut=params?.signed_out==="1";
  const courses=publicCatalogue(all);
- // Server component rendered per request (force-dynamic), so reading the clock here is safe.
- // eslint-disable-next-line react-hooks/purity
- const now=Date.now();
- const featured=await getUpcomingBanners(courses,now,true);
- const slides=featured.slice(0,5);
  const listed=courses.filter(c=>!cDayNumber(c.slug));
  const open=listed.filter(c=>canApply(c)).length;
  const picked=(content.recommendations??[]).map(s=>listed.find(c=>c.slug===s)).filter((c):c is typeof listed[number]=>!!c);
@@ -70,10 +62,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   </div></section>
 
   <section className="home-stats" aria-label="At a glance"><div className="wrap"><ul>{stats.map(([v,l])=><li key={l}><strong>{v}</strong><span>{l}</span></li>)}</ul></div></section>
-
-  {slides.length>0&&<section className="wrap home-section" data-reveal aria-label="Featured batches"><div className="section-head"><div><span className="eyebrow">FEATURED BATCHES</span><h2>Now opening</h2></div></div>
-   <HomeCarousel slides={slides.map(item=>({id:item.slug,title:publicCourseTitle(item),content:<FeaturedBanner item={item} now={now}/>}))}/>
-  </section>}
 
   <section className="wrap home-section home-split" data-reveal>
    <div className="home-notices" id="notices"><div className="section-head"><div><span className="eyebrow">NOTICES</span><h2>Latest updates</h2></div></div>

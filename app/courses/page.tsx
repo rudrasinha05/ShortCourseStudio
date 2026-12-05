@@ -5,6 +5,10 @@ import {Frame} from "../ui";
 import {getSiteContent} from "@/lib/admin-controls";
 import {getCourses,publicCatalogue} from "@/lib/enrollment";
 import {wishlistStudentIdentity} from "@/lib/wishlist";
+import {publicCourseTitle} from "@/lib/programme";
+import {getUpcomingBanners} from "@/lib/course-banners";
+import {FeaturedBanner} from "../upcoming-banner";
+import {HomeCarousel} from "../home-carousel";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Courses",description:"Browse every five-day practical course and exclusive 15-hour course with syllabus, level and fees."};
@@ -12,11 +16,18 @@ export default async function Courses(){
  const [all,content,requestHeaders]=await Promise.all([getCourses(),getSiteContent(),headers()]);
  const courses=publicCatalogue(all);
  const student=!!wishlistStudentIdentity(requestHeaders);
+ // Server component rendered per request (force-dynamic), so reading the clock here is safe.
+ // eslint-disable-next-line react-hooks/purity
+ const now=Date.now();
+ const slides=(await getUpcomingBanners(courses,now,true)).slice(0,5);
  return <Frame homeNavigation headerSearch={<HomeCourseDiscovery courses={discoveryList(courses)}/>}>
   <section className="page-hero"><div className="wrap">
    <span className="eyebrow">COURSE CATALOGUE</span><h1>{content.catalogue||"Find your course"}</h1>
    <p>Every short course in one place. Open a syllabus to see what you will learn, practise and build, and apply when a batch is announced.</p>
   </div></section>
+  {slides.length>0&&<section className="wrap home-section featured-batches" aria-label="Featured batches"><div className="section-head"><div><span className="eyebrow">FEATURED BATCHES</span><h2>Now opening</h2></div></div>
+   <HomeCarousel slides={slides.map(item=>({id:item.slug,title:publicCourseTitle(item),content:<FeaturedBanner item={item} now={now}/>}))}/>
+  </section>}
   <Catalogue courses={courses} content={content} student={student}/>
  </Frame>;
 }

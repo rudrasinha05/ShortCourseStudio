@@ -33,13 +33,14 @@ try{
   // Removed: the placement-preparation section is not part of the approved homepage.
  const glanceAt=catalog.indexOf('class="programme-glance"');
  const finderAt=catalog.indexOf('aria-label="Smart Course Finder"');
- assert.ok(posterAt>=0&&posterAt<glanceAt&&finderAt>=0&&finderAt<posterAt,"The course finder sits in the header; programme essentials follow the poster.");
+ assert.ok(posterAt>=0&&glanceAt>=0&&finderAt>=0&&finderAt<posterAt,"The course finder sits in the header; the featured slideshow now lives on the courses page and the programme essentials on the home page.");
+ assert.doesNotMatch(await(await req("/")).text(),/class="home-carousel"/,"featured batches moved off the home page");
  assert.doesNotMatch(catalog,/batch-tracker|Upcoming Batch Tracker/);
  assert.match(catalog,/Smart Course Finder/);
  assert.match(catalog,/id="home-course-query"/);
 // The finder filters now live in a panel that opens from the header search bar.
 
-  assert.ok(posterAt>=0&&posterAt<glanceAt,"Course spotlight appears before Programme Essentials.");
+  assert.ok(posterAt>=0&&glanceAt>=0,"Course spotlight (courses page) and Programme Essentials (home page) are both present.");
   assert.doesNotMatch(catalog,/M.Tech from NSUT, Delhi/);
   assert.doesNotMatch(catalog,/DSA Tech Trainer at GL Bajaj/);
  if(!afterLaunch)assert.ok(catalog.includes('datetime="'+launchTime+'"')||catalog.includes('dateTime="'+launchTime+'"'));
@@ -82,7 +83,7 @@ try{
  }
  assert.equal((await req("/faculty-courses/not-a-template")).status,404);
  const featured=catalog.indexOf('class="upcoming-banner featured crash-banner"');
- assert.ok(featured>=0&&featured<catalog.indexOf('class="programme-glance"'));
+ assert.ok(featured>=0);
  assert.doesNotMatch(catalog,/One faculty member teaches the five modules/);
   assert.match(catalog,/Career Development Centre/);
   assert.doesNotMatch(catalog,/<p class="course-instructor">|Course instructor/);
@@ -101,7 +102,7 @@ try{
   const item=coursesForBanners[i];
   assert.match((await updateBanner(item.slug,item.batch,{startsAt:istAfter(i===0?1:-1),timing:"Test batch timing"})).headers.get("Location"),/message=banner-saved/);
  }
- const ranked=await(await req("/")).text();
+ const ranked=await(await req("/courses")).text();
  assert.ok(ranked.includes("<h2>"+coursesForBanners[0].title+"</h2>"));
  assert.match(ranked,/aria-roledescription="carousel"/);
  assert.equal((ranked.match(/aria-roledescription="slide"/g)||[]).length,5);

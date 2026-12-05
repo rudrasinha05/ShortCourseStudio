@@ -46,7 +46,7 @@ try{
  await insert("noaccess",c,batch,"accepted",0,"paid",true,"9000000005");
  await insert("otherbatch",c,"batch-2","accepted",1,"paid",true,"9000000006");
  await insert("optedout",slug,batch,"accepted",1,"unpaid",true,"9000000007");
- const home=await (await req("/")).text();
+ const home=await (await req("/courses")).text();
  assert.match(home,/Countdown to class start/);
  assert.match(home,new RegExp(start.replace("+","\\+")+"\\+05:30"));
  await run("UPDATE course_settings SET status='closed' WHERE slug=?",c);
