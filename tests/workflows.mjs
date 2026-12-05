@@ -110,10 +110,10 @@ try{
  assert.equal((ranked.match(/<article class="upcoming-banner featured crash-banner">/g)||[]).length,1);
  assert.match((await updateBanner("c-by-horesh-sir","launch",{visible:"no"})).headers.get("Location"),/message=banner-saved/);
  assert.doesNotMatch(await(await req("/")).text(),/<h2 class="poster-title"><span class="poster-letter">C<\/span>(?:<!-- -->)? <span class="poster-name">Programming<\/span><\/h2>/s);
- assert.match(catalog,/class="institution-mark" aria-label="Powered by GL Bajaj"/);
+ assert.match(catalog,/class="institution-mark"[^>]*aria-label="Powered by GL Bajaj/);
  const header=catalog.match(/<header class="top">.*?<\/header>/s)?.[0]??"";
  assert.match(header,/<a (?:class="brand" href="\/"|href="\/" class="brand")><span class="logo3d"><img class="brand-logo" src="\/favicon.svg"[^>]*><\/span><span><strong>Short Course Studio/);
- assert.match(header,/<div class="institution-mark"[^>]*><span class="crest3d"><img class="institution-logo crest-top" src="\/gl-bajaj-crest.png"[^>]*><img class="institution-logo crest-bottom"[^>]*><\/span><div><span>Powered by<\/span><strong>GL Bajaj/);
+ assert.match(header,/<a class="institution-mark"[^>]*><span class="crest3d"><img class="institution-logo crest-top" src="\/gl-bajaj-crest.png"[^>]*><img class="institution-logo crest-bottom"[^>]*><\/span><div><span>Powered by<\/span><strong>GL Bajaj/);
  for(const [href,title] of [["/about","About us"],["/faq","FAQ"],["/help","Help &amp; support"]]){
   assert.ok(catalog.includes('<a href="'+href+'">'+title+'</a>'));
   assert.equal((await req(href)).status,200);

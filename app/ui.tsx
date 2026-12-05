@@ -32,10 +32,10 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
    </nav>
   </div>
   <div className="institution-strip"><div className="wrap institution-inner">
-   <div className="institution-mark" aria-label={POWERED_BY}>
+   <a className="institution-mark" href="https://www.glbitm.org/" target="_blank" rel="noopener noreferrer" aria-label={POWERED_BY+" (opens the GL Bajaj website)"} title="Visit the GL Bajaj website">
     <span className="crest3d"><img className="institution-logo crest-top" src={content.instituteLogo||"/gl-bajaj-crest.png"} alt="" width={74} height={62}/><img className="institution-logo crest-bottom" src={content.instituteLogo||"/gl-bajaj-crest.png"} alt="" aria-hidden="true" width={74} height={62}/></span>
     <div><span>Powered by</span><strong>GL Bajaj</strong></div>
-   </div>
+   </a>
    <ul className="institution-departments" aria-label="Departments"><li>{DEPARTMENT}</li><li>Career Development Centre</li></ul>
   </div></div>
  </header>;
