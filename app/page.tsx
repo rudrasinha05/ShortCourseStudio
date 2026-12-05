@@ -74,6 +74,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    </div>
   </section>
 
+  <section className="wrap home-section home-glance" data-reveal id="programme"><ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/></section>
+
   <SubjectTracks courses={listed}/>
 
   <section className="wrap home-section" data-reveal id="popular">
@@ -86,7 +88,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    </a>)}</CourseRail>
   </section>
 
-  <section className="wrap home-section home-glance" data-reveal id="programme"><ProgrammeGlance brochure={content.brochure||"/brochure.pdf"}/></section>
 
   <CertificatePreview/>
 
