@@ -38,7 +38,7 @@ function CoursePoster({item,featured,now}:{item:Item;featured:boolean;now:number
      <li><Clock3 size={18} aria-hidden="true"/><span><strong>15 hours</strong><small>5 days · Hands-on labs</small></span></li>
      <li><Award size={18} aria-hidden="true"/><strong>Certificate included</strong></li>
     </ul>
-    {canApply(item)?<div className="actions poster-enrollment"><a className="btn poster-cta" href={"/apply?course="+item.slug}>Apply now <ArrowRight size={17} aria-hidden="true"/></a><a className="poster-plan" href="#c-programming">View the five-day plan</a></div>:<><p className="poster-intake-status">{applicationsStatus(intakeStatus(item))}</p><div className="actions"><a className="btn poster-cta" href="#c-programming">View the five-day plan <ArrowRight size={17} aria-hidden="true"/></a></div></>}
+    {canApply(item)?<div className="actions poster-enrollment"><a className="btn poster-cta" href={"/apply?course="+item.slug}>Apply now <ArrowRight size={17} aria-hidden="true"/></a><a className="poster-plan" href="/courses#c-programming">View the five-day plan</a></div>:<><p className="poster-intake-status">{applicationsStatus(intakeStatus(item))}</p><div className="actions"><a className="btn poster-cta" href="/courses#c-programming">View the five-day plan <ArrowRight size={17} aria-hidden="true"/></a></div></>}
    </div>
   </div>
   <div className="upcoming-faculty">

@@ -15,10 +15,10 @@ try{
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
  const setting=(slug,status,schedule)=>db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES (?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET status=excluded.status,schedule=excluded.schedule,mode=excluded.mode").bind(slug,"batch-1",status,schedule,"Online").run();
 
- // /courses is not a page of its own: it goes to the catalogue section of the homepage.
- const redirect=await mf.dispatchFetch(O+"/courses",{redirect:"manual"});
- assert.ok([301,302,303,307,308].includes(redirect.status),"status "+redirect.status);
- assert.match(redirect.headers.get("location")||"",/^(https:\/\/site\.test)?\/#courses$/);
+ // /courses is the full catalogue page.
+ const catalogue=await mf.dispatchFetch(O+"/courses");
+ assert.equal(catalogue.status,200);
+ assert.match(await catalogue.text(),/Regular Short-Term Courses/);
 
  // Both courses are open, and both batches started long ago.
  const past="Starts 1 January 2020 at 10:00 AM IST";

@@ -21,7 +21,8 @@ try{
   const future=new Date(Date.now()+3*86400000+19800000).toISOString().slice(0,16);
   await db.prepare("INSERT INTO course_banners (slug,batch,faculty,qualification,profile,photo,starts_at,timing,visible) VALUES (?,?,?,?,?,?,?,?,?)").bind("c-by-horesh-sir","launch","Horesh Sir","M.Tech from NSUT, Delhi","DSA Tech Trainer at GL Bajaj","",""+future,"",1).run();
  }
- const catalog=await(await req("/")).text();
+ // The homepage and the /courses catalogue page are read together; home content comes first.
+ const catalog=(await(await req("/")).text())+"\n"+(await(await req("/courses")).text());
  assert.match(catalog,/<meta(?=[^>]*name="viewport")(?=[^>]*content="width=device-width,\s*initial-scale=1")[^>]*>/);
  const state=await(await req("/api/admin",null,admin)).json();
  assert.equal(state.courses.length,36);
@@ -53,7 +54,7 @@ try{
   assert.match(crashBanner,/Practical coding exercises and guided projects/);
  assert.match(crashBanner,/15 hours/);
  assert.match(crashBanner,/Certificate included/);
- assert.match(crashBanner,/href="#c-programming"/);
+ assert.match(crashBanner,/href="\/courses#c-programming"/);
  assert.doesNotMatch(crashBanner,/href="\/apply/);
  assert.doesNotMatch(crashBanner,/crash course/i);
   assert.doesNotMatch(catalog,/src="\/horesh-sir\.webp"/);
@@ -163,7 +164,7 @@ try{
   if(free){
    assert.match(html,/₹2,500(?:<!-- -->)? (?:<!-- -->)?for all five days/);
    assert.doesNotMatch(html,/Fee per course|Five-day teaching plan/);
-   assert.match(html,/href="\/#c-programming"/);
+   assert.match(html,/href="\/courses#c-programming"/);
    assert.doesNotMatch(html,/href="\/apply\?course=c-by-horesh-sir"/);
    assert.equal((html.match(/<strong>Guided practical<\/strong>/g)||[]).length,5);
    assert.match(html,/Final project/);
