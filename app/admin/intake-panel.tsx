@@ -5,10 +5,13 @@ import {CourseOverview} from "./course-overview";
 
 import {canApply,getCourses,getSiteControls,intakeStatus,paymentMode} from "@/lib/enrollment";
 import {cDayNumber} from "@/lib/courses";
+import {adminDashboard} from "@/lib/portals";
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 export const intakeMessages:Record<string,string>={
  "intake-saved":"Batch admissions settings saved.",
+ "intake-faculty-saved":"Batch admissions settings and faculty assignment saved.",
+ "intake-faculty-blocked":"Admissions settings saved, but the faculty was not changed. A batch that already has income or completed classes cannot be reassigned, and the faculty must be active.",
  "intake-stale":"The selected batch changed. Reload the batch and try again.",
  "intake-invalid":"Could not save batch admissions settings.",
  "schedule-invalid":"Choose a valid date, time and delivery mode.",
@@ -17,7 +20,9 @@ export const intakeMessages:Record<string,string>={
  schedule:"Enter a schedule and delivery mode before opening the batch.",
  instructor:"Add an instructor in Website → Course banners before opening applications."
 };
-export function IntakePanel({courses,selected}:{courses:Course[];selected?:Course}){
+export async function IntakePanel({courses,selected}:{courses:Course[];selected?:Course}){
+ const {faculty,assignments}=await adminDashboard();
+ const activeFaculty=faculty.filter(f=>f.active);
  const eligible=courses.filter(c=>!cDayNumber(c.slug)&&c.visibility==="published");
  const open=eligible.filter(canApply),managed=eligible.filter(c=>!canApply(c)),c=selected;
  const load=(slug:string)=>adminTarget("batch-editor",{course:slug});
@@ -41,6 +46,7 @@ export function IntakePanel({courses,selected}:{courses:Course[];selected?:Cours
    <div className="admin-panel-line"><div><h3>{c.title}</h3><p>Batch {c.batch}</p></div><Badge status={intakeStatus(c)}/></div>
    <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
    <BatchScheduleFields schedule={c.schedule} mode={c.mode}/>
+   {(()=>{const current=assignments.find(x=>x.slug===c.slug&&x.batch===c.batch);return <label>Faculty for this batch<select name="faculty" defaultValue={current?.faculty_id??""}><option value="">{current?"Keep current faculty":"Assign later"}</option>{activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email}){current?.faculty_id===f.id?" · assigned":""}</option>)}</select><small className="admin-field-hint">{activeFaculty.length?(current?"Currently assigned: "+(faculty.find(f=>f.id===current.faculty_id)?.name??"faculty")+". A batch that already has income or completed classes cannot be reassigned.":"Choose who teaches this batch. You can also do this later under Faculty → Assignments."):"No active faculty yet. Add one under Faculty first."}</small></label>;})()}
    <label>Application status<select name="status" defaultValue={c.status}><option value="soon">Not announced · no applications</option><option value="open">Announce and open applications</option><option value="closed">Close applications</option></select></label>
    <div className="actions"><button className="btn primary">Save admissions settings</button><a className="btn secondary" href={adminTarget("applications",{course:c.slug,filter:c.slug})}>Review applicants</a><a className="textlink" href={canApply(c)?"/apply?course="+c.slug:"/courses/"+c.slug}>{canApply(c)?"View application form":"View course page"}</a></div>
   </form>}

@@ -49,6 +49,17 @@ try{
  assert.match((await req("/forms/admin/intake",{...structured,batchStart:"2026-02-30T19:15"},admin)).headers.get("Location"),/schedule-invalid/);
  assert.match((await req("/forms/admin/intake",{...structured,deliveryMode:"other"},admin)).headers.get("Location"),/schedule-invalid/);
  assert.match((await req("/forms/admin/intake",structured,admin)).headers.get("Location"),/intake-saved/);
+
+ {
+  const fid="11111111-1111-4111-8111-111111111111";
+  await db.prepare("INSERT INTO faculty_profiles (id,email,name,department,designation,active,created_at) VALUES (?,?,?,?,?,?,?)").bind(fid,"teach@example.invalid","Intake Teacher","Engineering","Instructor",1,"2026-12-02T00:00:00Z").run();
+  assert.match(await html("/admin?section=courses&view=admissions",admin).catch(()=>""),/Faculty for this batch|Open or close/);
+  assert.match((await req("/forms/admin/intake",{...structured,faculty:fid},admin)).headers.get("Location"),/intake-faculty-saved/);
+  assert.equal((await db.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch='batch-1'").bind(slug).first()).faculty_id,fid);
+  assert.match((await req("/forms/admin/intake",{...structured,faculty:""},admin)).headers.get("Location"),/intake-saved/);
+  assert.equal((await db.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch='batch-1'").bind(slug).first()).faculty_id,fid);
+  assert.match(await html("/admin?section=courses&view=admissions&course="+slug,admin),/Faculty for this batch/);
+ }
  assert.match(await html(apply),/Starts 12 December 2026 at 7:15 PM IST/);
  assert.match(await html(apply),/Online and offline · Room A/);
  assert.match(await html(admissions+"&course="+slug,admin),/2026-12-12T19:15/);
