@@ -2,6 +2,7 @@ import {BatchScheduleFields} from "./batch-schedule-fields";
 import {adminTarget} from "@/lib/admin-navigation";
 import {Badge} from "@/app/ui";
 import {CourseOverview} from "./course-overview";
+import {Group,StatusTile} from "./admin-ui";
 
 import {canApply,getCourses,getSiteControls,intakeStatus,paymentMode} from "@/lib/enrollment";
 import {cDayNumber} from "@/lib/courses";
@@ -56,11 +57,19 @@ export async function SiteControlsPanel({selected}:{selected:Course}){
  const controls=await getSiteControls(),mode=paymentMode();
  return <section className="portal-section" id="site-controls">
   <h2>Site-wide applications &amp; announcement</h2><p>Use this to pause new applications across every course or post a notice.</p>
+  <div className="admin-stats">
+   <StatusTile label="New applications" value={controls.intake_paused?"Paused":"Open"} tone={controls.intake_paused?"warn":"ok"} note={controls.intake_paused?"Visitors cannot apply on any course":"Open batches accept applications"}/>
+   <StatusTile label="Site announcement" value={controls.announcement?"Showing":"None"} note={controls.announcement?"Visible on the homepage and application page":"Nothing posted"}/>
+   <StatusTile label="Online checkout" value={mode==="live"?"Live":mode==="test"?"Test only":"Not configured"} tone={mode==="live"?"ok":"warn"}/>
+  </div>
   <form className="panel formpanel" action="/forms/admin/site-controls" method="post">
    <input type="hidden" name="slug" value={selected.slug}/>
-   <label>New applications across the website<select name="paused" defaultValue={controls.intake_paused?"yes":"no"}><option value="no">Allow applications for open batches</option><option value="yes">Pause all new applications</option></select></label>
-   <p>Pausing blocks new submissions without removing existing applications, changing payments already available to applicants, or revoking class access.</p>
-   <label>Site announcement<textarea name="announcement" maxLength={240} defaultValue={controls.announcement} placeholder="Optional notice on the homepage and application page"/></label>
+   <Group title="Applications" note="Pausing blocks new submissions without removing existing applications, changing payments already available to applicants, or revoking class access.">
+    <label>New applications across the website<select name="paused" defaultValue={controls.intake_paused?"yes":"no"}><option value="no">Allow applications for open batches</option><option value="yes">Pause all new applications</option></select></label>
+   </Group>
+   <Group title="Announcement" note="A short notice shown on the homepage and the application page. Clear the box to remove it.">
+    <label>Site announcement<textarea name="announcement" maxLength={240} defaultValue={controls.announcement} placeholder="Optional notice on the homepage and application page"/></label>
+   </Group>
    <button className="btn primary">Save site-wide settings</button>
    <p>Online checkout: <strong>{mode==="live"?"Live":mode==="test"?"Test only":"Not configured"}</strong>. Payment credentials are managed separately.</p>
   </form>

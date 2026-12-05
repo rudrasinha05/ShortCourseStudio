@@ -4,6 +4,8 @@ import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,r
 import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments,formatQuestions} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
+import {FormHelpers,SaveBar} from "./form-helpers";
+import {Group} from "./admin-ui";
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 const Field=({name,label,value="",max=90}:{name:string;label:string;value?:string;max?:number})=><label>{label}<input name={name} maxLength={max} defaultValue={value}/></label>;
@@ -74,32 +76,46 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
    </details>
   </section>}
   {view==="content"&&content&&<section id="website-content" className="portal-section"><h2>Website and student dashboard content</h2>
-   <form action="/forms/admin/control/content" method="post" className="panel formpanel">
+   <p className="admin-intro">Everything here is optional. Leave a field empty to use the default. <a className="textlink" href="/" target="_blank" rel="noopener">Open the homepage</a> in a new tab to check your changes after saving.</p>
+   <nav className="admin-jump" aria-label="Jump to a group"><a href="#grp-brand">Branding</a><a href="#grp-home">Homepage text</a><a href="#grp-sections">Homepage sections</a><a href="#grp-student">Student dashboard</a><a href="#grp-legal">Contact &amp; policies</a></nav>
+   <form id="content-form" action="/forms/admin/control/content" method="post" className="panel formpanel">
     <input type="hidden" name="slug" value={c.slug}/>
-    <div className="portal-fields"><Field name="headline" label="Homepage headline when no batch banner is featured" value={content.headline}/><Field name="catalogue" label="Catalogue title" value={content.catalogue}/><Field name="tagline" label="Header tagline" value={content.tagline}/><Field name="cta" label="Featured catalogue application button" value={content.cta} max={40}/>
-    <Field name="studioLogo" label="Studio logo HTTPS URL" value={content.studioLogo} max={1200}/><Field name="instituteLogo" label="GL Bajaj logo HTTPS URL" value={content.instituteLogo} max={1200}/>
-    <Field name="brochure" label="Brochure HTTPS URL" value={content.brochure} max={1200}/><Field name="contact" label="Support email" value={content.contact} max={150}/><Field name="phone" label="Support phone (shown on Contact us)" value={content.phone} max={30}/></div>
-    <label>Organiser postal address (shown on Contact us)<textarea name="address" maxLength={300} defaultValue={content.address}/></label>
-    <label>Terms &amp; conditions (shown at /terms; blank lines start new paragraphs)<textarea name="terms" maxLength={5000} defaultValue={content.terms}/></label>
-    <label>Cancellation &amp; refund policy (shown at /refund-policy; required before accepting fees)<textarea name="refund" maxLength={5000} defaultValue={content.refund}/></label>
-    <label>Homepage introduction<textarea name="intro" maxLength={450} defaultValue={content.intro}/></label>
-    <label>FAQ and help text<textarea name="faq" maxLength={1800} defaultValue={content.faq}/></label>
-    <label>Homepage notices (one per line: Title | YYYY-MM-DD | optional https link; latest 8 shown)<textarea name="notices" defaultValue={noticeLines(content.notices??[])}/></label>
-    <label>Partner companies on the homepage (one per line: Name | What they do | optional https logo | optional https website; leave blank for the default CodeChef, Cisco Webex and GL Bajaj)<textarea name="partners" defaultValue={partnerLines(content.partners??[])}/></label>
-    <label>Student reviews on the homepage (one per line: Student name | Course | Review, 10 to 400 characters; only add real reviews you have permission to publish; up to 6; the section stays hidden while this is empty)<textarea name="reviews" defaultValue={reviewLines(content.reviews??[])}/></label>
-    <label>Student slideshow course IDs (up to 6, in order)<textarea name="slides" defaultValue={content.slides.join("\n")}/></label>
-    <label>Recommended course IDs (up to 12, in priority order)<textarea name="recommendations" defaultValue={content.recommendations.join("\n")}/></label>
-    <details><summary>Show course IDs</summary><ul>{courses.filter(x=>!cDayNumber(x.slug)).map(x=><li key={x.slug}>{x.title} — {x.slug}</li>)}</ul></details>
-    <p>Leave a field empty to use the default content or recommendations.</p><button className="btn primary">Save website content</button>
+    <div id="grp-brand"><Group title="Branding and header" note="Logos must be HTTPS image links. The header tagline appears next to the logo on every page.">
+     <div className="portal-fields"><Field name="tagline" label="Header tagline" value={content.tagline}/><Field name="studioLogo" label="Studio logo HTTPS URL" value={content.studioLogo} max={1200}/><Field name="instituteLogo" label="GL Bajaj logo HTTPS URL" value={content.instituteLogo} max={1200}/><Field name="brochure" label="Brochure HTTPS URL" value={content.brochure} max={1200}/></div>
+    </Group></div>
+    <div id="grp-home"><Group title="Homepage text" note="The first thing visitors read.">
+     <div className="portal-fields"><Field name="headline" label="Homepage headline when no batch banner is featured" value={content.headline}/><Field name="catalogue" label="Catalogue title" value={content.catalogue}/><Field name="cta" label="Featured catalogue application button" value={content.cta} max={40}/></div>
+     <label>Homepage introduction<textarea name="intro" maxLength={450} defaultValue={content.intro}/></label>
+     <label>FAQ and help text<textarea name="faq" maxLength={1800} defaultValue={content.faq}/></label>
+    </Group></div>
+    <div id="grp-sections"><Group title="Homepage sections" note="One entry per line. Use the “|” character between parts. Sections stay hidden while their box is empty (partners fall back to the defaults).">
+     <label>Homepage notices <span className="admin-field-hint">Title | YYYY-MM-DD | optional https link. The latest 8 are shown.</span><textarea name="notices" defaultValue={noticeLines(content.notices??[])} placeholder="Orientation moved | 2026-12-05 | https://…"/></label>
+     <label>Partner companies on the homepage <span className="admin-field-hint">Name | What they do | optional https logo | optional https website. Leave blank for the default CodeChef, Cisco Webex and GL Bajaj.</span><textarea name="partners" defaultValue={partnerLines(content.partners??[])}/></label>
+     <label>Student reviews on the homepage <span className="admin-field-hint">Student name | Course | Review (10 to 400 characters). Add only real reviews you have permission to publish, up to 6. The section stays hidden while this is empty.</span><textarea name="reviews" defaultValue={reviewLines(content.reviews??[])} placeholder="Student name | Course | What they said"/></label>
+    </Group></div>
+    <div id="grp-student"><Group title="Student dashboard" note="Choose which courses students see first. Use the course IDs listed below.">
+     <label>Student slideshow course IDs <span className="admin-field-hint">Up to 6, one per line, in order.</span><textarea name="slides" defaultValue={content.slides.join("\n")}/></label>
+     <label>Recommended course IDs <span className="admin-field-hint">Up to 12, in priority order.</span><textarea name="recommendations" defaultValue={content.recommendations.join("\n")}/></label>
+     <details><summary>Show course IDs</summary><ul>{courses.filter(x=>!cDayNumber(x.slug)).map(x=><li key={x.slug}>{x.title} — {x.slug}</li>)}</ul></details>
+    </Group></div>
+    <div id="grp-legal"><Group title="Contact and policies" note="Shown on the Contact us, Terms and Refund pages.">
+     <div className="portal-fields"><Field name="contact" label="Support email" value={content.contact} max={150}/><Field name="phone" label="Support phone (shown on Contact us)" value={content.phone} max={30}/></div>
+     <label>Organiser postal address (shown on Contact us)<textarea name="address" maxLength={300} defaultValue={content.address}/></label>
+     <label>Terms &amp; conditions <span className="admin-field-hint">Shown at /terms. Blank lines start new paragraphs.</span><textarea name="terms" maxLength={5000} defaultValue={content.terms}/></label>
+     <label>Cancellation &amp; refund policy <span className="admin-field-hint">Shown at /refund-policy. Required before accepting fees.</span><textarea name="refund" maxLength={5000} defaultValue={content.refund}/></label>
+    </Group></div>
+    <SaveBar formId="content-form" label="Save website content"/>
    </form>
+   <FormHelpers formId="content-form"/>
   </section>}
   {view==="messages"&&notices&&<section id="notice-templates" className="portal-section"><h2>On-site messages</h2>
-   <form action="/forms/admin/control/notices" method="post" className="panel formpanel">
+   <form id="notices-form" action="/forms/admin/control/notices" method="post" className="panel formpanel">
     <input type="hidden" name="slug" value={c.slug}/>
-    <p>These messages appear only in the relevant application status or enrolled student view. Saving does not send emails or WhatsApp messages.</p>
-    {([["receipt","Application received"],["accepted","Application accepted"],["declined","Application declined"],["classReminder","Enrolled student reminder"]] as const).map(([name,label])=><label key={name}>{label}<textarea name={name} maxLength={500} defaultValue={notices[name]}/></label>)}
-    <button className="btn primary">Save on-site messages</button>
+    <p className="admin-intro">These messages appear only in the relevant application status or enrolled student view. Saving does not send emails or WhatsApp messages.</p>
+    {([["receipt","Application received","Shown to a student right after they apply."],["accepted","Application accepted","Shown when you accept an application."],["declined","Application declined","Shown when you decline an application."],["classReminder","Enrolled student reminder","Shown on the dashboard of students enrolled in the batch."]] as const).map(([name,label,where])=><Group key={name} title={label} note={where}><label><span className="sr-only">{label}</span><textarea name={name} maxLength={500} defaultValue={notices[name]} rows={3}/></label></Group>)}
+    <SaveBar formId="notices-form" label="Save on-site messages"/>
    </form>
+   <FormHelpers formId="notices-form"/>
   </section>}
   {view==="resources"&&<section id="learning-materials" className="portal-section"><h2>Class resources and assignments</h2>
    <form action="/forms/admin/control/materials" method="post" className="panel formpanel">
