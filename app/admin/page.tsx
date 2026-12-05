@@ -21,7 +21,8 @@ import {cDayNumber,CRASH_SLUG,isCShortCourse} from "@/lib/courses";
 import {getClassSessions} from "@/lib/class-sessions";
 import {batchRoster,completedDays,sessionState} from "@/lib/class-slides";
 import {batchPerformance,batchStudents,getAssessments} from "@/lib/assessments";
-import {getMaterials} from "@/lib/admin-controls";
+import {getMaterials,priceText} from "@/lib/admin-controls";
+import {overviewData} from "@/lib/admin-overview";
 import {Frame} from "@/app/ui";
 import {requestIdentity} from "@/lib/portals";
 import {canApply,db,getSiteControls,isAdminIdentity,isPortalAdmin,getCourses,paymentMode} from "@/lib/enrollment";
@@ -106,21 +107,61 @@ function CoursePicker({courses,selected,section,view,label,button}:{courses:Cour
   <button className="btn secondary">{button}</button><span className="admin-field-hint">Batch {selected.batch}</span>
  </form>;
 }
+const when=(s:string)=>new Date(s.length===16?s+":00+05:30":s+"+05:30").toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+const label=(s:string)=>s.replace(/_/g," ");
 async function Overview({courses,selected}:{courses:Course[];selected:Course}){
- const [summary,controls]=await Promise.all([db().prepare(`SELECT
- (SELECT COUNT(*) FROM applications) AS applications,
- (SELECT COUNT(*) FROM applications WHERE review_state IN ('submitted','under_review')) AS pending,
- (SELECT COUNT(*) FROM faculty_profiles WHERE active=1) AS faculty,
- (SELECT COUNT(*) FROM applicant_support WHERE status='open') AS support`).first<{applications:number;pending:number;faculty:number;support:number}>(),getSiteControls()]);
- const mode=paymentMode(),open=courses.filter(c=>!cDayNumber(c.slug)&&canApply(c)).length;
- const stats=[["Open batches",open,"enrollment-controls"],["Applications",summary?.applications??0,"applications"],["Awaiting review",summary?.pending??0,"applications"],["Active faculty",summary?.faculty??0,"faculty-directory"]] as const;
+ const [o,controls]=await Promise.all([overviewData(),getSiteControls()]);
+ const t=o.totals,mode=paymentMode(),open=courses.filter(c=>!cDayNumber(c.slug)&&canApply(c)).length;
+ const title=(slug:string)=>courses.find(c=>c.slug===slug)?.title??slug;
+ const stats=[
+  ["Open batches",open,"enrollment-controls",{}],["Applications",t?.applications??0,"applications",{}],["New this week",t?.newWeek??0,"applications",{}],
+  ["Awaiting review",t?.pending??0,"applications",{review:"pending"}],["Enrolled students",t?.enrolled??0,"applications",{}],["Student accounts",t?.students??0,"applications",{}],
+  ["Active faculty",t?.faculty??0,"faculty-directory",{}],["Verified payments",priceText(t?.verified??0),"batch-reports",{}],
+ ] as const;
+ const attention=[
+  t?.pending?{text:t.pending+" application"+(t.pending===1?"":"s")+" waiting for review",target:"applications",args:{review:"pending"}}:null,
+  t?.support?{text:t.support+" open support request"+(t.support===1?"":"s"),target:"support-requests",args:{}}:null,
+  o.proposals?{text:o.proposals+" course proposal"+(o.proposals===1?"":"s")+" to review",target:"faculty-proposals",args:{}}:null,
+  o.noLink.length?{text:o.noLink.length+" class"+(o.noLink.length===1?"":"es")+" in the next 7 days without a meeting link",target:"class-schedule",args:{}}:null,
+  o.noTest.length?{text:o.noTest.length+" upcoming class day"+(o.noTest.length===1?"":"s")+" without a test",target:"learning-materials",args:{}}:null,
+  controls.intake_paused?{text:"New applications are paused site-wide",target:"site-controls",args:{}}:null,
+  mode!=="live"?{text:mode==="test"?"Online checkout is in test mode":"Online checkout is not configured",target:"launch-readiness",args:{}}:null,
+ ].filter((x):x is {text:string;target:Parameters<typeof adminTarget>[0];args:Record<string,string>}=>!!x);
+ const classLine=(s:{slug:string;batch:string;day:number;starts_at:string;live_url:string})=><li key={s.slug+s.batch+s.day}><strong>{title(s.slug)} · Day {s.day}</strong><span>{when(s.starts_at)} IST · Batch {s.batch}{s.live_url?"":" · No meeting link"}</span></li>;
  return <div className="admin-overview">
-  <div className="admin-metrics" aria-label="Key numbers">{stats.map(([label,value,target])=><a key={label} href={adminTarget(target,label==="Awaiting review"?{review:"pending"}:{})}><span>{label}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
-  <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">{quickLinks.map(({label,description,anchor,icon:Icon})=><a className="panel admin-quick-card" key={anchor} href={anchor==="add-faculty"?adminTarget("permissions-dashboard",{permissionAssign:"faculty"}):adminTarget(anchor,{course:selected.slug})}><span className="admin-icon"><Icon size={19} aria-hidden="true"/></span><span><strong>{label}</strong><small>{description}</small></span><ArrowRight className="admin-quick-arrow" size={16} aria-hidden="true"/></a>)}</div></section>
+  <div className="admin-metrics" aria-label="Key numbers">{stats.map(([name,value,target,args])=><a key={name} href={adminTarget(target,args)}><span>{name}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
+  <section className="portal-section"><h2>Needs your attention</h2>
+   {attention.length?<ul className="panel portal-checklist overview-attention">{attention.map(x=><li key={x.text}><span>{x.text}</span><a className="textlink" href={adminTarget(x.target,x.args)}>Open</a></li>)}</ul>:<p className="mutedbox">Nothing needs attention right now.</p>}
+  </section>
+  <section className="portal-section"><h2>Classes</h2>
+   <div className="overview-columns">
+    <div className="panel"><h3>Live now</h3>{o.live.length?<ul className="portal-checklist">{o.live.map(classLine)}</ul>:<p className="mutedbox">No class is live.</p>}</div>
+    <div className="panel"><h3>Today</h3>{o.today.length?<ul className="portal-checklist">{o.today.map(classLine)}</ul>:<p className="mutedbox">No more classes today.</p>}</div>
+    <div className="panel"><h3>Next 7 days</h3>{o.week.length?<ul className="portal-checklist">{o.week.slice(0,6).map(classLine)}</ul>:<p className="mutedbox">No classes scheduled.</p>}</div>
+   </div>
+  </section>
+  <section className="portal-section"><h2>Tests and performance</h2>
+   <div className="admin-metrics" aria-label="Test summary">
+    <a href={adminTarget("class-schedule")}><span>Tests submitted</span><strong>{o.tests?.taken??0}</strong><ArrowRight size={16} aria-hidden="true"/></a>
+    <a href={adminTarget("class-schedule")}><span>Average score</span><strong>{o.tests?.avg==null?"—":Math.round(o.tests.avg)+"%"}</strong><ArrowRight size={16} aria-hidden="true"/></a>
+    <a href={adminTarget("class-schedule")}><span>Attempts with violations</span><strong>{o.tests?.flagged??0}</strong><ArrowRight size={16} aria-hidden="true"/></a>
+   </div>
+  </section>
+  {o.reports.length>0&&<section className="portal-section"><h2>Course and batch snapshot</h2>
+   <div className="student-table-wrap" role="region" aria-label="Course and batch snapshot"><table><caption>Applications and enrollment by batch</caption><thead><tr><th>Course</th><th>Batch</th><th>Applications</th><th>Accepted</th><th>Enrolled</th><th>Verified payments</th></tr></thead><tbody>
+    {o.reports.slice(0,12).map(r=><tr key={r.slug+r.batch}><td>{title(r.slug)}</td><td>{r.batch}</td><td>{r.applications}</td><td>{r.accepted}</td><td>{r.enrolled}</td><td>{priceText(r.verified)}</td></tr>)}
+   </tbody></table></div></section>}
+  <section className="portal-section"><h2>Recent activity</h2>
+   <div className="overview-columns two">
+    <div className="panel"><h3>Latest applications</h3>{o.recent.length?<ul className="portal-checklist">{o.recent.map(a=><li key={a.id}><strong>{a.name}</strong><span>{title(a.slug)} · {label(a.review_state)} · {label(a.payment_state)}</span><small>{new Date(a.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</small></li>)}</ul>:<p className="mutedbox">No applications yet.</p>}<a className="textlink" href={adminTarget("applications")}>All applications</a></div>
+    <div className="panel"><h3>Latest admin changes</h3>{o.audit.length?<ul className="portal-checklist">{o.audit.map(e=><li key={e.id}><strong>{e.action} · {e.target}</strong><small>{new Date(e.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {e.actor}</small></li>)}</ul>:<p className="mutedbox">No admin changes yet.</p>}<a className="textlink" href={adminTarget("change-history")}>Full change history</a></div>
+   </div>
+  </section>
+  <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">{quickLinks.map(({label,description,anchor,icon:Icon})=><a className="panel admin-quick-card" key={anchor} href={anchor==="add-faculty"?adminTarget("permissions-dashboard",{permissionAssign:"faculty"}):adminTarget(anchor,{course:selected.slug})}><span className="admin-icon"><Icon size={19} aria-hidden="true"/></span><span><strong>{label}</strong><small>{description}</small></span></a>)}</div></section>
   <section className="panel admin-status" aria-label="Website status">
    <div><strong>New applications</strong><span>{controls.intake_paused?"Paused site-wide":"Allowed for open batches"}</span></div>
    <div><strong>Online checkout</strong><a className="textlink" href={adminTarget("launch-readiness")}>{mode==="live"?"Live":mode==="test"?"Test only":"Not configured"} · Launch checklist</a></div>
-   <div><strong>Open support requests</strong><a className="textlink" href={adminTarget("support-requests")}>{summary?.support??0} · View requests</a></div>
+   <div><strong>Open support requests</strong><a className="textlink" href={adminTarget("support-requests")}>{t?.support??0} · View requests</a></div>
   </section>
  </div>;
 }
