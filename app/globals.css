@@ -1319,3 +1319,12 @@ html[data-theme=dark] .back-button:hover{background:#1b2b47}
 .student-table tr:has(input[data-bulk-row]:checked){background:#eaf2fc}
 html[data-theme=dark] .bulk-bar{background:#16233a;border-color:#2c3d5c}
 html[data-theme=dark] .student-table tr:has(input[data-bulk-row]:checked){background:#1b2b47}
+
+/* "SCS" in capitals under the shield logo; on Home it drops in right after the logo's spin ends (1.3s) */
+.logo3d{flex-direction:column;align-items:center;gap:2px}
+.logo3d .logo-scs{display:block;font-size:10px;line-height:1;font-weight:900;letter-spacing:.24em;padding-left:.24em;color:#14305c;text-shadow:0 1px 1px #ffffffaa,0 2px 3px #0a193233}
+.logo3d::after{bottom:-6px}
+html[data-theme=dark] .logo3d .logo-scs{color:#e4eefc;text-shadow:0 2px 3px #000000aa}
+@keyframes hi-drop{0%{transform:translateY(-52px);opacity:0}55%{transform:translateY(3px);opacity:1}75%{transform:translateY(-2px)}100%{transform:none;opacity:1}}
+html.home-intro .logo3d .logo-scs{animation:hi-drop .5s cubic-bezier(.45,0,.55,1) 1.3s backwards}
+@media(max-width:660px){.logo3d .logo-scs{font-size:9px}}
