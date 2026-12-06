@@ -4,6 +4,7 @@ import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,r
 import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments,formatQuestions} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
+import {courseIdFor,nextBatchKey} from "@/lib/ids";
 import {FormHelpers,SaveBar} from "./form-helpers";
 import {Group} from "./admin-ui";
 
@@ -16,6 +17,8 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
   view==="batch"?getBatchRules(c.slug,c.batch):null,view==="batch"?batchHistory(c.slug):[],
   view==="audit"?getAudit(audit):null,view==="summary"?batchReports():[],view==="resources"?getMaterials(c.slug,c.batch):[],view==="resources"?getAssessments(c.slug,c.batch):[],
  ]);
+ const courseId=view==="batch"?await courseIdFor(c.slug,c.title):"";
+ const suggestedBatch=view==="batch"?nextBatchKey(courseId,[c.batch,...history.map(b=>b.batch)]):"";
  const deadline=rules?.closes_at?new Date(Date.parse(rules.closes_at)+330*60000).toISOString().slice(0,16):"";
  return <>
   {view==="batch"&&rules&&<section id="batch-rules" className="portal-section">
@@ -40,11 +43,16 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
     </form>
     <form action="/forms/admin/control/batch-switch" method="post" className="panel formpanel">
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-     <h3>Start or restore a batch</h3><p>Close the current batch first. Previous applications and student class access stay on their original batch. The selected batch starts with applications locked.</p>
+     <h3>Create a batch</h3><p>Close the current batch first. Previous applications and student class access stay on their original batch. The new batch starts as a draft with applications locked.</p>
+     <dl className="batch-course-card" aria-label="Course for this batch"><div><dt>Course</dt><dd>{c.title}</dd></div><div><dt>Course ID</dt><dd>{courseId}</dd></div><div><dt>Current batch</dt><dd>{c.batch} · {c.status}</dd></div><div><dt>Course fee</dt><dd>{c.fee}</dd></div></dl>
      <label>Action<select name="batchAction"><option value="new">Create new draft batch</option><option value="restore">Restore a previous batch as draft</option></select></label>
-     <label>Batch ID<input name="nextBatch" list="prior-batches" required pattern="[a-z0-9][a-z0-9-]{0,29}" maxLength={30}/></label>
+     <label>Batch ID<input name="nextBatch" list="prior-batches" pattern="[a-z0-9][a-z0-9-]{0,29}" maxLength={30} defaultValue={suggestedBatch}/></label>
+     <p className="admin-field-hint">Suggested: {suggestedBatch}. Format: course ID, start month (YYMM), two-digit number. Leave it blank to let the system pick the next free one. To restore, choose a previous batch from the list.</p>
+     <label>Starts (optional, for a new batch)<input name="schedule" maxLength={80} placeholder="e.g. Starts 5 January 2027 at 6:00 PM IST"/></label>
+     <label>Delivery (optional, for a new batch)<input name="deliveryMode" maxLength={60} placeholder="e.g. Online"/></label>
      <datalist id="prior-batches">{history.filter(b=>b.batch!==c.batch).map(b=><option key={b.batch} value={b.batch}>{b.schedule}</option>)}</datalist>
-     <button className="btn secondary">Switch active batch</button>
+     <p className="admin-field-hint">After creating, set the fee, seats, deadline and faculty under “Save batch rules”, then open applications.</p>
+     <button className="btn primary">Create or restore batch</button>
     </form>
    </div>
    <div className="panel admin-batch-history"><div className="admin-panel-line"><h3>Batch history</h3><span>{history.filter(b=>b.batch!==c.batch).length+1===1?"1 batch":history.filter(b=>b.batch!==c.batch).length+1+" batches"}</span></div>
