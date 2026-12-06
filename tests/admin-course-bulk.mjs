@@ -34,5 +34,16 @@ try{
  assert.equal(await vis("dbms"),"archived");
  const pub=await post([["action","published"],["slug","dbms"]]);assert.match(pub.headers.get("location"),/courses-bulk-saved/);
  assert.equal(await vis("dbms"),"published");
+ // Delete hides a course everywhere but keeps its records; restore brings it back as a draft.
+ const del=await post([["action","deleted"],["slug","dbms"]]);assert.match(del.headers.get("location"),/courses-bulk-deleted&count=1/);
+ assert.equal(await vis("dbms"),"deleted");
+ assert.equal((await req("/courses/dbms",{})).status,404);
+ assert.doesNotMatch(await (await req("/courses",{})).text(),/href="\/courses\/dbms"/);
+ const gone=await body("/admin?section=courses&view=catalogue");assert.match(gone,/Deleted courses \((<!-- -->)?1/);assert.match(gone,/Restore as draft/);assert.doesNotMatch(gone,/data-bulk-row="courses" data-slug="dbms"/);
+ assert.equal((await post([["action","deleted"],["slug","dbms"]],other)).status,403);
+ const back=await post([["action","restore"],["slug","dbms"]]);assert.match(back.headers.get("location"),/courses-bulk-restored&count=1/);
+ assert.equal(await vis("dbms"),"draft");
+ await post([["action","published"],["slug","dbms"]]);
+ assert.equal((await d.prepare("SELECT COUNT(*) AS n FROM admin_audit WHERE action='delete course'").first()).n,1);
  assert.equal((await d.prepare("SELECT COUNT(*) AS n FROM admin_audit WHERE action IN ('close applications','set catalogue visibility')").first()).n>=3,true);
 }finally{await mf.dispose();}

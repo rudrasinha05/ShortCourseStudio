@@ -7,6 +7,7 @@ const ACTIONS=[
  {id:"draft",label:"Move to draft",confirm:true},
  {id:"archived",label:"Archive",confirm:true},
  {id:"close-applications",label:"Close applications",confirm:true},
+ {id:"deleted",label:"Delete",confirm:true},
 ] as const;
 const MAX=60;
 
@@ -68,7 +69,7 @@ export function CourseBulkTools(){
   <button type="button" className="btn secondary" onClick={copy} disabled={!count}>Copy course IDs</button>
   <button type="button" className="btn secondary" onClick={csv} disabled={!count}>Download CSV</button>
   {(count>0||pending)&&<button type="button" className="textlink" onClick={()=>{if(pending){setPending("");}else{rows().forEach(x=>{x.checked=false;});sync();setNote("");}}}>{pending?"Cancel":"Clear selection"}</button>}
-  {pending&&<span className="admin-field-hint" role="status">{pendingLabel} applies to the {count} selected course{count===1?"":"s"}. Hiding a course also closes its open applications; existing records are kept.</span>}
+  {pending&&<span className="admin-field-hint" role="status">{pending==="deleted"?"Delete removes the "+count+" selected course"+(count===1?"":"s")+" from the website, search and applications. Applications, students and payments are kept, and you can restore a deleted course from the Deleted courses list below.":pendingLabel+" applies to the "+count+" selected course"+(count===1?"":"s")+". Hiding a course also closes its open applications; existing records are kept."}</span>}
   {note&&!pending&&<span className="admin-field-hint" role="status">{note}</span>}
  </div>;
 }
