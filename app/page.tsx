@@ -101,7 +101,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     return <li key={p.name}>{p.url?<a className="partner-card" href={p.url} target="_blank" rel="noopener noreferrer">{body}</a>:<div className="partner-card">{body}</div>}</li>;})}</ul>
   </div></section>
 
-  <section className="programme" id="programme" data-reveal><div className="wrap programme-content">
+  <section className="programme" id="programme-overview" data-reveal><div className="wrap programme-content">
    <section aria-label="Departments">
     <span className="eyebrow">DEPARTMENTS</span>
     <div className="programme-grid">
