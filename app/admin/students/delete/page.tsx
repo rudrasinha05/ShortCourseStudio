@@ -28,7 +28,7 @@ export default async function DeleteStudentPage({searchParams}:{searchParams:Pro
    <h2>{target.name}</h2><p>{target.email}</p>
    <dl className="receipt-details"><dt>Registered accounts</dt><dd>{target.accounts}</dd><dt>Applications</dt><dd>{target.applications}</dd><dt>Protected records</dt><dd>{target.protectedRecords}</dd></dl>
    {params.error&&reasons[params.error]&&<p className="mutedbox" role="alert">{reasons[params.error]}</p>}
-   {target.protectedRecords>0?<p className="mutedbox" role="alert">Permanent deletion unavailable: this student has paid, refunded, waived, enrolled or recorded-learning history. Preserve these records for financial and academic accountability.</p>:
+   {target.protectedRecords>0?<p className="mutedbox" role="alert">Permanent deletion unavailable: this student has paid, refunded, waived, enrolled or recorded-learning history ({target.reasons.join(" · ")}). Preserve these records for financial and academic accountability.</p>:
    <>
     <p role="alert"><strong>Permanent action:</strong> This removes the student account, all unpaid applications for this email, attached billing/contact information, wishlist, saved preferences and associated college ID where available. The student will lose access and cannot recover these records.</p>
     <form action="/admin/students/delete/confirm" method="post" className="formpanel">

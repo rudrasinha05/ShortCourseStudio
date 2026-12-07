@@ -41,7 +41,7 @@ try{
  assert.equal((await d.prepare("SELECT COUNT(*) AS n FROM applications WHERE lower(email)='delete.me@example.invalid'").first()).n,0);
  assert.equal((await d.prepare("SELECT COUNT(*) AS n FROM applications WHERE email='paid@example.invalid'").first()).n,1);
  const paidDetail=await body("/admin/students/delete?application="+reference(3));
- assert.match(paidDetail,/Permanent deletion unavailable/);
+ assert.match(paidDetail,/Permanent deletion unavailable/);assert.match(paidDetail,/paid, refunded or waived payment record|accepted application|enrolled course/);
  assert.doesNotMatch(paidDetail,/Permanently delete student/);
  const paidAttempt=await form({application:reference(3),confirm_email:"paid@example.invalid",confirm_word:"DELETE"});
  assert.match(paidAttempt.headers.get("location"),/error=protected/);
