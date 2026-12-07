@@ -24,7 +24,7 @@ export function CourseStrip({c}:{c:Course}){
 }
 
 /** Every real course in one table, with its state and a shortcut into each tab. */
-export function CourseOverview({courses,title="All courses at a glance"}:{courses:Course[];title?:string}){
+export function CourseOverview({courses,deleted=[],title="All courses at a glance"}:{courses:Course[];deleted?:Course[];title?:string}){
  const list=courses.filter(c=>!cDayNumber(c.slug));
  const count=(v:string)=>list.filter(c=>c.visibility===v).length;
  const open=list.filter(c=>c.visibility==="published"&&intakeStatus(c)==="open").length;
@@ -40,5 +40,9 @@ export function CourseOverview({courses,title="All courses at a glance"}:{course
    {list.map(c=><tr key={c.slug}><td className="bulk-cell"><input type="checkbox" data-bulk-row="courses" data-slug={c.slug} data-fields={JSON.stringify([c.title,c.slug,visibilityText[c.visibility]??c.visibility,intakeStatus(c),c.batch,c.schedule||""])} aria-label={"Select "+c.title}/></td><th scope="row">{c.title}</th><td><span className={"admin-pill "+c.visibility}>{visibilityText[c.visibility]??c.visibility}</span></td><td><Badge status={intakeStatus(c)}/></td><td>{c.batch}</td><td>{c.schedule||"—"}</td>
     <td className="admin-row-links"><a className="textlink" href={go("catalogue",c.slug)}>Visibility</a><a className="textlink" href={go("admissions",c.slug)}>Applications</a><a className="textlink" href={go("batch",c.slug)}>Fees</a><a className="textlink" href={go("syllabus",c.slug)}>Syllabus</a></td></tr>)}
   </tbody></table></div></>:<p className="mutedbox">No courses yet. Create a draft below.</p>}
+  {deleted.length>0&&<details className="admin-deleted-courses"><summary>Deleted courses ({deleted.length})</summary>
+   <p className="admin-field-hint">Deleted courses are hidden everywhere and cannot take applications. Restore one to bring it back as a draft.</p>
+   <ul>{deleted.filter(c=>!cDayNumber(c.slug)).map(c=><li key={c.slug}><span><strong>{c.title}</strong> <small>{c.slug}</small></span><form method="post" action="/admin/courses/bulk"><input type="hidden" name="action" value="restore"/><input type="hidden" name="slug" value={c.slug}/><button className="btn secondary">Restore as draft</button></form></li>)}</ul>
+  </details>}
  </section>;
 }

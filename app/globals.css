@@ -1550,5 +1550,10 @@ html[data-theme=dark] .admin-banner-photo>img,html[data-theme=dark] .admin-banne
  .header-course-search .compact-course-search:not(:focus-within) .compact-search-bar,.header-course-search .compact-course-search:not(:focus-within) .compact-search-icon{width:40px;height:40px}
 }
 
-.batch-course-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:.4rem 0 .8rem;padding:.7rem .9rem;border:1px solid var(--line,#d6deea);border-radius:12px;background:rgba(35,76,123,.06)}
-.batch-course-card div{min-width:0}.batch-course-card dt{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;opacity:.7}.batch-course-card dd{margin:.1rem 0 0;font-weight:700;overflow-wrap:anywhere}
+/* Admin: deleted courses list */
+.admin-deleted-courses{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.admin-deleted-courses summary{cursor:pointer;font-weight:750}
+.admin-deleted-courses ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.admin-deleted-courses li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.admin-deleted-courses small{color:var(--muted)}
+html[data-theme=dark] .admin-deleted-courses li{border-color:#2a3b58;background:#101c30}

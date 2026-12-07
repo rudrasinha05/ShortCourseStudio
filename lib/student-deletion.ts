@@ -4,7 +4,7 @@ import {refPattern} from "./form-workflows";
 type StudentAccount={id:string;full_name:string;email:string;created_at:number};
 type StudentRecord={email:string;name:string};
 export type StudentDeletionTarget={
- email:string;name:string;applications:number;accounts:number;protectedRecords:number;
+ email:string;name:string;applications:number;accounts:number;protectedRecords:number;reasons:string[];
 };
 const studentIdPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const emailForDeletion=(s:string)=>s.trim().toLowerCase();
@@ -13,12 +13,22 @@ async function lookupStudent(email:string){
  const [accounts,summary,protectedRows]=await Promise.all([
   d.prepare("SELECT id,full_name,email,created_at FROM student_accounts WHERE lower(trim(email))=?").bind(e).all<StudentAccount>(),
   d.prepare("SELECT COUNT(*) AS n FROM applications WHERE lower(trim(email))=?").bind(e).first<{n:number}>(),
-  d.prepare(`SELECT COUNT(*) AS n FROM applications a WHERE lower(trim(a.email))=?
+  d.prepare(`SELECT COUNT(*) AS n,
+   COALESCE(SUM(a.payment_state<>'unpaid' OR a.payment_id IS NOT NULL OR a.order_id IS NOT NULL),0) AS paid,
+   COALESCE(SUM(a.class_access<>0),0) AS enrolled,
+   COALESCE(SUM(a.review_state='accepted'),0) AS accepted,
+   COALESCE(SUM(EXISTS(SELECT 1 FROM learning_records l WHERE l.application_id=a.id)),0) AS learning
+   FROM applications a WHERE lower(trim(a.email))=?
    AND (a.payment_state<>'unpaid' OR a.payment_id IS NOT NULL OR a.order_id IS NOT NULL
    OR a.class_access<>0 OR a.review_state='accepted'
-   OR EXISTS(SELECT 1 FROM learning_records l WHERE l.application_id=a.id))`).bind(e).first<{n:number}>()
+   OR EXISTS(SELECT 1 FROM learning_records l WHERE l.application_id=a.id))`).bind(e).first<{n:number;paid:number;enrolled:number;accepted:number;learning:number}>()
  ]);
- return {accounts:accounts.results,applications:summary?.n??0,protectedRecords:protectedRows?.n??0};
+ const r=protectedRows,reasons:string[]=[];
+ if(r?.paid)reasons.push(r.paid+" paid, refunded or waived payment record"+(r.paid===1?"":"s"));
+ if(r?.enrolled)reasons.push(r.enrolled+" enrolled course"+(r.enrolled===1?"":"s")+" with class access");
+ if(r?.accepted)reasons.push(r.accepted+" accepted application"+(r.accepted===1?"":"s"));
+ if(r?.learning)reasons.push(r.learning+" with recorded learning history");
+ return {accounts:accounts.results,applications:summary?.n??0,protectedRecords:r?.n??0,reasons};
 }
 export async function getStudentDeletionTarget(input:{application?:string;account?:string}):Promise<StudentDeletionTarget|null>{
  const application=typeof input.application==="string"?input.application:"";
@@ -32,7 +42,7 @@ export async function getStudentDeletionTarget(input:{application?:string;accoun
  }
  if(!row)return null;
  const details=await lookupStudent(row.email);
- return {email:emailForDeletion(row.email),name:row.name,applications:details.applications,accounts:details.accounts.length,protectedRecords:details.protectedRecords};
+ return {email:emailForDeletion(row.email),name:row.name,applications:details.applications,accounts:details.accounts.length,protectedRecords:details.protectedRecords,reasons:details.reasons};
 }
 export type DeletionResult="deleted"|"not-found"|"invalid"|"protected"|"linked"|"storage-unavailable"|"retry"|"storage-warning";
 export async function deleteStudent(input:{application?:string;account?:string;email:string;confirm:string;actor:string}):Promise<DeletionResult>{
