@@ -33,6 +33,19 @@ export async function courseCode(slug:string,title:string){
  }
  throw new Error("Could not assign a course ID");
 }
+// New batches get a readable key: course ID + start month (YYMM) + a two-digit serial, e.g. cpf-2612-01.
+export const batchKeyPattern=/^[a-z0-9][a-z0-9-]{0,29}$/;
+const generatedBatchKey=/^[a-z0-9]{2,6}-\d{4}-\d{2}$/;
+export function nextBatchKey(courseId:string,taken:string[],now=Date.now()){
+ const ist=new Date(now+19800000).toISOString(),prefix=courseId.toLowerCase()+"-"+ist.slice(2,4)+ist.slice(5,7)+"-",used=new Set(taken);
+ let n=1;while(used.has(prefix+String(n).padStart(2,"0"))&&n<99)n++;
+ return prefix+String(n).padStart(2,"0");
+}
+// Read-only course ID for pages: the stored one, else what would be assigned.
+export async function courseIdFor(slug:string,title:string){
+ const row=await db().prepare("SELECT code FROM course_codes WHERE slug=?").bind(slug).first<{code:string}>();
+ return row?.code??courseCodeFor(title,slug);
+}
 export async function batchCode(slug:string,batch:string,title:string){
  const d=db(),have=await d.prepare("SELECT code,start_date FROM batch_codes WHERE slug=? AND batch=?").bind(slug,batch).first<{code:string;start_date:string}>();
  if(have)return have;
@@ -42,7 +55,7 @@ export async function batchCode(slug:string,batch:string,title:string){
   d.prepare("SELECT COUNT(*) AS n FROM batch_codes WHERE slug=?").bind(slug).first<{n:number}>()]);
  const start=startDateFrom(first?.starts_at??null,settings?.schedule??null);
  const num=parseInt(batch.match(/^batch-(\d{1,4})$/)?.[1]??"",10)||((count?.n??0)+1);
- const code=cc+"-"+start.slice(2,4)+start.slice(5,7)+"-B"+num;
+ const code=generatedBatchKey.test(batch)?batch.toUpperCase():cc+"-"+start.slice(2,4)+start.slice(5,7)+"-B"+num;
  await d.prepare("INSERT INTO batch_codes(slug,batch,code,start_date,created_at) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING").bind(slug,batch,code,start,new Date().toISOString()).run();
  const row=await d.prepare("SELECT code,start_date FROM batch_codes WHERE slug=? AND batch=?").bind(slug,batch).first<{code:string;start_date:string}>();
  if(!row)throw new Error("Could not assign a batch ID");
@@ -54,4 +67,4 @@ export async function nextCertificateNumber(slug:string,batch:string,title:strin
  const row=await db().prepare("UPDATE batch_codes SET next_serial=next_serial+1 WHERE slug=? AND batch=? RETURNING next_serial-1 AS serial").bind(slug,batch).first<{serial:number}>();
  return "SCS-"+code+"-"+String(row?.serial??1).padStart(4,"0");
 }
-export const certificatePattern=/^(CERT-[A-F0-9]{24}|SCS-[A-Z0-9]{2,6}-\d{4}-B\d{1,4}-\d{4,6})$/;
+export const certificatePattern=/^(CERT-[A-F0-9]{24}|SCS-[A-Z0-9]{2,6}-\d{4}-B\d{1,4}-\d{4,6}|SCS-[A-Z0-9]{2,6}-\d{4}-\d{2}-\d{4,6})$/;

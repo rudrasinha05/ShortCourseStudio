@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {nextCertificateNumber,certificatePattern} from "./ids";
+import {nextCertificateNumber,certificatePattern,batchKeyPattern,nextBatchKey,courseIdFor} from "./ids";
 import {db,enrolledSql,getCourses,lookup,paidStatesSql,paymentAmount,type Application} from "./enrollment";
 import {PAISE,registrationSlug} from "./courses";
 import {notifyBatch} from "./student-notifications";
@@ -206,16 +206,23 @@ export async function closeCourseApplications(actor:string,slug:string){
  return !!r.meta.changes;
 }
 export async function switchBatch(actor:string,val:Reader){
- const slug=val("slug"),from=val("batch"),to=val("nextBatch").trim(),mode=val("batchAction");
- if(!auditKey.test(slug)||registrationSlug(slug)!==slug||!(/^[a-z0-9][a-z0-9-]{0,29}$/).test(to)||to===from||!["new","restore"].includes(mode))return false;
+ const slug=val("slug"),from=val("batch"),mode=val("batchAction");let to=val("nextBatch").trim();
+ const startSchedule=val("schedule").trim(),startMode=val("deliveryMode").trim();
+ if(!auditKey.test(slug)||registrationSlug(slug)!==slug||!["new","restore"].includes(mode)||startSchedule.length>80||startMode.length>60)return false;
  const c=await lookup(slug);if(!c||c.batch!==from||c.status==="open")return false;
  const d=db();
+ if(!to&&mode==="new"){
+  // Blank Batch ID: build the next one (course ID + YYMM + two-digit serial) that nothing uses yet.
+  const taken=[from,...(await batchHistory(slug)).map(b=>b.batch),...(await d.prepare("SELECT DISTINCT batch FROM applications WHERE slug=?").bind(slug).all<{batch:string}>()).results.map(r=>r.batch)];
+  to=nextBatchKey(await courseIdFor(slug,c.title),taken);
+ }
+ if(!batchKeyPattern.test(to)||to===from)return false;
  const old=await d.prepare("SELECT schedule,mode FROM batch_archive WHERE slug=? AND batch=?").bind(slug,to).first<{schedule:string;mode:string}>();
  const seen=await d.prepare("SELECT 1 FROM applications WHERE slug=? AND batch=? LIMIT 1").bind(slug,to).first();
  if(mode==="new"&&(old||seen)||mode==="restore"&&!old)return false;
  const r=await d.batch([
   d.prepare("INSERT INTO batch_archive(slug,batch,schedule,mode,status) VALUES(?,?,?,?,?) ON CONFLICT(slug,batch) DO UPDATE SET schedule=excluded.schedule,mode=excluded.mode,status=excluded.status").bind(slug,from,c.schedule,c.mode,c.status),
-  d.prepare("INSERT INTO course_settings(slug,batch,schedule,mode,status) VALUES(?,?,?,?,'soon') ON CONFLICT(slug) DO UPDATE SET batch=excluded.batch,schedule=excluded.schedule,mode=excluded.mode,status='soon' WHERE course_settings.batch=? AND course_settings.status<>'open'").bind(slug,to,old?.schedule??"",old?.mode??"",from)
+  d.prepare("INSERT INTO course_settings(slug,batch,schedule,mode,status) VALUES(?,?,?,?,'soon') ON CONFLICT(slug) DO UPDATE SET batch=excluded.batch,schedule=excluded.schedule,mode=excluded.mode,status='soon' WHERE course_settings.batch=? AND course_settings.status<>'open'").bind(slug,to,old?.schedule??startSchedule,old?.mode??startMode,from)
  ]);
  if(r[1].meta.changes)await audit(actor,mode+" batch",slug+"/"+to);
  return !!r[1].meta.changes;
