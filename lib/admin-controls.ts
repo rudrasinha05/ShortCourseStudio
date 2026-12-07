@@ -178,7 +178,7 @@ export async function verifyCertificate(id:string){
 
 export async function saveCatalogueCourse(actor:string,val:Reader){
  const slug=val("slug"),state=val("visibility");
- if(!auditKey.test(slug)||!["draft","published","archived"].includes(state)||registrationSlug(slug)!==slug)return false;
+ if(!auditKey.test(slug)||!["draft","published","archived","deleted"].includes(state)||registrationSlug(slug)!==slug)return false;
  const d=db(),now=iso();
  if(val("create")==="yes"){
   const {TRACK_DETAILS}=await import("./courses");
@@ -194,7 +194,7 @@ export async function saveCatalogueCourse(actor:string,val:Reader){
  await d.batch([
   d.prepare("INSERT INTO course_catalogue(slug,visibility) VALUES(?,?) ON CONFLICT(slug) DO UPDATE SET visibility=excluded.visibility").bind(slug,state),
   d.prepare("UPDATE course_settings SET status='closed' WHERE slug=? AND ?<>'published' AND status='open'").bind(slug,state),
-  d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,next) VALUES(?,?,?,?,?)").bind(actor,"set catalogue visibility",slug,now,state)
+  d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,next) VALUES(?,?,?,?,?)").bind(actor,state==="deleted"?"delete course":"set catalogue visibility",slug,now,state)
  ]);
  return true;
 }

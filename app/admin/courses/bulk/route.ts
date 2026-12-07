@@ -13,11 +13,11 @@ export async function POST(req:Request){
  const slugs=Array.from(new Set(form.getAll("slug").filter(s=>slugPattern.test(s)))).slice(0,MAX);
  const actor=req.headers.get("oai-authenticated-user-email")?.trim().toLowerCase()??"admin";
  let ok=0;
- if(slugs.length&&(["published","draft","archived","close-applications"].includes(action)))
+ if(slugs.length&&(["published","draft","archived","deleted","restore","close-applications"].includes(action)))
   for(const slug of slugs){
-   const done=action==="close-applications"?await closeCourseApplications(actor,slug):await saveCatalogueCourse(actor,k=>({slug,visibility:action} as Record<string,string>)[k]??"");
+   const done=action==="close-applications"?await closeCourseApplications(actor,slug):await saveCatalogueCourse(actor,k=>({slug,visibility:action==="restore"?"draft":action} as Record<string,string>)[k]??"");
    if(done)ok++;
   }
- const message=ok?"courses-bulk-saved":"courses-bulk-invalid";
+ const message=ok?(action==="deleted"?"courses-bulk-deleted":action==="restore"?"courses-bulk-restored":"courses-bulk-saved"):"courses-bulk-invalid";
  return new Response(null,{status:303,headers:{...common,Location:"/admin?section=courses&view=catalogue&message="+message+"&count="+ok}});
 }
