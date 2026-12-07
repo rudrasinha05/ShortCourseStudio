@@ -89,7 +89,7 @@ try{
  const page=async(path)=>{const r=await mf.dispatchFetch(O+path);assert.equal(r.status,200,path);return r.text();};
  const footer=await page("/about");
  for(const link of ["/terms","/refund-policy","/contact","/privacy"])assert.match(footer,new RegExp('href="'+link+'"'));
- assert.match(await page("/refund-policy"),/has not published the refund terms/);
+ assert.match(await page("/refund-policy"),/Fees are non-refundable/);
  assert.match(await page("/terms"),/processed by Razorpay/);
  const content={headline:"",intro:"",catalogue:"",brochure:"",faq:"",contact:"support@example.invalid",slides:"",recommendations:"",tagline:"",studioLogo:"",instituteLogo:"",cta:"",
   phone:"+91 98765 43210",address:"Plot 2, Knowledge Park III\nGreater Noida",terms:"Custom term one.\n\nCustom term two.",refund:"Full refund before Day 1."};
