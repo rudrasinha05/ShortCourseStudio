@@ -9,6 +9,8 @@ import {ArrowRight} from "lucide-react";
 type CourseOption={
  slug:string;
  title:string;
+ courseId:string;
+ batchId:string;
  status:string;
  batch:string;
  schedule:string;
@@ -31,11 +33,11 @@ export default function ApplicationForm({courses,selected,mode,profile,onboardin
    <option value="">Choose a course</option>
    {courses.map(c=><option key={c.slug} value={c.slug}>{c.title}{c.status==="soon"?" — Batch announcement soon":c.status==="closed"?" — Closed":c.status==="paused"?" — Paused":""}</option>)}
   </select></label>
-  {!active?.open?<><div className="mutedbox" role="status">{active?.unavailable||"Applications will open after a batch is announced. No fee is collected before then."}</div><a className="btn secondary" href="/#courses">Browse course plans <ArrowRight size={16}/></a></>:<>
+  {!active?.open?<><div className="mutedbox" role="status">{active&&<p>Course ID <strong>{active.courseId}</strong> · Batch ID <strong>{active.batchId}</strong></p>}<p>{active?.unavailable||"Applications will open after a batch is announced. No fee is collected before then."}</p></div><a className="btn secondary" href="/#courses">Browse course plans <ArrowRight size={16}/></a></>:<>
    <input type="hidden" name="batch" value={active.batch}/>
    <input type="hidden" name="detailed" value="yes"/>
-   <dl className="apply-batch-facts"><div><dt>Schedule</dt><dd>{active.schedule}</dd></div><div><dt>Mode / venue</dt><dd>{active.venue}</dd></div></dl>
-   <div className="mutedbox">Course fee <strong>{onboarding?.verification==="verified"?"₹0 — Verified GL Bajaj student":active.fee}</strong>{onboarding?.verification==="verified"?" · Payment is waived; submit to enroll directly.":onboarding?.verification==="pending"?" · College ID review is pending. A fee waiver is not active yet.":mode==="live"&&!active.checkoutPaused?" · Payment methods are shown in Razorpay checkout.":mode==="test"&&!active.checkoutPaused?" · Test checkout only.":" · Online payments are not enabled."} No payment is collected at submission. Billing address and payment are the next steps.</div>
+   <dl className="apply-batch-facts"><div><dt>Course ID</dt><dd className="ref">{active.courseId}</dd></div><div><dt>Batch ID</dt><dd className="ref">{active.batchId}</dd></div><div><dt>Schedule</dt><dd>{active.schedule}</dd></div><div><dt>Mode / venue</dt><dd>{active.venue}</dd></div></dl>
+   <div className="mutedbox">Course fee <strong>{onboarding?.verification==="verified"?"₹0 — Verified GL Bajaj student":active.fee}</strong>{onboarding?.verification==="verified"?" · Payment is waived; submit to enroll directly.":onboarding?.verification==="pending"?" · College ID review is pending. A fee waiver is not active yet.":onboarding?.verification==="rejected"?" · Previous college ID was not approved. Replace it in your profile or continue with fee payment.":mode==="live"&&!active.checkoutPaused?" · Payment methods are shown in Razorpay checkout.":mode==="test"&&!active.checkoutPaused?" · Test checkout only.":" · Online payments are not enabled."} No payment is collected at submission. Billing address and payment are the next steps.</div>
    <fieldset className="apply-fieldset"><legend>1. Contact details</legend>
     <div className="portal-fields">
      <label>Full name *<input name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={profile?.name}/></label>

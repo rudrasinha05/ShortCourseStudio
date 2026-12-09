@@ -8,7 +8,8 @@ import {LearningPreferenceFields} from "@/app/learning-preference-fields";
 import {emptyLearningPreferences,matchCourses} from "@/lib/learning-preferences";
 import {loadLearningProfile} from "@/lib/student-learning-profile";
 import {studentSupport,supportTypes} from "@/lib/staff";
-import {getMaterials,getNoticeTemplates,getSiteContent,learningFor} from "@/lib/admin-controls";
+import {certificateRevokedForApplication,getMaterials,getNoticeTemplates,getSiteContent,learningFor} from "@/lib/admin-controls";
+import {batchCode,courseIdFor} from "@/lib/ids";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {portalLoginPath} from "@/app/site-auth";
@@ -16,11 +17,11 @@ import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList,Heart
 import {Badge,Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {CourseSlideshow} from "./course-slideshow";
-import {canApply,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/lib/enrollment";
+import {canApply,db,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/lib/enrollment";
 import {getClassSessions,hasClassAccess} from "@/lib/class-sessions";
 import {buildTimeline,completedDays,courseProgress} from "@/lib/class-slides";
-import {CourseTimeline} from "./course-timeline";
-import {getAssessments,getAttempts,performance} from "@/lib/assessments";
+import {CourseJourneyTimeline} from "./course-journey";
+import {getAssessments,getAttempts} from "@/lib/assessments";
 import {reviewLabels} from "@/lib/form-workflows";
 import {studentApplications} from "@/lib/portals";
 import {cDayNumber} from "@/lib/courses";
@@ -54,7 +55,8 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const view=group.id;
  const selectedSlug=view==="wishlist"&&typeof p.course==="string"&&/^[a-z0-9][a-z0-9-]{0,99}$/.test(p.course)?p.course:undefined;
  if(!user)redirect(portalLoginPath(selectedSlug?wishlistStudentPath(selectedSlug):studentUrl(view)));
- const [courses,rows,content,notices,support,preferences,reminderContact]=await Promise.all([getCourses(),studentApplications(user),getSiteContent(),view==="courses"?getNoticeTemplates():null,view==="support"?studentSupport(user.id):[],view==="explore"?loadLearningProfile(user.id):null,view==="support"?loadReminderContact(user.id):null]);
+ const [courses,rows,content,notices,support,preferences,reminderContact,appMetaRows]=await Promise.all([getCourses(),studentApplications(user),getSiteContent(),view==="courses"?getNoticeTemplates():null,view==="support"?studentSupport(user.id):[],view==="explore"?loadLearningProfile(user.id):null,view==="support"?loadReminderContact(user.id):null,view==="courses"?db().prepare("SELECT id,created_at,amount FROM applications WHERE student_user_id=?").bind(user.id).all<{id:string;created_at:string;amount:number}>().then(r=>r.results):Promise.resolve([])]);
+ const appMeta=new Map(appMetaRows.map(m=>[m.id,m]));
  const publicCourses=publicCatalogue(courses);
  const enrolled=rows.filter(hasClassAccess),taken=new Set(rows.map(row=>row.slug));
  const selectedEnrollment=view==="courses"&&p.course?enrolled.find(r=>r.id===p.course):undefined;
@@ -73,6 +75,15 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const perTrack=new Set<string>(),defaults=featured.filter(c=>{if(perTrack.has(c.track))return false;perTrack.add(c.track);return true;}).slice(0,6);
  const slides=content.slides.length?content.slides.flatMap(slug=>featured.filter(c=>c.slug===slug)):defaults;
  const [sessions,learning,materials,doneDays,tests,attempts]=view==="courses"?await Promise.all([Promise.all(visibleEnrollments.map(r=>getClassSessions(r.slug,r.batch))),learningFor(visibleEnrollments.map(r=>r.id)),Promise.all(selectedEnrollment?visibleEnrollments.map(r=>getMaterials(r.slug,r.batch)):visibleEnrollments.map(()=>Promise.resolve([]))),Promise.all(visibleEnrollments.map(r=>completedDays(r.slug,r.batch))),Promise.all(selectedEnrollment?visibleEnrollments.map(r=>getAssessments(r.slug,r.batch)):[]),Promise.all(selectedEnrollment?visibleEnrollments.map(r=>getAttempts(r.id)):[])]):[[],[],[],[],[],[]] as const;
+ const activePending=!selectedEnrollment&&(view==="courses"||view==="overview")?rows.filter(r=>!hasClassAccess(r)&&!cDayNumber(r.slug)&&r.review_state!=="declined"&&r.payment_state!=="refunded"):[];
+ const idTargets=view==="applications"?rows:view==="courses"?[...visibleEnrollments,...activePending]:view==="overview"?[...enrolled,...activePending]:[];
+ const courseBatchIds=new Map(await Promise.all(idTargets.map(async r=>{
+  const t=courseMap.get(r.slug)?.title??r.slug;
+  const [cid,bid]=await Promise.all([courseIdFor(r.slug,t),batchCode(r.slug,r.batch,t)]);
+  return [r.id,{courseId:cid,batchId:bid.code}] as const;
+ })));
+ const selectedRecord=selectedEnrollment?learning.find(item=>item.application_id===selectedEnrollment.id):undefined;
+ const revokedCert=selectedEnrollment&&!selectedRecord?.certificate_id?await certificateRevokedForApplication(selectedEnrollment.id):null;
  const stats=[{label:"Enrolled courses",value:enrolled.length,view:"courses"},{label:"Applications",value:rows.length,view:"applications"},{label:"Paid or waived",value:rows.filter(r=>isPaidState(r.payment_state)||r.payment_state==="waived").length,view:"applications"}] as const;
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Student Portal</h1><p>My learning dashboard</p></div><PortalAccount email={user.email} path={studentUrl(view)}/></header>
@@ -87,6 +98,10 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
       <a className="panel admin-quick-card" href="/apply"><span className="admin-icon"><ClipboardList size={19} aria-hidden="true"/></span><span><strong>Apply for a course</strong><small>Choose a batch that is accepting applications.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
       <a className="panel admin-quick-card" href={studentUrl("courses")}><span className="admin-icon"><BookOpen size={19} aria-hidden="true"/></span><span><strong>Open my courses</strong><small>Find class links, recordings and learning materials.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
      </div></section>
+     {(enrolled.length>0||activePending.length>0)&&<section className="portal-section" aria-label="Active course journeys"><h2>Your course journeys</h2><ul className="portal-checklist panel">
+      {enrolled.map(r=>{const ids=courseBatchIds.get(r.id);const title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;return <li key={r.id}><strong>{title}</strong><span>{ids?`Course ID ${ids.courseId} · Batch ID ${ids.batchId} · `:""}Enrolled · {paymentLabel(r.payment_state)}</span><a className="textlink" href={studentUrl("courses")+"&course="+encodeURIComponent(r.id)}>Open learning timeline</a></li>;})}
+      {activePending.map(r=>{const ids=courseBatchIds.get(r.id);const title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;return <li key={r.id}><strong>{title}</strong><span>{ids?`Course ID ${ids.courseId} · Batch ID ${ids.batchId} · `:""}{reviewLabels[r.review_state]??r.review_state} · {paymentLabel(r.payment_state)}</span><a className="textlink" href={r.payment_state==="unpaid"&&r.review_state!=="declined"?"/apply/billing?ref="+encodeURIComponent(r.id):"/apply?ref="+encodeURIComponent(r.id)}>{r.payment_state==="unpaid"&&r.review_state!=="declined"?"Complete payment":"Open application"}</a></li>;})}
+     </ul></section>}
      <a className="textlink" href="/guidelines/students">Read the student guidelines <ArrowRight size={15} aria-hidden="true"/></a>
      <CourseSlideshow slides={slides.map(c=>({...c,title:publicCourseTitle(c)}))}/>
     </>}
@@ -98,25 +113,58 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
     const timeline=buildTimeline(sessions[i],doneDays[i],attendance),progress=courseProgress(timeline);
     const title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;
     const href=studentUrl("courses")+"&course="+encodeURIComponent(r.id);
-    const final=materials[i].find(m=>m.day===6);
+    const ids=courseBatchIds.get(r.id);
     const assessmentRecorded=record?.result==="passed"||record?.result==="not_passed";
     const earned=progress.attended+Number(assessmentRecorded),total=timeline.length+1;
     const taskPercent=Math.round(100*earned/total);
     return <article className="panel portal-panel" key={r.id}>
-     <h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>{/^batch[- ]/i.test(r.batch)?r.batch.replace(/^batch[- ]/i,"Batch "):"Batch "+r.batch} · {paymentLabel(r.payment_state)}</p>
-     <div aria-label={"Learning achievement: "+earned+" of "+total+" stars"} style={{margin:"12px 0"}}><p style={{margin:"0 0 4px",fontWeight:600}}>Learning achievement · {earned}/{total} stars</p><div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"#a16207":"#64748b"}}>{n<earned?"★":"☆"}</span>)}</div><p style={{margin:"4px 0"}}>{taskPercent}% task progress · {progress.attended}/{timeline.length} attendance stars · {assessmentRecorded?"Final assessment recorded":"Final assessment pending"}</p><progress max={100} value={taskPercent} aria-label="Student task progress"/>{selectedEnrollment&&<small>Earn one star for each recorded attendance and one for a recorded final assessment result. Stars update automatically when your records are updated.</small>}</div>
-     {selectedEnrollment?<><CourseTimeline title={courseMap.get(r.slug)?.days?.map(d=>d[0])} slots={sessions[i]} timeline={timeline} materials={materials[i]} tests={tests[i]} attempts={attempts[i]} courseId={r.id}/>
-      {notices?.classReminder&&<p>{notices.classReminder}</p>}
-      {record&&<p>Attendance: {attendance.length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
-      {tests[i].length>0&&(()=>{const perf=performance(tests[i],attempts[i]);return <section className="portal-section" aria-label="Performance"><h3>Your performance</h3>
-       <p><strong>{perf.average===null?"No tests taken yet":"Average score "+perf.average+"%"}</strong> · {perf.taken}/{perf.available} tests taken · {perf.passed} passed</p>
-       <progress max={100} value={perf.available?Math.round(perf.taken*100/perf.available):0} aria-label="Tests completed"/>
-       <ul className="portal-checklist">{perf.rows.map(r=><li key={r.day}><strong>Day {r.day} · {r.title}</strong><span>{r.score===null?"Not taken yet":r.score+"% · "+(r.passed?"passed":"below pass mark ("+r.pass+"%)")}</span></li>)}</ul></section>;})()}
-      <section className="portal-section"><h3>Final assessment · CodeChef</h3>{progress.finished===timeline.length&&final?.assignment_url?<a className="btn primary" href={final.assignment_url} target="_blank" rel="noopener noreferrer">Open final assessment</a>:<p>{progress.finished===timeline.length?"Final assessment link to be announced.":"Unlocks after all classes are completed."}</p>}{record&&<p>Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}</section>
+     <h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>{/^batch[- ]/i.test(r.batch)?r.batch.replace(/^batch[- ]/i,"Batch "):"Batch "+r.batch}{ids?` · Course ID ${ids.courseId} · Batch ID ${ids.batchId}`:""} · {paymentLabel(r.payment_state)}</p>
+     {selectedEnrollment?<>
+      <CourseJourneyTimeline
+       application={{...r,created_at:appMeta.get(r.id)?.created_at??"",amount:appMeta.get(r.id)?.amount??0}}
+       courseId={ids?.courseId??r.slug}
+       batchId={ids?.batchId??r.batch}
+       enrolled
+       dayTitles={courseMap.get(r.slug)?.days?.map(d=>d[0])}
+       slots={sessions[i]}
+       timeline={timeline}
+       materials={materials[i]}
+       tests={tests[i]}
+       attempts={attempts[i]}
+       record={record}
+       revokedCert={revokedCert}
+       attendance={attendance}
+       classReminder={notices?.classReminder}
+      />
       {courseMap.has(r.slug)&&publicCourses.some(c=>c.slug===r.slug)&&<WishlistButton student slug={r.slug} title={title}/>}
-      <section className="portal-section"><h3>Course completion certificate</h3>{record?.certificate_id?<a className="btn secondary" href={"/certificate?id="+encodeURIComponent(record.certificate_id)}>View / print certificate</a>:<p>Available once your certificate is issued.</p>}</section>
-     </>:<><p><strong>{progress.percent}% complete</strong> · {progress.finished}/{timeline.length} classes finished · attended {progress.attended}/{timeline.length}</p><progress max={100} value={progress.percent} aria-label="Course progress"/><div className="actions"><a className="btn primary" href={href}>Continue learning</a></div></>}
+     </>:<>
+      <div aria-label={"Learning achievement: "+earned+" of "+total+" stars"} style={{margin:"12px 0"}}><p style={{margin:"0 0 4px",fontWeight:600}}>Learning achievement · {earned}/{total} stars</p><div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"#a16207":"#64748b"}}>{n<earned?"★":"☆"}</span>)}</div><p style={{margin:"4px 0"}}>{taskPercent}% task progress · {progress.attended}/{timeline.length} attendance stars · {assessmentRecorded?"Final assessment recorded":"Final assessment pending"}</p><progress max={100} value={taskPercent} aria-label="Student task progress"/></div>
+      <p><strong>{progress.percent}% complete</strong> · {progress.finished}/{timeline.length} classes finished · attended {progress.attended}/{timeline.length} · {record?.certificate_id?"Certificate issued":assessmentRecorded?"Final assessment recorded":"Certificate pending"}</p><progress max={100} value={progress.percent} aria-label="Course progress"/><div className="actions"><a className="btn primary" href={href}>Continue learning</a></div>
+     </>}
     </article>;})}</div>:<p className="mutedbox">No enrolled courses yet. An accepted application with class access will appear here.</p>}
+   {activePending.length>0&&<section className="portal-section" aria-label="Active applications journey">
+    <h3>Active course journeys (pending enrollment)</h3>
+    {activePending.map(r=>{
+     const ids=courseBatchIds.get(r.id),title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;
+     const payDone=isPaidState(r.payment_state)||r.payment_state==="waived";
+     return <article className="panel portal-panel" key={r.id}>
+      <h4>{title}</h4>
+      <p>{ids?`Course ID ${ids.courseId} · Batch ID ${ids.batchId} · `:""}Reference {r.id}</p>
+      <ol className="portal-checklist" aria-label={"Journey for "+title}>
+       <li data-state="completed"><strong>1. Application · {reviewLabels[r.review_state]??r.review_state}</strong><span>{appMeta.get(r.id)?.created_at?"Submitted "+appMeta.get(r.id)!.created_at.slice(0,10):"Submitted"}</span></li>
+       <li data-state={payDone?"completed":"live"}><strong>2. Payment · {paymentLabel(r.payment_state)}</strong><span>{payDone?"Fee settled.":"Complete billing and payment to continue."}</span></li>
+       <li data-state="upcoming"><strong>3. Class access</strong><span>Granted once review and fee requirements are complete.</span></li>
+       <li data-state="upcoming"><strong>4. Day 1–5 live/replay classes &amp; daily proctored tests</strong><span>Unlocks after enrollment.</span></li>
+       <li data-state="upcoming"><strong>5. Final assessment · CodeChef</strong><span>Unlocks after all 5 classes are completed.</span></li>
+       <li data-state="upcoming"><strong>6. Course completion certificate</strong><span>Available once issued after the final assessment.</span></li>
+      </ol>
+      <div className="actions">
+       <a className="btn secondary" href={"/apply?ref="+encodeURIComponent(r.id)}>Open application receipt</a>
+       {r.payment_state==="unpaid"&&r.review_state!=="declined"&&<a className="btn primary" href={"/apply/billing?ref="+encodeURIComponent(r.id)}>Complete payment</a>}
+      </div>
+     </article>;
+    })}
+   </section>}
   </section>}
   {view==="explore"&&<>
    <form className="panel formpanel" method="post" action="/forms/student/learning-profile">
@@ -130,7 +178,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
   </>}
   {view==="wishlist"&&<WishlistPanel courses={publicCourses.map(wishlistCourseSummary)} selectedSlug={selectedSlug}/>}
   {view==="applications"&&<section className="portal-section" id="applications"><h2>My applications</h2>
-   {rows.length>0&&<ul className="portal-checklist panel">{rows.map(r=><li key={r.id}><strong>{(courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug)}</strong><span>{r.id} · {reviewLabels[r.review_state]??r.review_state} · {paymentLabel(r.payment_state)}</span><a className="textlink" href={"/apply?ref="+r.id}>Open application</a>{r.payment_state==="unpaid"&&r.review_state!=="declined"&&!cDayNumber(r.slug)&&<a className="textlink" href={"/apply/billing?ref="+encodeURIComponent(r.id)}>Complete payment</a>}</li>)}</ul>}
+   {rows.length>0&&<ul className="portal-checklist panel">{rows.map(r=>{const ids=courseBatchIds.get(r.id);return <li key={r.id}><strong>{(courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug)}</strong><span>{r.id}{ids?` · Course ID ${ids.courseId} · Batch ID ${ids.batchId}`:""} · {reviewLabels[r.review_state]??r.review_state} · {paymentLabel(r.payment_state)}</span><a className="textlink" href={"/apply?ref="+r.id}>Open application</a>{r.payment_state==="unpaid"&&r.review_state!=="declined"&&!cDayNumber(r.slug)&&<a className="textlink" href={"/apply/billing?ref="+encodeURIComponent(r.id)}>Complete payment</a>}</li>;})}</ul>}
    <details className="panel portal-panel portal-details"><summary>Link a previous application</summary><form className="formpanel" method="post" action="/forms/student/claim"><h3>Link an existing application</h3><p>Use your reference and tracking code. The application email must match your signed-in account.</p>
     <label>Application reference<input required name="id" maxLength={30} autoComplete="off"/></label>
     <label>Tracking code<input required name="code" type="password" minLength={64} maxLength={64} autoComplete="off"/></label><button className="btn primary">Link application</button>

@@ -2,6 +2,7 @@ import {StudentPrivacyConsent} from "@/app/student-privacy-consent";
 import {ArrowRight} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {priceText} from "@/lib/admin-controls";
+import {batchCode,courseIdFor} from "@/lib/ids";
 import {publicCourseTitle} from "@/lib/programme";
 import {checkoutUrl,getBillingAddress,checkoutStatus} from "@/lib/billing";
 import {CheckoutProgress,CheckoutSummary,requireCheckout} from "../checkout-ui";
@@ -13,10 +14,13 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
  const p=await searchParams;
  const {row,id}=await requireCheckout(p.ref);
  const [billing,status]=await Promise.all([getBillingAddress(id),checkoutStatus(row)]);
+ const title=status.course?.title??row.slug;
+ const [displayCourseId,batchInfo]=await Promise.all([courseIdFor(row.slug,title),batchCode(row.slug,row.batch,title)]);
  return <Frame><section className="wrap narrow prose checkout-page"><span className="eyebrow">COURSE ENROLLMENT</span><h1>Billing address</h1>
   <CheckoutProgress step={2}/>
   <p>Your application is saved. Add the address for your payment record, then continue to payment.</p>
   <CheckoutSummary course={status.course?publicCourseTitle(status.course):"Short course"} batch={row.batch} fee={priceText(status.amount)} id={id}/>
+  <p className="mutedbox">Course ID <strong>{displayCourseId}</strong> · Batch ID <strong>{batchInfo.code}</strong></p>
   {!status.available&&<p className="mutedbox">{status.message}</p>}
   <form className="panel formpanel" action="/apply/billing/save" method="post" aria-label="Billing address">
    <h2>Billing details</h2>
