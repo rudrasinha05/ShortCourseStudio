@@ -20,19 +20,51 @@ export function startDateFrom(firstClass:string|null,schedule:string|null,now=Da
  if(m&&mon>=0)return m[3]+"-"+String(mon+1).padStart(2,"0")+"-"+m[1].padStart(2,"0");
  return new Date(now+19800000).toISOString().slice(0,10);
 }
-export async function courseCode(slug:string,title:string){
- const d=db(),have=await d.prepare("SELECT code FROM course_codes WHERE slug=?").bind(slug).first<{code:string}>();
- if(have)return have.code;
- const base=courseCodeFor(title,slug);
- for(let i=0;i<50;i++){
-  const code=i?base+i:base;
-  const r=await d.prepare("INSERT INTO course_codes(slug,code,created_at) SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM course_codes WHERE code=?) ON CONFLICT(slug) DO NOTHING").bind(slug,code,new Date().toISOString(),code).run();
-  const now=await d.prepare("SELECT code FROM course_codes WHERE slug=?").bind(slug).first<{code:string}>();
-  if(now)return now.code;
-  if(!r.meta.changes&&i===49)break;
+ export async function courseCode(slug:string,title:string){
+  const d=db(),have=await d.prepare("SELECT code FROM course_codes WHERE slug=?").bind(slug).first<{code:string}>();
+  if(have)return have.code;
+  const base=courseCodeFor(title,slug);
+  for(let i=0;i<100;i++){
+   const code=i?base+i:base;
+   const r=await d.prepare("INSERT INTO course_codes(slug,code,created_at) SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM course_codes WHERE code=?) ON CONFLICT(slug) DO NOTHING").bind(slug,code,new Date().toISOString(),code).run();
+   const now=await d.prepare("SELECT code FROM course_codes WHERE slug=?").bind(slug).first<{code:string}>();
+   if(now)return now.code;
+   if(!r.meta.changes&&i===99)break;
+  }
+  throw new Error("Could not assign a course ID");
  }
- throw new Error("Could not assign a course ID");
-}
+ // Read-only formatting for a batch ID when no persisted batch_codes row exists yet.
+ export function formatBatchCode(courseId:string,batch:string,schedule:string|null=null){
+  if(generatedBatchKey.test(batch))return batch.toUpperCase();
+  const start=startDateFrom(null,schedule);
+  const num=parseInt(batch.match(/^batch-(\d{1,4})$/)?.[1]??"",10)||1;
+  return courseId+"-"+start.slice(2,4)+start.slice(5,7)+"-B"+num;
+ }
+ // Read-only lookup returning collision-safe Course ID and Batch ID for admin pickers and tables.
+ export async function courseAndBatchIds(items:{slug:string;batch:string;title:string;schedule?:string}[]){
+  const d=db();
+  const [ccRows,bcRows]=await Promise.all([
+   d.prepare("SELECT slug,code FROM course_codes").all<{slug:string;code:string}>(),
+   d.prepare("SELECT slug,batch,code FROM batch_codes").all<{slug:string;batch:string;code:string}>(),
+  ]);
+  const savedCourse=new Map(ccRows.results.map(r=>[r.slug,r.code]));
+  const takenCodes=new Set(ccRows.results.map(r=>r.code));
+  const savedBatch=new Map(bcRows.results.map(r=>[r.slug+"/"+r.batch,r.code]));
+  const map=new Map<string,{courseId:string;batchId:string}>();
+  for(const item of items){
+   let cid=savedCourse.get(item.slug);
+   if(!cid){
+    const base=courseCodeFor(item.title,item.slug);
+    cid=base;
+    for(let i=1;takenCodes.has(cid)&&i<100;i++)cid=base+i;
+    savedCourse.set(item.slug,cid);
+    takenCodes.add(cid);
+   }
+   const bid=savedBatch.get(item.slug+"/"+item.batch)??formatBatchCode(cid,item.batch,item.schedule??null);
+   map.set(item.slug,{courseId:cid,batchId:bid});
+  }
+  return map;
+ }
 // New batches get a readable key: course ID + start month (YYMM) + a two-digit serial, e.g. cpf-2612-01.
 export const batchKeyPattern=/^[a-z0-9][a-z0-9-]{0,29}$/;
 const generatedBatchKey=/^[a-z0-9]{2,6}-\d{4}-\d{2}$/;
