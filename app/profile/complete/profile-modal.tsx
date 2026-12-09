@@ -6,7 +6,7 @@ import {UsernameField} from "@/app/username-field";
 import type {StudentOnboarding,FacultyOnboarding} from "@/lib/onboarding";
 import {GLBAJAJ,GREATER_NOIDA_COLLEGES,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
 export function CompleteProfileModal({role,next,name,email,student,faculty,username="",needsUsername=false,problem=""}:{role:"student"|"faculty";username?:string;needsUsername?:boolean;next:string;name:string;email:string;problem?:string;student?:StudentOnboarding|null;faculty?:FacultyOnboarding|null}){
- const [college,setCollege]=useState(student?.college_type??"other");
+ const [college,setCollege]=useState<"glbajaj"|"other">(student?.college_type==="glbajaj"?"glbajaj":"other");
  const saved=student?.college_type==="other"?student.college_name:"";
  const [pick,setPick]=useState(student?.college_type==="glbajaj"?GLBAJAJ:!saved?"":isListedCollege(saved)?saved:OTHER_COLLEGE);
  const modal=useRef<HTMLDialogElement>(null);
@@ -22,7 +22,7 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
    {role==="student"&&(needsUsername?<UsernameField hint="Lowercase letters, numbers, dot, dash or underscore. You can sign in with this username or your email."/>:<label>Username<input readOnly tabIndex={-1} value={username}/><small>You can sign in with this username or your email.</small></label>)}
    <label>Mobile number {role==="student"?"*":"(optional)"}<input name="phone" type="tel" required={role==="student"} maxLength={24} defaultValue={role==="student"?student?.phone:faculty?.phone} placeholder="+91 9876543210"/>{role==="student"&&<small>We verify it with a one-time code.</small>}</label>
    {role==="student"?<>
-    <label>College or university *<select name="college_pick" required value={pick} onChange={e=>{setPick(e.target.value);setCollege(e.target.value===GLBAJAJ?"glbajaj":"other");}}><option value="" disabled>Select your college</option>
+    <label>College or university *<select name="college_pick" required value={pick} onChange={e=>{const nextPick=e.target.value;setPick(nextPick);setCollege(nextPick===GLBAJAJ?"glbajaj":"other");}}><option value="" disabled>Select your college</option>
      <option value={GLBAJAJ}>GL Bajaj Institute of Technology and Management</option>
      <optgroup label="Other Greater Noida colleges">{GREATER_NOIDA_COLLEGES.filter(n=>!n.startsWith("GL Bajaj")).map(name=><option key={name} value={name}>{name}</option>)}</optgroup>
      <option value={OTHER_COLLEGE}>Other — my college is not listed</option></select></label>
@@ -32,12 +32,7 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
      <label>College ID (optional){student?.college_id_key&&student.college_type==="glbajaj"?" — upload again only to replace":""}<input name="college_id" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"/></label>
      <small>JPG, PNG, WebP or PDF · max 4 MB. Only authorised administrators can view your ID.</small>
      {student?.college_type==="glbajaj"&&<p role="status">Verification: {student.id_status==="verified"?"Verified — eligible for fee waiver":student.id_status==="pending"?"Pending administrator review":student.id_status==="rejected"?"Not approved — replace your ID":"No ID uploaded"}</p>}
-    </section>:<>
-     <label>College or university *<select name="college_pick" required value={pick} onChange={e=>setPick(e.target.value)}><option value="" disabled>Select your college</option>
-      <optgroup label="Greater Noida">{GREATER_NOIDA_COLLEGES.map(name=><option key={name} value={name}>{name}</option>)}</optgroup>
-      <option value={OTHER_COLLEGE}>Other — my college is not listed</option></select></label>
-     {pick===OTHER_COLLEGE&&<label>College or university name *<input name="college_name" required minLength={3} maxLength={140} defaultValue={saved&&!isListedCollege(saved)?saved:""}/></label>}
-    </>}
+    </section>:pick===OTHER_COLLEGE&&<label>College or university name *<input name="college_name" required minLength={3} maxLength={140} defaultValue={saved&&!isListedCollege(saved)?saved:""}/></label>}
     <div className="portal-fields"><ProgrammeField saved={student?.programme??""}/>
     <label>Academic year *<select name="academic_year" defaultValue={student?.academic_year??""} required><option value="" disabled>Select year</option>{[["1","1st year"],["2","2nd year"],["3","3rd year"],["4","4th year"],["5+","5th year or above"],["graduate","Graduate"],["other","Other"]].map(([val,title])=><option key={val} value={val}>{title}</option>)}</select></label></div>
    </>:<>

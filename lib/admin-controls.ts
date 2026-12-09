@@ -68,11 +68,11 @@ export async function getAudit(f:AuditFilters={}){
  const where:string[]=[],args:(string|number)[]=[];
  const q=(f.q??"").trim().slice(0,80);
  if(q){where.push("(target LIKE ? ESCAPE '\\' OR actor LIKE ? ESCAPE '\\' OR action LIKE ? ESCAPE '\\')");const l="%"+q.replace(/[\\%_]/g,"\\$&")+"%";args.push(l,l,l);}
- if(f.actor)where.push("actor=?"),args.push(f.actor.slice(0,200));
- if(f.action)where.push("action=?"),args.push(f.action.slice(0,120));
+ if(f.actor){where.push("actor=?");args.push(f.actor.slice(0,200));}
+ if(f.action){where.push("action=?");args.push(f.action.slice(0,120));}
  const from=istDay(f.from,false),to=istDay(f.to,true);
- if(from)where.push("created_at>=?"),args.push(from);
- if(to)where.push("created_at<?"),args.push(to);
+ if(from){where.push("created_at>=?");args.push(from);}
+ if(to){where.push("created_at<?");args.push(to);}
  const w=where.length?" WHERE "+where.join(" AND "):"";
  const page=Math.max(1,Math.min(400,parseInt(f.page??"1",10)||1));
  const d=db();

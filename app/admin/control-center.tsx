@@ -1,7 +1,7 @@
 import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
 import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,reviewLines,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
-import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
+import {CRASH_SLUG,TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments,formatQuestions} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
 import {courseIdFor,nextBatchKey} from "@/lib/ids";
@@ -11,7 +11,7 @@ import {Group} from "./admin-ui";
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 const Field=({name,label,value="",max=90}:{name:string;label:string;value?:string;max?:number})=><label>{label}<input name={name} maxLength={max} defaultValue={value}/></label>;
 export async function ControlCenter({courses,selected,view,audit={}}:{courses:Course[];selected:Course;view:string;audit?:AuditFilters}){
- const c=cDayNumber(selected.slug)?courses.find(x=>x.slug==="c-by-horesh-sir")!:selected;
+ const c=cDayNumber(selected.slug)?courses.find(x=>x.slug===CRASH_SLUG)!:selected;
  const [content,notices,rules,history,log,reports,materials,tests]=await Promise.all([
   view==="content"?getSiteContent():null,view==="messages"?getNoticeTemplates():null,
   view==="batch"?getBatchRules(c.slug,c.batch):null,view==="batch"?batchHistory(c.slug):[],
@@ -44,7 +44,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
     <form action="/forms/admin/control/batch-switch" method="post" className="panel formpanel">
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
      <h3>Create a batch</h3><p>Close the current batch first. Previous applications and student class access stay on their original batch. The new batch starts as a draft with applications locked.</p>
-     <dl className="batch-course-card" aria-label="Course for this batch"><div><dt>Course</dt><dd>{c.title}</dd></div><div><dt>Course ID</dt><dd>{courseId}</dd></div><div><dt>Current batch</dt><dd>{c.batch} · {c.status}</dd></div><div><dt>Course fee</dt><dd>{c.fee}</dd></div></dl>
+     <dl className="batch-course-card" aria-label="Course for this batch"><div><dt>Course</dt><dd>{c.title}</dd></div><div><dt>Course ID</dt><dd>{courseId}</dd></div><div><dt>Current batch</dt><dd>{c.batch} · {c.status}</dd></div><div><dt>Course fee</dt><dd>{priceText(c.feePaise)}</dd></div></dl>
      <label>Action<select name="batchAction"><option value="new">Create new draft batch</option><option value="restore">Restore a previous batch as draft</option></select></label>
      <label>Batch ID<input name="nextBatch" list="prior-batches" pattern="[a-z0-9][a-z0-9-]{0,29}" maxLength={30} defaultValue={suggestedBatch}/></label>
      <p className="admin-field-hint">Suggested: {suggestedBatch}. Format: course ID, start month (YYMM), two-digit number. Leave it blank to let the system pick the next free one. To restore, choose a previous batch from the list.</p>

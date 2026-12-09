@@ -20,7 +20,14 @@ export function CourseRail({children,label,noun="courses"}:{children:ReactNode;l
   return {t,step,visible:Math.max(1,Math.round((t.clientWidth+gap)/step))};
  },[]);
  const sync=useCallback(()=>{const m=metrics();if(!m)return;setVisible(m.visible);setFirst(Math.min(total-1,Math.round(m.t.scrollLeft/m.step)));},[metrics,total]);
- useEffect(()=>{sync();window.addEventListener("resize",sync);return()=>window.removeEventListener("resize",sync);},[sync]);
+ useEffect(()=>{
+  const t=track.current;if(!t)return;
+  window.addEventListener("resize",sync);
+  const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(sync):null;
+  ro?.observe(t);
+  const raf=ro?0:requestAnimationFrame(sync);
+  return()=>{window.removeEventListener("resize",sync);ro?.disconnect();if(raf)cancelAnimationFrame(raf);};
+ },[sync]);
  const go=useCallback((delta:number,wrap=true)=>{
   const m=metrics();if(!m)return;
   const max=Math.max(0,total-m.visible),at=Math.round(m.t.scrollLeft/m.step);

@@ -25,8 +25,9 @@ export function BulkTools({group,label,columns,fileName}:Props){
    else if(t.dataset.bulkRow!==group)return;
    setNote("");sync();
   };
-  document.addEventListener("change",onChange);sync();
-  return()=>document.removeEventListener("change",onChange);
+  document.addEventListener("change",onChange);
+  const raf=requestAnimationFrame(sync);
+  return()=>{document.removeEventListener("change",onChange);cancelAnimationFrame(raf);};
  },[group,rows,sync]);
  const picked=()=>rows().filter(x=>x.checked);
  const fields=(x:HTMLInputElement):string[]=>{try{return JSON.parse(x.dataset.fields??"[]");}catch{return [];}};
@@ -54,6 +55,7 @@ export function BulkTools({group,label,columns,fileName}:Props){
   if(on.length>MAX_DELETE){setNote("Select "+MAX_DELETE+" or fewer students to delete at once.");return;}
   const q=new URLSearchParams();
   on.forEach(x=>q.append("item",(x.dataset.kind??"")+":"+(x.dataset.id??"")));
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full-page navigation is required on vinext
   location.href="/admin/students/delete/bulk?"+q.toString();
  };
  return <div className="bulk-bar" role="group" aria-label={label+" bulk actions"}>

@@ -1,93 +1,95 @@
 # GL Bajaj CSAI and Career Development Center (CDC) short-term course launch
 
-- Regular tracks have five separate course cards each, with a five-day plan, individual instructor, batch and application per card. Exclusive courses condense all five modules into one 15-hour course (three hours per day for five days) taught by one instructor, with one application and one fee.
-- In /admin, enter a batch schedule and delivery mode, then choose **Announce batch and open applications**. Courses marked **Batch announcement soon** or **Applications closed** do not render an application form or accept new submissions. Existing applications and tracking remain intact. Use a new batch identifier for each new cohort. For an exclusive course without a default instructor, save an instructor in its banner settings before opening applications.
-- The admin can filter student applications by course, review them and download the displayed page as CSV. An acceptance records the admin's decision. It does not collect a fee or send an email.
-- A submitted form gives the student a reference and private tracking code. The student can use both on /apply to recover the status page on another device. Do not share the tracking code.
-- Homepage banners are managed in /admin for the crash course and each regular batch. Use an approved HTTPS portrait URL and real faculty details. Set a start time in IST or use the first scheduled class. Scheduled future batches sort by start time, past batches disappear, and the featured banner sits above At a Glance.
-- Class scheduling is independent of the video platform. In /admin, set Day 1–5 times in IST, then add the chosen provider's live and replay links for the current batch. Accept an application and grant class access explicitly. Declining or moving it out of Accepted clears access. Closing applications does not remove access for enrolled students.
-- Students use their existing private application tracking credentials to open My batch. Configure video links as restricted to the student's email on the provider itself. Hiding a link on this site does not make a public link private. The site tracks replay availability, not viewing duration or completion.
-- This Site remains private until its owner changes the audience. Review the organiser's contact and refund information before opening paid enrollment to outside students.
-- Razorpay is optional. Do not put credentials in source or chat. When ready, configure RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET and PAYMENTS_MODE=test or live as server settings. Use matching test keys first and configure payment.captured at /api/payments/webhook. Check which methods are enabled in the merchant dashboard. Checkout is separate from application submission and a captured payment must be verified on the server. For C Programming, one verified live capture confirms enrollment and grants access to the full batch. Test payments do not grant access. Use a separate test environment for provider checkout rehearsal.
-- SITE_ADMIN_EMAIL identifies the site's registered owner for the admin interface. D1 stores courses and applications. Native links and forms handle the catalog, applications, tracking, admin editing, review and CSV export.
+- Regular tracks have five separate course cards each, with a five-day / 15-hour plan, individual batch, and application per card. Exclusive courses condense all five modules into one 15-hour course (three hours per day for five days) taught by one instructor, with one application and one fee (`₹2,500` default, configurable per batch in **Admin → Courses → Fees, deadlines & batches**).
+- In `/admin`, enter a batch schedule and delivery mode, then choose **Announce batch and open applications**. Courses marked **Batch announcement soon** or **Applications closed** do not render an application form or accept new submissions. Existing applications and tracking remain intact. Use **Create a batch** (auto-suggesting `<COURSE>-<YYMM>-<NN>` batch keys or a custom key) for each new cohort. For an exclusive course without a default instructor, save an instructor in its banner settings before opening applications.
+- The admin can filter student applications by course, batch, review state, or payment state, review them, and download the displayed page as CSV. An acceptance records the admin's decision; it does not collect a fee or send an email by itself.
+- A submitted form gives the student a reference (`SCS-...`) and private tracking code. The student can use both on `/application-status` (or `/apply`) to recover status on another device, or link an older application to their signed-in Student Portal account. Do not share tracking codes.
+- Featured batch banners are managed in **Admin → Website → Course banners** and rendered in the **Featured batches · Now opening** carousel on `/courses` (up to 5 slides). Public course cards, banners, and syllabus pages hide instructor names (`publicCourseTitle`) while internal faculty records keep them. Set a start time in IST or let it fall back to the first scheduled class; past batches disappear (except the launch C batch while intake remains open). The homepage (`/`) displays the hero, latest updates (notices), 5-day journey, programme overview, subject tracks, Popular courses rail, sample certificate preview, permitted student reviews, GL Bajaj at a glance, and connected platforms (CodeChef, Cisco Webex, GL Bajaj by default).
+- Class scheduling is independent of the video platform. In **Admin → Classes → Timetable & recordings**, set Day 1–5 start/end times in IST and add live (e.g., Cisco Webex) and recording HTTPS links for the current batch. Under **Class resources and assignments**, add optional Day 1–5 resources, assignments, lecture slides (which unlock for students after that class ends), Day 1–5 proctored MCQ tests, and the Day 6 **Final assessment · CodeChef** HTTPS URL (`codechef.com` / `*.codechef.com`). Accept an application and grant class access explicitly (or enroll via verified payment / GL Bajaj fee waiver). Declining or moving out of Accepted clears access; closing applications does not remove access for enrolled students.
+- Students open **My courses** in `/student` to join live classes, watch recordings, take Day 1–5 proctored tests (`/student/assessment`), open the CodeChef final assessment after all 5 classes finish, and view issued certificates (`/certificate?id=...`). Configure video links as restricted to enrolled students on the provider itself; hiding a link on this site does not make a public link private.
+- This Site remains private until its owner changes the audience. Review the organiser's contact, terms, and refund information before opening paid enrollment to outside students.
+- Razorpay is optional. Do not put credentials in source or chat. When ready, configure `PAYMENTS_MODE=test` or `live`, matching `RAZORPAY_KEY_ID` (`rzp_test_*` for test, `rzp_live_*` for live), `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` as server bindings. Test keys must be rehearsed first, with `payment.captured` and `refund.processed` subscribed at `/api/payments/webhook`.
+  - **Live vs. test safety:** Orders record `payment_order_mode` so test and live orders are never mixed. Test captures set `payment_state='test_paid'`, which counts as enrolled **only** while `PAYMENTS_MODE=test`; switching to `PAYMENTS_MODE=live` never turns a `test_paid` record into live class access (`enrolledSql()`). A verified capture in the matching mode enrolls the student automatically (accepts and grants class access, unless declined).
+  - **GL Bajaj fee waiver:** GL Bajaj students who upload a college ID during `/profile/complete` and are approved at `/admin/college-ids` receive `payment_state='waived'` (`₹0`) and automatic acceptance + class access on subsequent applications. Replacing a college ID resets verification to `pending` until re-approved.
+- `SITE_ADMIN_EMAIL` identifies the site's Admin Owner. D1 (`DB`) stores courses, applications, learning records, assessments, and settings; R2 (`BUCKET`) stores private GL Bajaj college IDs and faculty syllabus PDFs. Native links and forms handle the catalog, applications, tracking, admin editing, review, and CSV export.
 
 ## Role portals
 
-- /student shows linked applications, enrolled courses, class access, related and recommended courses, and a six-track course carousel. A signed-in application links to the account automatically. To link an older application, use the reference and tracking code with the same sign-in email.
-- /faculty opens for active faculty registered by the administrator. Faculty submit a five-day course plan and may attach a syllabus PDF up to 2 MB or link to an HTTPS document. Uploaded PDFs are accessible only to the submitting active faculty member and the administrator. Faculty mark assigned sessions complete and see earnings, paid amounts and balances recorded by the administrator.
-- /admin lets the administrator add or disable faculty, review proposals, assign batches and record earnings. Approving publishes the syllabus in the catalogue without opening enrollment. Set the schedule and delivery mode and open the batch separately. Adding a faculty profile does not change the hosting audience or invite a visitor.
+- **`/student`**: Shows linked applications, enrolled courses, class timeline/links/recordings, Day 1–5 proctored tests, CodeChef final assessment, certificate links, course recommendations, wishlist, support requests, and notification/reminder preferences.
+- **`/faculty`**: Opens for active faculty registered by the administrator in **Admin → Faculty → Directory & profiles**. Faculty submit a five-day course plan (optional syllabus PDF up to 2 MB stored privately in R2 or HTTPS link), mark assigned sessions complete, upload lecture slides, and view payouts/bank details (`/faculty/payout-bank`).
+- **`/staff`**: Role-scoped workspace for staff assigned by email in **Admin → Permissions / Staff** (`admissions`, `academic`, `finance`, `reports`):
+  - `admissions`: Review student applications and reply to student support requests.
+  - `academic`: Record Day 1–5 attendance, scores (0–100), and results (`pending` / `passed` / `not_passed`) for enrolled students.
+  - `finance`: Review unpaid applications and record independently verified offline payments.
+  - `reports`: View batch totals for applications, enrollments, and verified fees.
+- **`/admin`**: Restricted to the Admin Owner (`SITE_ADMIN_EMAIL`) and **delegated admins** added by exact Gmail / Google Workspace email in **Admin → Reports & access → Administrators**. Delegated admins sign in with Google at `/admin/login` and can manage courses, applications, staff, and other delegated admins, while only the Admin Owner can remove delegated admins, manage Admin security (`/admin/security`), or view/reveal faculty payout bank details (`/admin/payout-bank/reveal`).
 
 ## Enrollment controls
 
-- Open Admin Portal → Enrollment and site controls. Select a course and current batch, set its schedule and delivery mode, then open, close or return it to draft without editing the syllabus.
-- Website controls pause or resume new applications globally and set an optional notice on the homepage and application page. This does not remove existing student access or change the hosted site's audience.
-- The one-time C batch launch uses SCS_INITIAL_C_BATCH_OPEN=1 in the hosted environment. It only creates the opening record if no settings exist for that course. Subsequent admin changes take precedence. Opening applications does not enable online payments or confirm seats.
+- Open **Admin → Courses → Open or close applications** (or **Fees, deadlines & batches**). Select a course and active batch, set its schedule, delivery mode, seat limit, deadline (IST), optional custom fee, and extra fields, then open, close, or return it to draft without editing the syllabus.
+- **Admin → Website → Site-wide settings** pauses or resumes new applications globally, pauses online checkout globally, and sets an optional site-wide announcement banner. Pausing does not remove existing student access or change the hosted site's audience.
+- The one-time C batch launch uses `SCS_INITIAL_C_BATCH_OPEN=1` in the hosted environment. It creates the opening record only if no `course_settings` row exists for `c-by-horesh-sir`; subsequent admin changes always take precedence.
 
 ## Homepage countdown and class reminders
 
-- A published banner for an open batch shows a live countdown to the first scheduled class in IST. Set an exact start time under **Class schedule & recordings**. If no class time is saved, the banner start time is used. Pausing or closing applications hides the countdown at the next page load. This is not an application deadline.
-- The delivery job looks for classes starting within 24 hours. Recipients are students with accepted enrollment and class access, and active faculty assigned to the exact batch. C Programming also requires verified payment. Students can opt in to WhatsApp when applying. Students and faculty can manage WhatsApp preferences in their portals.
+- A published banner for an open batch in `/courses` shows a live countdown to the first scheduled class in IST. Set an exact start time under **Class schedule & recordings** (or **Course banners**). Pausing or closing applications hides the countdown at the next page load.
+- The delivery job (`/jobs/class-reminders`) looks for classes starting within 24 hours. Recipients are students with accepted enrollment and class access (plus verified payment or waiver for C Programming), and active faculty assigned to the exact batch. Students and faculty manage WhatsApp opt-in in their portals.
 - Configure email sender `REMINDER_EMAIL_FROM` (verified sender/domain) and secret `RESEND_API_KEY`. Configure WhatsApp Business settings `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANGUAGE`, and secret `WHATSAPP_ACCESS_TOKEN`. The approved utility template body must take exactly three text parameters in order: course/batch/day, start time in IST, and the portal URL.
-- Set a separate random `REMINDER_JOB_SECRET` of at least 32 characters. Set up a trusted scheduler to POST `/jobs/class-reminders` every 15 minutes with the secret in the Authorization Bearer header. While the Site is access-gated, the caller also needs a valid Sites service access key in `OAI-Sites-Authorization`. Keep both values in the scheduler’s secret store. Test using controlled recipients before enabling a real schedule.
-- In Admin Portal → Classes → Timetable & recordings, the batch shows sender configuration and attempt counts. “Accepted by provider” does not guarantee delivery to a recipient. Attempts are deduplicated by batch, session date, recipient, role and channel. Ambiguous or failed attempts are retained for investigation and not automatically repeated. Changing a class time makes it a new reminder event.
+- Set a separate random `REMINDER_JOB_SECRET` of at least 32 characters. Configure a trusted scheduler to POST `/jobs/class-reminders` every 15 minutes with `Authorization: Bearer <REMINDER_JOB_SECRET>`. While the Site is access-gated, the caller also needs a valid Sites service access key in `OAI-Sites-Authorization`. Test with controlled recipients before enabling a live schedule.
+- In **Admin → Classes → Timetable & recordings**, each batch shows sender configuration and delivery attempt counts (`accepted`, `failed`, `attempting`), deduplicated by batch, session date, recipient, role, and channel.
 
-### Billing and payment
+## Contact verification OTP and faculty payout encryption
 
-New web applications go to Billing address, then Course payment. Existing applicants can resume from their application status. The billing form is currently for Indian addresses. The checkout offers UPI, debit or credit cards, net banking and wallets, subject to the options enabled by the merchant and the buyer’s device. The fee is taken from the application record. Do not put billing records or merchant credentials in Git. The public source repository is separate from private site hosting and runtime data.
+- **Student contact OTP (`/profile/verify`, `/profile/otp/[action]`):**
+  - Email OTP requires `RESEND_API_KEY` and `OTP_EMAIL_FROM` (falls back to `REMINDER_EMAIL_FROM` or `FACULTY_EMAIL_FROM`). Google-authenticated students already have verified email.
+  - Mobile SMS OTP requires `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM`.
+  - Codes are 6 digits, valid for 10 minutes, with a 45-second resend cooldown and a 5-attempt lock.
+- **Faculty payout bank encryption (`/faculty/payout-bank`, `/admin/payout-bank/reveal`):**
+  - Set `FACULTY_PAYOUT_ENCRYPTION_KEY` to a 64-character hexadecimal string (32-byte AES-GCM key). Without it, faculty cannot save payout bank details and the Admin Owner cannot decrypt/reveal them. Every Admin Owner reveal is written to `admin_audit`.
+
+## Billing, payment, and refund policy
+
+- New web applications route to **Billing address** (`/apply/billing`), then **Course payment** (`/apply/payment`). Existing applicants can resume from `/apply?ref=...` or `/student?view=applications`. The billing form is currently for Indian addresses. Checkout offers UPI, debit/credit cards, net banking, and wallets as enabled by Razorpay.
+- **Contact and legal pages (PR #73 note):** In **Admin → Website → Contact and policies**, configure support email, support phone, postal address (`/contact`), Terms & conditions (`/terms`), and Cancellation & refund policy (`/refund-policy`). Under PR #73 (`feat/refund-policy`), when no custom refund policy is saved in `admin_settings`, `/refund-policy` displays a default non-refundable notice (fees are non-refundable once paid and seat is confirmed, while duplicate charges or debited-but-unpaid payment issues are resolved and refunded to the original payment method through Razorpay within 5–7 working days). Before enabling live payments, review and publish your institution-approved refund terms in Admin → Website.
 
 ## Production payment handoff
 
-1. Keep the site restricted for the provider test. In the Site's server settings, configure the Razorpay Test key ID, Test key secret and webhook signing secret, together with `PAYMENTS_MODE=test`. Never commit them. Test success, failure and delayed capture with a test applicant.
-2. Confirm webhook reachability from Razorpay itself. An owner-only Site blocks anonymous callbacks at the hosting layer even if the app's webhook handler accepts valid signatures. Before student launch, choose a student-accessible audience and verify the signed webhook from the dashboard, or use a separately deployed signed relay. The in-app **Check payment status** action recovers a capture from Razorpay without relying on inbound webhooks, but it runs only when the applicant asks for a status check.
-3. Verify the organiser support contact and approved cancellation/refund terms. Confirm the C course schedule, class links and how payment or enrollment works for the other courses. C confirms enrollment after verified live capture. Other courses retain administrator review and class-access controls.
-4. Use a separate staging deployment and data for provider test transactions. Test and live orders are not interchangeable. Unpaid orders from before the mode-tracking migration need merchant reconciliation before retrying. Real refunds are handled through Razorpay Dashboard and must be reconciled with class access. Do not switch production to live credentials until the provider rehearsal and these checks pass.
-5. In **Admin → Reports & access → Launch readiness**, review configuration, then sign in as a non-owner and confirm the student journey before sharing the site.
+1. Keep the site restricted for provider testing. Configure Razorpay test key ID (`rzp_test_...`), test key secret, webhook signing secret, and `PAYMENTS_MODE=test` in server bindings. Never commit credentials. Turn on automatic capture in Razorpay (**Settings → Payment capture**) and rehearse success, failure, and delayed capture (`Check payment status` / `/api/payments/reconcile`).
+2. Confirm webhook reachability from Razorpay at `/api/payments/webhook` for `payment.captured` and `refund.processed`. An owner-only Site blocks anonymous callbacks at the hosting layer even if the app handler verifies signatures; choose a student-accessible audience or use a separately deployed signed relay before launch.
+3. Verify the organiser support contact, postal address, Terms & conditions, and approved Cancellation & refund policy in **Admin → Website → Contact and policies**.
+4. Use a separate staging deployment and database for provider test transactions. Test and live orders are not interchangeable (`payment_order_mode`), and `test_paid` applications never grant access in `PAYMENTS_MODE=live`. Real refunds are processed in the Razorpay Dashboard; `refund.processed` webhooks remove class access on full refunds.
+5. In **Admin → Reports & access → Launch readiness**, confirm all checks, then sign in as a non-owner student to verify the end-to-end journey before sharing the site.
 
-### Faculty account sign-in
+## Authentication across portals
 
-Faculty credentials are scoped to teaching. Verified faculty credentials can also be used in the Staff Portal only if an active Staff role has been assigned to the verified email. A faculty account must have a verified email that matches an active faculty profile in Admin → Faculty Directory. Creating an account does not create or activate a faculty profile.
+### Shared vs. per-portal Google OAuth
 
-Set these production bindings only in the host's secret/configuration controls, not in source:
+`lib/google-client.ts` supports using a single Google OAuth **Web application** client across portals:
 
-- `FACULTY_GOOGLE_CLIENT_ID` and `FACULTY_GOOGLE_CLIENT_SECRET` for Google OAuth.
-- `FACULTY_GITHUB_CLIENT_ID` and `FACULTY_GITHUB_CLIENT_SECRET` for GitHub OAuth.
-- `RESEND_API_KEY` and `FACULTY_EMAIL_FROM` for verification of password accounts and non-authoritative Google addresses. Use a verified sender, test actual inbox delivery, and reopen the confirmation link while signed in as the requesting faculty account.
+- `STUDENT_GOOGLE_CLIENT_ID` and `STUDENT_GOOGLE_CLIENT_SECRET` with authorized redirect URI `https://<host>/student/auth/google/callback` serve Student Google sign-in and also act as the fallback for Admin and Faculty when their own client pairs are unset (the student callback delegates to `/admin/auth/google/callback` or `/faculty/auth/google/callback` based on the portal's state cookie).
+- Dedicated pairs remain supported when both values are set: `ADMIN_GOOGLE_CLIENT_ID` / `ADMIN_GOOGLE_CLIENT_SECRET` (callback `/admin/auth/google/callback`) and `FACULTY_GOOGLE_CLIENT_ID` / `FACULTY_GOOGLE_CLIENT_SECRET` (callback `/faculty/auth/google/callback`).
 
-Use `https://short-course-studio-rs.rudrasinha05.chatgpt.site/faculty/auth/google/callback` and `https://short-course-studio-rs.rudrasinha05.chatgpt.site/faculty/auth/github/callback` as the provider callback URLs. Do not use the platform-owned `/callback` route. Existing accounts do not auto-link across different sign-in methods. Run `node tests/faculty-auth.mjs` after a production build, then rehearse each configured provider and email confirmation with an invited faculty test account.
+### Student native and Google sign-in
+
+- Students sign up or sign in natively with username/email and password at `/login` (`/student/auth/*`) or with Google (`/student/auth/google/start`), then complete onboarding at `/profile/complete` (mobile number, college, programme, academic year, optional GL Bajaj college ID upload, and privacy consent) and contact OTP verification at `/profile/verify`.
+- New Google users receive a student-only account and choose a custom username during onboarding. Existing native students should sign in with their password and link Google from `/profile`; matching email alone never auto-links accounts. Existing applications can be linked manually using reference + tracking code with the matching email.
+
+### Faculty and Staff sign-in
+
+- Faculty sign in at `/faculty/login` with password, Google (`FACULTY_GOOGLE_CLIENT_*` or shared student client), or GitHub (`FACULTY_GITHUB_CLIENT_ID` and `FACULTY_GITHUB_CLIENT_SECRET`, callback `/faculty/auth/github/callback`).
+- Native password faculty accounts and non-authoritative Google emails require email verification (`RESEND_API_KEY` + `FACULTY_EMAIL_FROM`), plus an active profile in **Admin → Faculty → Directory & profiles** matching that verified email.
+- Verified accounts whose email matches an active entry in **Admin → Staff** can open `/staff` with their assigned role (`admissions`, `academic`, `finance`, or `reports`).
+
+### Admin sign-in
+
+- Public Admin sign-in is at `/admin/login`. The Admin Owner (`SITE_ADMIN_EMAIL`) can sign in via Google, set a password under **Admin security** (`/admin/security`), or use the owner recovery entry when no admin password exists yet.
+- Delegated admins added by email in **Admin → Reports & access → Administrators** sign in via Google at `/admin/login`. No public Admin registration exists.
 
 ### Role-by-role rehearsal
 
-The homepage always opens in browse mode. Enter the Student, Faculty or Admin Portal explicitly. If ChatGPT already recognises the account, the site displays an account confirmation button before it opens a workspace. Confirming a workspace starts an eight-hour session and replaces the prior workspace in that browser. **Sign out** ends the site session and returns to the homepage without reopening the login prompt.
+Use separate browser profiles to test Student, Faculty, Staff, and Admin accounts without turning a test student into the live owner:
 
-Use separate browser profiles to test three distinct accounts. Do not turn a test student into the live owner.
-
-1. **Student:** Open a course, apply with a test profile, check the application listing and billing, then run the Razorpay rehearsal in test mode. Check that an unpaid or test-paid application does not get real class access.
-2. **Faculty:** Use the email of an enabled faculty profile. Check assigned batches, course proposals, class progress and recorded payouts. Native password sign-in needs a verified email before opening teaching tools.
-3. **Admin:** Confirm the configured owner account, then check application review, faculty assignment, batch dates and class links. Check that a separate non-owner account cannot open the Admin workspace.
-4. On all three paths, sign out and confirm the homepage opens without a modal and the role's private workspace no longer opens without signing in. Browser-tab or profile changes do not create or grant new roles.
-
-### Admin account sign-in
-
-Public Admin sign-in is at `/admin/login`. The existing site owner can open the Admin Portal using their recognised owner account and choose **Admin security** to set a password. Use the configured owner email for the password form. No public Admin registration is available. The existing provider entry remains available to the owner for recovery at `/login?return_to=%2Fadmin`; it is not linked from the public Admin login page.
-
-To activate Google sign-in, configure the production settings `ADMIN_GOOGLE_CLIENT_ID` and `ADMIN_GOOGLE_CLIENT_SECRET`. Register `https://short-course-studio-rs.rudrasinha05.chatgpt.site/admin/auth/google/callback` as the exact redirect URI. Use the site's configured owner Google address. The server validates Google's signed response, checks that Google is authoritative for the verified owner email, and pins the Google account identifier on first successful sign-in.
-
-
-### Native Student and Staff access
-
-Students choose a username and password. Their contact email is not verification of identity or a grant of another role. Existing applications are linked individually using the original contact email, reference and private tracking code. Previous wishlists do not transfer automatically. Password reset by email is not configured. Faculty teaching access still requires verified email and an active Faculty Directory entry.
-
-A verified faculty account may use the Staff sign-in form if the administrator has assigned an active staff role to that same verified email. Admin sign-in remains separate. The verified site owner can set an owner password via the owner-only setup button if no admin password exists. After setup, this entry is no longer available. For day-to-day access use the owner password or configured Google sign-in.
-
-## Student Google sign-in
-
-Use a Google OAuth **Web application** client and register
-`https://short-course-studio-rs.rudrasinha05.chatgpt.site/student/auth/google/callback`
-as an exact authorized redirect URI. Set `STUDENT_GOOGLE_CLIENT_ID` and
-`STUDENT_GOOGLE_CLIENT_SECRET` in the site's production environment. Grant the
-intended students access in the OAuth consent configuration. Do not commit
-the client secret. Google sign-in remains unavailable until both settings are present.
-
-New Google users receive a student-only account. Existing username/password
-students should sign in normally and link Google from My profile to keep the
-same application and wishlist history. Matching email alone never links an account.
+1. **Student:** Sign up or sign in with Google, complete `/profile/complete`, test a course application, billing, and Razorpay rehearsal in test mode, and verify GL Bajaj college ID upload/review at `/admin/college-ids`.
+2. **Faculty:** Use the email of an enabled faculty profile; check assigned batches, course proposals, slides/session completion, and payout bank submission (`/faculty/payout-bank`).
+3. **Staff:** Assign a test account a role in Admin → Staff, open `/staff`, and confirm role isolation.
+4. **Admin:** Confirm owner and delegated-admin login, application review, attendance/results/certificate issuance, `/certificate?id=...` verification, and that non-admins cannot access `/admin`.
