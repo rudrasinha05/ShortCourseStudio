@@ -57,3 +57,10 @@ Each class day (Day 1–5) can have an optional auto-graded multiple-choice test
   - Legacy / manual batch format: `SCS-<COURSE>-<YYMM>-B<N>-<SERIAL>` (e.g., `SCS-CP-2611-B1-0001`)
   - Generated batch format: `SCS-<COURSE>-<YYMM>-<NN>-<SERIAL>` (e.g., `SCS-CP-2612-01-0001`)
 - **Online verification (`/certificate`):** Anyone can verify a certificate ID at `/certificate?id=<CERTIFICATE_ID>` to view the issued recipient name, course title, issue date, and **Course ID / Batch ID** breakdown.
+
+## Related Documentation
+
+- [LAUNCH.md](../LAUNCH.md) — Environment bindings, portal setup, and Razorpay launch guide
+- [docs/production-checklist.md](production-checklist.md) — Page-by-page and role-by-role launch checklist
+- [docs/workflow-matrix.md](workflow-matrix.md) — End-to-end workflow matrix
+- [docs/owner-runbook.md](owner-runbook.md) — Owner daily operations, batch launch, refunds, and exception handling

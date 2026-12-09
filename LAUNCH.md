@@ -1,5 +1,7 @@
 # GL Bajaj CSAI and Career Development Center (CDC) short-term course launch
 
+> **Related docs:** [Course format & assessment guide](docs/short-course-format.md) · [Production checklist](docs/production-checklist.md) · [Workflow matrix](docs/workflow-matrix.md) · [Owner operations runbook](docs/owner-runbook.md) · [Repository overview](README.md)
+
 - Regular tracks have five separate course cards each, with a five-day / 15-hour plan, individual batch, and application per card. Exclusive courses condense all five modules into one 15-hour course (three hours per day for five days) taught by one instructor, with one application and one fee (`₹2,500` default, configurable per batch in **Admin → Courses → Fees, deadlines & batches**).
 - In `/admin`, enter a batch schedule and delivery mode, then choose **Announce batch and open applications**. Courses marked **Batch announcement soon** or **Applications closed** do not render an application form or accept new submissions. Existing applications and tracking remain intact. Use **Create a batch** (auto-suggesting `<COURSE>-<YYMM>-<NN>` batch keys or a custom key) for each new cohort. For an exclusive course without a default instructor, save an instructor in its banner settings before opening applications.
 - The admin can filter student applications by course, batch, review state, or payment state, review them, and download the displayed page as CSV. An acceptance records the admin's decision; it does not collect a fee or send an email by itself.
