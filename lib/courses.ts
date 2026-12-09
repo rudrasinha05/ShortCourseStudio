@@ -209,6 +209,8 @@ const cProgramming:Course[]=[
  ]),objectives:["Choose between sequential and binary search based on the ordering requirement.","Implement linked lists, stacks and queues and test their boundary cases.","Explain an array-versus-linked-list design trade-off using operation counts."]}
 ];
 export const CRASH_SLUG="c-by-horesh-sir";
+// Pinned by tests/intake.mjs and tests/workflows.mjs; when SCS_INITIAL_C_BATCH_OPEN=1 is active past this
+// timestamp without an admin override, batch-schedule/course-banners show "Started ..." until updated in /admin.
 export const C_LAUNCH_START="2026-11-26T20:00";
 export const C_LAUNCH_SCHEDULE="Starts 26 November 2026 at 8:00 PM IST";
 export const C_LAUNCH_MODE="Online";

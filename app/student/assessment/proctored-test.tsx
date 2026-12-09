@@ -13,7 +13,7 @@ export function ProctoredTest({course,day,title,count,minutes,pass}:{course:stri
  const [left,setLeft]=useState(0),[violations,setViolations]=useState(0),[warning,setWarning]=useState(""),[needFull,setNeedFull]=useState(false),[notice,setNotice]=useState("");
  const video=useRef<HTMLVideoElement>(null),stream=useRef<MediaStream|null>(null),offset=useRef(0),answersRef=useRef<number[]>([]),lastViolation=useRef(0),saving=useRef<ReturnType<typeof setTimeout>|null>(null),finishing=useRef(false),faceMisses=useRef(0);
  const base={course,day};
- answersRef.current=answers;
+ useEffect(()=>{answersRef.current=answers;},[answers]);
 
  const stop=useCallback(()=>{stream.current?.getTracks().forEach(t=>t.stop());if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});},[]);
  const finish=useCallback(async()=>{
@@ -43,7 +43,8 @@ export function ProctoredTest({course,day,title,count,minutes,pass}:{course:stri
    if(r.state==="already"){stop();location.reload();return;}
    if(r.state!=="started"){throw new Error("This test is not available right now.");}
    const s=r as Started;offset.current=s.now-Date.now();setData(s);setViolations(s.violations);
-   setAnswers(Array.from({length:s.questions.length},(_,i)=>s.answers[i]??-1));setPhase("running");
+   const initial=Array.from({length:s.questions.length},(_,i)=>s.answers[i]??-1);
+   answersRef.current=initial;setAnswers(initial);setPhase("running");
   }catch(e){stop();setPhase("intro");setError(e instanceof Error?e.message:"Could not start the test.");}
  }
 

@@ -11,6 +11,11 @@ import {ProctoredTest} from "./proctored-test";
 export const dynamic="force-dynamic";
 export const metadata={title:"Day test",robots:{index:false,follow:false}};
 
+async function finalizeIfExpired(studentId:string,courseId:string,day:number){
+ const lapsed=await getSession(courseId,day);
+ if(lapsed&&lapsed.deadline+45e3<Date.now())await finalizeSession(studentId,courseId,day,"expired");
+}
+
 export default async function Assessment({searchParams}:{searchParams:Promise<{course?:string;day?:string}>}){
  const p=await searchParams,h=await headers(),user=wishlistStudentIdentity(h),day=Number(p.day);
  if(!user)redirect("/login?return_to=%2Fstudent");
@@ -18,8 +23,7 @@ export default async function Assessment({searchParams}:{searchParams:Promise<{c
  if(!app||!Number.isInteger(day)||day<1||day>5)redirect("/student?view=courses");
  const back="/student?view=courses&course="+encodeURIComponent(app.id);
  // A session whose time ran out is graded from the last autosave before anything is shown.
- const lapsed=await getSession(app.id,day);
- if(lapsed&&lapsed.deadline+45e3<Date.now())await finalizeSession(studentAccountId(user.id)||user.id,app.id,day,"expired");
+ await finalizeIfExpired(studentAccountId(user.id)||user.id,app.id,day);
  const [test,attempts,sessions,done]=await Promise.all([getAssessment(app.slug,app.batch,day),getAttempts(app.id),getClassSessions(app.slug,app.batch),completedDays(app.slug,app.batch)]);
  const slot=sessions.find(s=>s.day===day),open=!!slot&&sessionState(slot,done.has(day))==="completed",attempt=attempts.find(a=>a.day===day);
  if(!test)redirect(back);

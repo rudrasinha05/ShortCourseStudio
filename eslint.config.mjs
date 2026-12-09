@@ -14,6 +14,12 @@ const eslintConfig = defineConfig([
     "work/**",
   ]),
   {
+    rules: {
+      // tests/no-client-links.mjs enforces plain <a> links instead of next/link.
+      "@next/next/no-html-link-for-pages": "off",
+    },
+  },
+  {
     files: ["components/ui/**/*.{ts,tsx}", "hooks/use-mobile.ts"],
     rules: {
       // These files are vendored verbatim from shadcn@4.17.0. Keep the

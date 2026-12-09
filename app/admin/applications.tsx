@@ -2,6 +2,7 @@ import {ApplicantTools} from "./control-center";
 import {learningFor, notesFor, priceText} from "@/lib/admin-controls";
 import {adminTarget, adminUrl} from "@/lib/admin-navigation";
 import {getStudentHistory} from "@/lib/admin-students";
+import {hasClassAccess} from "@/lib/class-sessions";
 import {cDayNumber, CRASH_SLUG} from "@/lib/courses";
 import {getCourses, isPaidState, paymentAmount} from "@/lib/enrollment";
 import {listApplications, normalizeAppFilters, paymentLabels, REVIEW_STATES, reviewLabels, type AppFilters} from "@/lib/form-workflows";
@@ -112,14 +113,14 @@ async function ApplicationDetail({reference,p,list,titles}:{
     <label>Update review status<select name="review" defaultValue={selected.review_state}>{REVIEW_STATES.map(state=><option key={state} value={state}>{reviewLabels[state]}</option>)}</select></label>
     <button className="btn secondary">Update status</button>
    </form>
-   {selected.review_state==="accepted"&&(selected.slug!==CRASH_SLUG||isPaidState(selected.payment_state))&&<form className="formpanel" action="/forms/admin/class-access" method="post">
+   {selected.review_state==="accepted"&&(selected.payment_state!=="test_paid"||isPaidState("test_paid"))&&(selected.slug!==CRASH_SLUG||isPaidState(selected.payment_state)||selected.payment_state==="waived")&&<form className="formpanel" action="/forms/admin/class-access" method="post">
     <input type="hidden" name="id" value={selected.id}/><input type="hidden" name="slug" value={selected.slug}/><Hidden values={returnFields}/>
     <input type="hidden" name="grant" value={selected.class_access?"no":"yes"}/><p>Class access: {selected.class_access?"Granted":"Not granted"}</p>
     <button className="btn secondary">{selected.class_access?"Revoke class access":"Grant class access"}</button>
    </form>}
    <ApplicantTools returnFields={returnFields} id={selected.id} slug={selected.slug} notes={notes} record={learning.find(record=>record.application_id===selected.id)} amount={paymentAmount(selected)}
     offline={selected.payment_state==="unpaid"&&selected.review_state!=="declined"&&!cDayNumber(selected.slug)} answers={selected.form_answers}
-    eligible={selected.review_state==="accepted"&&selected.class_access===1&&(selected.slug!==CRASH_SLUG||selected.payment_state==="paid")}/>
+    eligible={hasClassAccess(selected)}/>
   </section>
   <section className="formpanel" id="student-application-history" aria-labelledby="student-application-history-heading">
    <h3 id="student-application-history-heading">Student application history</h3>

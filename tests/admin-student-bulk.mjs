@@ -9,10 +9,8 @@ const mf=new Miniflare({modulesRoot:root,modules,compatibilityDate:"2026-05-15",
 const admin={"oai-authenticated-user-id":"test-owner","oai-authenticated-user-email":"owner@example.invalid"};
 const other={"oai-authenticated-user-id":"other","oai-authenticated-user-email":"other@example.invalid"};
 const req=(path,headers=admin,opts={})=>scopedFetch(mf,origin+path,{redirect:"manual",...opts,headers:{...headers,...opts.headers}});
-const formOld=(fields,headers=admin,source=origin)=>req("/admin/students/delete/confirm",headers,{method:"POST",headers:{origin:source,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams(fields)});
 const body=async(path,headers=admin)=>(await req(path,headers)).text();
 const reference=n=>"SCS-"+n.toString(16).toUpperCase().padStart(20,"0");
-const id="x";
 const bulk=(items,word="DELETE",headers=admin,source=origin)=>{const p=new URLSearchParams();items.forEach(i=>p.append("item",i));if(word)p.set("confirm_word",word);return req("/admin/students/delete/bulk/confirm",headers,{method:"POST",headers:{origin:source,"content-type":"application/x-www-form-urlencoded"},body:p});};
 try{
  const d=await mf.getD1Database("DB");

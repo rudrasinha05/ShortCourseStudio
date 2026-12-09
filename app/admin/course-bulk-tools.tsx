@@ -32,8 +32,9 @@ export function CourseBulkTools(){
    else if(t.dataset.bulkRow!==group)return;
    setNote("");setPending("");sync();
   };
-  document.addEventListener("change",onChange);sync();
-  return()=>document.removeEventListener("change",onChange);
+  document.addEventListener("change",onChange);
+  const raf=requestAnimationFrame(sync);
+  return()=>{document.removeEventListener("change",onChange);cancelAnimationFrame(raf);};
  },[rows,sync]);
  const picked=()=>rows().filter(x=>x.checked);
  const copy=async()=>{
