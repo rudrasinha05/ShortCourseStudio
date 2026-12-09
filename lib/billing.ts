@@ -27,12 +27,50 @@ export {paymentAmount};
 export async function checkoutStatus(row:Application){
  const course=await lookup(row.slug);
  const amount=paymentAmount(row),mode=paymentMode();
- if(cDayNumber(row.slug))return {course,amount,mode,available:false,message:"Use the application for the complete five-day course."};
- if(row.payment_state!=="unpaid")return {course,amount,mode,available:false,message:"This application already has a payment record."};
- if(!course||!applicationsOpen(course)||course.batch!==row.batch||row.review_state==="declined"||(await getBatchRules(row.slug,row.batch)).payment_paused)return {course,amount,mode,available:false,message:"This batch is not accepting online payments right now."};
- if(!Number.isSafeInteger(amount)||amount<=0)return {course,amount,mode,available:false,message:"The fee for this application could not be confirmed."};
- if(!mode)return {course,amount,mode,available:false,message:"Online payments are not yet enabled. Your application is saved, and you can return to pay once checkout opens."};
- return {course,amount,mode,available:true,message:""};
+ if(cDayNumber(row.slug))return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"Use the application for the complete five-day course."};
+ if(row.payment_state!=="unpaid")return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"This application already has a payment record."};
+ if(!course||!applicationsOpen(course)||course.batch!==row.batch||row.review_state==="declined"||(await getBatchRules(row.slug,row.batch)).payment_paused)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"This batch is not accepting online payments right now."};
+ if(!Number.isSafeInteger(amount)||amount<=0)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"The fee for this application could not be confirmed."};
+ if(!mode)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"Online payments are not yet enabled. Your application is saved, and you can return to pay once checkout opens."};
+ if(row.order_id&&row.payment_order_mode!==mode){
+  return {
+   course,amount,mode,available:false,wrongMode:true,orderMode:row.payment_order_mode,
+   message:`Your previous checkout order was created in ${row.payment_order_mode??"another"} mode and cannot be used while checkout is in ${mode} mode. Ask the organiser to reset your pending order, or contact support before retrying.`,
+  };
+ }
+ return {course,amount,mode,available:true,wrongMode:false,orderMode:row.payment_order_mode,message:""};
+}
+
+export async function orderModesFor(ids:string[]){
+ if(!ids.length)return new Map<string,string|null>();
+ const rows=(await db().prepare("SELECT id,payment_order_mode FROM applications WHERE id IN ("+ids.map(()=>"?").join(",")+")").bind(...ids).all<{id:string;payment_order_mode:string|null}>()).results;
+ return new Map(rows.map(r=>[r.id,r.payment_order_mode]));
+}
+
+export async function resetPaymentOrder(actor:string,id:string,rawReason=""){
+ if(!/^SCS-[A-F0-9]{20}$/.test(id))return {ok:false as const,status:400 as const,code:"invalid" as const,error:"Invalid application reference."};
+ const d=db();
+ const row=await d.prepare("SELECT id,order_id,payment_order_mode,payment_id,payment_state FROM applications WHERE id=?").bind(id).first<Pick<Application,"id"|"order_id"|"payment_order_mode"|"payment_id"|"payment_state">>();
+ if(!row)return {ok:false as const,status:404 as const,code:"not-found" as const,error:"Application not found."};
+ if(row.payment_state!=="unpaid"||row.payment_id!==null){
+  return {ok:false as const,status:409 as const,code:"blocked" as const,error:`Cannot reset payment order because payment status is ${row.payment_state}.`};
+ }
+ if(!row.order_id)return {ok:false as const,status:409 as const,code:"no-order" as const,error:"This application has no pending payment order to reset."};
+ const currentMode=paymentMode(),reason=rawReason.trim().slice(0,120);
+ const previous=JSON.stringify({order_id:row.order_id,payment_order_mode:row.payment_order_mode});
+ const next=JSON.stringify({order_id:null,payment_order_mode:null});
+ const wrongMode=row.payment_order_mode!==currentMode;
+ const action=(wrongMode
+  ?`reset wrong-mode payment order (${row.payment_order_mode??"unknown"} -> ${currentMode??"disabled"})${reason?": "+reason:""}`
+  :`reset unpaid payment order${reason?": "+reason:""}`).slice(0,180);
+ const [updated]=await d.batch([
+  d.prepare("UPDATE applications SET order_id=NULL,payment_order_mode=NULL WHERE id=? AND order_id=? AND payment_state='unpaid' AND payment_id IS NULL").bind(row.id,row.order_id),
+  d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) SELECT ?,?,?,?,?,? WHERE changes()=1").bind(actor,action,row.id,new Date().toISOString(),previous,next),
+ ]);
+ if(updated.meta.changes!==1){
+  return {ok:false as const,status:409 as const,code:"blocked" as const,error:"Payment order could not be reset because its state changed."};
+ }
+ return {ok:true as const,id:row.id,previousOrderId:row.order_id,previousMode:row.payment_order_mode,currentMode};
 }
 
 export function getBillingAddress(id:string){

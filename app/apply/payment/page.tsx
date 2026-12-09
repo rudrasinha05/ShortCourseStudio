@@ -20,8 +20,25 @@ export default async function PaymentPage({searchParams}:{searchParams:Promise<{
   <CheckoutSummary course={status.course?publicCourseTitle(status.course):"Short course"} batch={row.batch} fee={fee} id={id}/>
   <section className="panel formpanel" aria-labelledby="billing-summary"><h2 id="billing-summary">Bill to</h2><p>{billing.name}<br/>{billing.addressLine}{billing.addressExtra&&<><br/>{billing.addressExtra}</>}<br/>{billing.city}, {billing.state} {billing.pin}, India</p><a className="textlink" href={checkoutUrl("billing",id)}>Edit billing address</a></section>
   <section className="panel formpanel" aria-labelledby="checkout-heading"><h2 id="checkout-heading">Payment options</h2>
-   {status.available&&status.mode?<PaymentCheckout id={id} token={token} mode={status.mode} fee={fee} receipt={receipt}/>:<>
-    <p role="status" className="mutedbox">{status.message}</p>
+   {status.available&&status.mode?<PaymentCheckout id={id} token={token} mode={status.mode} fee={fee} receipt={receipt}/>:status.wrongMode?<>
+    <div role="alert" className="error">
+     <p><strong>Checkout order needs a reset before payment.</strong></p>
+     <p>{status.message}</p>
+     <div className="actions">
+      <a className="btn secondary" href={"/apply/payment?ref="+encodeURIComponent(id)}>Check checkout again</a>
+      <a className="btn secondary" href="/contact">Contact support</a>
+      <a className="textlink" href="/help">Help &amp; support</a>
+     </div>
+    </div>
+   </>:<>
+    <div role="status" className="mutedbox">
+     <p>{status.message}</p>
+     <div className="actions">
+      <a className="btn secondary" href={"/apply/payment?ref="+encodeURIComponent(id)}>Check again</a>
+      <a className="textlink" href="/contact">Contact support</a>
+      <a className="textlink" href="/help">Help &amp; support</a>
+     </div>
+    </div>
     <ul className="checkout-method-list" aria-label="Supported methods when checkout is enabled"><li>UPI</li><li>Debit and credit cards</li><li>Net banking</li><li>Wallets</li></ul>
    </>}
    <p className="checkout-safety"><LockKeyhole size={15} aria-hidden="true"/> Payment details are entered only in Razorpay checkout.</p>
