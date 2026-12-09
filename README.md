@@ -129,6 +129,14 @@ When using the Sites plugin, follow its skill instructions for installation, bui
 
 The portable build runs Vinext directly without a host `timeout` command. The managed-linux build uses `scripts/build-verified.sh` and its existing `SITES_BUILD_TIMEOUT` setting.
 
+## Documentation
+
+- [LAUNCH.md](LAUNCH.md) — Launch configuration, portals, Razorpay test-to-live handoff, and environment bindings
+- [docs/short-course-format.md](docs/short-course-format.md) — 5-day / 15-hour format, Regular vs. Exclusive courses, proctored tests, CodeChef final assessment, and certificates
+- [docs/production-checklist.md](docs/production-checklist.md) — Per-page and per-role-view launch readiness matrix across all 9 production criteria
+- [docs/workflow-matrix.md](docs/workflow-matrix.md) — End-to-end public, student, payment, faculty, staff, and admin workflow matrix
+- [docs/owner-runbook.md](docs/owner-runbook.md) — Daily admin tasks, batch launch, refunds, payment exceptions, post-publish verification, and owner decisions
+
 ## Learn More
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
