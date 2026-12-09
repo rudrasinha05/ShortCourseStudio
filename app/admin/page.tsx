@@ -26,7 +26,7 @@ import {batchRoster,completedDays,sessionState} from "@/lib/class-slides";
 import {batchPerformance,batchStudents,getAssessments} from "@/lib/assessments";
 import {getMaterials,priceText} from "@/lib/admin-controls";
 import {overviewData} from "@/lib/admin-overview";
-import {batchCode} from "@/lib/ids";
+import {batchCode,courseAndBatchIds} from "@/lib/ids";
 import {Frame} from "@/app/ui";
 import {requestIdentity} from "@/lib/portals";
 import {canApply,db,getSiteControls,isAdminIdentity,isPortalAdmin,getCourses,paymentMode} from "@/lib/enrollment";
@@ -64,8 +64,10 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  const selected=explicitCourse??courses.find(x=>x.slug===CRASH_SLUG)??courses[0];
  const c=cDayNumber(selected.slug)&&view!=="syllabus"?courses.find(x=>x.slug===CRASH_SLUG)??selected:selected;
  const group=adminSections.find(x=>x.id===section)!;
+ const idMap=await courseAndBatchIds(courses);
+ const navCourse:Record<string,string>=explicitCourse?{course:explicitCourse.slug}:{};
  const picker=({
-  batch:{label:"Course for batch rules",button:"Load batch rules"},
+  batch:{label:"Select course to launch or configure batch",button:"Load course"},
   syllabus:{label:"Course or day plan to edit",button:"Load syllabus"},
   catalogue:{label:"Course for catalogue visibility",button:"Load course visibility"},
   schedule:{label:"Course for class timetable",button:"Load timetable"},
@@ -79,21 +81,21 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal admin-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Admin Portal</h1><p>Manage courses, students and the website from one place.</p></div><div className="admin-header-account"><PortalAccount email={user.email} path="/admin" actions={<><a className="admin-site-link" href={adminTarget("administrator-access")}>Manage admins</a>{owner&&<a className="admin-site-link" href="/admin/security">Admin security</a>}</>}/></div></header>
   <div className="admin-layout">
-   <nav className="admin-sidebar" aria-label="Admin sections"><p className="admin-nav-label">Workspace</p>{adminSections.map(item=>{const Icon=icons[item.id];return <a key={item.id} aria-current={item.id===section?"page":undefined} href={adminUrl(item.id)}><Icon size={17} aria-hidden="true"/><span>{item.label}</span></a>;})}</nav>
+   <nav className="admin-sidebar" aria-label="Admin sections"><p className="admin-nav-label">Workspace</p>{adminSections.map(item=>{const Icon=icons[item.id];return <a key={item.id} aria-current={item.id===section?"page":undefined} href={adminUrl(item.id,navCourse)}><Icon size={17} aria-hidden="true"/><span>{item.label}</span></a>;})}</nav>
    <div className="admin-workspace" id="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
-    {views.length>0&&<nav aria-label={group.label+" tools"} className="admin-tabs">{views.map(([id,label])=><a key={id} aria-current={id===view?"page":undefined} href={adminUrl(section,{view:id})}>{label}</a>)}</nav>}
+    {views.length>0&&<nav aria-label={group.label+" tools"} className="admin-tabs">{views.map(([id,label])=><a key={id} aria-current={id===view?"page":undefined} href={adminUrl(section,{view:id,...navCourse})}>{label}</a>)}</nav>}
     <PortalNotice message={notice} ok={ok}/>
-    {picker&&<CoursePicker courses={courses} selected={c} section={section} view={view} {...picker}/>}
-    {section==="courses"&&view!=="admissions"&&<CourseStrip c={c}/>}
-    {section==="courses"&&view==="catalogue"&&<CourseOverview courses={courses} deleted={deletedCourses}/>}
-    {section==="overview"?<Overview courses={courses} selected={c}/>:
+    {picker&&<CoursePicker courses={courses} selected={c} section={section} view={view} ids={idMap} {...picker}/>}
+    {section==="courses"&&view!=="admissions"?<CourseStrip c={c} ids={idMap}/>:section!=="overview"?<SelectedContextBar c={c} ids={idMap}/>:null}
+    {section==="courses"&&view==="catalogue"&&<CourseOverview courses={courses} deleted={deletedCourses} ids={idMap}/>}
+    {section==="overview"?<Overview courses={courses} selected={c} ids={idMap}/>:
      view==="roster"?<StudentDirectory courses={courses} params={p}/>:
      view==="applications"?<Applications courses={courses} p={p}/>:
      view==="support"?<SupportPanel/>:
-     view==="admissions"?<IntakePanel courses={courses} selected={intakeCourse}/>:
+     view==="admissions"?<IntakePanel courses={courses} selected={intakeCourse} ids={idMap}/>:
      view==="syllabus"?<CourseEditor c={c}/>:
-     view==="schedule"?<ClassSchedule c={c}/>:
+     view==="schedule"?<ClassSchedule c={c} ids={idMap}/>:
      view==="payouts"&&owner?<AdminPayoutBankPanel/>:
      section==="faculty"?<AdminPortalPanel courses={courses} selected={c} view={view as "directory"|"proposals"|"assignments"}/>:
      view==="banners"?<CourseBanners c={c}/>:
@@ -106,41 +108,78 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
   </div>
  </div></Frame>;
 }
-function CoursePicker({courses,selected,section,view,label,button}:{courses:Course[];selected:Course;section:AdminSection;view:string;label:string;button:string}){
+type IdMap=Map<string,{courseId:string;batchId:string}>;
+function SelectedContextBar({c,ids}:{c:Course;ids:IdMap}){
+ const id=ids.get(c.slug)??{courseId:"",batchId:c.batch};
+ return <section className="panel admin-status" aria-label="Selected course and batch">
+  <div><strong>Selected course</strong><span>{c.title} · Course ID: <code>{id.courseId}</code></span></div>
+  <div><strong>Active batch</strong><span>Batch ID: <code>{id.batchId}</code>{c.batch!==id.batchId.toLowerCase()?" ("+c.batch+")":""} · {c.status}</span></div>
+  <div><strong>Manage</strong><a className="textlink" href={adminTarget("batch-rules",{course:c.slug})}>Launch or configure batch</a></div>
+ </section>;
+}
+function CoursePicker({courses,selected,section,view,label,button,ids}:{courses:Course[];selected:Course;section:AdminSection;view:string;label:string;button:string;ids:IdMap}){
  const options=courses.filter(x=>view==="syllabus"||!cDayNumber(x.slug));
+ const selectedId=ids.get(selected.slug);
  return <form className="panel formpanel admin-course-picker" method="get" action="/admin">
   <input type="hidden" name="section" value={section}/><input type="hidden" name="view" value={view}/>
-  <label>{label}<select name="course" defaultValue={selected.slug}>{options.map(x=><option key={x.slug} value={x.slug}>{cDayNumber(x.slug)?"C · Day "+cDayNumber(x.slug)+" · ":""}{x.title}</option>)}</select></label>
-  <button className="btn secondary">{button}</button><span className="admin-field-hint">Batch {selected.batch}</span>
+  <label>{label}<select name="course" defaultValue={selected.slug}>{options.map(x=>{const id=ids.get(x.slug);return <option key={x.slug} value={x.slug}>{cDayNumber(x.slug)?"C · Day "+cDayNumber(x.slug)+" · ":""}{x.title}{id?" · "+id.courseId+" · "+id.batchId:""}</option>;})}</select></label>
+  <button className="btn secondary">{button}</button><span className="admin-field-hint">Course ID: <code>{selectedId?.courseId}</code> · Batch ID: <code>{selectedId?.batchId??selected.batch}</code>{selected.batch!==(selectedId?.batchId??"").toLowerCase()?" ("+selected.batch+")":""}</span>
  </form>;
 }
 const when=(s:string)=>new Date(s.length===16?s+":00+05:30":s+"+05:30").toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
 const label=(s:string)=>s.replace(/_/g," ");
-async function Overview({courses,selected}:{courses:Course[];selected:Course}){
- const [o,controls]=await Promise.all([overviewData(),getSiteControls()]);
+async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:Course;ids:IdMap}){
+ const d=db();
+ const [o,controls,exceptions]=await Promise.all([
+  overviewData(),
+  getSiteControls(),
+  d.prepare(`SELECT
+   COUNT(CASE WHEN payment_state='unpaid' AND review_state<>'declined' AND order_id IS NOT NULL AND (payment_id IS NULL OR payment_id NOT LIKE 'offline:%') THEN 1 END) AS awaitingOnline,
+   COUNT(CASE WHEN review_state='declined' AND payment_state='paid' THEN 1 END) AS refundPaid,
+   COUNT(CASE WHEN review_state='declined' AND payment_state='test_paid' THEN 1 END) AS refundTestPaid
+   FROM applications`).first<{awaitingOnline:number;refundPaid:number;refundTestPaid:number}>(),
+ ]);
  const t=o.totals,mode=paymentMode(),open=courses.filter(c=>!cDayNumber(c.slug)&&canApply(c)).length;
  const title=(slug:string)=>courses.find(c=>c.slug===slug)?.title??slug;
  const snapshot=o.reports.slice(0,12);
  const ids=await Promise.all(snapshot.map(r=>batchCode(r.slug,r.batch,title(r.slug))));
+ const awaitingOnline=exceptions?.awaitingOnline??0,refundPaid=exceptions?.refundPaid??0,refundTestPaid=exceptions?.refundTestPaid??0;
+ const refundDue=refundPaid+refundTestPaid,paymentExceptions=awaitingOnline+refundDue;
+ const upcomingCount=o.live.length+o.today.length+o.week.length;
+ const upcomingCourse=o.live[0]?.slug??o.today[0]?.slug??o.week[0]?.slug??selected.slug;
+ const refundFilterUrl=adminTarget("applications",{review:"declined",payment:refundPaid>0?"paid":"test_paid"});
+ const awaitingFilterUrl=adminUrl("finance",{view:"finance-ledger",financeCheck:"awaiting",financeState:"unpaid",financeChannel:"online"},"finance-workspace");
+ const paymentExceptionUrl=refundDue>0&&awaitingOnline===0?refundFilterUrl:awaitingFilterUrl;
+ const queues=[
+  {name:"Pending reviews",value:t?.pending??0,detail:"Applications waiting for review",href:adminTarget("applications",{review:"pending"})},
+  {name:"Upcoming classes",value:upcomingCount,detail:o.live.length+" live · "+o.today.length+" today · "+o.week.length+" next 7 days",href:adminTarget("class-schedule",{course:upcomingCourse})},
+  {name:"Payment exceptions",value:paymentExceptions,detail:awaitingOnline+" awaiting · "+refundDue+" refund review",href:paymentExceptionUrl},
+  {name:"Support requests",value:t?.support??0,detail:"Open student requests",href:adminTarget("support-requests",{})},
+ ] as const;
  const stats=[
   ["Open batches",open,"enrollment-controls",{}],["Applications",t?.applications??0,"applications",{}],["New this week",t?.newWeek??0,"applications",{}],
   ["Awaiting review",t?.pending??0,"applications",{review:"pending"}],["Enrolled students",t?.enrolled??0,"applications",{}],["Student accounts",t?.students??0,"applications",{}],
   ["Active faculty",t?.faculty??0,"faculty-directory",{}],["Verified payments",priceText(t?.verified??0),"batch-reports",{}],
  ] as const;
  const attention=[
-  t?.pending?{text:t.pending+" application"+(t.pending===1?"":"s")+" waiting for review",target:"applications",args:{review:"pending"}}:null,
-  t?.support?{text:t.support+" open support request"+(t.support===1?"":"s"),target:"support-requests",args:{}}:null,
-  o.proposals?{text:o.proposals+" course proposal"+(o.proposals===1?"":"s")+" to review",target:"faculty-proposals",args:{}}:null,
-  o.noLink.length?{text:o.noLink.length+" class"+(o.noLink.length===1?"":"es")+" in the next 7 days without a meeting link",target:"class-schedule",args:{}}:null,
-  o.noTest.length?{text:o.noTest.length+" upcoming class day"+(o.noTest.length===1?"":"s")+" without a test",target:"learning-materials",args:{}}:null,
-  controls.intake_paused?{text:"New applications are paused site-wide",target:"site-controls",args:{}}:null,
-  mode!=="live"?{text:mode==="test"?"Online checkout is in test mode":"Online checkout is not configured",target:"launch-readiness",args:{}}:null,
- ].filter((x):x is {text:string;target:Parameters<typeof adminTarget>[0];args:Record<string,string>}=>!!x);
- const classLine=(s:{slug:string;batch:string;day:number;starts_at:string;live_url:string})=><li key={s.slug+s.batch+s.day}><strong>{title(s.slug)} · Day {s.day}</strong><span>{when(s.starts_at)} IST · Batch {s.batch}{s.live_url?"":" · No meeting link"}</span></li>;
+  t?.pending?{text:t.pending+" application"+(t.pending===1?"":"s")+" waiting for review",href:adminTarget("applications",{review:"pending"})}:null,
+  awaitingOnline?{text:awaitingOnline+" online order"+(awaitingOnline===1?"":"s")+" awaiting payment confirmation",href:awaitingFilterUrl}:null,
+  refundDue?{text:refundDue+" declined paid application"+(refundDue===1?"":"s")+" needing refund review",href:refundFilterUrl}:null,
+  t?.support?{text:t.support+" open support request"+(t.support===1?"":"s"),href:adminTarget("support-requests",{})}:null,
+  o.proposals?{text:o.proposals+" course proposal"+(o.proposals===1?"":"s")+" to review",href:adminTarget("faculty-proposals",{})}:null,
+  o.noLink.length?{text:o.noLink.length+" class"+(o.noLink.length===1?"":"es")+" in the next 7 days without a meeting link",href:adminTarget("class-schedule",{course:o.noLink[0].slug})}:null,
+  o.noTest.length?{text:o.noTest.length+" upcoming class day"+(o.noTest.length===1?"":"s")+" without a test",href:adminTarget("learning-materials",{course:o.noTest[0].slug})}:null,
+  controls.intake_paused?{text:"New applications are paused site-wide",href:adminTarget("site-controls",{})}:null,
+  mode!=="live"?{text:mode==="test"?"Online checkout is in test mode":"Online checkout is not configured",href:adminTarget("launch-readiness",{})}:null,
+ ].filter((x):x is {text:string;href:string}=>!!x);
+ const classLine=(s:{slug:string;batch:string;day:number;starts_at:string;live_url:string})=><li key={s.slug+s.batch+s.day}><a className="textlink" href={adminTarget("class-schedule",{course:s.slug})}><strong>{title(s.slug)} · Day {s.day}</strong></a><span>{when(s.starts_at)} IST · {idMap.get(s.slug)?.courseId??""} · Batch {s.batch}{s.live_url?"":" · No meeting link"}</span></li>;
  return <div className="admin-overview">
+  <section className="portal-section"><h2>Actionable queues</h2>
+   <div className="admin-metrics" aria-label="Actionable queues">{queues.map(q=><a key={q.name} href={q.href}><span>{q.name}</span><strong>{q.value}</strong><small>{q.detail}</small><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
+  </section>
   <div className="admin-metrics" aria-label="Key numbers">{stats.map(([name,value,target,args])=><a key={name} href={adminTarget(target,args)}><span>{name}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
   <section className="portal-section"><h2>Needs your attention</h2>
-   {attention.length?<ul className="panel portal-checklist overview-attention">{attention.map(x=><li key={x.text}><span>{x.text}</span><a className="textlink" href={adminTarget(x.target,x.args)}>Open</a></li>)}</ul>:<p className="mutedbox">Nothing needs attention right now.</p>}
+   {attention.length?<ul className="panel portal-checklist overview-attention">{attention.map(x=><li key={x.text}><span>{x.text}</span><a className="textlink" href={x.href}>Open</a></li>)}</ul>:<p className="mutedbox">Nothing needs attention right now.</p>}
   </section>
   <section className="portal-section"><h2>Classes</h2>
    <div className="overview-columns">
@@ -157,12 +196,12 @@ async function Overview({courses,selected}:{courses:Course[];selected:Course}){
    </div>
   </section>
   {o.reports.length>0&&<section className="portal-section"><h2>Course and batch snapshot</h2>
-   <div className="student-table-wrap" role="region" aria-label="Course and batch snapshot"><table><caption>Applications and enrollment by batch</caption><thead><tr><th>Course</th><th>Batch</th><th>Batch ID</th><th>Starts</th><th>Applications</th><th>Accepted</th><th>Enrolled</th><th>Verified payments</th></tr></thead><tbody>
-    {snapshot.map((r,i)=><tr key={r.slug+r.batch}><td>{title(r.slug)}</td><td>{r.batch}</td><td><code>{ids[i].code}</code></td><td>{ids[i].start_date}</td><td>{r.applications}</td><td>{r.accepted}</td><td>{r.enrolled}</td><td>{priceText(r.verified)}</td></tr>)}
+   <div className="student-table-wrap" role="region" aria-label="Course and batch snapshot"><table><caption>Applications and enrollment by batch</caption><thead><tr><th>Course</th><th>Course ID</th><th>Batch</th><th>Batch ID</th><th>Starts</th><th>Applications</th><th>Accepted</th><th>Enrolled</th><th>Verified payments</th></tr></thead><tbody>
+    {snapshot.map((r,i)=><tr key={r.slug+r.batch}><td><a className="textlink" href={adminTarget("applications",{course:r.slug,filter:r.slug,batch:r.batch})}>{title(r.slug)}</a></td><td><code>{idMap.get(r.slug)?.courseId??""}</code></td><td>{r.batch}</td><td><code>{ids[i].code}</code></td><td>{ids[i].start_date}</td><td>{r.applications}</td><td>{r.accepted}</td><td>{r.enrolled}</td><td>{priceText(r.verified)}</td></tr>)}
    </tbody></table></div></section>}
   <section className="portal-section"><h2>Recent activity</h2>
    <div className="overview-columns two">
-    <div className="panel"><h3>Latest applications</h3>{o.recent.length?<ul className="portal-checklist">{o.recent.map(a=><li key={a.id}><strong>{a.name}</strong><span>{title(a.slug)} · {label(a.review_state)} · {label(a.payment_state)}</span><small>{new Date(a.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</small></li>)}</ul>:<p className="mutedbox">No applications yet.</p>}<a className="textlink" href={adminTarget("applications")}>All applications</a></div>
+    <div className="panel"><h3>Latest applications</h3>{o.recent.length?<ul className="portal-checklist">{o.recent.map(a=><li key={a.id}><a className="textlink" href={adminTarget("applications",{application:a.id})}><strong>{a.name}</strong></a><span>{title(a.slug)} · {label(a.review_state)} · {label(a.payment_state)}</span><small>{new Date(a.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</small></li>)}</ul>:<p className="mutedbox">No applications yet.</p>}<a className="textlink" href={adminTarget("applications")}>All applications</a></div>
     <div className="panel"><h3>Latest admin changes</h3>{o.audit.length?<ul className="portal-checklist">{o.audit.map(e=><li key={e.id}><strong>{e.action} · {e.target}</strong><small>{new Date(e.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {e.actor}</small></li>)}</ul>:<p className="mutedbox">No admin changes yet.</p>}<a className="textlink" href={adminTarget("change-history")}>Full change history</a></div>
    </div>
   </section>
@@ -191,17 +230,19 @@ function CourseEditor({c}:{c:Course}){
  <div className="actions admin-sticky-actions"><button className="btn primary">Save changes</button><a className="btn secondary" href={"/courses/"+c.slug}>View course page</a></div></form>
  </section>;
 }
-async function ClassSchedule({c}:{c:Course}){
+async function ClassSchedule({c,ids}:{c:Course;ids:IdMap}){
  const [sessions,reminders,done,roster,mats,tests,perf,students]=await Promise.all([getClassSessions(c.slug,c.batch),cDayNumber(c.slug)?null:reminderPreview(c.slug,c.batch),completedDays(c.slug,c.batch),batchRoster(c.slug,c.batch),getMaterials(c.slug,c.batch),getAssessments(c.slug,c.batch),batchPerformance(c.slug,c.batch),batchStudents(c.slug,c.batch)]);
+ const id=ids.get(c.slug);
+ const batchLabel=(id?.batchId??c.batch)+(c.batch!==(id?.batchId??"").toLowerCase()?" ("+c.batch+")":"");
  return <section className="portal-section">
  {!cDayNumber(c.slug)&&<section className="panel admin-summary" aria-labelledby="batch-progress-title"><h2 id="batch-progress-title">Batch progress</h2>
-  <p>{c.title} · {c.batch} · {roster.enrolled} enrolled student{roster.enrolled===1?"":"s"} · {done.size}/5 days marked complete by faculty</p>
+  <p>{c.title} · Course ID: <code>{id?.courseId??""}</code> · Batch ID: <code>{id?.batchId??c.batch}</code> · {roster.enrolled} enrolled student{roster.enrolled===1?"":"s"} · {done.size}/5 days marked complete by faculty</p>
   <progress max={100} value={done.size*20} aria-label="Batch progress"/>
   <ul className="portal-checklist">{sessions.map(s=><li key={s.day}><strong>Day {s.day}</strong><span>{{upcoming:"Upcoming",live:"Live now",completed:"Completed"}[sessionState(s,done.has(s.day))]} · {roster.perDay[s.day-1]}/{roster.enrolled} attended · {mats.find(m=>m.day===s.day)?.slides_url?"Slides added":"No slides yet"}{s.live_url?"":" · No live link"}{tests.some(t=>t.day===s.day)?" · Test: "+(perf.get(s.day)?.submitted??0)+" submitted"+(perf.get(s.day)?", average "+perf.get(s.day)!.average+"%":""):" · No test"}</span></li>)}</ul>
-  {students.length>0&&<div className="student-table-wrap" role="region" aria-label="Student performance"><table><caption>Student performance</caption><thead><tr><th>Student</th><th>Tests taken</th><th>Average</th><th>Violations</th><th>Reset a test</th></tr></thead><tbody>{students.map(st=><tr key={st.id}><td>{st.full_name}<br/><small>{st.email}</small></td><td>{st.taken}/{tests.length}</td><td>{st.avg===null?"—":st.avg+"%"}</td><td>{st.violations}</td><td>{st.taken>0&&<form method="post" action="/forms/admin/control/assessment-reset"><input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="id" value={st.id}/><select name="day" aria-label="Day to reset">{[1,2,3,4,5].map(d=><option key={d} value={d}>Day {d}</option>)}</select> <button className="btn secondary">Reset</button></form>}</td></tr>)}</tbody></table></div>}
+  {students.length>0&&<div className="student-table-wrap" role="region" aria-label="Student performance"><table><caption>Student performance</caption><thead><tr><th>Student</th><th>Tests taken</th><th>Average</th><th>Violations</th><th>Reset a test</th></tr></thead><tbody>{students.map(st=><tr key={st.id}><td>{st.full_name}<br/><small>{st.email}</small></td><td>{st.taken}/{tests.length}</td><td>{st.avg===null?"—":st.avg+"%"}</td><td>{st.violations}</td><td>{st.taken>0&&<details className="admin-detail"><summary>Reset test</summary><form className="formpanel" method="post" action="/forms/admin/control/assessment-reset"><input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="id" value={st.id}/><small>Clears 1 selected day attempt for {st.full_name} in {c.title} ({batchLabel}).</small><select name="day" aria-label="Day to reset">{[1,2,3,4,5].map(d=><option key={d} value={d}>Day {d}</option>)}</select><button className="btn secondary">Confirm reset</button></form></details>}</td></tr>)}</tbody></table></div>}
  </section>}
  {!cDayNumber(c.slug)&&<form id="class-schedule" className="panel formpanel" action="/forms/admin/sessions" method="post">
- <h2>Class schedule &amp; recordings</h2><p>Batch {c.batch}. Enter times in India Standard Time. Use private links restricted to enrolled students on your chosen platform.</p>
+ <h2>Class schedule &amp; recordings</h2><p>Batch ID: <code>{id?.batchId??c.batch}</code>{c.batch!==(id?.batchId??"").toLowerCase()&&<> ({c.batch})</>}. Enter times in India Standard Time. Use private links restricted to enrolled students on your chosen platform.</p>
  <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
  {sessions.map(s=><details className="admin-detail" key={s.day} open={s.day===1||undefined}><summary>Day {s.day} {s.starts_at?"· Scheduled":""}</summary><div className="formpanel">
  <label>Starts (IST)<input type="datetime-local" name={"start"+s.day} defaultValue={s.starts_at}/></label>

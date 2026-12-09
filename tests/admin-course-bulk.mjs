@@ -18,6 +18,8 @@ try{
  for(const view of ["catalogue","admissions"]){
   const page=await body("/admin?section=courses&view="+view+(view==="admissions"?"&course=c-by-horesh-sir":""));
   assert.match(page,/data-bulk-all="courses"/,view);assert.match(page,/data-bulk-row="courses" data-slug="c-by-horesh-sir"/,view);
+  assert.match(page,/data-title="C Programming"/,view);assert.match(page,/data-course-id="CP"/,view);
+  assert.match(page,/Course ID: <code>CP<\/code>/,view);
  }
  const vis=async s=>(await d.prepare("SELECT visibility FROM course_catalogue WHERE slug=?").bind(s).first())?.visibility;
  const status=async s=>(await d.prepare("SELECT status FROM course_settings WHERE slug=?").bind(s).first())?.status;

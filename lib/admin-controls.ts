@@ -1,7 +1,9 @@
 import {z} from "zod";
-import {nextCertificateNumber,certificatePattern,batchKeyPattern,nextBatchKey,courseIdFor} from "./ids";
+import {nextCertificateNumber,certificatePattern,batchKeyPattern,nextBatchKey,courseIdFor,courseCode} from "./ids";
 import {db,enrolledSql,getCourses,lookup,paidStatesSql,paymentAmount,type Application} from "./enrollment";
 import {PAISE,registrationSlug} from "./courses";
+import {readAdminSchedule} from "./batch-schedule";
+import {assignFacultyToBatch} from "./portals";
 import {notifyBatch} from "./student-notifications";
 
 export type Reader=(key:string)=>string;
@@ -186,7 +188,10 @@ export async function saveCatalogueCourse(actor:string,val:Reader){
   const days=Array.from({length:5},(_,i)=>[val("topic"+i).trim(),val("practical"+i).trim()]);
   if(!slug.startsWith("studio-")||state!=="draft"||title.length<3||title.length>100||!Object.hasOwn(TRACK_DETAILS,track)||!["regular","exclusive"].includes(format)||summary.length<4||summary.length>450||outcome.length<4||outcome.length>300||instructor.length>100||tools.length>150||days.some(([a,b])=>a.length<2||a.length>140||b.length<2||b.length>320))return false;
   const r=await d.prepare("INSERT INTO course_catalogue(slug,visibility,definition) VALUES(?,'draft',?) ON CONFLICT(slug) DO NOTHING").bind(slug,JSON.stringify({slug,title,track,blurb:summary,outcome,days,level:"All levels",tools:tools||"To be announced",instructor:instructor||undefined,exclusive:format==="exclusive"||undefined})).run();
-  if(r.meta.changes)await audit(actor,"create course",slug);
+  if(r.meta.changes){
+   await courseCode(slug,title);
+   await audit(actor,"create course",slug);
+  }
   return !!r.meta.changes;
  }
  if(!await lookup(slug))return false;
@@ -207,10 +212,33 @@ export async function closeCourseApplications(actor:string,slug:string){
 }
 export async function switchBatch(actor:string,val:Reader){
  const slug=val("slug"),from=val("batch"),mode=val("batchAction");let to=val("nextBatch").trim();
- const startSchedule=val("schedule").trim(),startMode=val("deliveryMode").trim();
- if(!auditKey.test(slug)||registrationSlug(slug)!==slug||!["new","restore"].includes(mode)||startSchedule.length>80||startMode.length>60)return false;
+ const structured=val("structuredSchedule")==="1";
+ const parsedSchedule=structured?readAdminSchedule(val,{schedule:"",mode:""},true):{schedule:val("schedule").trim(),mode:val("deliveryMode").trim()};
+ if(!parsedSchedule)return false;
+ const startSchedule=parsedSchedule.schedule.trim(),startMode=parsedSchedule.mode.trim();
+ if(!auditKey.test(slug)||registrationSlug(slug)!==slug||!["new","restore"].includes(mode)||startSchedule.length>150||startMode.length>100||(!structured&&(startSchedule.length>80||startMode.length>60)))return false;
+ const rawLimit=val("applicationLimit").trim(),rawClosed=val("closesAt").trim(),rawFee=val("fee").trim(),rawPaused=val("paymentPaused").trim();
+ if(rawLimit&&(!/^\d{1,6}$/.test(rawLimit)||Number(rawLimit)>100000))return false;
+ if(rawPaused&&!["yes","no"].includes(rawPaused))return false;
+ let close="";
+ if(rawClosed){
+  if(!/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(rawClosed))return false;
+  const closedDate=new Date(rawClosed+"+05:30"),wall=new Date(rawClosed+"Z");
+  if(!Number.isFinite(closedDate.valueOf())||wall.toISOString().slice(0,16)!==rawClosed)return false;
+  close=closedDate.toISOString();
+ }
+ const fee=rawFee?Number(rawFee):null;
+ if(rawFee&&(!/^\d{1,6}(\.\d{1,2})?$/.test(rawFee)||fee===null||fee<1))return false;
+ const facultyId=val("faculty").trim();
+ if(facultyId&&!z.string().uuid().safeParse(facultyId).success)return false;
+ const openWanted=val("openApplications")==="yes"||val("status")==="open";
  const c=await lookup(slug);if(!c||c.batch!==from||c.status==="open")return false;
  const d=db();
+ let facultyProfile:{id:string;name:string;qualification:string;bio:string}|null=null;
+ if(facultyId){
+  facultyProfile=await d.prepare("SELECT id,name,qualification,bio FROM faculty_profiles WHERE id=? AND active=1").bind(facultyId).first<{id:string;name:string;qualification:string;bio:string}>();
+  if(!facultyProfile)return false;
+ }
  if(!to&&mode==="new"){
   // Blank Batch ID: build the next one (course ID + YYMM + two-digit serial) that nothing uses yet.
   const taken=[from,...(await batchHistory(slug)).map(b=>b.batch),...(await d.prepare("SELECT DISTINCT batch FROM applications WHERE slug=?").bind(slug).all<{batch:string}>()).results.map(r=>r.batch)];
@@ -220,12 +248,37 @@ export async function switchBatch(actor:string,val:Reader){
  const old=await d.prepare("SELECT schedule,mode FROM batch_archive WHERE slug=? AND batch=?").bind(slug,to).first<{schedule:string;mode:string}>();
  const seen=await d.prepare("SELECT 1 FROM applications WHERE slug=? AND batch=? LIMIT 1").bind(slug,to).first();
  if(mode==="new"&&(old||seen)||mode==="restore"&&!old)return false;
- const r=await d.batch([
+ const finalSchedule=mode==="restore"?(startSchedule||old!.schedule):startSchedule;
+ const finalMode=mode==="restore"?(startMode||old!.mode):startMode;
+ const bannerFaculty=c.needsInstructor?await d.prepare("SELECT faculty FROM course_banners WHERE slug=? AND batch=? AND trim(faculty)<>''").bind(slug,to).first<{faculty:string}>():null;
+ if(openWanted){
+  if(c.visibility!=="published"||!finalSchedule.trim()||!finalMode.trim())return false;
+  if(c.needsInstructor&&!facultyProfile&&!bannerFaculty)return false;
+ }
+ const targetStatus=openWanted?"open":"soon";
+ const hasRuleUpdate=!!(rawLimit||rawClosed||rawFee||rawPaused);
+ const existingRule=mode==="restore"&&hasRuleUpdate?await getBatchRules(slug,to):fallback;
+ const nextLimit=rawLimit?Number(rawLimit):existingRule.application_limit;
+ const nextClose=rawClosed?close:existingRule.closes_at;
+ const nextPaused=rawPaused?(rawPaused==="yes"?1:0):existingRule.payment_paused;
+ const nextFee=rawFee?Math.round(fee!*100):existingRule.fee_paise;
+ const statements=[
   d.prepare("INSERT INTO batch_archive(slug,batch,schedule,mode,status) VALUES(?,?,?,?,?) ON CONFLICT(slug,batch) DO UPDATE SET schedule=excluded.schedule,mode=excluded.mode,status=excluded.status").bind(slug,from,c.schedule,c.mode,c.status),
-  d.prepare("INSERT INTO course_settings(slug,batch,schedule,mode,status) VALUES(?,?,?,?,'soon') ON CONFLICT(slug) DO UPDATE SET batch=excluded.batch,schedule=excluded.schedule,mode=excluded.mode,status='soon' WHERE course_settings.batch=? AND course_settings.status<>'open'").bind(slug,to,old?.schedule??startSchedule,old?.mode??startMode,from)
- ]);
- if(r[1].meta.changes)await audit(actor,mode+" batch",slug+"/"+to);
- return !!r[1].meta.changes;
+  d.prepare("INSERT INTO course_settings(slug,batch,schedule,mode,status) VALUES(?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET batch=excluded.batch,schedule=excluded.schedule,mode=excluded.mode,status=excluded.status WHERE course_settings.batch=? AND course_settings.status<>'open'").bind(slug,to,finalSchedule,finalMode,targetStatus,from),
+ ];
+ if(hasRuleUpdate){
+  statements.push(d.prepare("INSERT INTO batch_rules(slug,batch,application_limit,closes_at,payment_paused,fee_paise,form_fields,form_version) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(slug,batch) DO UPDATE SET application_limit=excluded.application_limit,closes_at=excluded.closes_at,payment_paused=excluded.payment_paused,fee_paise=excluded.fee_paise").bind(slug,to,nextLimit,nextClose,nextPaused,nextFee,existingRule.form_fields,existingRule.form_version));
+ }
+ if(c.needsInstructor&&facultyProfile&&!bannerFaculty){
+  statements.push(d.prepare("INSERT INTO course_banners(slug,batch,faculty,qualification,profile,visible) VALUES(?,?,?,?,?,0) ON CONFLICT(slug,batch) DO UPDATE SET faculty=excluded.faculty,qualification=CASE WHEN course_banners.qualification='' THEN excluded.qualification ELSE course_banners.qualification END,profile=CASE WHEN course_banners.profile='' THEN excluded.profile ELSE course_banners.profile END WHERE trim(course_banners.faculty)=''").bind(slug,to,facultyProfile.name,facultyProfile.qualification,facultyProfile.bio));
+ }
+ const r=await d.batch(statements);
+ if(!r[1].meta.changes)return false;
+ if(facultyProfile){
+  await assignFacultyToBatch(slug,to,facultyProfile.id,actor);
+ }
+ await audit(actor,mode+" batch",slug+"/"+to);
+ return true;
 }
 export async function batchHistory(slug:string){
  return (await db().prepare("SELECT batch,schedule,mode,status FROM batch_archive WHERE slug=? ORDER BY batch").bind(slug).all<{batch:string;schedule:string;mode:string;status:string}>()).results;

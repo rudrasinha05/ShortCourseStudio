@@ -4,7 +4,9 @@ import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,r
 import {CRASH_SLUG,TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments,formatQuestions} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
-import {courseIdFor,nextBatchKey} from "@/lib/ids";
+import {batchCode,courseAndBatchIds,formatBatchCode,nextBatchKey} from "@/lib/ids";
+import {adminDashboard} from "@/lib/portals";
+import {BatchScheduleFields,LaunchBatchChecklist} from "./batch-schedule-fields";
 import {FormHelpers,SaveBar} from "./form-helpers";
 import {Group} from "./admin-ui";
 
@@ -12,20 +14,53 @@ type Course=Awaited<ReturnType<typeof getCourses>>[number];
 const Field=({name,label,value="",max=90}:{name:string;label:string;value?:string;max?:number})=><label>{label}<input name={name} maxLength={max} defaultValue={value}/></label>;
 export async function ControlCenter({courses,selected,view,audit={}}:{courses:Course[];selected:Course;view:string;audit?:AuditFilters}){
  const c=cDayNumber(selected.slug)?courses.find(x=>x.slug===CRASH_SLUG)!:selected;
- const [content,notices,rules,history,log,reports,materials,tests]=await Promise.all([
+ const [content,notices,rules,history,log,reports,materials,tests,portalData,idMap,currentBatchCode]=await Promise.all([
   view==="content"?getSiteContent():null,view==="messages"?getNoticeTemplates():null,
   view==="batch"?getBatchRules(c.slug,c.batch):null,view==="batch"?batchHistory(c.slug):[],
   view==="audit"?getAudit(audit):null,view==="summary"?batchReports():[],view==="resources"?getMaterials(c.slug,c.batch):[],view==="resources"?getAssessments(c.slug,c.batch):[],
+  view==="batch"?adminDashboard():null,
+  ["batch","summary","content","resources"].includes(view)?courseAndBatchIds(courses):null,
+  view==="batch"||view==="resources"?batchCode(c.slug,c.batch,c.title):null,
  ]);
- const courseId=view==="batch"?await courseIdFor(c.slug,c.title):"";
+ const courseId=idMap?.get(c.slug)?.courseId??"";
+ const currentBatchId=currentBatchCode?.code??(courseId?formatBatchCode(courseId,c.batch,c.schedule):c.batch);
  const suggestedBatch=view==="batch"?nextBatchKey(courseId,[c.batch,...history.map(b=>b.batch)]):"";
+ const activeFaculty=(portalData?.faculty??[]).filter(f=>f.active);
  const deadline=rules?.closes_at?new Date(Date.parse(rules.closes_at)+330*60000).toISOString().slice(0,16):"";
  return <>
   {view==="batch"&&rules&&<section id="batch-rules" className="portal-section">
-   <h2>Fees, deadlines &amp; batches</h2><p>Set the fee and application rules, or create a new batch without changing older applications.</p>
+   <h2>Launch a batch &amp; batch rules</h2><p>Launch a new or restored batch with schedule, fee, seats, deadline and faculty in one step, or update rules for the active batch.</p>
    <div className="admin-grid">
+    <form id="launch-batch-form" action="/forms/admin/control/batch-switch" method="post" className="panel formpanel">
+     <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
+     <h3>Launch a batch</h3><p>Close the current batch first. Previous applications and student class access stay on their original batch.</p>
+     <dl className="batch-course-card" aria-label="Course for this batch"><div><dt>Course</dt><dd>{c.title}</dd></div><div><dt>Course ID</dt><dd><code>{courseId}</code></dd></div><div><dt>Current batch</dt><dd><code>{currentBatchId}</code> · {c.batch} · {c.status}</dd></div><div><dt>Default fee</dt><dd>{priceText(c.feePaise)}</dd></div></dl>
+     {c.status==="open"&&<p className="mutedbox">Batch <code>{currentBatchId}</code> is currently open. <a className="textlink" href={adminTarget("enrollment-controls",{course:c.slug})}>Close applications</a> before launching or restoring another batch.</p>}
+     <fieldset className="admin-fieldset"><legend>Batch identity</legend>
+      <label>Action<select name="batchAction"><option value="new">Create new draft batch</option><option value="restore">Restore a previous batch</option></select></label>
+      <label>Batch ID<input name="nextBatch" list="prior-batches" pattern="[a-z0-9][a-z0-9-]{0,29}" maxLength={30} defaultValue={suggestedBatch}/></label>
+      <p className="admin-field-hint">Suggested: <code>{suggestedBatch}</code> ({suggestedBatch.toUpperCase()}). Format: course ID, start month (YYMM), two-digit number. Leave blank to auto-generate, or choose a previous batch to restore.</p>
+      <datalist id="prior-batches">{history.filter(b=>b.batch!==c.batch).map(b=><option key={b.batch} value={b.batch}>{formatBatchCode(courseId,b.batch,b.schedule)} · {b.schedule||"No schedule"}</option>)}</datalist>
+     </fieldset>
+     <fieldset className="admin-fieldset"><legend>Schedule &amp; delivery</legend>
+      <BatchScheduleFields schedule="" mode=""/>
+     </fieldset>
+     <fieldset className="admin-fieldset"><legend>Fee, seats &amp; deadline</legend>
+      <label>Course fee (₹, blank uses default {priceText(c.feePaise)})<input type="number" name="fee" min={1} max={999999.99} step=".01" defaultValue=""/></label>
+      <label>Maximum applications (0 means unlimited)<input type="number" name="applicationLimit" min={0} max={100000} defaultValue={0}/></label>
+      <label>Application deadline (IST)<input type="datetime-local" name="closesAt" defaultValue=""/></label>
+      <label>New online checkout orders<select name="paymentPaused" defaultValue="no"><option value="no">Allow when checkout is configured</option><option value="yes">Pause new orders</option></select></label>
+     </fieldset>
+     <fieldset className="admin-fieldset"><legend>Faculty &amp; admissions</legend>
+      <label>Faculty for this batch<select name="faculty" defaultValue=""><option value="">Assign later</option>{activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select><small className="admin-field-hint">{activeFaculty.length?"Live active faculty only. You can also update this later under Open or close applications.":"No active faculty yet. Add one under Faculty first."}</small></label>
+      <label>Application status after launch<select name="openApplications" defaultValue="no"><option value="no">Save as draft · applications locked</option><option value="yes">Announce batch and open applications</option></select><small className="admin-field-hint">{c.visibility==="published"?"Requires schedule and delivery mode"+(c.needsInstructor?" plus faculty":"")+" to open immediately.":"Course visibility is "+c.visibility+" — publish under Catalogue before opening."}</small></label>
+     </fieldset>
+     <LaunchBatchChecklist formId="launch-batch-form" courseTitle={c.title} courseId={courseId} currentBatch={c.batch} currentBatchId={currentBatchId} visibility={c.visibility} currentStatus={c.status} suggestedBatch={suggestedBatch} defaultFeeText={priceText(c.feePaise)} needsInstructor={c.needsInstructor} activeFacultyCount={activeFaculty.length}/>
+     <button className="btn primary">Launch or restore batch</button>
+    </form>
     <form action="/forms/admin/control/batch-rules" method="post" className="panel formpanel">
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
+     <h3>Edit current batch rules</h3><p>Updating rules for active batch <code>{currentBatchId}</code> ({c.batch}).</p>
      <fieldset className="admin-fieldset"><legend>Seats &amp; deadline</legend>
       <label>Maximum applications (0 means unlimited)<input type="number" name="applicationLimit" min={0} max={100000} required defaultValue={rules.application_limit}/></label>
       <label>Application deadline (IST)<input type="datetime-local" name="closesAt" defaultValue={deadline}/></label>
@@ -41,24 +76,11 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      </fieldset>
      <button className="btn primary">Save batch rules</button>
     </form>
-    <form action="/forms/admin/control/batch-switch" method="post" className="panel formpanel">
-     <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-     <h3>Create a batch</h3><p>Close the current batch first. Previous applications and student class access stay on their original batch. The new batch starts as a draft with applications locked.</p>
-     <dl className="batch-course-card" aria-label="Course for this batch"><div><dt>Course</dt><dd>{c.title}</dd></div><div><dt>Course ID</dt><dd>{courseId}</dd></div><div><dt>Current batch</dt><dd>{c.batch} · {c.status}</dd></div><div><dt>Course fee</dt><dd>{priceText(c.feePaise)}</dd></div></dl>
-     <label>Action<select name="batchAction"><option value="new">Create new draft batch</option><option value="restore">Restore a previous batch as draft</option></select></label>
-     <label>Batch ID<input name="nextBatch" list="prior-batches" pattern="[a-z0-9][a-z0-9-]{0,29}" maxLength={30} defaultValue={suggestedBatch}/></label>
-     <p className="admin-field-hint">Suggested: {suggestedBatch}. Format: course ID, start month (YYMM), two-digit number. Leave it blank to let the system pick the next free one. To restore, choose a previous batch from the list.</p>
-     <label>Starts (optional, for a new batch)<input name="schedule" maxLength={80} placeholder="e.g. Starts 5 January 2027 at 6:00 PM IST"/></label>
-     <label>Delivery (optional, for a new batch)<input name="deliveryMode" maxLength={60} placeholder="e.g. Online"/></label>
-     <datalist id="prior-batches">{history.filter(b=>b.batch!==c.batch).map(b=><option key={b.batch} value={b.batch}>{b.schedule}</option>)}</datalist>
-     <p className="admin-field-hint">After creating, set the fee, seats, deadline and faculty under “Save batch rules”, then open applications.</p>
-     <button className="btn primary">Create or restore batch</button>
-    </form>
    </div>
    <div className="panel admin-batch-history"><div className="admin-panel-line"><h3>Batch history</h3><span>{history.filter(b=>b.batch!==c.batch).length+1===1?"1 batch":history.filter(b=>b.batch!==c.batch).length+1+" batches"}</span></div>
-    <div className="student-table-wrap" role="region" aria-label="Batch history" tabIndex={0}><table><thead><tr><th scope="col">Batch</th><th scope="col">Starts</th><th scope="col">Delivery</th><th scope="col">State</th></tr></thead><tbody>
-     <tr><th scope="row">{c.batch}</th><td>{c.schedule||"—"}</td><td>{c.mode||"—"}</td><td><strong>Active</strong></td></tr>
-     {history.filter(b=>b.batch!==c.batch).map(b=><tr key={b.batch}><th scope="row">{b.batch}</th><td>{b.schedule||"—"}</td><td>{b.mode||"—"}</td><td>Previous · {b.status}</td></tr>)}
+    <div className="student-table-wrap" role="region" aria-label="Batch history" tabIndex={0}><table><thead><tr><th scope="col">Batch ID</th><th scope="col">Batch</th><th scope="col">Starts</th><th scope="col">Delivery</th><th scope="col">State</th></tr></thead><tbody>
+     <tr><th scope="row"><code>{currentBatchId}</code></th><td>{c.batch}</td><td>{c.schedule||"—"}</td><td>{c.mode||"—"}</td><td><strong>Active</strong></td></tr>
+     {history.filter(b=>b.batch!==c.batch).map(b=><tr key={b.batch}><th scope="row"><code>{formatBatchCode(courseId,b.batch,b.schedule)}</code></th><td>{b.batch}</td><td>{b.schedule||"—"}</td><td>{b.mode||"—"}</td><td>Previous · {b.status}</td></tr>)}
     </tbody></table></div>
    </div>
   </section>}
@@ -73,8 +95,9 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
    <details className="panel formpanel"><summary>Create a course draft</summary>
     <form action="/forms/admin/control/catalogue" method="post" className="formpanel">
      <input type="hidden" name="visibility" value="draft"/><input type="hidden" name="create" value="yes"/>
-     <label>Course ID (start with studio-)<input name="slug" required pattern="studio-[a-z0-9-]+" maxLength={90}/></label>
+     <label>Course URL slug (start with studio-)<input name="slug" required pattern="studio-[a-z0-9-]+" maxLength={90}/></label>
      <Field name="title" label="Course title" max={100}/>
+     <p className="admin-field-hint">An uppercase Course ID (for example <code>CPF</code>) is auto-created from the course title when saved.</p>
      <label>Subject<select name="track">{Object.keys(TRACK_DETAILS).map(k=><option key={k}>{k}</option>)}</select></label>
      <label>Format<select name="format"><option value="regular">Regular</option><option value="exclusive">Exclusive</option></select></label>
      <label>Summary<textarea name="summary" maxLength={450} required/></label><Field name="outcome" label="Learning outcome" max={300}/><Field name="instructor" label="Instructor" max={100}/><Field name="tools" label="Tools" max={150}/>
@@ -104,7 +127,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
     <div id="grp-student"><Group title="Student dashboard" note="Choose which courses students see first. Use the course IDs listed below.">
      <label>Student slideshow course IDs <span className="admin-field-hint">Up to 6, one per line, in order.</span><textarea name="slides" defaultValue={content.slides.join("\n")}/></label>
      <label>Recommended course IDs <span className="admin-field-hint">Up to 12, in priority order.</span><textarea name="recommendations" defaultValue={content.recommendations.join("\n")}/></label>
-     <details><summary>Show course IDs</summary><ul>{courses.filter(x=>!cDayNumber(x.slug)).map(x=><li key={x.slug}>{x.title} — {x.slug}</li>)}</ul></details>
+     <details><summary>Show course IDs</summary><ul>{courses.filter(x=>!cDayNumber(x.slug)).map(x=><li key={x.slug}>{x.title} — Course ID: <code>{idMap?.get(x.slug)?.courseId??""}</code> · slug: <code>{x.slug}</code></li>)}</ul></details>
     </Group></div>
     <div id="grp-legal"><Group title="Contact and policies" note="Shown on the Contact us, Terms and Refund pages.">
      <div className="portal-fields"><Field name="contact" label="Support email" value={content.contact} max={150}/><Field name="phone" label="Support phone (shown on Contact us)" value={content.phone} max={30}/></div>
@@ -128,7 +151,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
   {view==="resources"&&<section id="learning-materials" className="portal-section"><h2>Class resources and assignments</h2>
    <form action="/forms/admin/control/materials" method="post" className="panel formpanel">
     <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-    <p>{c.title} · {c.batch}. Resource and assignment links are shown to enrolled students; lecture slides unlock for them only after that day’s class ends. Restrict access on the hosting service too.</p>
+    <p>{c.title} · Course ID: <code>{courseId}</code> · Batch ID: <code>{currentBatchId}</code> ({c.batch}). Resource and assignment links are shown to enrolled students; lecture slides unlock for them only after that day’s class ends. Restrict access on the hosting service too.</p>
     {[1,2,3,4,5].map(day=>{const m=materials.find(x=>x.day===day);return <details key={day} className="portal-details"><summary>Day {day}</summary>
      <Field name={"resourceTitle"+day} label="Resource title" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Resource HTTPS URL" value={m?.resource_url} max={1200}/>
      <Field name={"assignmentTitle"+day} label="Assignment title" value={m?.assignment_title} max={120}/><Field name={"assignmentUrl"+day} label="Assignment HTTPS URL" value={m?.assignment_url} max={1200}/>
@@ -146,7 +169,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <button className="btn primary">Save Day {day} test</button></form></details>;})}
   </section>}
   {view==="summary"&&<section id="batch-reports" className="portal-section"><h2>Batch and fee reports</h2>
-   {reports.length?<div className="panel portal-panel student-table-wrap report-table-wrap" role="region" aria-label="Batch and fee report" tabIndex={0}><table className="report-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Applications</th><th scope="col">Accepted</th><th scope="col">Enrolled</th><th scope="col">Verified fees</th></tr></thead><tbody>{reports.map(row=><tr key={row.slug+"/"+row.batch}><td><a className="textlink" href={adminTarget("applications",{course:row.slug,filter:row.slug,batch:row.batch})}>{courses.find(x=>x.slug===row.slug)?.title??row.slug} · {row.batch}</a></td><td>{row.applications}</td><td>{row.accepted}</td><td>{row.enrolled}</td><td>{priceText(row.verified)}</td></tr>)}</tbody></table></div>:<p className="mutedbox">Reports appear after the first application.</p>}
+   {reports.length?<div className="panel portal-panel student-table-wrap report-table-wrap" role="region" aria-label="Batch and fee report" tabIndex={0}><table className="report-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Applications</th><th scope="col">Accepted</th><th scope="col">Enrolled</th><th scope="col">Verified fees</th></tr></thead><tbody>{reports.map(row=>{const cid=idMap?.get(row.slug)?.courseId??"";const bid=cid?formatBatchCode(cid,row.batch):row.batch;return <tr key={row.slug+"/"+row.batch}><td><a className="textlink" href={adminTarget("applications",{course:row.slug,filter:row.slug,batch:row.batch})}>{courses.find(x=>x.slug===row.slug)?.title??row.slug} · {cid?cid+" · ":""}{bid}{row.batch!==bid.toLowerCase()?" ("+row.batch+")":""}</a></td><td>{row.applications}</td><td>{row.accepted}</td><td>{row.enrolled}</td><td>{priceText(row.verified)}</td></tr>;})}</tbody></table></div>:<p className="mutedbox">Reports appear after the first application.</p>}
   </section>}
   {view==="audit"&&log&&<section id="change-history" className="portal-section"><h2>Recent admin changes</h2>
    <form method="get" action="/admin" className="panel formpanel audit-filters">
@@ -160,7 +183,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
    </form>
    <p className="mutedbox">{log.total} {log.total===1?"change":"changes"} found{log.total>0?" · page "+log.page:""}.</p>
    {log.rows.length?<ul className="panel portal-checklist">{log.rows.map(e=><li key={e.id}><strong>{e.action} · {e.target}</strong><small>{new Date(e.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {e.actor}</small>
-    {e.next&&["save content","save notices"].includes(e.action)&&<form action="/forms/admin/control/restore" method="post"><input type="hidden" name="event" value={e.id}/><button className="btn secondary">Restore settings before this change</button></form>}
+    {e.next&&["save content","save notices"].includes(e.action)&&<form action="/forms/admin/control/restore" method="post"><input type="hidden" name="event" value={e.id}/><input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="returnAuditQ" value={audit.q??""}/><input type="hidden" name="returnAuditActor" value={audit.actor??""}/><input type="hidden" name="returnAuditAction" value={audit.action??""}/><input type="hidden" name="returnAuditFrom" value={audit.from??""}/><input type="hidden" name="returnAuditTo" value={audit.to??""}/><input type="hidden" name="returnAuditPage" value={audit.page??""}/><button className="btn secondary">Restore settings before this change</button></form>}
    </li>)}</ul>:<p className="mutedbox">{audit.q||audit.actor||audit.action||audit.from||audit.to?"No changes match these filters.":"No admin changes recorded yet."}</p>}
    {(log.page>1||log.more)&&<nav className="audit-pager" aria-label="Change history pages">
     {log.page>1&&<a className="btn secondary" href={"/admin?"+new URLSearchParams({section:"reports",view:"audit",...audit,page:String(log.page-1)} as Record<string,string>).toString()}>Newer</a>}

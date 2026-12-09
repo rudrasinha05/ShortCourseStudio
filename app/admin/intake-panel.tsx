@@ -6,9 +6,11 @@ import {Group,StatusTile} from "./admin-ui";
 
 import {canApply,getCourses,getSiteControls,intakeStatus,paymentMode} from "@/lib/enrollment";
 import {cDayNumber} from "@/lib/courses";
+import {courseAndBatchIds} from "@/lib/ids";
 import {adminDashboard} from "@/lib/portals";
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
+type IdMap=Map<string,{courseId:string;batchId:string}>;
 export const intakeMessages:Record<string,string>={
  "intake-saved":"Batch admissions settings saved.",
  "intake-faculty-saved":"Batch admissions settings and faculty assignment saved.",
@@ -21,35 +23,36 @@ export const intakeMessages:Record<string,string>={
  schedule:"Enter a schedule and delivery mode before opening the batch.",
  instructor:"Add an instructor in Website → Course banners before opening applications."
 };
-export async function IntakePanel({courses,selected}:{courses:Course[];selected?:Course}){
- const {faculty,assignments}=await adminDashboard();
+export async function IntakePanel({courses,selected,ids}:{courses:Course[];selected?:Course;ids?:IdMap}){
+ const [{faculty,assignments},idMap]=await Promise.all([adminDashboard(),ids??courseAndBatchIds(courses)]);
  const activeFaculty=faculty.filter(f=>f.active);
  const eligible=courses.filter(c=>!cDayNumber(c.slug)&&c.visibility==="published");
  const open=eligible.filter(canApply),managed=eligible.filter(c=>!canApply(c)),c=selected;
  const load=(slug:string)=>adminTarget("batch-editor",{course:slug});
+ const labelId=(slug:string,batch:string)=>{const id=idMap.get(slug);return id?id.courseId+" · "+id.batchId+(batch!==id.batchId.toLowerCase()?" ("+batch+")":""):batch;};
  return <section id="enrollment-controls" className="portal-section">
   <h2>Open or close applications</h2><p>Load a course to set its batch start, delivery mode and application status. Existing applications stay on their original batch.</p>
-  <CourseOverview courses={courses} title="Application status by course"/>
+  <CourseOverview courses={courses} title="Application status by course" ids={idMap}/>
   <div className="panel admin-open-batches">
    <div className="admin-panel-line"><h3>Courses open for applications</h3><span>{open.length} open</span></div>
    {open.length?<div className="student-table-wrap" role="region" aria-label="Open courses" tabIndex={0}><table aria-label="Courses open for applications"><thead><tr><th scope="col">Course &amp; batch</th><th scope="col">Batch starts</th><th scope="col">Delivery</th><th scope="col">Action</th></tr></thead><tbody>
-    {open.map(course=><tr key={course.slug}><th scope="row">{course.title}<small>{course.batch}</small></th><td>{course.schedule}</td><td>{course.mode}</td><td><a className="textlink" href={load(course.slug)} aria-label={"Load "+course.title}>Load</a></td></tr>)}
+    {open.map(course=><tr key={course.slug}><th scope="row">{course.title}<small>{labelId(course.slug,course.batch)}</small></th><td>{course.schedule}</td><td>{course.mode}</td><td><a className="textlink" href={load(course.slug)} aria-label={"Load "+course.title}>Load</a></td></tr>)}
    </tbody></table></div>:<p className="mutedbox">No courses are accepting applications right now. Load a published course below to open a batch.</p>}
   </div>
   <form className="panel formpanel admin-course-picker admin-intake-picker" method="get" action="/admin#batch-editor">
    <input type="hidden" name="section" value="courses"/><input type="hidden" name="view" value="admissions"/>
    <label>Choose a course<select name="course" required defaultValue={c?.slug??""}><option value="" disabled>Select a published course</option>
-    {!!open.length&&<optgroup label="Applications open">{open.map(course=><option value={course.slug} key={course.slug}>{course.title} · {course.batch}</option>)}</optgroup>}
-    {!!managed.length&&<optgroup label="Other published courses">{managed.map(course=><option value={course.slug} key={course.slug}>{course.title} · {course.batch}</option>)}</optgroup>}
+    {!!open.length&&<optgroup label="Applications open">{open.map(course=><option value={course.slug} key={course.slug}>{course.title} · {labelId(course.slug,course.batch)}</option>)}</optgroup>}
+    {!!managed.length&&<optgroup label="Other published courses">{managed.map(course=><option value={course.slug} key={course.slug}>{course.title} · {labelId(course.slug,course.batch)}</option>)}</optgroup>}
    </select></label><button className="btn secondary">Load course</button>
   </form>
   {c&&<form id="batch-editor" key={c.slug+"/"+c.batch} className="panel formpanel" method="post" action="/forms/admin/intake">
-   <div className="admin-panel-line"><div><h3>{c.title}</h3><p>Batch {c.batch}</p></div><Badge status={intakeStatus(c)}/></div>
+   <div className="admin-panel-line"><div><h3>{c.title}</h3><p>Course ID: <code>{idMap.get(c.slug)?.courseId}</code> · Batch ID: <code>{idMap.get(c.slug)?.batchId}</code>{c.batch!==(idMap.get(c.slug)?.batchId??"").toLowerCase()&&<> ({c.batch})</>}</p></div><Badge status={intakeStatus(c)}/></div>
    <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
    <BatchScheduleFields schedule={c.schedule} mode={c.mode}/>
    {(()=>{const current=assignments.find(x=>x.slug===c.slug&&x.batch===c.batch);return <label>Faculty for this batch<select name="faculty" defaultValue={current?.faculty_id??""}><option value="">{current?"Keep current faculty":"Assign later"}</option>{activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email}){current?.faculty_id===f.id?" · assigned":""}</option>)}</select><small className="admin-field-hint">{activeFaculty.length?(current?"Currently assigned: "+(faculty.find(f=>f.id===current.faculty_id)?.name??"faculty")+". A batch that already has income or completed classes cannot be reassigned.":"Choose who teaches this batch. You can also do this later under Faculty → Assignments."):"No active faculty yet. Add one under Faculty first."}</small></label>;})()}
    <label>Application status<select name="status" defaultValue={c.status}><option value="soon">Not announced · no applications</option><option value="open">Announce and open applications</option><option value="closed">Close applications</option></select></label>
-   <div className="actions"><button className="btn primary">Save admissions settings</button><a className="btn secondary" href={adminTarget("applications",{course:c.slug,filter:c.slug})}>Review applicants</a><a className="textlink" href={canApply(c)?"/apply?course="+c.slug:"/courses/"+c.slug}>{canApply(c)?"View application form":"View course page"}</a></div>
+   <div className="actions"><button className="btn primary">Save admissions settings</button><a className="btn secondary" href={adminTarget("batch-rules",{course:c.slug})}>Launch or configure batch</a><a className="btn secondary" href={adminTarget("applications",{course:c.slug,filter:c.slug})}>Review applicants</a><a className="textlink" href={canApply(c)?"/apply?course="+c.slug:"/courses/"+c.slug}>{canApply(c)?"View application form":"View course page"}</a></div>
   </form>}
  </section>;
 }

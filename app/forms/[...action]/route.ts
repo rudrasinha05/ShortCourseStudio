@@ -77,6 +77,11 @@ export async function POST(req:Request){
   permissionStatus:val("returnPermissionStatus").slice(0,15),
   permissionRole:val("returnPermissionRole").slice(0,20),
  };
+ const auditReturn={
+  q:val("returnAuditQ").slice(0,80),actor:val("returnAuditActor").slice(0,200),
+  action:val("returnAuditAction").slice(0,120),from:val("returnAuditFrom").slice(0,20),
+  to:val("returnAuditTo").slice(0,20),page:/^[1-9][0-9]{0,4}$/.test(val("returnAuditPage"))?val("returnAuditPage"):"",
+ };
  const confirmAssignedIdentity=async(actor:string)=>{
   if(val("returnPermissions")!=="yes"||val("identityConfirmed")!=="yes")return;
   const id=val("confirmAccountId"),email=val("email").trim().toLowerCase();
@@ -182,7 +187,7 @@ export async function POST(req:Request){
      adminUrl("finance",{...financeReturn,view:"finance-ledger"},"finance-workspace"));
    }
    if(scopes.length&&val("staff")==="yes")return move("/staff?message="+(outcome[0]?"saved":"invalid")+"#"+outcome[1]);
-   return move(adminTarget(String(outcome[1]),{course:slug,controlMessage:outcome[0]?"saved":"invalid",...(outcome[1]==="applications"?applicantReturn:{})}));
+   return move(adminTarget(String(outcome[1]),{course:slug,controlMessage:outcome[0]?"saved":"invalid",...(outcome[1]==="applications"?applicantReturn:outcome[1]==="change-history"?auditReturn:{})}));
   }
   if(path==="/forms/admin/faculty-account"){
    if(!await authorizedAdmin(req))return text("Administrator sign-in is required.",403);
