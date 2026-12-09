@@ -1,6 +1,7 @@
 import {ArrowRight, Download, Search, UserRoundPlus} from "lucide-react";
 import {priceText} from "@/lib/admin-controls";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
+import {orderModesFor} from "@/lib/billing";
 import {cDayNumber} from "@/lib/courses";
 import {financeData,financeView,financeViews,staffFinanceUrl,type FinanceParams,type FinanceRecord} from "@/lib/finance";
 import {getCourses,paymentMode} from "@/lib/enrollment";
@@ -21,10 +22,12 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
   :staffFinanceUrl({financeView:target,...base,...values});
  const coursesBySlug=new Map(courses.map(course=>[course.slug,course.title]));
  const mode=paymentMode();
- const alert=params.financeMessage==="saved"?"Verified offline payment recorded.":params.financeMessage==="invalid"?"Payment was not recorded. Check the reference, fee and current payment status.":"";
+ const orderModes=view==="finance-ledger"?await orderModesFor(rows.map(r=>r.id)):new Map<string,string|null>();
+ const alert=params.financeMessage==="saved"?"Verified offline payment recorded.":params.financeMessage==="order-reset"?"Pending payment order reset. The student can now start a fresh checkout in the current payment mode.":params.financeMessage==="invalid"?"Payment was not recorded. Check the reference, fee and current payment status.":"";
+ const alertOk=params.financeMessage==="saved"||params.financeMessage==="order-reset";
  return <section className="portal-section" id="finance-workspace" aria-label="Finance workspace">
   {!admin&&<nav className="admin-tabs" aria-label="Finance views">{financeViews.map(([key,label])=><a key={key} href={link(key)} aria-current={key===view?"page":undefined}>{label}</a>)}</nav>}
-  {alert&&<p role="status" className={params.financeMessage==="saved"?"success":"error"}>{alert}</p>}
+  {alert&&<p role="status" className={alertOk?"success":"error"}>{alert}</p>}
   {admin&&<div className="actions">
    <a className="btn primary" href={adminTarget("permissions-dashboard",{permissionAssign:"staff",permissionRole:"finance"})}><UserRoundPlus size={16} aria-hidden="true"/> Assign Finance role</a>
    <a className="textlink" href={adminTarget("permissions-dashboard",{permissionPortal:"staff",permissionRole:"finance"})}>Review Finance access</a>
@@ -69,13 +72,17 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
    {rows.length?<><div className="actions"><a className="btn secondary" href={"/forms/admin/finance-export?"+new URLSearchParams(filters)}><Download size={16} aria-hidden="true"/> Download this page as CSV</a></div>
     <div className="student-table-wrap" role="region" aria-label="Payment ledger" tabIndex={0}>
      <table className="student-table finance-table"><thead><tr><th scope="col">Application</th><th scope="col">Course and batch</th><th scope="col">Fee and status</th><th scope="col">Payment references</th><th scope="col">Reconciliation</th></tr></thead>
-     <tbody>{rows.map(row=><tr key={row.id}>
-      <th scope="row">{admin?<a className="textlink" href={adminTarget("applications",{application:row.id})}>{row.id}</a>:row.id}<small>{displayDate(row.created_at)}</small></th>
-      <td>{coursesBySlug.get(row.slug)??row.slug}<small>{row.batch}</small></td>
-      <td><strong>{priceText(row.amount)}</strong><small>{paymentLabels[row.payment_state as keyof typeof paymentLabels]??row.payment_state} · {reviewLabels[row.review_state]??row.review_state}</small><small>{row.billingSaved?"Billing address recorded":"No billing address recorded"}</small></td>
-      <td>{labels[row.channel]}{row.order_id&&<small>Order {row.order_id}</small>}{row.payment_id&&<small>Payment {row.payment_id}</small>}</td>
-      <td><LedgerAction row={row} filters={filters} admin={admin}/></td>
-     </tr>)}</tbody></table>
+     <tbody>{rows.map(row=>{
+      const orderMode=orderModes.get(row.id)??null;
+      const wrongMode=!!(row.payment_state==="unpaid"&&row.order_id&&orderMode!==mode);
+      return <tr key={row.id}>
+       <th scope="row">{admin?<a className="textlink" href={adminTarget("applications",{application:row.id})}>{row.id}</a>:row.id}<small>{displayDate(row.created_at)}</small></th>
+       <td>{coursesBySlug.get(row.slug)??row.slug}<small>{row.batch}</small></td>
+       <td><strong>{priceText(row.amount)}</strong><small>{paymentLabels[row.payment_state as keyof typeof paymentLabels]??row.payment_state} · {reviewLabels[row.review_state]??row.review_state}</small><small>{row.billingSaved?"Billing address recorded":"No billing address recorded"}</small></td>
+       <td>{labels[row.channel]}{row.order_id&&<small>Order {row.order_id}{orderMode?` (${orderMode} mode)`:""}</small>}{wrongMode&&<small className="error">Wrong payment mode — reset required</small>}{row.payment_id&&<small>Payment {row.payment_id}</small>}</td>
+       <td><LedgerAction row={row} filters={filters} admin={admin} orderMode={orderMode} currentMode={mode}/></td>
+      </tr>;
+     })}</tbody></table>
     </div></>:<p className="mutedbox">No payment records match these filters.</p>}
    <p>{refundNote}</p>
   </section>}
@@ -97,18 +104,33 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
  </section>;
 }
 
-function LedgerAction({row,filters,admin}:{row:FinanceRecord;filters:Record<string,string>;admin:boolean}) {
- const eligible=!cDayNumber(row.slug)&&row.payment_state==="unpaid"&&row.review_state!=="declined"&&!row.payment_id&&row.amount>=100;
- if(!eligible)return <small>{row.payment_state==="refunded"?"Refund recorded":row.payment_state==="waived"?"No fee due":"No payment action"}</small>;
- return <details className="admin-detail"><summary>Record offline payment</summary>
-  <form className="formpanel" method="post" action="/forms/admin/control/offline-payment">
-   <input type="hidden" name="id" value={row.id}/><input type="hidden" name="returnFinance" value="yes"/>
-   {!admin&&<input type="hidden" name="staff" value="yes"/>}
-   {Object.entries(filters).map(([key,value])=><input type="hidden" key={key} name={key} value={value}/>)}
-   <label>Verified reference<input name="reference" minLength={3} maxLength={64} required/></label>
-   <label>Received amount (₹)<input type="number" name="amount" min={1} step=".01" defaultValue={row.amount/100} required/></label>
-   <small>Enter a payment already received and independently verified. Saving accepts the application and grants class access.</small>
-   <button className="btn secondary">Save verified payment</button>
-  </form>
- </details>;
+function LedgerAction({row,filters,admin,orderMode,currentMode}:{row:FinanceRecord;filters:Record<string,string>;admin:boolean;orderMode:string|null;currentMode:"test"|"live"|null}) {
+ const offlineEligible=!cDayNumber(row.slug)&&row.payment_state==="unpaid"&&row.review_state!=="declined"&&!row.payment_id&&row.amount>=100;
+ const canReset=admin&&row.payment_state==="unpaid"&&!row.payment_id&&!!row.order_id;
+ const wrongMode=canReset&&orderMode!==currentMode;
+ if(!offlineEligible&&!canReset)return <small>{row.payment_state==="refunded"?"Refund recorded":row.payment_state==="waived"?"No fee due":"No payment action"}</small>;
+ return <div className="actions">
+  {canReset&&<details className="admin-detail" open={wrongMode||undefined}><summary>{wrongMode?"Reset wrong-mode order":"Reset unpaid order"}</summary>
+   <form className="formpanel" method="post" action="/admin/payments/reset">
+    <input type="hidden" name="id" value={row.id}/>
+    {Object.entries(filters).map(([key,value])=><input type="hidden" key={key} name={key} value={value}/>)}
+    <small>{wrongMode
+     ?`Order ${row.order_id} was created in ${orderMode??"unknown"} mode while checkout is ${currentMode??"disabled"}. Resetting clears this order so the student can start a fresh checkout.`
+     :`Clears stuck unpaid order ${row.order_id} so the student can create a fresh checkout order.`}</small>
+    <label>Reason (optional)<input name="reason" maxLength={120} placeholder={wrongMode?"Wrong payment mode":"Stuck unpaid order"}/></label>
+    <button className="btn secondary">Reset payment order</button>
+   </form>
+  </details>}
+  {offlineEligible&&<details className="admin-detail"><summary>Record offline payment</summary>
+   <form className="formpanel" method="post" action="/forms/admin/control/offline-payment">
+    <input type="hidden" name="id" value={row.id}/><input type="hidden" name="returnFinance" value="yes"/>
+    {!admin&&<input type="hidden" name="staff" value="yes"/>}
+    {Object.entries(filters).map(([key,value])=><input type="hidden" key={key} name={key} value={value}/>)}
+    <label>Verified reference<input name="reference" minLength={3} maxLength={64} required/></label>
+    <label>Received amount (₹)<input type="number" name="amount" min={1} step=".01" defaultValue={row.amount/100} required/></label>
+    <small>Enter a payment already received and independently verified. Saving accepts the application and grants class access.</small>
+    <button className="btn secondary">Save verified payment</button>
+   </form>
+  </details>}
+ </div>;
 }

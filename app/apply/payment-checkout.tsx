@@ -3,7 +3,8 @@ import {PaymentStatusCheck} from "./payment-status-check";
 import {useState} from "react";
 import {ArrowRight,CreditCard,Landmark,Smartphone,Wallet} from "lucide-react";
 
-type Checkout=new (options:Record<string,unknown>)=>{open:()=>void;on:(event:string,cb:()=>void)=>void};
+type CheckoutFailure={error?:{description?:string;reason?:string;code?:string}};
+type Checkout=new (options:Record<string,unknown>)=>{open:()=>void;on:(event:string,cb:(payload?:CheckoutFailure)=>void)=>void};
 const methods=[
  {id:"upi",label:"UPI",help:"Pay with a supported UPI app",icon:Smartphone},
  {id:"card",label:"Debit or credit card",help:"Use an eligible card",icon:CreditCard},
@@ -38,7 +39,11 @@ export default function PaymentCheckout({id,token,mode,fee,receipt}:{id:string;t
     try{const p=await post<{paymentState:string}>("verify",{...ref,...payload});if(p.paymentState==="pending")setError("Payment is awaiting confirmation. Check application status shortly.");else location.assign(receipt);}
     catch(e){setError(e instanceof Error?e.message:"Could not verify payment.");}finally{setBusy(false);}
    }});
-   instance.on("payment.failed",()=>{setError("Payment did not complete. Check your application status before retrying.");setBusy(false);});instance.open();
+   instance.on("payment.failed",(resp)=>{
+    const detail=resp?.error?.description?.trim()||resp?.error?.reason?.replace(/_/g," ").trim();
+    setError(detail?`Payment failed: ${detail}. Check your payment status below before retrying.`:"Payment did not complete. Check your payment status below before retrying.");
+    setBusy(false);
+   });instance.open();
   }catch(e){setError(e instanceof Error?e.message:"Checkout is unavailable.");setBusy(false);}
  }
  return <div className="checkout-picker">
@@ -48,7 +53,14 @@ export default function PaymentCheckout({id,token,mode,fee,receipt}:{id:string;t
   </fieldset>
   <p>Razorpay shows the methods available for your account and device. You can change your choice in checkout.</p>
   <button type="button" className="btn primary" onClick={start} disabled={busy}>{busy?"Opening checkout…":mode==="test"?"Run test checkout":"Pay "+fee} <ArrowRight size={16} aria-hidden="true"/></button>
-  {error&&<p role="alert" className="error">{error}</p>}
+  {error&&<div role="alert" className="error">
+   <p>{error}</p>
+   <div className="actions">
+    <button type="button" className="btn secondary" onClick={start} disabled={busy}>Retry payment</button>
+    <a className="textlink" href="/contact">Contact support</a>
+    <a className="textlink" href="/help">Help &amp; support</a>
+   </div>
+  </div>}
   <PaymentStatusCheck id={id} token={token} receipt={receipt}/>
  </div>;
 }

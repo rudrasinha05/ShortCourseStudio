@@ -97,7 +97,7 @@ export async function POST(req:Request){
    if(day)return fail("Use the application for the complete five-day course.",409);
    if(!mode)return fail("Online payment is not enabled.",503);
    if(row.payment_state==="paid"||row.payment_state==="test_paid")return reply({paymentState:row.payment_state});
-   if(row.order_id&&row.payment_order_mode!==mode)return fail("This order belongs to a different payment environment or needs review. Contact the organiser before paying.",409);
+   if(row.order_id&&row.payment_order_mode!==mode)return fail(`This checkout order was created in ${row.payment_order_mode??"another"} mode while checkout is in ${mode} mode. Contact the organiser to reset this pending order before paying.`,409);
    if(path.endsWith("/reconcile")){
      if(!row.order_id||!orderPattern.test(row.order_id))return reply({paymentState:"unpaid"});
      const result=await gateway<OrderPayments>("orders/"+row.order_id+"/payments");
