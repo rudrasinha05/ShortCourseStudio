@@ -150,17 +150,21 @@ export async function certificateAction(actor:string,id:string,action:string){
  if(!ref.test(id)||!["issue","revoke"].includes(action))return false;
  const d=db();
  const a=await d.prepare("SELECT slug,batch,name FROM applications WHERE id=? AND "+enrolledSql()).bind(id).first<{slug:string;batch:string;name:string}>();
- let r;
- if(action==="revoke")r=await d.prepare("UPDATE learning_records SET certificate_id=NULL,issued_at=NULL,issued_name=NULL,issued_course=NULL WHERE application_id=? AND certificate_id IS NOT NULL").bind(id).run();
- else{
+ let r,prevCert:string|null=null,nextCert:string|null=null;
+ if(action==="revoke"){
+  const cur=await d.prepare("SELECT certificate_id FROM learning_records WHERE application_id=? AND certificate_id IS NOT NULL").bind(id).first<{certificate_id:string}>();
+  prevCert=cur?.certificate_id??null;
+  r=await d.prepare("UPDATE learning_records SET certificate_id=NULL,issued_at=NULL,issued_name=NULL,issued_course=NULL WHERE application_id=? AND certificate_id IS NOT NULL").bind(id).run();
+ }else{
   if(!a)return false;
   const c=await lookup(a.slug);
   const ok=await d.prepare("SELECT 1 AS ok FROM learning_records WHERE application_id=? AND result='passed' AND certificate_id IS NULL").bind(id).first();
   if(!ok)return false;
   const cert=await nextCertificateNumber(a.slug,a.batch,c?.title??a.slug);
+  nextCert=cert;
   r=await d.prepare("UPDATE learning_records SET certificate_id=?,issued_at=?,issued_name=?,issued_course=? WHERE application_id=? AND result='passed' AND certificate_id IS NULL AND EXISTS (SELECT 1 FROM applications a WHERE a.id=? AND "+enrolledSql("a.")+")").bind(cert,iso(),a.name,c?.title??a.slug,id,id).run();
  }
- if(r.meta.changes)await audit(actor,action+" certificate",id);
+ if(r.meta.changes)await auditStmt(actor,action+" certificate",id,prevCert,nextCert).run();
  return !!r.meta.changes;
 }
 export async function learningFor(ids:string[]){
@@ -174,6 +178,14 @@ export async function notesFor(ids:string[]){
 export async function verifyCertificate(id:string){
  if(!certificatePattern.test(id))return null;
  return await db().prepare("SELECT issued_at,issued_name,issued_course FROM learning_records WHERE certificate_id=?").bind(id).first<Pick<Learning,"issued_at"|"issued_name"|"issued_course">>();
+}
+export async function verifyCertificateRevocation(id:string){
+ if(!certificatePattern.test(id))return null;
+ return await db().prepare("SELECT created_at,target FROM admin_audit WHERE action='revoke certificate' AND previous=? ORDER BY id DESC LIMIT 1").bind(id).first<{created_at:string;target:string}>();
+}
+export async function certificateRevokedForApplication(applicationId:string){
+ if(!ref.test(applicationId))return null;
+ return await db().prepare("SELECT previous AS certificate_id,created_at FROM admin_audit WHERE action='revoke certificate' AND target=? AND previous IS NOT NULL ORDER BY id DESC LIMIT 1").bind(applicationId).first<{certificate_id:string;created_at:string}>();
 }
 
 export async function saveCatalogueCourse(actor:string,val:Reader){

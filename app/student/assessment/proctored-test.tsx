@@ -18,6 +18,7 @@ export function ProctoredTest({course,day,title,count,minutes,pass}:{course:stri
  const stop=useCallback(()=>{stream.current?.getTracks().forEach(t=>t.stop());if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});},[]);
  const finish=useCallback(async()=>{
   if(finishing.current)return;finishing.current=true;setPhase("closing");
+  if(saving.current){clearTimeout(saving.current);saving.current=null;}
   try{await post("/student/assessment/submit",{...base,answers:answersRef.current});}catch{/* the server grades the last autosave */}
   stop();window.onbeforeunload=null;location.reload();
  // eslint-disable-next-line react-hooks/exhaustive-deps

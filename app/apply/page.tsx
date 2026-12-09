@@ -8,9 +8,10 @@ import { cookies,headers } from "next/headers";
 import { CheckCircle2,LogIn } from "lucide-react";
 import { Frame } from "@/app/ui";
 import { cDayNumber,CRASH_SLUG,registrationSlug } from "@/lib/courses";
+import {batchCode,courseIdFor,startDateFrom} from "@/lib/ids";
 import {publicCourseTitle} from "@/lib/programme";
 import {studentAccountId,studentProfile} from "@/lib/onboarding";
-import { canApply,enrollmentUnavailable,getApplication,getOwnedApplication,getCourses,getSiteControls,intakeStatus,paymentMode,publicCatalogue } from "@/lib/enrollment";
+import { canApply,db,enrollmentUnavailable,getApplication,getOwnedApplication,getCourses,getSiteControls,intakeStatus,paymentMode,publicCatalogue } from "@/lib/enrollment";
 import { accessCookie,refPattern,reviewLabels } from "@/lib/form-workflows";
 import ApplicationForm from "./application-form";
 
@@ -44,13 +45,31 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
  const legacyDay=!!row&&!!cDayNumber(row.slug);
  const enrolled=!!row&&!legacyDay&&hasClassAccess(row);
  const mode=legacyDay?null:paymentMode();
- const [notices,billing,checkout]=row?await Promise.all([getNoticeTemplates(),legacyDay?null:getBillingAddress(row.id),legacyDay?null:checkoutStatus(row)]):[null,null,null];
+ const [notices,billing,checkout,receiptIds]=row?await Promise.all([
+  getNoticeTemplates(),
+  legacyDay?null:getBillingAddress(row.id),
+  legacyDay?null:checkoutStatus(row),
+  Promise.all([courseIdFor(row.slug,selected?.title??row.slug),batchCode(row.slug,row.batch,selected?.title??row.slug)]),
+ ]):[null,null,null,null];
  const notice=row&&(row.review_state==="accepted"?notices?.accepted:row.review_state==="declined"?notices?.declined:notices?.receipt);
  const canContinue=!!row&&!legacyDay&&row.payment_state==="unpaid"&&row.review_state!=="declined";
  const onboarding=user&&studentAccountId(user.id)?await studentProfile(studentAccountId(user.id)):null;
+ const storedBatchCodes=!row&&user?(await db().prepare("SELECT slug,batch,code FROM batch_codes").all<{slug:string;batch:string;code:string}>()).results:[];
+ const storedBatchMap=new Map(storedBatchCodes.map(r=>[r.slug+":"+r.batch,r.code]));
  const options=row||!user?[]:await Promise.all(courses.filter(c=>!cDayNumber(c.slug)).map(async c=>{
   const open=canApply(c),batchRules=open?await getBatchRules(c.slug,c.batch):null;
-  return {slug:c.slug,title:publicCourseTitle(c),status:intakeStatus(c),batch:c.batch,schedule:c.schedule,venue:c.mode,open,fee:priceText(c.feePaise),
+  const courseId=await courseIdFor(c.slug,c.title);
+  let batchId=storedBatchMap.get(c.slug+":"+c.batch);
+  if(!batchId){
+   if(open)batchId=(await batchCode(c.slug,c.batch,c.title)).code;
+   else if(/^[a-z0-9]{2,6}-\d{4}-\d{2}$/.test(c.batch))batchId=c.batch.toUpperCase();
+   else{
+    const start=startDateFrom(null,c.schedule||null);
+    const num=parseInt(c.batch.match(/^batch-(\d{1,4})$/)?.[1]??"",10)||1;
+    batchId=courseId+"-"+start.slice(2,4)+start.slice(5,7)+"-B"+num;
+   }
+  }
+  return {slug:c.slug,title:publicCourseTitle(c),courseId,batchId,status:intakeStatus(c),batch:c.batch,schedule:c.schedule,venue:c.mode,open,fee:priceText(c.feePaise),
    unavailable:c.intakeConstraint==="full"?"This batch has reached its application limit.":c.intakeConstraint==="deadline"?"The application deadline has passed.":c.status==="closed"?"Applications for this batch have closed.":enrollmentUnavailable(intakeStatus(c)),
    checkoutPaused:!!batchRules?.payment_paused,version:batchRules?.form_version,fields:batchRules?formFields(batchRules):undefined};
  }));
@@ -62,7 +81,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
    <span className="mini"><CheckCircle2 size={21}/></span><h2>{enrolled?"Enrollment confirmed":"Application received"}</h2>
    <p>{selected?publicCourseTitle(selected):""} · Batch {row.batch}</p>
    {notice&&<p className="mutedbox">{notice}</p>}
-   <dl className="receipt-details"><dt>Application reference</dt><dd className="ref">{row.id}</dd>{tokenRow&&receiptToken&&<><dt>Private tracking code</dt><dd className="ref">{receiptToken}</dd></>}<dt>Review status</dt><dd>{reviewLabels[row.review_state]??"Submitted"}</dd>{!legacyDay&&<><dt>Payment</dt><dd>{row.payment_state==="paid"?"Payment verified":row.payment_state==="test_paid"?"Test payment verified — no real fee collected":row.payment_state==="waived"?"Fee waived — ₹0 (verified GL Bajaj student)":"Not paid"}</dd></>}</dl>
+   <dl className="receipt-details"><dt>Application reference</dt><dd className="ref">{row.id}</dd>{receiptIds&&<><dt>Course ID</dt><dd className="ref">{receiptIds[0]}</dd><dt>Batch ID</dt><dd className="ref">{receiptIds[1].code}</dd></>}{tokenRow&&receiptToken&&<><dt>Private tracking code</dt><dd className="ref">{receiptToken}</dd></>}<dt>Review status</dt><dd>{reviewLabels[row.review_state]??"Submitted"}</dd>{!legacyDay&&<><dt>Payment</dt><dd>{row.payment_state==="paid"?"Payment verified":row.payment_state==="test_paid"?"Test payment verified — no real fee collected":row.payment_state==="waived"?"Fee waived — ₹0 (verified GL Bajaj student)":"Not paid"}</dd></>}</dl>
    {legacyDay&&<p className="mutedbox">This reference is for an older day-only application. <a className="textlink" href={"/apply?course="+CRASH_SLUG}>Open the full five-day course application</a>.</p>}
    {!legacyDay&&<p className="mutedbox">{row.payment_state==="paid"?(enrolled?"Your fee is verified and your seat is confirmed for all five days.":"Your fee has been received."):row.payment_state==="test_paid"?(enrolled?"Test payment verified. You are enrolled in this batch while the site is in test mode.":"This was a test transaction."):row.payment_state==="refunded"?"Your fee was refunded to the original payment method, and this enrollment has ended.":row.payment_state==="waived"?"Your GL Bajaj college ID is verified. Your course fee is ₹0 and no checkout is required.":!mode?"Online payment is not enabled. No payment was collected.":checkout?.available?"Continue to payment when you’re ready.":checkout?.message}</p>}
    {!legacyDay&&mode&&row.order_id&&row.payment_state==="unpaid"&&<PaymentStatusCheck id={row.id} token={tokenRow?receiptToken:undefined} receipt={checkoutUrl("receipt",row.id)} onReceipt/>}
