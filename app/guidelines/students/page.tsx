@@ -1,9 +1,15 @@
 import {Frame} from "@/app/ui";
+import {publicPageMetadata} from "@/lib/seo";
 
-export const metadata = {title: "Student Guidelines"};
+export const metadata=publicPageMetadata({
+ title:"Student Guidelines",
+ description:"Guidelines for students before enrolling, during five-day live classes and labs, and for project completion and support.",
+ path:"/guidelines/students",
+});
 
 export default function StudentGuidelines() {
- return <Frame><section className="wrap narrow prose guidelines">
+ return <Frame><section className="wrap narrow prose info-page guidelines">
+  <span className="eyebrow">STUDENT GUIDE</span>
   <h1>Student Guidelines</h1>
   <h2>Before you enroll</h2>
   <ol>
@@ -26,6 +32,6 @@ export default function StudentGuidelines() {
    <li><strong>Check completion requirements.</strong> If a certificate is offered, confirm the applicable attendance, submission and assessment requirements and the name to appear on it.</li>
    <li><strong>Use the designated support channel.</strong> Contact the programme coordinator for application, access or payment questions and your instructor for coursework. Share your application reference when relevant and keep tracking codes, passwords, one-time codes and payment credentials private.</li>
   </ol>
-  <a className="textlink" href="/apply">Apply or track an application</a>
+  <div className="portal-links"><a className="btn primary" href="/courses">Explore courses</a><a className="btn secondary" href="/apply">Apply or track an application</a><a className="btn secondary" href="/help">Help &amp; support</a></div>
  </section></Frame>;
 }

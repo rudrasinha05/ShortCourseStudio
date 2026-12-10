@@ -1,7 +1,7 @@
 import {Frame} from "@/app/ui";
 import {BookOpen,Compass,Home,LifeBuoy} from "lucide-react";
 
-export const metadata={title:"Page not found"};
+export const metadata={title:"Page not found",robots:{index:false,follow:false}};
 
 export default function NotFound(){
  return <Frame>

@@ -1,8 +1,13 @@
 import {Frame} from "@/app/ui";
 import {getSiteContent} from "@/lib/admin-controls";
+import {publicPageMetadata} from "@/lib/seo";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Frequently asked questions"};
+export const metadata=publicPageMetadata({
+ title:"Frequently asked questions",
+ description:"Answers about student and faculty sign-up, GL Bajaj college ID fee waivers, applications, Razorpay payments and live classes.",
+ path:"/faq",
+});
 const questions=[
  ["How do I sign up as a student?","Choose Student Login, then Create account or Continue with Google if configured. A Complete Profile popup opens for new accounts. You can update your profile later."],
  ["How do faculty members sign up?","Open Faculty Login and register with an account or the available social sign-in method. Complete the private faculty profile popup. Teaching access still needs verified email and an active matching faculty record approved by the administrator."],
@@ -26,6 +31,6 @@ export default async function FAQ(){
  return <Frame><section className="wrap narrow prose info-page"><span className="eyebrow">STUDENT GUIDE</span><h1>Frequently asked questions</h1><p>Answers about applying, payment, and joining a course.</p>
  <div className="info-questions">{questions.map(([question,answer])=><details className="panel portal-panel portal-details" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
  {faq&&<section className="panel portal-panel"><h2>Programme notes</h2><p className="info-preline">{faq}</p></section>}
- <div className="portal-links"><a className="btn primary" href="/help">Get help</a><a className="btn secondary" href="/courses">Explore courses</a></div>
+ <div className="portal-links"><a className="btn primary" href="/help">Get help</a><a className="btn secondary" href="/contact">Contact us</a><a className="btn secondary" href="/courses">Explore courses</a></div>
  </section></Frame>;
 }

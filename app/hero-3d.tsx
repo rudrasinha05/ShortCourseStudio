@@ -25,7 +25,7 @@ export function Hero3D({chips}:{chips:string[]}){
    <div className="hero3d-orbit o2"><i/></div>
    <div className="hero3d-spin">
     <div className="hero3d-solid">
-     {Array.from({length:LAYERS},(_,i)=><img className="hero3d-layer" style={{transform:"translateZ("+(-i*3)+"px)",filter:i===0?undefined:"brightness("+(.34+i*.02)+") saturate(.85)"}} src="/logo-shield.svg" alt="" width={300} height={353} key={i}/>)}
+     {Array.from({length:LAYERS},(_,i)=><img className="hero3d-layer" style={{transform:"translateZ("+(-i*3)+"px)",filter:i===0?undefined:"brightness("+(.34+i*.02)+") saturate(.85)"}} src="/logo-shield.svg" alt="" aria-hidden="true" width={300} height={353} key={i}/>)}
      <span className="hero3d-sheen"/>
     </div>
    </div>

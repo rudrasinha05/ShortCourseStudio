@@ -1,9 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import {SITE_NAME} from "@/lib/programme";
+import {getSiteBaseUrl} from "@/lib/seo";
 import "./globals.css";
 import {WishlistStatus} from "./wishlist-client";
 import {PageEffects} from "./effects";
-export const metadata: Metadata = {title:{default:SITE_NAME,template:`%s | ${SITE_NAME}`},description:"Proposed five-day practical courses with guided labs and final projects across six subject tracks.",icons:{icon:"/favicon.svg"}};
+const DEFAULT_DESCRIPTION="Five-day practical courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj.";
+export async function generateMetadata(): Promise<Metadata> {
+ const metadataBase=await getSiteBaseUrl();
+ return {
+  metadataBase,
+  title:{default:SITE_NAME,template:`%s | ${SITE_NAME}`},
+  description:DEFAULT_DESCRIPTION,
+  icons:{icon:"/favicon.svg"},
+  openGraph:{type:"website",locale:"en_IN",siteName:SITE_NAME,title:SITE_NAME,description:DEFAULT_DESCRIPTION},
+ };
+}
 export const viewport: Viewport = {width:"device-width", initialScale:1};
 export default function RootLayout({children}:{children:React.ReactNode}){
  return <html lang="en-IN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:"try{var t=localStorage.getItem('scs-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t}catch(e){}try{if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('home-intro')}catch(e){}"}}/></head><body><div id="scroll-progress" aria-hidden="true"/>{children}<WishlistStatus/><PageEffects/></body></html>;

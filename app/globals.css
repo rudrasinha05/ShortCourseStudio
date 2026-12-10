@@ -1601,3 +1601,26 @@ html[data-theme=dark] .google-auth-button:hover:not(:disabled) { background: #23
   .crest3d, .crest3d:hover, .crest3d:not(.custom)::after, .crest3d:not(.custom):hover::after { animation: none !important; transition: none !important; transform: none !important; }
   .home-track, .home-track:hover, .home-cert-frame, .home-cert-frame:hover, .home-course-card, .home-course-card:hover, .partner-card, .partner-card:hover, a.partner-card:hover .partner-logo, .logo3d:hover .brand-logo, .back-button, .back-button:hover, .course-rail-buttons button, .reveal-in { animation: none !important; transition: none !important; transform: none !important; }
 }
+
+
+
+/* === ROUND 2 SEO-AND-A11Y === */
+/* Keyboard focus visibility across light and dark themes, including <summary> and skip link */
+summary:focus-visible { outline: 3px solid #295eb6; outline-offset: 3px; border-radius: 4px; }
+.skip:focus { color: #142743; outline: 3px solid #295eb6; z-index: 200; }
+html[data-theme=dark] :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #9cc2ff; outline-offset: 3px; }
+html[data-theme=dark] .admin-header-account .admin-account-actions .admin-site-link:focus-visible { outline: 3px solid #9cc2ff; outline-offset: 2px; }
+html[data-theme=dark] .skip:focus { background: #15233a; color: #e7eefb; outline-color: #9cc2ff; }
+
+/* WCAG AA text contrast refinements */
+.finder-result-meta span:last-child, .notice-list small { color: #445570; }
+html[data-theme=dark] .finder-result-meta span:last-child { color: #a9b7cf; }
+
+/* Prevent horizontal overflow at 390px while preserving sticky headers and scrollable tables */
+body { overflow-x: clip; }
+.info-page, .prose, .formpanel, .panel, .admin-workspace, .admin-section-head { min-width: 0; max-width: 100%; }
+pre, code { overflow-wrap: anywhere; max-width: 100%; }
+@media (max-width: 480px) {
+  .wrap { width: calc(100% - 24px); }
+  .detail-grid h1, .prose h1 { font-size: clamp(32px, 9.5vw, 42px); }
+}

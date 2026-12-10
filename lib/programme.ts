@@ -7,7 +7,7 @@ export const CAREER_DEPARTMENT = "Career Development Center (CDC)";
 export const CAREER_DEPARTMENT_URL = "https://www.glbitm.org/training-placements/cdc-overview/57/298/317/";
 export const CAREER_DEPARTMENT_ABOUT = "GL Bajaj’s Career Development Center helps students prepare for work throughout their studies. Its training covers aptitude, technical skills, emerging technologies, communication and interview preparation.";
 export const DEPARTMENT_URL = "https://www.glbitm.org/cse-artificial-intelligence/";
-export const DEPARTMENT_ABOUT = "The department combines core computer science with artificial intelligence. This proposed short-term training series pairs classroom concepts with guided labs and a final project.";
+export const DEPARTMENT_ABOUT = "The department combines core computer science with artificial intelligence. This short-term training series pairs classroom concepts with guided labs and a final project.";
 export const pythonDetails = {
  lecture:[
   "Notebook workflow, variables, data types, lists, dictionaries and simple functions for working with records.",

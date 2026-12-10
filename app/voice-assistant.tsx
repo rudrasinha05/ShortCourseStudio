@@ -174,7 +174,7 @@ export function VoiceAssistant({courses}: {courses: Course[]}) {
     }}>
       <header className="voice-assistant-header">
         <h2 id="voice-assistant-title">Course voice assistant</h2>
-        <button className="btn secondary" type="button" aria-label="Close voice assistant" onClick={() => dialog.current?.close()}><X size={18}/></button>
+        <button className="btn secondary" type="button" aria-label="Close voice assistant" onClick={() => dialog.current?.close()}><X size={18} aria-hidden="true"/></button>
       </header>
       <p>Ask in English about courses, fees or applications. AI replies use your browser’s built-in model.</p>
       <div className="voice-assistant-messages" role="log" aria-label="Conversation">

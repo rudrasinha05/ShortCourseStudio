@@ -10,8 +10,18 @@ import {getCourse,TRACK_DETAILS,CRASH_TITLE,cDayNumber,registrationSlug,isCShort
 import {canApply,enrollmentUnavailable,intakeStatus,lookup,paymentMode} from "@/lib/enrollment";
 import {scheduleLabel} from "@/lib/batch-schedule";
 import {courseBrief,pythonDetails,publicCourseTitle} from "@/lib/programme";
+import {NOINDEX_ROBOTS,publicPageMetadata} from "@/lib/seo";
 export const dynamic="force-dynamic";
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const course=await lookup((await params).slug);const day=course?cDayNumber(course.slug):0;return {title:course?(day?"Day "+day+" · ":"")+publicCourseTitle(course):"Course not found"}}
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
+ const course=await lookup((await params).slug);
+ if(!course||course.visibility!=="published")return {title:"Course not found",robots:NOINDEX_ROBOTS};
+ const day=cDayNumber(course.slug);
+ return publicPageMetadata({
+  title:(day?"Day "+day+" · ":"")+publicCourseTitle(course),
+  description:course.blurb,
+  path:"/courses/"+course.slug,
+ });
+}
 export default async function CoursePage({params}:{params:Promise<{slug:string}>}){
  const c=await lookup((await params).slug);if(!c||c.visibility!=="published"||(cDayNumber(c.slug)&&(await lookup(registrationSlug(c.slug)))?.visibility!=="published"))notFound();
  // Rendered per request (force-dynamic), so reading the clock here is safe.
