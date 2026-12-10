@@ -11,7 +11,7 @@ const move=(path:string)=>new Response(null,{status:303,headers:{...headers,Loca
 
 export async function POST(req:Request){
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if(site==="cross-site"||(origin&&origin!==new URL(req.url).origin&&site!=="same-origin"))
+ if(site==="cross-site"||site==="same-site"||(origin&&origin!==new URL(req.url).origin&&site!=="same-origin"))
   return new Response("Submit this form from Short Course Studio.",{status:403,headers});
  if(!req.headers.get("content-type")?.toLowerCase().startsWith("application/x-www-form-urlencoded"))
   return new Response("Invalid billing form.",{status:415,headers});
