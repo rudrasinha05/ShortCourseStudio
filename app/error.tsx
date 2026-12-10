@@ -1,6 +1,7 @@
 "use client";
 
 import {AlertTriangle,Home,LifeBuoy,RefreshCw} from "lucide-react";
+import {MenuToggle} from "./menu-toggle";
 import {ThemeToggle} from "./theme-toggle";
 import {SITE_NAME} from "@/lib/programme";
 
@@ -19,6 +20,7 @@ export default function GlobalError({
       <span className="logo" aria-hidden="true">SCS</span>
       <span><strong>{SITE_NAME}</strong><small>From classroom to career-ready skills</small></span>
      </a>
+     <MenuToggle/>
      <nav aria-label="Main">
       <a href="/">Home</a>
       <a href="/courses">Courses</a>

@@ -1557,3 +1557,47 @@ html[data-theme=dark] .admin-banner-photo>img,html[data-theme=dark] .admin-banne
 .admin-deleted-courses li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .admin-deleted-courses small{color:var(--muted)}
 html[data-theme=dark] .admin-deleted-courses li{border-color:#2a3b58;background:#101c30}
+
+
+/* === ROUND 2 FRONTEND-POLISH === */
+/* Prevent horizontal page overflow and keep wide tables scrolling cleanly inside their own container */
+.portal-section, .portal-panel, .admin-overview, .admin-course-strip, .admin-batch-history, .admin-course-overview { min-width: 0; max-width: 100%; }
+.student-table-wrap, .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.admin-course-picker select, .admin-intake-picker select { min-width: 0; max-width: 100%; }
+.proctor-bar { max-width: 100%; }
+.proctor-run fieldset { min-width: 0; overflow-wrap: anywhere; }
+
+/* Dark theme contrast & consistency across secondary buttons, portals, slideshows, subject posters, and login inputs */
+html[data-theme=dark] .secondary { background: #1b2b47; color: #dbe6f6; border-color: #2c3d5c; }
+html[data-theme=dark] .secondary:hover { background: #23375a; border-color: #4a6aa0; }
+html[data-theme=dark] .admin-shell { --admin-line: #2c3d5c; --admin-ink: #e7eefb; --admin-blue: #9cc2ff; --admin-muted: #a9b7cf; }
+html[data-theme=dark] .admin-tabs a { background: #15233a; color: #9cc2ff; border-color: #2c3d5c; }
+html[data-theme=dark] .admin-tabs a[aria-current=page] { background: #2f5fa8; color: #fff; border-color: #4f86d6; }
+html[data-theme=dark] .admin-quick-card { background: #15233a; border-color: #2c3d5c; }
+html[data-theme=dark] .admin-detail { background: #101c30; border-color: #2c3d5c; color: #e7eefb; }
+html[data-theme=dark] .student-table-wrap { background: #15233a; border-color: #2c3d5c; }
+html[data-theme=dark] .student-table tbody tr:nth-child(even) { background: #132035; }
+html[data-theme=dark] .student-table tbody tr:hover, html[data-theme=dark] .student-table tbody tr:focus-within { background: #1b2b47; }
+html[data-theme=dark] .student-profile-facts div, html[data-theme=dark] .student-profile-metrics div { border-color: #2c3d5c; }
+html[data-theme=dark] .student-profile-facts dt, html[data-theme=dark] .student-profile-metrics dt, html[data-theme=dark] .admin-field-hint { color: #a9b7cf; }
+html[data-theme=dark] .faculty-access-nav a:first-of-type { background: #1b2b47; border-color: #2c3d5c; color: #e7eefb; }
+html[data-theme=dark] .portal-slideshow { background: linear-gradient(120deg, #15233a, #1b2b47); border-color: #2c3d5c; color: #e7eefb; }
+html[data-theme=dark] .notice-list small { color: #a9b7cf; }
+html[data-theme=dark] .upcoming-banner.subject-poster .primary { background: var(--poster-accent); color: #142743; }
+html[data-theme=dark] .upcoming-banner.subject-poster .primary:hover { filter: brightness(1.06); }
+html[data-theme=dark] .admin-credentials label>span { background: #101c30; border-color: #2c3d5c; color: #9cc2ff; }
+html[data-theme=dark] .admin-credentials input { background: transparent; color: #e7eefb; }
+html[data-theme=dark] .google-auth-button { background: #1b2b47; color: #e7eefb; border-color: #2c3d5c; }
+html[data-theme=dark] .google-auth-button:hover:not(:disabled) { background: #23375a; }
+
+/* Mobile alignment & button wrapping on narrow viewports */
+@media (max-width: 660px) {
+  .portal-account { justify-content: flex-start; text-align: left; }
+  .admin-panel-line .actions, .portal-links, .home-cert-actions { gap: 8px; }
+}
+
+/* Complete reduced-motion coverage across intro animations, crest shine, and card hover transitions */
+@media (prefers-reduced-motion: reduce) {
+  .crest3d, .crest3d:hover, .crest3d:not(.custom)::after, .crest3d:not(.custom):hover::after { animation: none !important; transition: none !important; transform: none !important; }
+  .home-track, .home-track:hover, .home-cert-frame, .home-cert-frame:hover, .home-course-card, .home-course-card:hover, .partner-card, .partner-card:hover, a.partner-card:hover .partner-logo, .logo3d:hover .brand-logo, .back-button, .back-button:hover, .course-rail-buttons button, .reveal-in { animation: none !important; transition: none !important; transform: none !important; }
+}
