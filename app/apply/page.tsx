@@ -16,7 +16,7 @@ import { accessCookie,refPattern,reviewLabels } from "@/lib/form-workflows";
 import ApplicationForm from "./application-form";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Applications",referrer:"same-origin"};
+export const metadata={title:"Applications",referrer:"same-origin",robots:{index:false,follow:false}};
 const errors:Record<string,string>={
  "form-changed":"The form or course fee changed. Review the current form and try again.",
  invalid:"Check your contact and academic details, then confirm your consent.",

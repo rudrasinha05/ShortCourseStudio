@@ -15,9 +15,14 @@ import {canApply,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "
 import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {courseHref} from "@/lib/wishlist";
 import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_ABOUT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME,publicCourseTitle} from "@/lib/programme";
+import {publicPageMetadata} from "@/lib/seo";
 
 export const dynamic="force-dynamic";
-export const metadata={description:"Five-day practical courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj."};
+export const metadata=publicPageMetadata({
+ absoluteTitle:SITE_NAME,
+ description:"Five-day practical courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj.",
+ path:"/",
+});
 
 // Shown until an admin saves their own partner list in Admin > Website.
 const DEFAULT_PARTNERS=[
@@ -57,7 +62,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     <span className="eyebrow">GL Bajaj · CSE (AI) · Career Development Centre</span>
     <h1>{content.headline||"Five days. One skill. Proof you can show."}</h1>
     <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Built by GL Bajaj for students who learn by doing."}</p>
-    <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18}/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17}/></a></div>
+    <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
     <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> 5-day format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
    </div>
    <Hero3D chips={["5-day courses","Live on Cisco Webex","Final assessment on CodeChef"]}/>
@@ -79,12 +84,12 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   <SubjectTracks courses={listed}/>
 
   <section className="wrap home-section" data-reveal id="popular">
-   <div className="section-head"><div><span className="eyebrow">COURSES</span><h2>Popular courses</h2></div><a className="textlink" href="/courses">View all courses <ArrowRight size={15}/></a></div>
+   <div className="section-head"><div><span className="eyebrow">COURSES</span><h2>Popular courses</h2></div><a className="textlink" href="/courses">View all courses <ArrowRight size={15} aria-hidden="true"/></a></div>
    <CourseRail label="Popular courses">{spotlight.map(c=><a className="card home-course-card" href={courseHref(c.slug)} key={c.slug}>
     <div className="cardtop"><span className="course-code">{c.exclusive?"EXCLUSIVE":TRACK_DETAILS[c.track].tag}</span><Badge status={intakeStatus(c)}/></div>
     <h3>{publicCourseTitle(c)}</h3><p>{c.blurb}</p>
     <ul className="course-meta" aria-label="Popular course summary"><li>{c.level}</li><li>{priceText(c.feePaise)}</li><li>{c.exclusive?"15 hours":"5 days"}</li></ul>
-    <span className="textlink">View syllabus <ArrowRight size={15}/></span>
+    <span className="textlink">View syllabus <ArrowRight size={15} aria-hidden="true"/></span>
    </a>)}</CourseRail>
   </section>
 
@@ -97,7 +102,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
 
   <section className="home-partners" data-reveal aria-label="Partners"><div className="wrap">
    <div className="section-head"><div><span className="eyebrow">CONNECTED PLATFORMS</span><h2>Learn on tools the industry uses</h2></div></div>
-   <ul className="partner-row">{partners.map(p=>{const brand=p.logo?"":/code ?chef/i.test(p.name)?"codechef":/webex/i.test(p.name)?"webex":"";const body=<><span className={"partner-logo"+(p.logo||brand?" has-logo":"")}>{p.logo?<img src={p.logo} alt="" width={44} height={44} loading="lazy"/>:brand?<BrandMark brand={brand}/>:/code/i.test(p.name)?<CodeXml size={30} aria-hidden="true"/>:/webex|cisco|meet|zoom/i.test(p.name)?<Video size={30} aria-hidden="true"/>:<Building2 size={30} aria-hidden="true"/>}</span><strong className="partner-mark">{p.name}</strong><small>{p.role}</small></>;
+   <ul className="partner-row">{partners.map(p=>{const brand=p.logo?"":/code ?chef/i.test(p.name)?"codechef":/webex/i.test(p.name)?"webex":"";const body=<><span className={"partner-logo"+(p.logo||brand?" has-logo":"")}>{p.logo?<img src={p.logo} alt="" aria-hidden="true" width={44} height={44} loading="lazy"/>:brand?<BrandMark brand={brand}/>:/code/i.test(p.name)?<CodeXml size={30} aria-hidden="true"/>:/webex|cisco|meet|zoom/i.test(p.name)?<Video size={30} aria-hidden="true"/>:<Building2 size={30} aria-hidden="true"/>}</span><strong className="partner-mark">{p.name}</strong><small>{p.role}</small></>;
     return <li key={p.name}>{p.url?<a className="partner-card" href={p.url} target="_blank" rel="noopener noreferrer">{body}</a>:<div className="partner-card">{body}</div>}</li>;})}</ul>
   </div></section>
 

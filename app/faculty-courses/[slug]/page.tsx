@@ -11,6 +11,7 @@ import {canApply,enrollmentUnavailable,intakeStatus,lookup,paymentMode} from "@/
 import {scheduleLabel} from "@/lib/batch-schedule";
 import {courseBrief,publicCourseTitle} from "@/lib/programme";
 import {facultyTemplates} from "@/lib/faculty-templates";
+import {NOINDEX_ROBOTS,publicPageMetadata} from "@/lib/seo";
 
 export const dynamic="force-dynamic";
 const publicTitle=(course:{title:string;instructor?:string|null;track?:string},templateInstructor:string|null)=>{
@@ -21,9 +22,14 @@ const publicTitle=(course:{title:string;instructor?:string|null;track?:string},t
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const slug=(await params).slug;
  const template=facultyTemplates.find(course=>course.slug===slug);
- if(!template)return {title:"Course not found"};
+ if(!template)return {title:"Course not found",robots:NOINDEX_ROBOTS};
  const course=await lookup(slug);
- return {title:course?publicTitle(course,template.instructor):"Course not found"};
+ if(!course||course.visibility!=="published")return {title:"Course not found",robots:NOINDEX_ROBOTS};
+ return publicPageMetadata({
+  title:publicTitle(course,template.instructor),
+  description:course.blurb,
+  path:"/faculty-courses/"+course.slug,
+ });
 }
 export default async function FacultyCourse({params}:{params:Promise<{slug:string}>}) {
  const slug=(await params).slug;

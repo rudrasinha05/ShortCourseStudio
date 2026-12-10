@@ -1,9 +1,14 @@
 import {Frame} from "@/app/ui";
 import {PolicyText} from "@/app/policy-text";
 import {getSiteContent} from "@/lib/admin-controls";
+import {publicPageMetadata} from "@/lib/seo";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Cancellation and refund policy"};
+export const metadata=publicPageMetadata({
+ title:"Cancellation and refund policy",
+ description:"Cancellation, non-refundable fee terms and resolution of duplicate or failed Razorpay payments for Short Course Studio.",
+ path:"/refund-policy",
+});
 export default async function RefundPolicy(){
  const {refund}=await getSiteContent();
  return <Frame><section className="wrap narrow prose info-page"><span className="eyebrow">POLICIES</span><h1>Cancellation &amp; refund policy</h1>
@@ -18,5 +23,6 @@ export default async function RefundPolicy(){
   <p>If money was taken from your account twice for the same application, or an amount was deducted but your application still shows unpaid, we will check it and return any wrong or duplicate amount to your original payment method through Razorpay. Banks usually take 5–7 working days to show it.</p>
   <h2>Need help?</h2>
   <p>Open <a className="textlink" href="/student?view=support">Student Support</a>, pick the application and choose a payment question, or <a className="textlink" href="/contact">contact the organiser</a>. Include your application reference, not your tracking code.</p></>}
+  <div className="portal-links"><a className="btn secondary" href="/terms">Terms &amp; conditions</a><a className="btn secondary" href="/privacy">Privacy notice</a><a className="btn secondary" href="/contact">Contact us</a></div>
  </section></Frame>;
 }

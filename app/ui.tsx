@@ -23,7 +23,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
   {gaps.length>0&&<ProfileBanner missing={gaps.map(g=>g.label).join(", ")} href={gaps[0].href}/>}
   <div className="nav-sticky"><div className={"wrap nav"+(headerSearch?" nav-with-search":"")}>
    <a className="brand" href="/">
-    <span className="logo3d"><img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" width={40} height={40}/><span className="logo-scs" aria-hidden="true">SCS</span></span>
+    <span className="logo3d"><img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" aria-hidden="true" width={40} height={40}/><span className="logo-scs" aria-hidden="true">SCS</span></span>
     <span><strong>{SITE_NAME}</strong><small>{content.tagline||"From classroom to career-ready skills"}</small></span>
    </a>
    <MenuToggle/>
@@ -37,8 +37,8 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
   <div className="institution-strip"><div className="wrap institution-inner">
    <a className="institution-mark" href="https://www.glbitm.org/" target="_blank" rel="noopener noreferrer" aria-label={POWERED_BY+" (opens the GL Bajaj website)"} title="Visit the GL Bajaj website">
     {content.instituteLogo
-     ?<span className="crest3d custom"><img className="institution-logo" src={content.instituteLogo} alt="" width={74} height={62}/></span>
-     :<span className="crest3d"><img className="crest-emblem" src="/gl-bajaj-emblem.png" alt="" width={420} height={423}/><img className="crest-ribbon" src="/gl-bajaj-ribbon.png" alt="" width={420} height={108}/></span>}
+     ?<span className="crest3d custom"><img className="institution-logo" src={content.instituteLogo} alt="" aria-hidden="true" width={74} height={62}/></span>
+     :<span className="crest3d"><img className="crest-emblem" src="/gl-bajaj-emblem.png" alt="" aria-hidden="true" width={420} height={423}/><img className="crest-ribbon" src="/gl-bajaj-ribbon.png" alt="" aria-hidden="true" width={420} height={108}/></span>}
     <div><span>Powered by</span><strong>GL Bajaj</strong></div>
    </a>
    <ul className="institution-departments" aria-label="Departments"><li>{DEPARTMENT}</li><li>Career Development Centre</li></ul>

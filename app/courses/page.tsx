@@ -9,9 +9,14 @@ import {publicCourseTitle} from "@/lib/programme";
 import {getUpcomingBanners} from "@/lib/course-banners";
 import {FeaturedBanner} from "../upcoming-banner";
 import {HomeCarousel} from "../home-carousel";
+import {publicPageMetadata} from "@/lib/seo";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Courses",description:"Browse every five-day practical course and exclusive 15-hour course with syllabus, level and fees."};
+export const metadata=publicPageMetadata({
+ title:"Courses",
+ description:"Browse every five-day practical course and exclusive 15-hour course with syllabus, level and fees.",
+ path:"/courses",
+});
 export default async function Courses(){
  const [all,content,requestHeaders]=await Promise.all([getCourses(),getSiteContent(),headers()]);
  const courses=publicCatalogue(all);

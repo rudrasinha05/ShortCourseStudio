@@ -34,7 +34,7 @@ export function HomeCourseDiscovery({courses}:{courses:DiscoveryCourse[]}){
    <div className="compact-search-bar">
     <button type="button" className="compact-search-icon" aria-label="Search courses" onClick={()=>{setOpen(true);search.current?.focus();}}><Search size={21} aria-hidden="true"/></button>
     <input ref={search} id="home-course-query" type="search" aria-label="Search courses or skills" placeholder="Search courses, topics or skills…" value={query} onFocus={()=>setOpen(true)} onChange={e=>{setQuery(e.target.value);setOpen(true);}} aria-controls={open?"course-search-results":undefined} autoComplete="off"/>
-    <button type="button" className="compact-search-toggle" aria-expanded={open} aria-controls={open?"course-search-results":undefined} onClick={()=>setOpen(v=>!v)} aria-label={open?"Close course search":"Open course filters"}>{open?<X size={19}/>:<SlidersHorizontal size={19}/>}</button>
+    <button type="button" className="compact-search-toggle" aria-expanded={open} aria-controls={open?"course-search-results":undefined} onClick={()=>setOpen(v=>!v)} aria-label={open?"Close course search":"Open course filters"}>{open?<X size={19} aria-hidden="true"/>:<SlidersHorizontal size={19} aria-hidden="true"/>}</button>
    </div>
    {open&&<div id="course-search-results" className="compact-search-panel smart-finder">
    <div className="finder-controls">

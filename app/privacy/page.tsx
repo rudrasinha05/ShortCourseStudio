@@ -1,8 +1,14 @@
 import {getSiteContent} from "@/lib/admin-controls";
 import {STUDENT_PRIVACY_VERSION} from "@/lib/student-privacy";
 import {Frame} from "@/app/ui";
+import {publicPageMetadata} from "@/lib/seo";
 
-export const metadata = {title:"Student Privacy Notice"};
+export const dynamic="force-dynamic";
+export const metadata=publicPageMetadata({
+ title:"Student Privacy Notice",
+ description:"How Short Course Studio collects, stores and protects student account, college ID, application and billing information.",
+ path:"/privacy",
+});
 
 export default async function Privacy() {
  const {contact} = await getSiteContent();
@@ -29,7 +35,8 @@ export default async function Privacy() {
    <h2>Your consent and choices</h2>
    <p>When you save your student profile, submit an application or save a billing address, we ask you to confirm that you are sharing those details for the purposes described here. You can leave optional information blank. If you choose not to provide the required details and consent, we cannot complete that step.</p>
    <p>Contact the organiser to ask about your data, request a correction or deletion, withdraw consent, raise a privacy concern or ask about a payment. If your request concerns a course, include your application reference. Keep your private tracking code and payment credentials to yourself.</p>
-   <p>{contact?<a className="textlink" href={"mailto:"+contact}>Email the organiser</a>:<>Use the contact details in your batch announcement or visit <a className="textlink" href="/help">Help &amp; support</a>.</>}</p>
+   <p>{contact?<a className="textlink" href={"mailto:"+contact}>Email the organiser</a>:<>Use the <a className="textlink" href="/contact">Contact us</a> page or visit <a className="textlink" href="/help">Help &amp; support</a>.</>}</p>
   </section>
+  <div className="portal-links"><a className="btn secondary" href="/terms">Terms &amp; conditions</a><a className="btn secondary" href="/refund-policy">Cancellation &amp; refunds</a><a className="btn secondary" href="/contact">Contact us</a></div>
  </section></Frame>;
 }
