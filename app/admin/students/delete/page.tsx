@@ -1,9 +1,10 @@
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
+import {adminTarget,adminUrl} from "@/lib/admin-navigation";
 import {isAdminIdentity} from "@/lib/enrollment";
 import {requestIdentity} from "@/lib/portals";
-import {getStudentDeletionTarget} from "@/lib/student-deletion";
+import {getStudentDeletionScope,getStudentDeletionTarget} from "@/lib/student-deletion";
 export const dynamic="force-dynamic";
 export const metadata={title:"Delete student | Admin",robots:{index:false,follow:false}};
 const reasons:Record<string,string>={
@@ -20,17 +21,33 @@ export default async function DeleteStudentPage({searchParams}:{searchParams:Pro
  const account=typeof params.account==="string"?params.account:"";
  const application=typeof params.application==="string"?params.application:"";
  const target=await getStudentDeletionTarget({account,application});
+ const scope=target?await getStudentDeletionScope(target.email):null;
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><section className="wrap narrow prose">
   <a href="/admin?section=students&view=roster" className="textlink">Back to Student Directory</a>
   <h1>Delete student</h1>
   {!target?<div className="panel formpanel"><p>Student record not found.</p></div>:
   <div className="panel formpanel">
    <h2>{target.name}</h2><p>{target.email}</p>
-   <dl className="receipt-details"><dt>Registered accounts</dt><dd>{target.accounts}</dd><dt>Applications</dt><dd>{target.applications}</dd><dt>Protected records</dt><dd>{target.protectedRecords}</dd></dl>
+   <dl className="receipt-details"><dt>Registered accounts</dt><dd>{target.accounts}</dd><dt>Applications</dt><dd>{target.applications}</dd><dt>Protected records</dt><dd>{target.protectedRecords}</dd>{scope?.hasCollegeId&&<><dt>Uploaded college ID</dt><dd>{scope.collegeIdStatus||"stored"}</dd></>}</dl>
+   {scope&&scope.applications.length>0&&<>
+    <h3>Scope of records for {target.email}</h3>
+    <ul className="portal-checklist">{scope.applications.map(a=>{
+     const protectedApp=a.payment_state!=="unpaid"||!!a.payment_id||!!a.order_id||a.class_access!==0||a.review_state==="accepted"||!!a.has_learning;
+     return <li key={a.id}>
+      <strong>{a.id} · {a.slug} ({a.batch})</strong>
+      <span>Review: {a.review_state} · Payment: {a.payment_state} · Access: {a.class_access?"Granted":"Not granted"}{a.has_learning?" · Learning recorded":""}{protectedApp?" · Protected":""}</span>
+      <a className="textlink" href={adminTarget("applications",{application:a.id})}>Open application</a>
+     </li>;
+    })}</ul>
+   </>}
    {params.error&&reasons[params.error]&&<p className="mutedbox" role="alert">{reasons[params.error]}</p>}
-   {target.protectedRecords>0?<p className="mutedbox" role="alert">Permanent deletion unavailable: this student has paid, refunded, waived, enrolled or recorded-learning history ({target.reasons.join(" · ")}). Preserve these records for financial and academic accountability.</p>:
+   {target.protectedRecords>0?<>
+    <p className="mutedbox" role="alert">Permanent deletion unavailable: this student has paid, refunded, waived, enrolled or recorded-learning history ({target.reasons.join(" · ")}). Preserve these records for financial and academic accountability.</p>
+    <p className="admin-field-hint">Where to review: inspect the protected records in <a className="textlink" href={adminTarget("applications",{q:target.email})}>Student applications</a> or <a className="textlink" href={adminUrl("finance",{view:"finance-ledger"},"finance-workspace")}>Finance → Payment ledger</a>.</p>
+    <div className="actions"><button type="button" className="btn secondary" disabled>Deletion blocked (protected records)</button><a className="btn secondary" href="/admin?section=students&view=roster">Back to Student Directory</a></div>
+   </>:
    <>
-    <p role="alert"><strong>Permanent action:</strong> This removes the student account, all unpaid applications for this email, attached billing/contact information, wishlist, saved preferences and associated college ID where available. The student will lose access and cannot recover these records.</p>
+    <p role="alert"><strong>Permanent action:</strong> This removes {target.accounts} student account{target.accounts===1?"":"s"}, {target.applications} unpaid application{target.applications===1?"":"s"} for this email, attached billing/contact information, wishlist, saved preferences{scope?.hasCollegeId?", and the uploaded college ID":""}. The student will lose access and cannot recover these records.</p>
     <form action="/admin/students/delete/confirm" method="post" className="formpanel">
      {account&&<input type="hidden" name="account" value={account}/>}
      {application&&<input type="hidden" name="application" value={application}/>}

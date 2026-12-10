@@ -57,7 +57,7 @@ export function adminAccountForDialog(req:Request,ownerEmail:string|undefined){
  const headers={"cache-control":"private, no-store","x-content-type-options":"nosniff","cross-origin-resource-policy":"same-origin"};
  if(req.method!=="GET")return new Response(null,{status:405,headers:{...headers,allow:"GET"}});
  const url=new URL(req.url),origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if((origin&&origin!==url.origin)||site==="cross-site")return new Response(null,{status:403,headers});
+ if((origin&&origin!==url.origin&&site!=="same-origin")||site==="cross-site"||site==="same-site")return new Response(null,{status:403,headers});
  const email=req.headers.get("oai-authenticated-user-email")?.trim().toLowerCase();
  if(!email||!platformAccount(req.headers))return Response.json({kind:"guest"},{headers});
  if(email!==ownerEmail?.trim().toLowerCase())return Response.json({kind:"denied"},{headers});

@@ -17,6 +17,7 @@ import {saveFacultySlides} from "@/lib/class-slides";
 import {saveFacultyAssessment,saveAdminAssessment,resetAdminAttempt} from "@/lib/assessment-actions";
 import {addFaculty,assignFacultyToBatch,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
 import {portalLoginPath} from "@/app/site-auth";
+import {checkRateLimit} from "@/lib/rate-limit";
 import {accessCookie,codePattern,refPattern,createApplication,csv,csvHeader,listApplications,saveCourse,updateReview} from "@/lib/form-workflows";
 
 export const dynamic="force-dynamic";
@@ -53,7 +54,7 @@ async function readForm(req:Request,allowFile:boolean){
 export async function POST(req:Request){
  const url=current(req),path=url.pathname;
  const origin=req.headers.get("origin"), site=req.headers.get("sec-fetch-site");
- if(site==="cross-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return text("This form must be submitted from Short Course Studio.",403);
+ if(site==="cross-site"||site==="same-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return text("This form must be submitted from Short Course Studio.",403);
  const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/session"||path==="/forms/faculty/slides"||path==="/forms/faculty/assessment"||path==="/forms/faculty/reminder-contact";
  const user=facultyAction?await facultyIdentity(req.headers):requestIdentity(req.headers);
  const faculty=facultyAction&&user?await facultyFor(user):null;
@@ -178,6 +179,7 @@ export async function POST(req:Request){
     op==="offline-payment"?[await recordOfflinePayment(actor,val("id"),val("reference"),val("amount")),"applications"]:
     op==="certificate"?[await certificateAction(actor,val("id"),val("operation")),"applications"]:null;
    if(!outcome)return text("Not found.",404);
+   if(op==="assessment-reset"&&outcome[0])await audit(actor,"reset assessment attempt",val("id")+"/day"+val("day"));
    if(op==="offline-payment"&&val("returnFinance")==="yes"){
     const financeReturn={...financeFilters({
      financeCourse:val("financeCourse"),financeBatch:val("financeBatch"),financeState:val("financeState"),
@@ -234,10 +236,16 @@ export async function POST(req:Request){
   }
   if(path==="/forms/apply"){
    if(!user)return move(portalLoginPath("/apply"+(slug?"?course="+encodeURIComponent(slug):"")));
+   if(!await checkRateLimit(req.headers,{action:"apply-submit",subject:user.id,limit:20,ipLimit:30,unknownIpLimit:120})){
+    return new Response("Too many application attempts. Wait a few minutes before trying again.",{status:429,headers:{...common,"Content-Type":"text/plain; charset=utf-8","Retry-After":"900"}});
+   }
    const r=await createApplication({slug,batch:val("batch")||undefined,name:val("name"),email:val("email"),college:val("college"),consent:val("consent")==="yes"&&val("privacy_version")===STUDENT_PRIVACY_VERSION,privacyVersion:STUDENT_PRIVACY_VERSION,details:["detailed","phone","programme","year","interests","skills","skillLevel"].some(key=>f.has(key))?{phone:val("phone"),programme:val("programme"),year:val("year"),whatsappReminders:val("whatsappReminders")==="yes",...(f.has("interests")||f.has("skills")||f.has("skillLevel")?{preferences:preferencesFromForm(f)}:{})}:undefined,formVersion:val("formVersion")?Number(val("formVersion")):undefined,answers:Object.fromEntries([1,2,3,4,5].map(i=>["field"+i,val("field"+i)]))},user);
    return r.id&&r.token?receipt(req,r.id,r.token,r.waived?"receipt":"billing"):apply(r.error??"retry");
   }
   if(path==="/forms/status"){
+   if(!await checkRateLimit(req.headers,{action:"status-lookup",limit:30,ipLimit:30,unknownIpLimit:120})){
+    return new Response("Too many status checks. Wait a few minutes before trying again.",{status:429,headers:{...common,"Content-Type":"text/plain; charset=utf-8","Retry-After":"900"}});
+   }
    const id=val("id").trim().toUpperCase(),code=val("code").trim().toLowerCase();
    if(!refPattern.test(id)||!codePattern.test(code)||!await getApplication(id,code))return move("/application-status?error=notfound");
    return receipt(req,id,code);
@@ -281,6 +289,8 @@ export async function POST(req:Request){
 
 export async function GET(req:Request){
  const url=current(req);
+ const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
+ if(site==="cross-site"||site==="same-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return text("Invalid request origin.",403);
  if(url.pathname==="/forms/admin/finance-export"){
   if(!await isAllowed(req,["finance"]))return text("Finance or administrator sign-in is required.",403);
   const {rows,page}=await financeData(Object.fromEntries(url.searchParams),"finance-ledger");
