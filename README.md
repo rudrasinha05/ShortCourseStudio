@@ -123,7 +123,10 @@ Replace the filename with the pending migration and `DB` with your D1 binding na
 - `npm run dev`: start the Vite/Vinext development server
 - `npm run build`: build the deployable Sites artifact
 - `npm run start`: preview the built Worker locally with D1/R2 support
+- `npm run lint`: run ESLint across the codebase (`0` errors required)
+- `npx tsc --noEmit`: run strict TypeScript typechecking
 - `npm run db:generate`: generate Drizzle migrations after schema changes
+- `node --test --test-concurrency=4 (Get-ChildItem tests\*.mjs | ForEach-Object FullName)` (PowerShell): run all 39 Miniflare + headless Chrome CDP test suites in `tests/`
 
 When using the Sites plugin, follow its skill instructions for installation, builds, and publishing. These npm commands remain available for standalone use.
 

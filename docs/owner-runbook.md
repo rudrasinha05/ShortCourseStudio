@@ -9,7 +9,8 @@ This runbook is the day-to-day operational guide for the **Admin Owner** (`SITE_
 Open `/admin` (Overview) at the start and end of each day during an active cohort:
 
 1. **Triage Overview queues (`/admin`):**
-   - **Awaiting review (`review=pending`):** Review new applications in **Admin → Students → Applications**. Accept eligible applicants and confirm `class_access` (remember: verified online payments and verified GL Bajaj `waived` applications auto-accept and grant class access; `c-by-horesh-sir` requires verified payment or `waived` before class access can be toggled).
+   - **Actionable queues (`Pending reviews`, `Upcoming classes`, `Payment exceptions`, `Support requests`):** Click any queue card on `/admin` Overview to jump straight to the filtered view.
+   - **Awaiting review (`review=pending`):** Review new applications in **Admin → Students → Applications** (unified per-application view showing review, payment, class access, allowed next actions, and disabled-with-reason explanations). Remember: verified online payments and verified GL Bajaj `waived` applications auto-accept and grant class access; `c-by-horesh-sir` requires verified payment or `waived` before class access can be toggled.
    - **GL Bajaj College ID queue (`/admin/college-ids`):** Inspect each uploaded institutional ID (`View private college ID`), verify enrollment against trusted GL Bajaj records, and click **Approve verified ID** or **Reject ID**. Approved IDs waive fees (`₹0`, `waived`) on **subsequent** applications.
    - **Open support requests (`/admin?section=students&view=support`):** Reply to student corrections, payment queries, and refund requests. Never ask students for their private 64-character tracking code, card number, or UPI PIN.
    - **Faculty course proposals (`/admin?section=faculty&view=proposals`):** Approve, request revisions, or decline submitted 5-day syllabi.
@@ -30,20 +31,21 @@ Open `/admin` (Overview) at the start and end of each day during an active cohor
    - In **Admin → Courses & batches → Publish or hide courses**, confirm the target course is `Published · listed`.
    - For any **Exclusive** course (`exclusive: true`, such as `c-by-horesh-sir` or a track intensive), ensure an instructor is saved in **Admin → Website → Course banners** (or assigned via an active faculty profile) before opening applications.
    - Do **not** open applications on individual C day slugs (`c-programming-*` day plans); always launch on the full course (`c-by-horesh-sir`).
-2. **Create or switch to the new batch:**
-   - Open **Admin → Courses & batches → Fees, deadlines & batches**.
-   - Under **Create a batch**, close the prior batch first if still open, verify the **Course ID** (`lib/ids.ts`), and create a new draft batch (recommended format `<COURSE_ID>-<YYMM>-<NN>`, e.g., `cpf-2612-01`). Previous applications and student access remain isolated on their original batch.
-3. **Configure rules, schedule, and faculty:**
-   - Set **Maximum applications** (`0` for unlimited), **Application deadline (IST)**, **Course fee (₹)** (leave blank for `₹2,500` default), **New online checkout orders**, and any custom application fields.
-   - Open **Admin → Courses & batches → Open or close applications** (`intake-panel.tsx`), load the course, enter the batch start text and delivery mode (`Online` / `Offline` / `Hybrid`), select the instructor in **Faculty for this batch**, and choose **Announce and open applications**.
-   - *(Round 2 note — `ADMIN-UX-A`)* When the unified **Launch a batch** flow is active, verify **both** the live-only **v128 faculty dropdown** on the new-batch form **and** the **Faculty for this batch** dropdown on the admissions form (`intake-panel.tsx`) after publishing.
+2. **Create or switch to the new batch using the unified Launch a batch form:**
+   - Open **Admin → Courses & batches → Fees, deadlines & batches** (`#launch-batch-form`).
+   - Close the prior batch first if still open, verify the auto-assigned **Course ID** (`lib/ids.ts`), and create a new draft batch (suggested format `<COURSE_ID>-<YYMM>-<NN>`, e.g., `dds-2701-01`). Previous applications and student access remain isolated on their original batch.
+   - Directly inside **Launch a batch**, set:
+     - **Schedule & delivery** (IST start date/time and delivery mode / venue),
+     - **Fee, seats & deadline** (Course fee in ₹ or blank for `₹2,500` default, seat limit, IST deadline, and online checkout pause toggle),
+     - **Faculty & admissions** using the live-only active faculty dropdown (**v128 faculty dropdown**, `name="faculty"` — lists active faculty only), and choose either **Save as draft** or **Announce batch and open applications** (live `LaunchBatchChecklist` validates readiness before submit).
+   - *(Backward-compatible admissions editor)* You can also adjust schedule, delivery mode, **Faculty for this batch**, and application status anytime in **Admin → Courses & batches → Open or close applications** (`intake-panel.tsx`), or tweak existing batch rules in **Edit current batch rules** (`/forms/admin/control/batch-rules`).
 4. **Configure timetable, materials, and promotional banner:**
    - In **Admin → Classes → Timetable & recordings**, set Day 1–5 IST `Starts` / `Ends` and live Cisco Webex links.
    - In **Admin → Classes → Resources & assignments**, add Day 1–5 resources, assignments, slides, Day 1–5 MCQ tests, and the Day 6 **Final assessment · CodeChef** HTTPS URL (`codechef.com` / `*.codechef.com`).
    - In **Admin → Website → Course banners**, enable the banner if you want it featured in the `/courses` **Featured batches · Now opening** carousel with an IST countdown.
 5. **Post-publish faculty dropdown check (CRITICAL):**
-   - Immediately after publishing the batch, reload `/admin?section=courses&view=admissions&course=<slug>` and `/admin?section=faculty&view=assignments`, and confirm the **live-only v128 faculty dropdown** (and `Faculty for this batch`) still displays the expected active faculty member as assigned for `<slug>` + `<batch>`.
-   - Verify the public course page (`/courses/<slug>`) hides the instructor's name (`publicCourseTitle`) while showing the open registration status, fee, and schedule.
+   - Immediately after publishing the batch, reload **both** `/admin?section=courses&view=batch&course=<slug>` (checking the live-only **v128 faculty dropdown** / current batch summary), `/admin?section=courses&view=admissions&course=<slug>` (checking **Faculty for this batch**), and `/admin?section=faculty&view=assignments`, and confirm the active faculty member is shown as assigned for `<slug>` + `<batch>`.
+   - Verify the public course page (`/courses/<slug>`) hides the instructor's name (`publicCourseTitle`, including in wishlist button labels) while showing the open registration status, `Course ID`/`Batch ID` on `/apply`, fee, and schedule.
 
 ---
 
@@ -83,8 +85,8 @@ Every Razorpay order stores `payment_order_mode` (`'test'` or `'live'`), and `en
 
 - **`test_paid` application after switching to live:** A `test_paid` record **never** grants live class access when `PAYMENTS_MODE=live`. The student must submit a fresh live application (or pay on a live order) rather than treating a test receipt as real enrollment.
 - **Unpaid order created in the wrong mode (`order_id` exists with `payment_order_mode !== currentMode`):**
-  - On `origin/develop`, `/api/payments/order` and `/api/payments/reconcile` block checkout with `409`: `"This order belongs to a different payment environment or needs review. Contact the organiser before paying."`
-  - **Resolution:** Inspect the order in Razorpay (**Test** vs **Live** mode). Once confirmed unpaid/unused, reset the stuck order via the Round 2 admin reset action (`POST /admin/payments/reset` in Finance, blocked automatically for `paid`, `test_paid`, `waived`, or `refunded` records and logged to `admin_audit`)—or, prior to Wave 2 merge, have the student submit/use a clean application in the active mode while you mark the stale test/wrong-mode record `declined`.
+  - `/api/payments/order` and `/api/payments/reconcile` block checkout with `409`, and both `/apply?ref=...` and `/apply/payment?ref=...` show the student a clear wrong-mode message with recovery/support links (`/contact`, `/help`).
+  - **Resolution:** Inspect the order in Razorpay (**Test** vs **Live** mode). Once confirmed unpaid/unused, open **Admin → Finance → Payment ledger** (or filter `financeCheck=wrong-mode` / `refund-due` for declined paid refunds) and use the admin-only **Reset payment order** action (`POST /admin/payments/reset`). It atomically clears `order_id` and `payment_order_mode` (keeping `amount` intact) for `unpaid` records with no `payment_id`, writes an `admin_audit` entry (`reset wrong-mode payment order (...)` or `reset unpaid payment order`), and is strictly blocked (`409`) for `paid`, `test_paid`, `waived`, or `refunded` records (and blocked `403` for non-admin Finance staff). The student can then retry payment cleanly in the active mode.
 
 ---
 
@@ -92,8 +94,8 @@ Every Razorpay order stores `payment_order_mode` (`'test'` or `'live'`), and `en
 
 Run this checklist after every production deploy or batch launch before sharing the URL with students:
 
-- [ ] **Launch readiness (`/admin?section=reports&view=launch`):** Confirm Razorpay mode (`Live keys configured`), webhook readiness, support contact, refund policy, Terms & Contact page, and class reminders status.
-- [ ] **Site audience & webhook reachability:** Verify Razorpay can reach `https://<host>/api/payments/webhook` without being blocked by private-site/owner-only hosting access controls; verify test event delivery for `payment.captured` and `refund.processed`.
+- [ ] **Launch readiness (`/admin?section=reports&view=launch`):** Confirm all green/red indicators (`data-status="green"`) are green: `PAYMENTS_MODE=live`, `rzp_live_` key prefix, key secret set, webhook secret set, support contact present, refund policy present, terms & contact page published, open admissions > 0, and class reminders configured.
+- [ ] **Live ₹1 payment rehearsal & webhook reachability:** Verify Razorpay can reach `https://<host>/api/payments/webhook` without being blocked by private-site/owner-only hosting access controls, send a test event for `payment.captured` and `refund.processed`, and perform a real ₹1 live rehearsal once `PAYMENTS_MODE=live` is enabled.
 - [ ] **Open batch & v128 faculty dropdown check:** Open `/admin?section=courses&view=admissions&course=<slug>` and verify the live-only **v128 faculty dropdown** and **Faculty for this batch** reflect the published batch's active instructor.
 - [ ] **Public anonymity & rendering:** Open `/`, `/courses`, and `/courses/<slug>` in an incognito browser; confirm instructor names are hidden (`publicCourseTitle`), the `/courses` featured carousel shows the open batch with IST countdown, and `/contact`, `/terms`, `/refund-policy`, `/privacy` render institution-approved copy.
 - [ ] **Non-owner Student E2E rehearsal:** Sign in with a separate non-owner student browser profile, verify `/profile/complete` (including optional GL Bajaj ID upload/review at `/admin/college-ids`), check `/apply` → `/apply/billing` → `/apply/payment`, and confirm `/admin` returns access denied for that student.
