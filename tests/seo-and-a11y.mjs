@@ -86,6 +86,8 @@ test("CSS, footer/nav invariants, private route noindex, and legal copy checks",
   assert.match(seoSection, /:focus-visible/);
   assert.match(seoSection, /html\[data-theme=dark\][^\n]*focus-visible/);
   assert.match(seoSection, /overflow-x:\s*clip/);
+  assert.match(seoSection, /\.formpanel\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(seoSection, /\.portal-fields,\s*\.apply-batch-facts/);
 
   const ui = readFileSync("app/ui.tsx", "utf8");
   assert.match(ui, /<nav aria-label="Main">/);
@@ -273,6 +275,7 @@ test("SSR SEO metadata, sitemap.xml, robots.txt, noindex, and accessibility acro
     const privateChecks = [
       ["/apply", {}],
       ["/apply", student],
+      ["/apply?course=dbms", student],
       [`/apply/billing?ref=${appId}`, { ...student, ...appCookie }],
       [`/apply/payment?ref=${appId}`, { ...student, ...appCookie }],
       ["/application-status", {}],

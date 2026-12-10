@@ -1617,8 +1617,13 @@ html[data-theme=dark] .skip:focus { background: #15233a; color: #e7eefb; outline
 html[data-theme=dark] .finder-result-meta span:last-child { color: #a9b7cf; }
 
 /* Prevent horizontal overflow at 390px while preserving sticky headers and scrollable tables */
-body { overflow-x: clip; }
+html, body { overflow-x: clip; }
 .info-page, .prose, .formpanel, .panel, .admin-workspace, .admin-section-head { min-width: 0; max-width: 100%; }
+.formpanel { grid-template-columns: minmax(0, 1fr); }
+.formpanel > *, .formpanel label, .formpanel select, .apply-fieldset, .apply-batch-facts, .portal-fields { min-width: 0; max-width: 100%; }
+@media (max-width: 600px) {
+  .portal-fields, .apply-batch-facts, .faculty-proposal-form .portal-fields { grid-template-columns: minmax(0, 1fr); }
+}
 pre, code { overflow-wrap: anywhere; max-width: 100%; }
 @media (max-width: 480px) {
   .wrap { width: calc(100% - 24px); }
