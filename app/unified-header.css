@@ -1,0 +1,14 @@
+/* A single public header row: studio, institution, departments, navigation. */
+.single-row-header>.nav{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:78px;padding-block:10px;flex-wrap:nowrap}
+.single-row-header .brand{flex:none}.single-row-header .brand strong{font-size:16px}.single-row-header .brand small{font-size:11px}
+.header-institution{display:flex;align-items:center;gap:16px;min-width:0;flex:1;border-left:1px solid #dce4eb;padding-left:21px}
+.header-institution .institution-mark{display:flex;align-items:center;flex:none;gap:8px;border:0;padding:0}
+.header-institution .institution-logo{width:35px;height:36px;object-fit:contain}
+.header-institution .institution-mark span{display:block;font-size:9px;font-weight:600}.header-institution .institution-mark strong{font-size:12px;letter-spacing:.015em;white-space:nowrap}
+.header-institution .institution-departments{display:grid;gap:3px;min-width:0;flex:1;margin:0;padding:0 0 0 15px;border-left:1px solid #dce4eb;list-style:none;font-size:10px;font-weight:600;line-height:1.45;color:#3f5369}
+.header-dept-short{display:none}.header-dept-short abbr{text-decoration:none}
+.single-row-header .nav>nav{margin-left:auto;flex:none;gap:16px}.single-row-header .nav>nav>a{font-size:13px}.single-row-header .navbutton{padding:10px 13px;min-height:42px;font-size:12px}
+@media(max-width:1100px){.single-row-header>.nav{gap:16px}.header-institution{gap:12px;padding-left:15px}.header-dept-full{display:none}.header-dept-short{display:inline}.header-institution .institution-departments{font-size:10px;padding-left:12px}.single-row-header .desktop-signin-label{display:none}.single-row-header .mobile-signin-label{display:inline}}
+@media(max-width:900px){.header-institution .institution-departments{display:none}.single-row-header>.nav{min-height:70px;gap:16px}.header-institution{flex:1}.single-row-header .nav>nav{gap:14px}}
+@media(max-width:620px){.single-row-header>.nav{min-height:66px;gap:12px;padding-block:8px}.header-institution{flex:none;border:0;padding:0;margin-left:auto}.header-institution .institution-mark>div{display:none}.header-institution .institution-logo{width:29px;height:31px}.single-row-header .brand strong{font-size:14px}.single-row-header .brand small{font-size:10px}.single-row-header .nav>nav{margin:0;gap:10px}.single-row-header .nav>nav>a{font-size:12px}.single-row-header .navbutton{min-height:40px;padding:8px 10px}}
+@media(max-width:380px){.single-row-header>.nav{gap:9px}.single-row-header .brand strong{font-size:12px}.single-row-header .brand-logo{width:25px;height:25px}.single-row-header .brand small{font-size:9px}.header-institution .institution-logo{width:25px;height:28px}.single-row-header .nav>nav{gap:8px}}

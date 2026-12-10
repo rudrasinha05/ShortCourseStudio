@@ -19,7 +19,7 @@ export default async function Staff({searchParams}:{searchParams:Promise<{q?:str
  const rows=role==="reports"?[]:(await listApplications("",1,{q,...(role==="finance"?{payment:"unpaid"}:role==="academic"?{review:"accepted"}:{})})).rows;
  const reports=role==="reports"?await batchReports():[];
  const learning=role==="academic"?await learningFor(rows.map(r=>r.id)):[];
- return <Frame><section className="wrap portal prose"><header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Staff Portal</h1><p>Role: {role}</p></div><PortalAccount email={user.email} path="/staff"/></header>
+ return <Frame portalHeader={{role:"Staff",path:"/staff",signedIn:true}}><section className="wrap portal prose"><header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Staff Portal</h1><p>Role: {role}</p></div><PortalAccount email={user.email} path="/staff"/></header>
   {p.message&&<p role="status">{p.message==="saved"?"Change saved.":"Nothing saved. Check the details."}</p>}
   {role==="reports"?<ul className="panel portal-checklist">{reports.map(r=><li key={r.slug+"/"+r.batch}><strong>{courseMap.get(r.slug)??r.slug} · {r.batch}</strong><span>{r.applications} applications · {r.enrolled} enrolled · {priceText(r.verified)} verified fees</span></li>)}</ul>:
   <><form method="get" className="panel formpanel"><label>Find applicant<input name="q" defaultValue={q} maxLength={120}/></label><button className="btn secondary">Search</button></form>

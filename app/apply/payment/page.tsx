@@ -14,7 +14,7 @@ export default async function PaymentPage({searchParams}:{searchParams:Promise<{
  const [billing,status]=await Promise.all([getBillingAddress(id),checkoutStatus(row)]);
  if(!billing)redirect(checkoutUrl("billing",id));
  const receipt=checkoutUrl("receipt",id),fee=priceText(status.amount);
- return <Frame><section className="wrap narrow prose checkout-page"><span className="eyebrow">COURSE ENROLLMENT</span><h1>Course payment</h1>
+ return <Frame workspace><section className="wrap narrow prose checkout-page"><span className="eyebrow">COURSE ENROLLMENT</span><h1>Course payment</h1>
   <CheckoutProgress step={3}/><p>Review your fee and continue with your preferred payment method.</p>
   <CheckoutSummary course={status.course?.title??"Short course"} batch={row.batch} fee={fee} id={id}/>
   <section className="panel formpanel" aria-labelledby="billing-summary"><h2 id="billing-summary">Bill to</h2><p>{billing.name}<br/>{billing.addressLine}{billing.addressExtra&&<><br/>{billing.addressExtra}</>}<br/>{billing.city}, {billing.state} {billing.pin}, India</p><a className="textlink" href={checkoutUrl("billing",id)}>Edit billing address</a></section>

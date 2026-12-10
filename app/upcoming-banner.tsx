@@ -1,18 +1,10 @@
+import {CourseHeroArt} from "./course-hero-art";
 import {BatchCountdown} from "./batch-countdown";
 import {canApply,intakeStatus,applicationsStatus} from "@/lib/enrollment";
 import {ArrowRight,Award,CalendarDays,Clock3,Code2,Terminal} from "lucide-react";
 import {bannerStart,getUpcomingBanners} from "@/lib/course-banners";
 
 type Item=Awaited<ReturnType<typeof getUpcomingBanners>>[number];
-const cSnippet=[
- '#include <stdio.h>',
- '',
- 'int main(void) {',
- '    for (;;) {',
- '        puts("Once in a Lifetime Opportunity");',
- '    }',
- '}',
-].join("\n");
 function BatchTime({item}:{item:Item}){
  return <div className="upcoming-time"><CalendarDays size={20} aria-hidden="true"/><div>
    <strong>{item.start?<time dateTime={item.start+"+05:30"}>{bannerStart(item.start)}</time>:"Date and time to be announced"}</strong>
@@ -23,9 +15,8 @@ function BatchTime({item}:{item:Item}){
 
 function CoursePoster({item,featured,heroTitle,now}:{item:Item;featured:boolean;heroTitle:boolean;now:number}){
  const Heading=heroTitle?"h1":"h3";
- return <article className={(featured?"upcoming-banner featured":"upcoming-banner secondary-banner")+" crash-banner"}>
+ return <article className={(featured?"upcoming-banner featured":"upcoming-banner secondary-banner")+" crash-banner premium-poster"}>
   <div className="upcoming-copy">
-   <pre className="c-code-motif" aria-hidden="true">{cSnippet}</pre>
    <div className="upcoming-content">
     <span className="poster-kicker"><Terminal size={15} aria-hidden="true"/> Exclusive Short-Term Course</span>
     <Heading className="poster-title"><span className="poster-letter">C</span><span className="poster-course-word">Programming</span></Heading>
@@ -40,28 +31,21 @@ function CoursePoster({item,featured,heroTitle,now}:{item:Item;featured:boolean;
    </div>
   </div>
   <div className="upcoming-faculty">
-   <div className="subject-art poster-coding-art" aria-hidden="true"><div className="subject-art-code"><strong>C</strong><pre>{motifs.C.join("\n")}</pre></div></div>
+   <CourseHeroArt tag="C" priority={heroTitle}/>
   </div>
  </article>;
 }
 
-const motifs:Record<string,string[]>={
- DA:["import pandas as pd","data = pd.read_csv('dataset.csv')","insights = data.describe()"],
- DB:["SELECT topic, COUNT(*)","FROM course_projects","GROUP BY topic;"],
- CN:["workstation → switch","switch → router","router → destination"],
- CA:["01  FETCH","02  DECODE","03  EXECUTE"],
- TC:["Q = { q₀, q₁, q₂ }","Σ = { 0, 1 }","q₀ → q₁ → q₂"],
- C:["#include <stdio.h>","int main(void) {","  return 0;","}"],
-};
 function Banner({item,featured=false,heroTitle=false,now}:{item:Item;featured?:boolean;heroTitle?:boolean;now:number}){
  if(item.crash)return <CoursePoster item={item} featured={featured} heroTitle={heroTitle} now={now}/>;
  const Heading=heroTitle?"h1":"h3";
  const status=intakeStatus(item);
- return <article className={(featured?"upcoming-banner featured":"upcoming-banner secondary-banner")+" subject-poster"} data-track={item.tag}>
+ const [lead,...titleRest]=item.title.split(" ");
+ return <article className={(featured?"upcoming-banner featured":"upcoming-banner secondary-banner")+" subject-poster premium-poster"} data-track={item.tag}>
   <div className="upcoming-copy">
    <div className="upcoming-content">
     <span className="poster-kicker"><Terminal size={15} aria-hidden="true"/> {item.exclusive?"Exclusive Short-Term Course":item.trackLabel}</span>
-    <Heading>{item.title}</Heading><p>{item.blurb}</p>
+    <Heading><span className="poster-title-accent">{lead}</span>{titleRest.length?" "+titleRest.join(" "):""}</Heading><p>{item.blurb}</p>
     <div className="subject-poster-facts"><span><Clock3 size={16} aria-hidden="true"/> 5 days · 15 hours</span><span><Code2 size={16} aria-hidden="true"/> Guided labs</span></div>
     {item.start||item.timing||item.mode?<BatchTime item={item}/>:<p className="poster-intake-status">{applicationsStatus(status)}</p>}
     {canApply(item)&&item.start&&<BatchCountdown target={item.when} initialNow={now}/>}
@@ -72,7 +56,7 @@ function Banner({item,featured=false,heroTitle=false,now}:{item:Item;featured?:b
    </div>
   </div>
   <div className="upcoming-faculty">
-   <div className="subject-art" aria-hidden="true"><div className="subject-art-code"><strong>{item.tag}</strong><pre>{(motifs[item.tag]??motifs.C).join("\n")}</pre></div></div>
+   <CourseHeroArt tag={item.tag} priority={heroTitle}/>
   </div>
  </article>;
 }

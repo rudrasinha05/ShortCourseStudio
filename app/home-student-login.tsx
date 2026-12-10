@@ -28,7 +28,7 @@ export function HomeStudentLogin({loginPath,signInPath,autoOpen}:{loginPath:stri
  return <>
   <a ref={trigger} className="navbutton portal-auth-link" href={loginPath} target="_top"
    aria-haspopup="dialog" onClick={e=>{if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&open())e.preventDefault()}}>
-   <UserRound size={16} aria-hidden="true"/> Student sign in / Sign up
+   <UserRound size={16} aria-hidden="true"/><span className="desktop-signin-label">Student sign in / Sign up</span><span className="mobile-signin-label">Sign in</span>
   </a>
   <dialog ref={dialog} id="home-student-login" className="student-login-dialog" data-auto-open={autoOpen} aria-labelledby="home-student-login-title"
    aria-describedby="home-student-login-description" onClose={()=>trigger.current?.focus()}>
