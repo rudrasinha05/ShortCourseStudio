@@ -31,7 +31,7 @@ export function courseProgress(timeline:Timeline[]){
 
 const httpsOnly=(s:string)=>{
  if(!s)return true;
- if(s.length>1200||/[\u0000- \u007f]/.test(s))return false;
+ if(s.length>1200||/[\u0000-\u0020\u007f]/.test(s))return false;
  try{const u=new URL(s);return u.protocol==="https:"&&!!u.hostname&&!u.username&&!u.password;}catch{return false;}
 };
 // Faculty may set or clear only the slides of days in their own assigned, active batches.
@@ -52,4 +52,22 @@ export async function batchRoster(slug:string,batch:string){
  const perDay=[0,0,0,0,0];
  for(const r of rows){try{for(const d of JSON.parse(r.attendance??"[]") as number[])if(d>=1&&d<=5)perDay[d-1]++;}catch{}}
  return {enrolled:rows.length,perDay};
+}
+
+export type BatchStudentLearning={id:string;name:string;email:string;attendance:number[];score:number|null;result:string;certificate_id:string|null;taken:number;avg:number|null;violations:number};
+// Enrolled student attendance, test performance, and final result summary for faculty and admin views.
+export async function batchStudentLearning(slug:string,batch:string):Promise<BatchStudentLearning[]>{
+ const rows=(await db().prepare(`SELECT a.id,a.name,a.email,l.attendance,l.score,l.result,l.certificate_id,
+  COUNT(t.day) AS taken,ROUND(AVG(t.score_percent)) AS avg,COALESCE(SUM(t.violations),0) AS violations
+  FROM applications a
+  LEFT JOIN learning_records l ON l.application_id=a.id
+  LEFT JOIN assessment_attempts t ON t.application_id=a.id
+  WHERE a.slug=? AND a.batch=? AND ${enrolledSql("a.")}
+  GROUP BY a.id ORDER BY a.name`).bind(slug,batch)
+  .all<{id:string;name:string;email:string;attendance:string|null;score:number|null;result:string|null;certificate_id:string|null;taken:number;avg:number|null;violations:number}>()).results;
+ return rows.map(r=>{
+  let attendance:number[]=[];
+  try{const parsed=JSON.parse(r.attendance??"[]");if(Array.isArray(parsed))attendance=parsed.filter((d:unknown)=>typeof d==="number"&&d>=1&&d<=5);}catch{}
+  return {id:r.id,name:r.name,email:r.email,attendance,score:r.score??null,result:r.result??"pending",certificate_id:r.certificate_id??null,taken:r.taken??0,avg:r.avg??null,violations:r.violations??0};
+ });
 }

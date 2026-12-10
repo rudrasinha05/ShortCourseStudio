@@ -61,7 +61,7 @@ export async function StaffPanel({params}:{params:StaffParams}) {
 export async function SupportPanel({staff=false}:{staff?:boolean}){
  const requests=await adminSupport();
  return <section className="portal-section" id="support-requests"><h2>Student support requests</h2>
-  {requests.length?<ul className="panel portal-checklist">{requests.map(s=><li key={s.id}><strong>{supportTypes[s.type]} · {s.status}</strong><span>{s.application_id} · {s.created_at.slice(0,10)}</span><p>{s.message}</p>
+  {requests.length?<ul className="panel portal-checklist">{requests.map(s=><li key={s.id}><strong>{supportTypes[s.type]??s.type} · {s.status==="resolved"?"Resolved":"Open"}</strong><span>{s.application_id} · {s.created_at.slice(0,10)}</span><p>{s.message}</p>
    <form className="formpanel" method="post" action="/forms/admin/control/support">
     <input type="hidden" name="id" value={s.id}/>{staff&&<input type="hidden" name="staff" value="yes"/>}
     <label>Reply in Student Portal<textarea name="response" minLength={3} maxLength={1000} required defaultValue={s.response}/></label>
