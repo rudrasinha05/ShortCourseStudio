@@ -1,7 +1,8 @@
-import {cfg,db} from "./enrollment";
+import {cfg,db,secureEqual} from "./enrollment";
+import {checkRateLimit} from "./rate-limit";
 
 export type Channel="email"|"phone";
-const ttl=10*60e3,cooldown=45e3,maxAttempts=5;
+const ttl=10*60e3,cooldown=45e3,maxAttempts=5,maxSendsPerWindow=5,maxVerifiesPerWindow=15;
 const settings=cfg as unknown as Record<string,string|undefined>;
 const fromAddress=()=>settings.OTP_EMAIL_FROM||settings.REMINDER_EMAIL_FROM||settings.FACULTY_EMAIL_FROM||"";
 export const otpChannels=()=>({
@@ -39,6 +40,7 @@ export async function sendOtp(studentId:string,channel:Channel,rawTarget:string,
  if(!otpChannels()[channel])return "unavailable";
  const d=db(),prior=await d.prepare("SELECT sent_at FROM contact_otps WHERE student_id=? AND channel=?").bind(studentId,channel).first<{sent_at:number}>();
  if(prior&&now-prior.sent_at<cooldown)return "too-soon";
+ if(!await checkRateLimit(null,{action:"otp-send",subject:studentId+":"+channel,limit:maxSendsPerWindow,now}))return "too-soon";
  const code=newCode();
  await d.prepare("INSERT INTO contact_otps(student_id,channel,target,code_hash,expires_at,attempts,sent_at) VALUES(?,?,?,?,?,0,?) ON CONFLICT(student_id,channel) DO UPDATE SET target=excluded.target,code_hash=excluded.code_hash,expires_at=excluded.expires_at,attempts=0,sent_at=excluded.sent_at")
   .bind(studentId,channel,target,await digest(studentId+":"+channel+":"+target+":"+code),now+ttl,now).run();
@@ -48,11 +50,12 @@ export async function sendOtp(studentId:string,channel:Channel,rawTarget:string,
 }
 export type VerifyResult="verified"|"wrong"|"expired"|"locked"|"none";
 export async function verifyOtp(studentId:string,channel:Channel,code:string,now=Date.now()):Promise<VerifyResult>{
+ if(!await checkRateLimit(null,{action:"otp-verify",subject:studentId+":"+channel,limit:maxVerifiesPerWindow,now}))return "locked";
  const d=db(),row=await d.prepare("SELECT target,code_hash,expires_at,attempts FROM contact_otps WHERE student_id=? AND channel=?").bind(studentId,channel).first<{target:string;code_hash:string;expires_at:number;attempts:number}>();
  if(!row)return "none";
  if(row.expires_at<now){await d.prepare("DELETE FROM contact_otps WHERE student_id=? AND channel=?").bind(studentId,channel).run();return "expired";}
  if(row.attempts>=maxAttempts)return "locked";
- if(!/^\d{6}$/.test(code)||await digest(studentId+":"+channel+":"+row.target+":"+code)!==row.code_hash){
+ if(!/^\d{6}$/.test(code)||!secureEqual(await digest(studentId+":"+channel+":"+row.target+":"+code),row.code_hash)){
   await d.prepare("UPDATE contact_otps SET attempts=attempts+1 WHERE student_id=? AND channel=?").bind(studentId,channel).run();
   return "wrong";
  }

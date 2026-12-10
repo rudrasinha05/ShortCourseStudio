@@ -5,8 +5,9 @@ import {audit,actorFor} from "@/lib/admin-controls";
 import {proposalDocument,requestIdentity} from "@/lib/portals";
 import { z } from "zod";
 import { cDayNumber } from "@/lib/courses";
-import {cfg,db,getCourses,paymentMode,razorpay,authorizedAdmin,secureEqual,signature,getApplication,getOwnedApplication,gateway,markPaid,markRefunded,type Application} from "@/lib/enrollment";
+import {applicationSchema,db,getCourses,paymentMode,razorpay,authorizedAdmin,secureEqual,signature,getApplication,getOwnedApplication,gateway,markPaid,markRefunded,type Application} from "@/lib/enrollment";
 import { createApplication,saveCourse } from "@/lib/form-workflows";
+import { checkRateLimit } from "@/lib/rate-limit";
 export const dynamic = "force-dynamic";
 const ref=z.object({id:z.string().max(30),token:z.string().max(80).optional()});
 const orderPattern=/^order_[A-Za-z0-9]{5,40}$/,paymentPattern=/^pay_[A-Za-z0-9]{5,40}$/;
@@ -15,8 +16,32 @@ type RazorpayEntity={id?:unknown;status?:unknown;currency?:unknown;order_id?:unk
 type PaymentWebhook={event?:unknown;payload?:{payment?:{entity?:RazorpayEntity};refund?:{entity?:RazorpayEntity}}};
 type OrderPayments={items?:{id:string;order_id:string;amount:number;currency:string;status:string}[]};
 const verify=ref.extend({razorpay_order_id:z.string().regex(orderPattern),razorpay_payment_id:z.string().regex(paymentPattern),razorpay_signature:z.string().regex(/^[a-f0-9]{64}$/)});
-const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
-const fail=(error:string,status:number)=>reply({error},status);
+const reply=(body:unknown,status=200,extraHeaders?:Record<string,string>)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...extraHeaders}});
+const fail=(error:string,status:number,extraHeaders?:Record<string,string>)=>reply({error},status,extraHeaders);
+function applicationValidationError(input:unknown){
+ const parsed=applicationSchema.safeParse(input);
+ if(parsed.success)return "Check your contact and academic details, then confirm your consent.";
+ const field=parsed.error.issues[0]?.path.join(".")??"";
+ if(field==="email")return "Enter a valid email address.";
+ if(field==="name")return "Enter your full name (2 to 100 characters).";
+ if(field==="college")return "Enter your college or institute name (2 to 140 characters).";
+ if(field==="consent"||field==="privacyVersion")return "Confirm the student privacy consent before submitting.";
+ if(field==="details.phone")return "Enter a valid 10-digit mobile number or international number with country code.";
+ if(field==="details.programme")return "Enter your degree or programme (2 to 100 characters).";
+ if(field==="details.year")return "Select a valid academic year.";
+ if(field==="slug")return "Select a valid course.";
+ if(field==="batch")return "Invalid batch identifier.";
+ return "Check your contact and academic details, then confirm your consent.";
+}
+function paymentValidationError(issues:z.ZodIssue[]){
+ const field=issues[0]?.path[0];
+ if(field==="id")return "Enter a valid application reference.";
+ if(field==="token")return "Invalid application tracking token.";
+ if(field==="razorpay_order_id")return "Invalid Razorpay order ID.";
+ if(field==="razorpay_payment_id")return "Invalid Razorpay payment ID.";
+ if(field==="razorpay_signature")return "Invalid payment signature format.";
+ return "Invalid application or payment details.";
+}
 async function rawBody(req:Request){
  const reader=req.body?.getReader();if(!reader)return "";
  const decoder=new TextDecoder();let s="",size=0;
@@ -25,13 +50,15 @@ async function rawBody(req:Request){
 }
 export async function GET(req:Request){
  const url=new URL(req.url),path=url.pathname;
+ const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
+ if(site==="cross-site"||site==="same-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return fail("Invalid request origin.",403);
  if(path==="/api/faculty-syllabus"){
   const file=await proposalDocument(url.searchParams.get("id")??"",await facultyIdentity(req.headers),await authorizedAdmin(req));
   if(!file)return fail("Syllabus not found.",404);
   return new Response(file.body,{headers:{"Content-Type":"application/pdf","Content-Disposition":"attachment; filename=syllabus.pdf","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
  }
  if(path!=="/api/admin")return fail("Not found.",404);
- if(!await authorizedAdmin(req))return fail(cfg.ADMIN_PASSWORD?"Admin access denied.":"Admin password has not been configured.",401);
+ if(!await authorizedAdmin(req))return fail("Admin access denied.",401);
  try{
   const records=(await db().prepare("SELECT id, slug, batch, name, email, college, created_at, payment_state, payment_id FROM applications ORDER BY created_at DESC LIMIT 500").all()).results;
   return reply({courses:await getCourses(),records,paymentMode:paymentMode()});
@@ -40,7 +67,8 @@ export async function GET(req:Request){
 export async function POST(req:Request){
  const url=new URL(req.url), path=url.pathname;
  const webhook=path==="/api/payments/webhook";
- if(!webhook && req.headers.get("origin") && req.headers.get("origin")!==url.origin && req.headers.get("sec-fetch-site")!=="same-origin")return fail("Invalid request origin.",403);
+ const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
+ if(!webhook&&(site==="cross-site"||site==="same-site"||(origin&&origin!==url.origin&&site!=="same-origin")))return fail("Invalid request origin.",403);
  if(!req.headers.get("content-type")?.toLowerCase().includes("application/json"))return fail("Expected JSON.",415);
  let raw:string,data:unknown;
  try{raw=await rawBody(req);data=JSON.parse(raw);}catch{return fail("Invalid or oversized request.",400);}
@@ -81,13 +109,16 @@ export async function POST(req:Request){
  if(path==="/api/applications"){
    const student=requestIdentity(req.headers);
    if(!student)return fail("Student sign-in is required to apply.",401);
+   if(!await checkRateLimit(req.headers,{action:"apply-submit",subject:student.id,limit:20,ipLimit:30,unknownIpLimit:120})){
+     return fail("Too many application attempts. Wait a few minutes before trying again.",429,{"Retry-After":"900"});
+   }
    const r=await createApplication(data,student);
-   if(!r.id)return fail(r.error==="paused"?"New applications are temporarily paused.":r.error==="form-changed"?"The application form or fee changed. Reload the batch before submitting.":r.error==="duplicate"?"An application already exists for this email and batch.":(r.error==="closed"||r.error==="not-open")?"Applications are not open for this batch.":"Check your contact and academic details, then confirm your consent.",r.status);
+   if(!r.id)return fail(r.error==="paused"?"New applications are temporarily paused.":r.error==="form-changed"?"The application form or fee changed. Reload the batch before submitting.":r.error==="duplicate"?"An application already exists for this email and batch.":(r.error==="closed"||r.error==="not-open")?"Applications are not open for this batch.":applicationValidationError(data),r.status);
    return reply({id:r.id,token:r.token,paymentMode:r.waived?null:paymentMode(),feeWaived:!!r.waived},201);
  }
  if(path==="/api/payments/order"||path==="/api/payments/verify"||path==="/api/payments/reconcile"||path==="/api/applications/status"){
    const parsed=(path.endsWith("/verify")?verify:ref).safeParse(data);
-   if(!parsed.success)return fail("Invalid application or payment details.",400);
+   if(!parsed.success)return fail(paymentValidationError(parsed.error.issues),400);
    const identity=requestIdentity(req.headers);
    const row=parsed.data.token?await getApplication(parsed.data.id,parsed.data.token):identity?await getOwnedApplication(parsed.data.id,identity.id):null;
    if(!row)return fail("Application not found.",404);

@@ -6,7 +6,7 @@ import {isAdminIdentity} from "@/lib/enrollment";
 import {adminPassword,adminGoogleConfigured,ownerEmail} from "@/lib/admin-login";
 import {ownerAuthHeader,portalRoleHeader} from "@/lib/portal-session";
 export const dynamic="force-dynamic";
-export const metadata={title:"Admin security",robots:{index:false,follow:false}};
+export const metadata={title:"Admin security",robots:{index:false,follow:false},referrer:"same-origin" as const};
 const messages:Record<string,string>={saved:"Admin password saved. Other direct admin sessions were signed out.",invalid:"Choose a password of 14 to 128 characters and repeat it exactly.",wrong:"The current password is incorrect.",rate:"Too many requests. Wait a few minutes and try again.",retry:"Could not save the password. Reopen this page and try again."};
 export default async function AdminSecurity({searchParams}:{searchParams:Promise<{status?:string}>}){
  const h=await headers();
