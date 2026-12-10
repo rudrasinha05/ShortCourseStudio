@@ -42,14 +42,14 @@ export default async function BulkDeletePage({searchParams}:{searchParams:Promis
   <h1>Delete selected students</h1>
   {!found.length?<div className="panel formpanel"><p>No valid students were selected.</p></div>:<div className="panel formpanel">
    <p>{found.length} selected · <strong>{deletable.length}</strong> can be deleted · <strong>{blocked.length}</strong> will be kept.</p>
-   {deletable.length>0&&<><h2>Will be permanently deleted</h2><ul className="portal-checklist">{deletable.map(({it,target})=><li key={it.kind+it.id}><strong>{target!.name}</strong><span>{target!.email} · {target!.applications} application{target!.applications===1?"":"s"}</span></li>)}</ul></>}
+   {deletable.length>0&&<><h2>Will be permanently deleted</h2><ul className="portal-checklist">{deletable.map(({it,target})=><li key={it.kind+it.id}><strong>{target!.name}</strong><span>{target!.email} · {target!.accounts} account{target!.accounts===1?"":"s"} · {target!.applications} unpaid application{target!.applications===1?"":"s"}</span></li>)}</ul></>}
    {blocked.length>0&&<><h2>Kept (protected records)</h2><p className="mutedbox">Paid, refunded, waived, enrolled or recorded-learning history is never deleted.</p><ul className="portal-checklist">{blocked.map(({it,target})=><li key={it.kind+it.id}><strong>{target!.name}</strong><span>{target!.email}</span><span className="admin-field-hint">Kept because of: {target!.reasons.join(" · ")}.</span><a className="textlink" href={"/admin?section=students&view=roster&studentQ="+encodeURIComponent(target!.email)}>Open in Student Directory</a></li>)}</ul><p className="admin-field-hint">These records protect payments, certificates and attendance, so they cannot be removed from here. To delete a student, first make sure they have no paid, accepted, enrolled or learning records.</p></>}
    {deletable.length>0?<form action="/admin/students/delete/bulk/confirm" method="post" className="formpanel">
     {deletable.map(({it})=><input key={it.kind+it.id} type="hidden" name="item" value={it.kind+":"+it.id}/>)}
     <p role="alert"><strong>Permanent action:</strong> removes each student’s account, unpaid applications, billing and contact details, wishlist, saved preferences and college ID. This cannot be undone.</p>
     <label>Type DELETE to confirm deleting {deletable.length} student{deletable.length===1?"":"s"}<input name="confirm_word" required pattern="DELETE" placeholder="DELETE" autoComplete="off"/></label>
     <div className="actions"><button className="btn student-delete-button" type="submit">Permanently delete {deletable.length}</button><a className="btn secondary" href={back}>Cancel</a></div>
-   </form>:<div className="actions"><a className="btn secondary" href={back}>Back</a></div>}
+   </form>:<div className="actions"><button type="button" className="btn secondary" disabled>Deletion blocked (protected records)</button><a className="btn secondary" href={back}>Back</a></div>}
   </div>}
  </section></Frame>;
 }

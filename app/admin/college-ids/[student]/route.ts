@@ -31,6 +31,7 @@ export async function POST(req:Request,{params}:Context){
  const updated=await db().prepare("UPDATE student_onboarding SET id_status=?,reviewed_at=? WHERE student_id=? AND college_type='glbajaj' AND id_status='pending' AND college_id_key=?")
  .bind(next,new Date().toISOString(),student,current.college_id_key).run();
  if(updated.meta.changes!==1)return deny(409);
- await db().prepare("INSERT INTO admin_audit(actor,action,target,created_at) VALUES (?,?,?,?)").bind("Admin portal",next==="verified"?"verify college ID":"reject college ID",student,new Date().toISOString()).run();
+ const actor=req.headers.get("oai-authenticated-user-email")?.trim().toLowerCase()||"Admin portal";
+ await db().prepare("INSERT INTO admin_audit(actor,action,target,created_at) VALUES (?,?,?,?)").bind(actor,next==="verified"?"verify college ID":"reject college ID",student,new Date().toISOString()).run();
  return new Response(null,{status:303,headers:{...responseHeaders,location:"/admin/college-ids?status="+next}});
 }

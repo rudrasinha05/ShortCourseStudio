@@ -52,7 +52,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  const owner=isAdminIdentity(h);
  const [p,everyCourse]=await Promise.all([searchParams,getCourses()]);
  const courses=everyCourse.filter(c=>c.visibility!=="deleted"),deletedCourses=everyCourse.filter(c=>c.visibility==="deleted");
- const applicationFilters=!!(p.filter||p.q||p.page||p.batch||p.payment||p.review||p.reference||p.applicant||p.college||p.application);
+ const applicationFilters=!!(p.filter||p.q||p.page||p.batch||p.payment||p.review||p.reference||p.applicant||p.college||p.application||p.exception);
  if(p.section==="reports"&&p.view==="access")redirect(adminTarget("staff-access"));
  if(p.section==="staff"&&(p.staffAdd==="yes"||typeof p.staffEdit==="string")){
   redirect(adminTarget("permissions-dashboard",{permissionAssign:"staff",permissionEmail:typeof p.staffEdit==="string"?p.staffEdit:typeof p.staffEmail==="string"?p.staffEmail:""}));
@@ -129,26 +129,31 @@ function CoursePicker({courses,selected,section,view,label,button,ids}:{courses:
 const when=(s:string)=>new Date(s.length===16?s+":00+05:30":s+"+05:30").toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
 const label=(s:string)=>s.replace(/_/g," ");
 async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:Course;ids:IdMap}){
- const d=db();
- const [o,controls,exceptions]=await Promise.all([
+ const d=db(),mode=paymentMode();
+ const [o,controls,exceptions,learningExceptions,pendingIds]=await Promise.all([
   overviewData(),
   getSiteControls(),
   d.prepare(`SELECT
    COUNT(CASE WHEN payment_state='unpaid' AND review_state<>'declined' AND order_id IS NOT NULL AND (payment_id IS NULL OR payment_id NOT LIKE 'offline:%') THEN 1 END) AS awaitingOnline,
+   COUNT(CASE WHEN payment_state='unpaid' AND order_id IS NOT NULL AND (payment_id IS NULL OR payment_id NOT LIKE 'offline:%') AND COALESCE(payment_order_mode,'')<>? THEN 1 END) AS wrongMode,
    COUNT(CASE WHEN review_state='declined' AND payment_state='paid' THEN 1 END) AS refundPaid,
    COUNT(CASE WHEN review_state='declined' AND payment_state='test_paid' THEN 1 END) AS refundTestPaid
-   FROM applications`).first<{awaitingOnline:number;refundPaid:number;refundTestPaid:number}>(),
+   FROM applications`).bind(mode??"").first<{awaitingOnline:number;wrongMode:number;refundPaid:number;refundTestPaid:number}>(),
+  d.prepare(`SELECT COUNT(DISTINCT id) AS n FROM applications WHERE EXISTS(SELECT 1 FROM assessment_attempts t WHERE t.application_id=applications.id AND (t.violations>0 OR t.status IN ('terminated','expired'))) OR EXISTS(SELECT 1 FROM learning_records l WHERE l.application_id=applications.id AND (l.result='not_passed' OR (l.result='passed' AND l.certificate_id IS NULL)))`).first<{n:number}>(),
+  d.prepare("SELECT COUNT(*) AS n FROM student_onboarding WHERE college_type='glbajaj' AND id_status='pending' AND college_id_key<>''").first<{n:number}>(),
  ]);
- const t=o.totals,mode=paymentMode(),open=courses.filter(c=>!cDayNumber(c.slug)&&canApply(c)).length;
+ const t=o.totals,open=courses.filter(c=>!cDayNumber(c.slug)&&canApply(c)).length;
  const title=(slug:string)=>courses.find(c=>c.slug===slug)?.title??slug;
  const snapshot=o.reports.slice(0,12);
  const ids=await Promise.all(snapshot.map(r=>batchCode(r.slug,r.batch,title(r.slug))));
- const awaitingOnline=exceptions?.awaitingOnline??0,refundPaid=exceptions?.refundPaid??0,refundTestPaid=exceptions?.refundTestPaid??0;
+ const awaitingOnline=exceptions?.awaitingOnline??0,wrongMode=exceptions?.wrongMode??0,refundPaid=exceptions?.refundPaid??0,refundTestPaid=exceptions?.refundTestPaid??0;
  const refundDue=refundPaid+refundTestPaid,paymentExceptions=awaitingOnline+refundDue;
+ const learningExceptionsCount=learningExceptions?.n??0,pendingIdsCount=pendingIds?.n??0;
  const upcomingCount=o.live.length+o.today.length+o.week.length;
  const upcomingCourse=o.live[0]?.slug??o.today[0]?.slug??o.week[0]?.slug??selected.slug;
  const refundFilterUrl=adminTarget("applications",{review:"declined",payment:refundPaid>0?"paid":"test_paid"});
  const awaitingFilterUrl=adminUrl("finance",{view:"finance-ledger",financeCheck:"awaiting",financeState:"unpaid",financeChannel:"online"},"finance-workspace");
+ const wrongModeFilterUrl=adminUrl("finance",{view:"finance-ledger",financeCheck:"wrong-mode",financeState:"unpaid"},"finance-workspace");
  const paymentExceptionUrl=refundDue>0&&awaitingOnline===0?refundFilterUrl:awaitingFilterUrl;
  const queues=[
   {name:"Pending reviews",value:t?.pending??0,detail:"Applications waiting for review",href:adminTarget("applications",{review:"pending"})},
@@ -163,9 +168,12 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
  ] as const;
  const attention=[
   t?.pending?{text:t.pending+" application"+(t.pending===1?"":"s")+" waiting for review",href:adminTarget("applications",{review:"pending"})}:null,
+  wrongMode?{text:wrongMode+" wrong-mode payment order"+(wrongMode===1?"":"s")+" needing reset",href:wrongModeFilterUrl}:null,
   awaitingOnline?{text:awaitingOnline+" online order"+(awaitingOnline===1?"":"s")+" awaiting payment confirmation",href:awaitingFilterUrl}:null,
   refundDue?{text:refundDue+" declined paid application"+(refundDue===1?"":"s")+" needing refund review",href:refundFilterUrl}:null,
+  learningExceptionsCount?{text:learningExceptionsCount+" attendance, test, or certificate exception"+(learningExceptionsCount===1?"":"s")+" to review",href:adminTarget("applications",{exception:"learning"})}:null,
   t?.support?{text:t.support+" open support request"+(t.support===1?"":"s"),href:adminTarget("support-requests",{})}:null,
+  pendingIdsCount?{text:pendingIdsCount+" GL Bajaj college ID"+(pendingIdsCount===1?"":"s")+" waiting for verification",href:"/admin/college-ids?filter=pending"}:null,
   o.proposals?{text:o.proposals+" course proposal"+(o.proposals===1?"":"s")+" to review",href:adminTarget("faculty-proposals",{})}:null,
   o.noLink.length?{text:o.noLink.length+" class"+(o.noLink.length===1?"":"es")+" in the next 7 days without a meeting link",href:adminTarget("class-schedule",{course:o.noLink[0].slug})}:null,
   o.noTest.length?{text:o.noTest.length+" upcoming class day"+(o.noTest.length===1?"":"s")+" without a test",href:adminTarget("learning-materials",{course:o.noTest[0].slug})}:null,
@@ -180,6 +188,16 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   <div className="admin-metrics" aria-label="Key numbers">{stats.map(([name,value,target,args])=><a key={name} href={adminTarget(target,args)}><span>{name}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
   <section className="portal-section"><h2>Needs your attention</h2>
    {attention.length?<ul className="panel portal-checklist overview-attention">{attention.map(x=><li key={x.text}><span>{x.text}</span><a className="textlink" href={x.href}>Open</a></li>)}</ul>:<p className="mutedbox">Nothing needs attention right now.</p>}
+  </section>
+  <section className="portal-section" aria-labelledby="exception-queues-heading"><h2 id="exception-queues-heading">Exception queues</h2>
+   <ul className="panel portal-checklist">
+    <li><strong>Wrong-mode payment orders ({wrongMode})</strong><span>Unpaid orders created in a different checkout mode than {mode??"current"}.</span><a className="textlink" href={adminTarget("applications",{exception:"wrong-mode"})}>Open in Applications</a></li>
+    <li><strong>Awaiting online captures ({awaitingOnline})</strong><span>Online orders started without captured payment.</span><a className="textlink" href={awaitingFilterUrl}>Open in Finance</a></li>
+    <li><strong>Declined paid refunds ({refundDue})</strong><span>Paid or test-paid applications declined during review.</span><a className="textlink" href={adminUrl("finance",{view:"finance-ledger",financeCheck:"refund-due"},"finance-workspace")}>Open in Finance</a></li>
+    <li><strong>Learning &amp; test exceptions ({learningExceptionsCount})</strong><span>Proctoring violations, terminated/expired day tests, not-passed results, or certificates ready to issue.</span><a className="textlink" href={adminTarget("applications",{exception:"learning"})}>Open in Applications</a></li>
+    <li><strong>Open support requests ({t?.support??0})</strong><span>Student questions waiting for an admissions or admin reply.</span><a className="textlink" href={adminTarget("support-requests",{})}>Open Support requests</a></li>
+    <li><strong>GL Bajaj college IDs ({pendingIdsCount})</strong><span>Submitted college IDs awaiting administrator verification.</span><a className="textlink" href="/admin/college-ids?filter=pending">Open College ID review</a></li>
+   </ul>
   </section>
   <section className="portal-section"><h2>Classes</h2>
    <div className="overview-columns">

@@ -44,6 +44,15 @@ export async function getStudentDeletionTarget(input:{application?:string;accoun
  const details=await lookupStudent(row.email);
  return {email:emailForDeletion(row.email),name:row.name,applications:details.applications,accounts:details.accounts.length,protectedRecords:details.protectedRecords,reasons:details.reasons};
 }
+export async function getStudentDeletionScope(email:string){
+ const e=emailForDeletion(email);
+ const rows=(await db().prepare(`SELECT a.id,a.slug,a.batch,a.review_state,a.payment_state,a.class_access,a.order_id,a.payment_id,
+  EXISTS(SELECT 1 FROM learning_records l WHERE l.application_id=a.id) AS has_learning
+  FROM applications a WHERE lower(trim(a.email))=? ORDER BY a.created_at DESC,a.id DESC`).bind(e).all<{id:string;slug:string;batch:string;review_state:string;payment_state:string;class_access:number;order_id:string|null;payment_id:string|null;has_learning:number}>()).results;
+ const onboarding=await db().prepare(`SELECT o.college_type,o.id_status,o.college_id_key FROM student_onboarding o
+  JOIN student_accounts a ON a.id=o.student_id WHERE lower(trim(a.email))=?`).bind(e).first<{college_type:string;id_status:string;college_id_key:string}>();
+ return {applications:rows,hasCollegeId:Boolean(onboarding?.college_id_key),collegeIdStatus:onboarding?.id_status??""};
+}
 export type DeletionResult="deleted"|"not-found"|"invalid"|"protected"|"linked"|"storage-unavailable"|"retry"|"storage-warning";
 export async function deleteStudent(input:{application?:string;account?:string;email:string;confirm:string;actor:string}):Promise<DeletionResult>{
  const target=await getStudentDeletionTarget(input);
