@@ -1,3 +1,6 @@
+import {SettingsForm} from "@/app/settings-form";
+import {CourseOrderPicker} from "@/app/course-order-picker";
+import {Globe,Palette,Contact,GraduationCap} from "lucide-react";
 import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
 import {batchHistory,batchReports,formFields,getAudit,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
@@ -5,7 +8,7 @@ import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getCourses} from "@/lib/enrollment";
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
-const Field=({name,label,value="",max=90}:{name:string;label:string;value?:string;max?:number})=><label>{label}<input name={name} maxLength={max} defaultValue={value}/></label>;
+const Field=({name,label,value="",max=90}:{name:string;label:string;value?:string;max?:number})=><label>{label}<input name={name} type={name==="contact"?"email":name.toLowerCase().includes("logo")||name==="brochure"?"url":"text"} maxLength={max} defaultValue={value}/></label>;
 export async function ControlCenter({courses,selected,view}:{courses:Course[];selected:Course;view:string}){
  const c=cDayNumber(selected.slug)?courses.find(x=>x.slug==="c-by-horesh-sir")!:selected;
  const [content,notices,rules,history,events,reports,materials]=await Promise.all([
@@ -60,19 +63,27 @@ export async function ControlCenter({courses,selected,view}:{courses:Course[];se
     </form>
    </details>
   </section>}
-  {view==="content"&&content&&<section id="website-content" className="portal-section"><h2>Website and student dashboard content</h2>
-   <form action="/forms/admin/control/content" method="post" className="panel formpanel">
+  {view==="content"&&content&&<section id="website-content" className="portal-section"><h2>Website and student dashboard content</h2><p>Update the public website and the courses students see in their dashboard.</p>
+   <SettingsForm action="/forms/admin/control/content" label="Save website content">
     <input type="hidden" name="slug" value={c.slug}/>
-    <div className="portal-fields"><Field name="headline" label="Homepage headline when no batch banner is featured" value={content.headline}/><Field name="catalogue" label="Catalogue title" value={content.catalogue}/><Field name="tagline" label="Header tagline" value={content.tagline}/><Field name="cta" label="Featured catalogue application button" value={content.cta} max={40}/>
-    <Field name="studioLogo" label="Studio logo HTTPS URL" value={content.studioLogo} max={1200}/><Field name="instituteLogo" label="GL Bajaj logo HTTPS URL" value={content.instituteLogo} max={1200}/>
-    <Field name="brochure" label="Brochure HTTPS URL" value={content.brochure} max={1200}/><Field name="contact" label="Support email" value={content.contact} max={150}/></div>
-    <label>Homepage introduction<textarea name="intro" maxLength={450} defaultValue={content.intro}/></label>
-    <label>FAQ and help text<textarea name="faq" maxLength={1800} defaultValue={content.faq}/></label>
-    <label>Student slideshow course IDs (up to 6, in order)<textarea name="slides" defaultValue={content.slides.join("\n")}/></label>
-    <label>Recommended course IDs (up to 12, in priority order)<textarea name="recommendations" defaultValue={content.recommendations.join("\n")}/></label>
-    <details><summary>Show course IDs</summary><ul>{courses.filter(x=>!cDayNumber(x.slug)).map(x=><li key={x.slug}>{x.title} — {x.slug}</li>)}</ul></details>
-    <p>Leave a field empty to use the default content or recommendations.</p><button className="btn primary">Save website content</button>
-   </form>
+    <div className="settings-columns">
+     <section className="settings-group"><h3><Palette size={18} aria-hidden="true"/> Branding</h3><p>Your identity across the website and course pages.</p><div className="settings-fields">
+      <Field name="tagline" label="Header tagline" value={content.tagline}/><Field name="studioLogo" label="Studio logo HTTPS URL" value={content.studioLogo} max={1200}/><Field name="instituteLogo" label="GL Bajaj logo HTTPS URL" value={content.instituteLogo} max={1200}/>
+     </div></section>
+     <section className="settings-group"><h3><Contact size={18} aria-hidden="true"/> Contact &amp; help</h3><p>Give students a clear place to find answers.</p><div className="settings-fields">
+      <Field name="contact" label="Support email" value={content.contact} max={150}/><Field name="brochure" label="Brochure HTTPS URL" value={content.brochure} max={1200}/><label>FAQ and help text<textarea name="faq" maxLength={1800} defaultValue={content.faq}/></label>
+     </div></section>
+    </div>
+    <section className="settings-group"><h3><Globe size={18} aria-hidden="true"/> Homepage</h3><p>Course discovery, introductory copy and application labels.</p><div className="portal-fields">
+     <Field name="headline" label="Homepage headline when no batch banner is featured" value={content.headline}/><Field name="catalogue" label="Catalogue title" value={content.catalogue}/><Field name="cta" label="Featured catalogue application button" value={content.cta} max={40}/>
+     <label>Homepage introduction<textarea name="intro" maxLength={450} defaultValue={content.intro}/></label>
+    </div></section>
+    <details className="settings-group"><summary><GraduationCap size={18} aria-hidden="true"/> Student dashboard<small>Optional featured courses and recommendations</small></summary><div className="settings-columns">
+     <CourseOrderPicker name="slides" label="Featured courses" initial={content.slides} limit={6} courses={courses.filter(x=>!cDayNumber(x.slug)).map(x=>({slug:x.slug,title:x.title}))}/>
+     <CourseOrderPicker name="recommendations" label="Recommended courses" initial={content.recommendations} limit={12} courses={courses.filter(x=>!cDayNumber(x.slug)).map(x=>({slug:x.slug,title:x.title}))}/>
+    </div><details className="settings-advanced"><summary>Show course IDs</summary><ul>{courses.filter(x=>!cDayNumber(x.slug)).map(x=><li key={x.slug}>{x.title} — {x.slug}</li>)}</ul></details></details>
+    <p className="settings-note">Leave a field empty to use the default content or recommendations.</p>
+   </SettingsForm>
   </section>}
   {view==="messages"&&notices&&<section id="notice-templates" className="portal-section"><h2>On-site messages</h2>
    <form action="/forms/admin/control/notices" method="post" className="panel formpanel">

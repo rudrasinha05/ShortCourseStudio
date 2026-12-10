@@ -7,7 +7,7 @@ export function PortalAccount({email}:{email:string;path:string}){
  return <div className="portal-account"><span>Signed in as <strong>{email}</strong></span><a className="admin-site-link" href={chatGPTSignOutPath()} target="_top"><LogOut size={16} aria-hidden="true"/> Sign out</a></div>;
 }
 export function PortalFrame({role,heading,description,links,children,account,signInPath}:{role:string;heading:string;description:string;links?:[string,string][];children:ReactNode;account?:{email:string;path:string};signInPath?:string}){
- const portalRole:PortalRole|undefined=role==="Student"||role==="Faculty"||role==="Admin"?role:undefined;
+ const portalRole:PortalRole|undefined=role==="Student"||role==="Faculty"||role==="Admin"||role==="Staff"?role:undefined;
  return <Frame portalHeader={portalRole&&(signInPath||account)?{role:portalRole,path:account?.path??signInPath??"/",signedIn:!!account}:undefined}><div className="wrap portal">
   <section className="portal-hero">
    <span className="eyebrow">{role} portal</span><h1>{heading}</h1><p>{description}</p>

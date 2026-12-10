@@ -1,3 +1,5 @@
+import {CourseCardArt} from "@/app/course-card-art";
+import {WorkspaceNav} from "@/app/workspace-nav";
 import {loadReminderContact} from "@/lib/class-reminders";
 import {ReminderContactForm} from "@/app/reminder-contact-form";
 import {LearningPreferenceFields} from "@/app/learning-preference-fields";
@@ -6,7 +8,7 @@ import {loadLearningProfile} from "@/lib/student-learning-profile";
 import {studentSupport,supportTypes} from "@/lib/staff";
 import {getMaterials,getNoticeTemplates,getSiteContent,learningFor} from "@/lib/admin-controls";
 import {headers} from "next/headers";
-import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList} from "lucide-react";
+import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList,Clock3} from "lucide-react";
 import {Badge,Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice,PortalSignIn} from "@/app/portal-ui";
 import {CourseSlideshow} from "./course-slideshow";
@@ -24,7 +26,7 @@ const paymentLabel=(state:string)=>state==="paid"?"Paid":state==="test_paid"?"Te
 
 function Suggestions({id,title,description,courses,reasons,empty}:{id:string;title:string;description:string;courses:Course[];reasons?:Map<string,string[]>;empty?:string}){
  return <section id={id} className="portal-section"><h2>{title}</h2><p>{description}</p>
-  {courses.length?<div className="grid">{courses.map(c=><a className="course" key={c.slug} href={"/courses/"+c.slug}><Badge status={intakeStatus(c)}/><h4>{c.title}</h4><p>{c.track}</p>{reasons?.has(c.slug)&&<ul className="course-match-reasons" aria-label="Why this course">{reasons.get(c.slug)!.map(reason=><li key={reason}>{reason}</li>)}</ul>}<span className="textlink">View syllabus →</span></a>)}</div>:<p className="mutedbox">{empty??"No additional courses to show here yet."}</p>}
+  {courses.length?<div className="grid">{courses.map(c=><a className="course" key={c.slug} href={"/courses/"+c.slug}><CourseCardArt track={c.track} compact/><Badge compact status={intakeStatus(c)}/><h4>{c.title}</h4><p>{c.track}</p>{reasons?.has(c.slug)&&<ul className="course-match-reasons" aria-label="Why this course">{reasons.get(c.slug)!.map(reason=><li key={reason}>{reason}</li>)}</ul>}<span className="textlink">View course →</span></a>)}</div>:<p className="mutedbox">{empty??"No additional courses to show here yet."}</p>}
  </section>;
 }
 const studentSections=[
@@ -58,15 +60,22 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const perTrack=new Set<string>(),defaults=featured.filter(c=>{if(perTrack.has(c.track))return false;perTrack.add(c.track);return true;}).slice(0,6);
  const slides=content.slides.length?content.slides.flatMap(slug=>featured.filter(c=>c.slug===slug)):defaults;
  const [sessions,learning,materials]=view==="courses"?await Promise.all([Promise.all(enrolled.map(r=>getClassSessions(r.slug,r.batch))),learningFor(enrolled.map(r=>r.id)),Promise.all(enrolled.map(r=>getMaterials(r.slug,r.batch)))]):[[],[],[]] as const;
+ const overviewSessions=view==="overview"?await Promise.all(enrolled.map(async application=>({application,slots:await getClassSessions(application.slug,application.batch)}))):[];
+ const upcoming=overviewSessions.flatMap(({application,slots})=>slots.filter(slot=>slot.starts_at&&Date.parse((slot.ends_at||slot.starts_at)+"+05:30")>Date.now()).map(slot=>({application,slot}))).sort((a,b)=>a.slot.starts_at.localeCompare(b.slot.starts_at))[0];
+ const unpaid=rows.find(row=>row.payment_state==="unpaid"&&row.review_state!=="declined"&&canApply(courseMap.get(row.slug)));
+ const nextTitle=upcoming?courseMap.get(upcoming.application.slug)?.title??"Your next class":unpaid?"Your application is ready for the next step":enrolled.length?"Your learning workspace is ready":rows.length?"Keep track of your application":"Your next skill starts here";
+ const nextDescription=upcoming?"Day "+upcoming.slot.day+" · Find your joining link and learning materials.":unpaid?"Review your saved application and continue with billing when checkout is available.":enrolled.length?"Open your courses for schedules, recordings and learning materials.":rows.length?"Your application is saved. Check its review status and batch updates here.":"Explore practical five-day courses, choose a subject and check the next available batch.";
+ const nextHref=upcoming||enrolled.length?studentUrl("courses"):unpaid?"/apply?ref="+unpaid.id:rows.length?studentUrl("applications"):"/#courses";
  const stats=[{label:"Enrolled courses",value:enrolled.length,view:"courses"},{label:"Applications",value:rows.length,view:"applications"},{label:"Verified payments",value:rows.filter(r=>r.payment_state==="paid").length,view:"applications"}] as const;
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Student Portal</h1><p>My learning dashboard</p></div><PortalAccount email={user.email} path={studentUrl(view)}/></header>
   <div className="admin-layout">
-   <nav className="admin-sidebar" aria-label="Student sections"><p className="admin-nav-label">Workspace</p>{studentSections.map(({id,label,icon:Icon})=><a href={studentUrl(id)} aria-current={id===view?"page":undefined} key={id}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</nav>
+   <WorkspaceNav label="Student sections"><p className="admin-nav-label">Workspace</p>{studentSections.map(({id,label,icon:Icon})=><a href={studentUrl(id)} aria-current={id===view?"page":undefined} key={id}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</WorkspaceNav>
    <div className="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
     <PortalNotice ok={p.message==="linked"||p.message==="support-saved"||p.message==="preferences-saved"||p.message==="reminders-saved"} message={p.message?portalNotices[p.message]:undefined}/>
     {view==="overview"&&<>
+     <section className="next-action" aria-label="Your next step"><div><span className="eyebrow">YOUR NEXT STEP</span><h3>{nextTitle}</h3><p>{nextDescription}</p>{upcoming&&<span className="next-class-time"><Clock3 size={14} aria-hidden="true"/>{formatClassTime(upcoming.slot.starts_at)} IST</span>}</div><a className="btn primary" href={nextHref}>{upcoming?"Open next class":enrolled.length?"Open my courses":unpaid?"Continue application":rows.length?"View applications":"Explore courses"}</a></section>
      <div className="admin-metrics" aria-label="Key numbers">{stats.map(s=><a key={s.label} href={studentUrl(s.view)}><span>{s.label}</span><strong>{s.value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">
       <a className="panel admin-quick-card" href="/apply"><span className="admin-icon"><ClipboardList size={19} aria-hidden="true"/></span><span><strong>Apply for a course</strong><small>Choose a batch that is accepting applications.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
@@ -76,13 +85,13 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
      <CourseSlideshow slides={slides}/>
     </>}
   {view==="courses"&&<section className="portal-section" id="enrolled"><h2>Enrolled courses</h2>
-  {enrolled.length?<div className="grid">{enrolled.map((r,i)=>{const record=learning.find(item=>item.application_id===r.id);return <article className="panel portal-panel" key={r.id}><h3>{courseMap.get(r.slug)?.title??r.slug}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
+  {enrolled.length?<div className="grid">{enrolled.map((r,i)=>{const record=learning.find(item=>item.application_id===r.id);return <article className="panel portal-panel" key={r.id}><CourseCardArt track={courseMap.get(r.slug)?.track??""} compact/><h3>{courseMap.get(r.slug)?.title??r.slug}</h3><p>Batch {r.batch} · {paymentLabel(r.payment_state)}</p>
     <details className="portal-details"><summary>Class schedule and recordings</summary><ul className="portal-checklist">{sessions[i].map(s=><li key={s.day}><strong>Day {s.day}</strong><span>{s.starts_at?formatClassTime(s.starts_at)+" IST":"Time to be announced"}</span><div className="actions">{s.live_url&&<a className="textlink" href={s.live_url} target="_blank" rel="noopener noreferrer">Join live</a>}{s.replay_url&&<a className="textlink" href={s.replay_url} target="_blank" rel="noopener noreferrer">Watch replay</a>}</div></li>)}</ul></details>
     {materials[i].some(m=>m.resource_url||m.assignment_url)&&<details className="portal-details"><summary>Resources and assignments</summary><ul className="portal-checklist">{materials[i].filter(m=>m.resource_url||m.assignment_url).map(m=><li key={m.day}><strong>Day {m.day}</strong><div className="actions">{m.resource_url&&<a className="textlink" href={m.resource_url} target="_blank" rel="noopener noreferrer">{m.resource_title}</a>}{m.assignment_url&&<a className="textlink" href={m.assignment_url} target="_blank" rel="noopener noreferrer">{m.assignment_title}</a>}</div></li>)}</ul></details>}
     {notices?.classReminder&&<p>{notices.classReminder}</p>}
     {record&&<p>Attendance: {(JSON.parse(record.attendance) as number[]).length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
     {record?.certificate_id&&<a className="textlink" href={"/certificate?id="+record.certificate_id}>View completion certificate</a>}
-   </article>;})}</div>:<p className="mutedbox">No enrolled courses yet. An accepted application with class access will appear here.</p>}
+   </article>;})}</div>:<div className="empty-state"><BookOpen size={28} aria-hidden="true"/><h3>No enrolled courses yet</h3><p>An accepted application with class access will appear here. Explore a course plan or check your application for the next step.</p><a className="btn primary" href={rows.length?studentUrl("applications"):"/#courses"}>{rows.length?"Check applications":"Explore course plans"}</a></div>}
   </section>}
   {view==="explore"&&<>
    <form className="panel formpanel" method="post" action="/forms/student/learning-profile">
