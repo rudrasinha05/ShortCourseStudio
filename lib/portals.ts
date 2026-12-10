@@ -31,6 +31,10 @@ export async function facultyFor(user:Identity){
  return db().prepare("SELECT id,email,name,department,designation,qualification,bio,active FROM faculty_profiles WHERE email=? AND active=1").bind(user.email).first<Faculty>();
 }
 
+export async function facultyStatusFor(email:string){
+ return db().prepare("SELECT active FROM faculty_profiles WHERE email=?").bind(email.trim().toLowerCase()).first<{active:number}>();
+}
+
 export async function addFaculty(val:(name:string)=>string){
  const p=facultySchema.safeParse({name:val("name"),email:val("email"),department:val("department"),designation:val("designation"),qualification:val("qualification"),bio:val("bio")});
  if(!p.success)return "invalid";
@@ -166,7 +170,7 @@ export async function adminDashboard(){
  const [faculty,assignments,proposals,students,progress]=await d.batch([
   d.prepare("SELECT id,email,name,department,designation,qualification,bio,active FROM faculty_profiles ORDER BY active DESC,name,email"),
   d.prepare("SELECT slug,batch,faculty_id,earned,paid FROM faculty_assignments ORDER BY slug,batch"),
-  d.prepare("SELECT * FROM faculty_proposals ORDER BY CASE WHEN status='submitted' THEN 0 ELSE 1 END,created_at DESC"),
+  d.prepare("SELECT p.*, r.note AS revision_note FROM faculty_proposals p LEFT JOIN faculty_proposal_review r ON r.proposal_id=p.id ORDER BY CASE WHEN p.status='submitted' THEN 0 WHEN p.status='revision_requested' THEN 1 ELSE 2 END,p.created_at DESC"),
   d.prepare("SELECT COUNT(DISTINCT COALESCE(student_user_id,lower(email))) AS students,COUNT(*) AS applications,COALESCE(SUM(CASE WHEN "+enrolledSql()+" THEN 1 ELSE 0 END),0) AS enrolled FROM applications"),
   d.prepare("SELECT slug,batch,day FROM faculty_progress ORDER BY day")
  ]);
