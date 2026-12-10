@@ -123,7 +123,7 @@ try {
   // 1. Public course pages & /faculty-courses/[slug] keep faculty identity internal.
   const missingTemplate = await rawGet("/faculty-courses/python-for-data-analytics");
   assert.equal(missingTemplate.res.status, 404);
-  assert.match(missingTemplate.text, /<h1>Course not found<\/h1>/);
+  assert.match(missingTemplate.text, /<h1>We could not find that page<\/h1>/);
   assert.doesNotMatch(missingTemplate.text, /Python for Data Analytics/);
 
   const templateCourse = await rawGet("/faculty-courses/data-analytics-anant-verma");
