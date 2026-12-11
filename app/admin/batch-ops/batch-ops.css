@@ -1,0 +1,11 @@
+.batch-ops .bo-card{margin-block:var(--space-4,1rem);padding:var(--space-4,1rem)}
+.batch-ops label{display:block;margin-block:.5rem}
+.batch-ops input,.batch-ops select,.batch-ops textarea{display:block;width:100%;min-height:44px;max-width:32rem}
+.batch-ops .btn{min-height:44px;min-width:44px}
+.batch-ops blockquote{margin:.5rem 0;padding:.5rem 1rem;border-left:4px solid var(--line,currentColor)}
+.batch-ops .bo-error{color:var(--danger,currentColor);font-weight:600}
+.batch-ops .bo-note{font-weight:600}
+.batch-ops .bo-stats{display:flex;flex-wrap:wrap;gap:1rem}
+.batch-ops .bo-stats dd{font-size:1.5rem;margin:0}
+.batch-ops .bo-list{list-style:none;padding:0}
+.batch-ops .bo-list li{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;min-height:44px}

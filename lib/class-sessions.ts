@@ -1,7 +1,7 @@
 import {db,isPaidState,lookup,paidStatesSql,type Application} from "./enrollment";
 import {CRASH_SLUG} from "./courses";
 import {refPattern} from "./form-workflows";
-import {notify} from "./student-notifications";
+import {notify} from "./student-notifications";import {recordLinkChanges,snapshotLinks} from "./batch-operations";
 
 type Session={day:number;starts_at:string;ends_at:string;live_url:string;replay_url:string};
 const days=[1,2,3,4,5];
@@ -25,18 +25,18 @@ export async function saveClassSessions(slug:string,batch:string,val:(key:string
  if(!course||course.batch!==batch)return false;
  const sessions=days.map(day=>({day,start:val("start"+day).trim(),end:val("end"+day).trim(),live:val("live"+day).trim(),replay:val("replay"+day).trim()}));
  if(sessions.some(({start,end,live,replay})=>!safeUrl(live)||!safeUrl(replay)||((start||end||live)&&(!localTime(start)||!localTime(end)||start>=end))))return false;
- const d=db();
+ const d=db(),before=await snapshotLinks(slug,batch);
  await d.batch(sessions.map(({day,start,end,live,replay})=>d.prepare("INSERT INTO class_sessions (slug,batch,day,starts_at,ends_at,live_url,replay_url) SELECT ?,?,?,?,?,?,? WHERE COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? ON CONFLICT(slug,batch,day) DO UPDATE SET starts_at=excluded.starts_at,ends_at=excluded.ends_at,live_url=excluded.live_url,replay_url=excluded.replay_url").bind(slug,batch,day,start,end,live,replay,slug,batch)));
- return (await lookup(slug))?.batch===batch;
+ const saved=(await lookup(slug))?.batch===batch;if(saved)await recordLinkChanges(slug,batch,before,sessions.map(s=>[s.day,s.live]),"admin");return saved;
 }
 // A faculty member may update only one day of an assigned batch.
 export async function saveFacultySession(facultyId:string,slug:string,batch:string,day:string,val:(key:string)=>string){
  if(!/^[1-5]$/.test(day)||!/^[a-z0-9-]{1,90}$/.test(slug)||!batch||batch.length>30)return false;
  const start=val("start").trim(),end=val("end").trim(),live=val("live").trim(),replay=val("replay").trim();
  if(!safeUrl(live)||!safeUrl(replay)||((start||end||live)&&(!localTime(start)||!localTime(end)||start>=end)))return false;
- const owns="EXISTS (SELECT 1 FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE a.slug=? AND a.batch=? AND a.faculty_id=? AND f.active=1)";
+ const before=await snapshotLinks(slug,batch);const owns="EXISTS (SELECT 1 FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE a.slug=? AND a.batch=? AND a.faculty_id=? AND f.active=1)";
  const result=await db().prepare("INSERT INTO class_sessions (slug,batch,day,starts_at,ends_at,live_url,replay_url) SELECT ?,?,?,?,?,?,? WHERE "+owns+" ON CONFLICT(slug,batch,day) DO UPDATE SET starts_at=excluded.starts_at,ends_at=excluded.ends_at,live_url=excluded.live_url,replay_url=excluded.replay_url").bind(slug,batch,Number(day),start,end,live,replay,slug,batch,facultyId).run();
- return !!result.meta.changes;
+ if(result.meta.changes)await recordLinkChanges(slug,batch,before,[[Number(day),live]],"faculty:"+facultyId);return !!result.meta.changes;
 }
 export async function setClassAccess(id:string,grant:string){
  if(!refPattern.test(id)||(grant!=="yes"&&grant!=="no"))return false;
