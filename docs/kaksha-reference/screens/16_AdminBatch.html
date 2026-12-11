@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: create a batch</title>
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EE;color:#17212B;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55}
+a{color:#0F6B5B}
+.h{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-0.01em;margin:0}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;font-family:inherit;box-sizing:border-box}
+.btn.p{background:#0F6B5B;color:#fff}.btn.s{background:#fff;color:#17212B;border-color:#CFC8B8}.btn.d{background:#fff;color:#B3361F;border-color:#E3B8AE}
+.card{background:#fff;border:1px solid #E3DDD0;border-radius:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:#E3F1EC;color:#0A4F43}
+.chip.w{background:#FBEBC8;color:#6B4200}.chip.r{background:#F8DDD6;color:#8A2814}.chip.g{background:#ECE8DD;color:#5B6670}
+.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.inp{border:1px solid #CFC8B8;border-radius:10px;min-height:44px;padding:0 12px;display:flex;align-items:center;font-size:15px;background:#fff;box-sizing:border-box;color:#17212B}
+.hint{font-size:13px;color:#5B6670;margin-top:4px}
+th{text-align:left;font-size:13px;color:#5B6670;font-weight:600;padding:10px 16px;border-bottom:1px solid #E3DDD0}
+td{padding:12px 16px;border-bottom:1px solid #EFEADD;font-size:14px;vertical-align:middle}
+.row{display:flex;flex-wrap:wrap;gap:16px}.row>.f{flex:1 1 240px}
+</style>
+
+<div>
+<header style="background:#fff;border-bottom:1px solid #E3DDD0">
+<div style="max-width:1120px;margin:0 auto;padding:8px 24px;min-height:64px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<a href="#" class="h" style="font-size:26px;color:#17212B;text-decoration:none;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%%;background:#E8A317"></span>Kaksha <span style="font-family:Inter;font-size:13px;font-weight:600;color:#0A4F43;background:#E3F1EC;border-radius:999px;padding:3px 10px">Admin</span></a>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;align-items:center;gap:22px;font-size:15px"><a href="#" style="color:#17212B;text-decoration:none;">Overview</a><a href="#" style="color:#17212B;text-decoration:none;font-weight:600">Batches</a><a href="#" style="color:#17212B;text-decoration:none;">Admissions</a><a href="#" style="color:#17212B;text-decoration:none;">Finance</a><a href="#" style="color:#17212B;text-decoration:none;">Settings</a></nav>
+</div>
+</header>
+<div style="max-width:1120px;margin:0 auto;padding:32px 24px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div><div class="mono" style="font-size:13px;color:#5B6670">New batch · Draft</div><h1 class="h" style="font-size:32px">Python for Data Analysis · PDA-2612-01</h1></div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section class="card" style="flex:999 1 560px;min-width:0;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div class="row"><div class="f" style="min-width:0"><label class="lbl">Start date</label><div class="inp">14 Dec 2026</div></div><div class="f" style="min-width:0"><label class="lbl">End date</label><div class="inp">18 Dec 2026</div></div></div>
+<div class="row"><div class="f" style="min-width:0"><label class="lbl">Daily time (IST)</label><div class="inp">6:00 PM to 8:00 PM</div></div><div class="f" style="min-width:0"><label class="lbl">Mode</label><div class="inp">Live online</div></div></div>
+<div class="row"><div class="f" style="min-width:0"><label class="lbl">Seats</label><div class="inp">40 (10 for college, 30 open)</div></div><div class="f" style="min-width:0"><label class="lbl">Fee</label><div class="inp">₹1,500 incl. GST</div></div></div>
+<div class="row"><div class="f" style="min-width:0"><label class="lbl">Apply by</label><div class="inp">10 Dec, 11:59 PM</div></div><div class="f" style="min-width:0"><label class="lbl">Faculty</label><div class="inp">Dr. A. Mehta · accepted</div></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a href="#" class="btn p">Save draft</a><a href="#" class="btn s">Copy from an old batch</a></div></section>
+<aside class="card" style="flex:1 1 320px;max-width:380px;padding:22px"><h2 style="margin:0 0 4px;font-size:18px">Ready to open intake?</h2><div style="font-size:14px;color:#5B6670;margin-bottom:12px">Intake opens only when every item is done.</div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px"><li>✓ Faculty accepted</li><li>✓ Fee and dates set</li><li>✓ Class link and backup link added</li><li style="color:#B3361F">✗ 5 daily tests not created yet</li><li style="color:#B3361F">✗ Final assessment rules missing</li><li>✓ Refund policy shown on the page</li></ul>
+<a href="#" class="btn" style="margin-top:16px;width:100%;background:#ECE8DD;color:#8A9096;cursor:not-allowed">Open intake (2 items left)</a>
+<div class="hint" style="margin-top:8px">If dates collide with another batch, you will see a warning here, not a block.</div></aside></div></div>
+</div>
+
+
+</body>
+</html>

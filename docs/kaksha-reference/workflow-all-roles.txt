@@ -1,0 +1,859 @@
+Short-course platform: poora workflow (Student, Faculty, Staff, Admin)
+ · 
+Kaise padhein
+Ye ek short-course platform ka poora workflow hai, jo maine bina kisi maujooda website ko dekhe, shuru se imagine kiya hai. Har role ke liye: kya hona chahiye, aur jab kuch galat ho tab kya hona chahiye.
+Maine ye assume kiya hai:
+Ek college ya institute 3 se 10 din ke short courses chalata hai: live class, roz ka test, ek final assessment, aur certificate.
+Do tarah ke students: college ke apne students (free ya waived) aur bahari students (paid).
+Faculty course propose karte hain, admin approve karta hai, staff roz ka kaam sambhalta hai.
+Paise online gateway se aate hain, kabhi-kabhi offline bhi.
+Role
+Kaun hai
+Kya kar sakta hai
+Kya nahi kar sakta
+Visitor
+Bina login wala
+Courses dekhna, certificate verify karna, sign up
+Apply ya pay karna
+Student
+Login kiya hua
+Apply, pay, class, test, certificate, support
+Doosre student ka data dekhna, apna result badalna
+Faculty
+Padhane wala
+Course propose karna, content, attendance dekhna, marks dekhna, payout dekhna
+Fees, refund, doosre faculty ka data
+Staff
+Daily operations team
+Verification, support, class ops, reports
+Refund approve, role badalna, payment settings, data permanently delete karna
+Admin
+Owner ya head
+Sab kuch, settings aur finance ke saath
+Apne actions ka audit log band karna
+Ek rule jo har jagah lagta hai: jo bhi action paise, marks, certificate ya kisi ke data ko badalta hai, uska record (kisne, kab, kyun) save hona chahiye.
+Visitor: dhundhna se sign-up tak
+Visitor 30 second mein samajh jaye ki kya sikhna hai, kab hai, kitna lagega, aur kya milega. Yahin se decide hota hai ki wo sign up karega ya nahi.
+Home aur catalogue
+Home par ek line mein value, aage aane wali batches, kaun padhata hai (institute ka naam), certificate ka sample, aur ek clear "Browse courses" button.
+Catalogue mein search, subject ke hisaab se filter, aur batch status: Upcoming, Admissions open, Seats full, Ongoing, Completed.
+Phone par sab kuch ek haath se chale. Light aur dark dono theme, dono mein text saaf padhe.
+Page ka preview (WhatsApp ya LinkedIn par share karne par) sahi title aur image dikhaye.
+Course ka detail page (ye sabse zaroori page hai)
+Kya seekhoge (outcomes), din-ba-din syllabus, prerequisites, kitne ghante, class ka mode (online ya offline), kis platform par.
+Batch ki dates, time, last apply date, bachi hui seats, fee (aur kya-kya include hai).
+Kaun eligible hai (sirf college ke students, ya sab).
+Test kaise honge, pass hone ki shart, certificate kaisa dikhega.
+Refund policy ka seedha link, kyunki paise dene se pehle ye dikhna chahiye.
+Agar batch full hai: "Waitlist mein jao" (waitlist na ho to "seats full" aur khulne par batao). Agar abhi khuli nahi: "Khulne par batao" (email ya WhatsApp).
+Wishlist ya save karne ka option.
+Jaankari aur bharosa
+FAQ, contact (asli email, phone, pata, office timing), terms, privacy, refund policy.
+Certificate verify karne ka public page: ID daalo, naam, course, date aur valid ya revoked dikhe.
+Koi bhi aisa page nahi jahan kisi student ki personal detail dikhe.
+Sign up
+Email + OTP, Google, ya phone + OTP. Password sirf tab jab zaroori ho.
+Pehle se account hai to "Sign in karo", naya duplicate nahi banna chahiye. Ek hi insaan ke 2 accounts ho jaye (alag email) to admin ke paas merge karne ka rasta.
+Sign up par terms aur privacy ki sahmati (checkbox), aur kitna data kyon liya ja raha hai, ek line mein.
+OTP aaya nahi: dobara bhejo (limit ke saath), alag channel try karo, support link.
+Sign up ke turant baad ek chhota profile form: poora naam (jaisa certificate par chahiye), phone, college ya organisation, aur college ID upload (optional). Ye sirf pehli baar, har login par nahi.
+Galat OTP bahut baar daalne par thodi der ke liye lock, aur user ko saaf message.
+Student: shuru se certificate tak
+Student ko har waqt pata hona chahiye ki wo kis stage par hai, agla kya karna hai, aur kab tak. Ye 12 stage hain.
+1. Account aur pehchaan
+Profile mein naam (certificate wala), phone, email, college, roll number, year, branch. Naam baad mein badalna ho to request aur proof.
+College ID upload: file type aur size ki limit, saaf photo ki guideline. Status dikhe: Pending, Verified, Rejected (wajah ke saath), dobara upload ka option.
+Verify hone par college wale ko free ya waived access, bahar wale ko paid. Ye faisla system kare, haath se nahi.
+2. Apply
+Course aur batch chuno. Dikhe: fee, dates, bachi seats, last date, eligibility.
+Form bharte waqt draft apne aap save ho, taaki net jaye to kaam na jaye.
+Rok-tok: ek hi batch mein do baar apply nahi, same time par takrane wali dusri batch mein apply par chetavani (rok nahi), deadline ke baad apply nahi, seat khatam hone par waitlist (ya shuru mein sirf "seats full" ka saaf message).
+Application ka ek reference number mile (tracking code se alag, jo kisi ko batana nahi hai).
+Submit se pehle ek summary: kya chuna, kitna dena hai, kya shart maani.
+3. Payment
+Fee saaf dikhe: base, tax, discount ya coupon, total. Free students ke liye "₹0, waived" aur wajah.
+UPI, card, netbanking, wallet. Test aur live mode kabhi mix na ho.
+Result teen me se ek: Success, Failed, Pending. Pending mein user ko "ruko, hum check kar rahe hain" aur status apne aap update ho (gateway ke webhook se), page refresh ka intezaar na ho.
+Success par: receipt ya invoice (GST ke saath agar lagu ho), confirmation email aur WhatsApp.
+Failed par: seedha "dobara try karo", application bani rahe.
+Paise kate par application unpaid dikhe to "Payment problem" ka button jo ticket bana de, aur payment id apne aap bhar de.
+Offline payment (cash, challan, bank transfer): student proof upload kare, staff verify kare, status badle.
+4. Confirmation aur access
+Application status page: Applied, Seat on hold, Payment pending, Paid, Access granted, Waitlisted, Expired, Late payment under review, Rejected, Withdrawn, Refunded. Har state mein agla step likha ho.
+Class ka link sirf tab dikhe jab paid ya waived ho, aur sirf us student ko.
+Calendar invite (.ics) aur "kya lana hai" ki list.
+5. Class se pehle
+24 ghante aur 1 ghante pehle reminder (email, WhatsApp).
+Device check: browser, camera, mic, internet speed, aur test ke rules ek baar padhne ka page.
+Slides ya material, jo faculty ne khola ho.
+6. Class ke din (roz)
+Join ka button, attendance apne aap lage (kitni der rahe, kab aaye).
+Der se aaye to bhi join kar sake, par late mark ho.
+Class chhooti to replay, aur chhoote din ka test dene ka rasta (makeup window).
+Doubt puchne ki jagah (live chat ya portal), jiska jawab faculty ya TA de.
+Slides us din class ke baad khulein, pehle lock rahein.
+7. Roz ka test
+Class ke baad khule, ek tay time tak chale, timer dikhe.
+Proctoring: camera, tab switch, copy-paste, full screen. Student ko pehle hi bataya jaye ki kya record hoga aur kyon.
+Jawab har kuch second par save hon. Net ya bijli gayi to wapas aakar wahi se chalu, aur timer ka hisaab saaf ho.
+Kitne attempt milenge, retake kab, aur kaun dega, ye pehle se likha ho.
+Result turant ya baad mein (faculty ki setting), galat jawab ka explanation optional.
+Flag lag jaye to student ko batayein aur apni baat rakhne ka mauka mile. Sirf machine ke bharose kisi ko fail na karein.
+8. Final assessment
+Alag platform par ho sakta hai (jaise coding platform). Student ko link, time, rules aur uska account kaise link hoga, sab pehle mile.
+Result wapas system mein aaye (automatic ya staff upload kare), aur student ko dikhe.
+Koi musibat (bijli, bimari) ho to extension ya doosra mauka maangne ka rasta, saboot ke saath.
+9. Result aur certificate
+Shart pehle se saaf: kam se kam attendance %, daily tests ka average, final pass.
+Result page: har din ka score, attendance, final, aur ek line mein "pass ya fail, kyon".
+Pass par certificate: student ka naam, course, batch, dates, ek unique number, QR code, aur signing authority. PDF download aur public verify link.
+Naam galat chhapa ho to correction ka rasta (staff check kare, naya certificate jaye, purana invalid ho).
+Fail par agla mauka kab aur kaise (re-test ya agli batch mein chhoot).
+10. Baad mein
+Feedback form (course, faculty, platform alag-alag), aur certificate ka LinkedIn par share.
+Mere courses ka history, receipts, certificates ek hi jagah.
+Agli batch ya related course ka suggestion.
+11. Madad
+Support ticket: category chuno (payment, access, test, certificate, kuch aur), application chuno, likho, file lagao.
+Har ticket ka status aur jawab portal mein dikhe, email bhi aaye. Kitne ghante mein jawab milega, ye likha ho.
+Kisi ko apni application ka tracking code ya OTP maangne ki zaroorat nahi, aur ye baat page par likhi ho.
+12. Beech mein chhodna aur badlav
+Withdraw: policy dikhe, kya paisa wapas milega ya nahi, aur confirm se pehle saaf bataya jaye.
+Batch badalna (agli batch mein shift): kab allowed hai, kitna extra ya wapas.
+Batch cancel ho gayi (institute ki taraf se): automatic option, paisa wapas ya doosri batch.
+Account se apna data download ya delete karwane ki request, aur uske baad kya bachega (certificate ka record kaanooni wajah se rahega).
+Faculty: judne se payout tak
+Faculty ko sirf padhane aur evaluate karne par dhyan dena chahiye. Baaki kaam (link, attendance, reminder, paisa) system sambhale.
+1. Sign up aur verification
+Alag faculty login. Email ya phone verify, institute ya company ka naam, designation, qualification, photo, short bio, experience.
+Admin ya staff verify kare ki ye sach mein wahi hai. Jab tak verify nahi, koi kaam nahi (sirf profile).
+Agreement: class recording ki sahmati, content ki ownership, student data ki gopniyata. Ek baar accept kare, version save ho.
+2. Onboarding
+Payout details: bank account, PAN, aur tax ki jaankari. Ye data encrypt ho, kisi ko poora na dikhe (sirf last 4 digit), badalne par dobara verification.
+Public par faculty ka naam dikhana hai ya nahi, ye faisla pehle se tay ho (kuch institutes sirf course ka naam dikhate hain).
+3. Course proposal
+Form: title, kis ke liye, prerequisites, kya seekhoge, din-ba-din syllabus, kul ghante, test ka plan, tools ya software, suggested fee, materials.
+Draft save, submit, aur status: Submitted, Under review, Changes requested, Approved, Rejected.
+Reviewer ke comment seedhe proposal ke saath dikhein. Faculty badlav karke dobara submit kare, purana version bhi dekha ja sake.
+Approve hone par course catalogue mein ek ID ke saath aaye (faculty khud publish na kare).
+4. Batch milna
+Notification: "Aapko ye batch mili hai, dates ye hain." Accept ya decline (wajah ke saath), taaki admin jaldi badal sake.
+Dates par pehle se koi aur batch ya busy slot ho to chetavani.
+Do ya zyada faculty ya ek TA ho sakta hai, har ek ke roles alag.
+5. Taiyaari
+Din-wise slides, notes, aur assignment upload. Slides us din tak lock rahein, faculty khud tay kare kab khulein.
+Test banana: question bank, time limit, marks, negative marking, options shuffle, kitne attempt. Answer key aur subjective ke liye rubric.
+Test khulne aur band hone ka time. Preview aur dry-run (khud ek baar dekh lena).
+Class ka link ya room. Ek backup (doosra link ya dial-in).
+6. Padhane ke din
+Din ka dashboard: kitne students registered, kitne ne device check kiya, aaj ka plan.
+Class shuru karne se pehle: roster, link, recording on.
+Attendance apne aap, aur shaq ho to haath se sudhaar (kaaran ke saath).
+Poll, Q&A, resources share karna. Class ke baad test khole (ek click ya apne aap).
+Agar kuch toot jaye: time badhana, test ka window badhana, kisi ek student ka attempt reset (kaaran likhna zaroori).
+7. Evaluation
+Auto-graded results dekhna: kaun pass, kaun fail, kis question par sabse zyada galtiyan.
+Subjective answers khud check karna, deadline ke saath.
+Proctoring flags ki list dekhna aur decision dena (theek, warning, invalid). Final faisla admin ya staff ka ho sakta hai.
+Student agar marks par sawal uthaye (dispute), to ek jagah par aaye, faculty jawab de, aur record rahe.
+Final assessment ka result agar bahar ke platform par hai to uska link ya upload.
+8. Baat-cheet
+Poori batch ko announcement, aur ek student se alag baat. Student ke personal number ya email dikhane ki zaroorat na ho (portal ke andar hi).
+Office hours ya doubt session ka slot.
+9. Payout
+Pehle se tay ho: kis ke hisaab se paisa (per batch, per ghanta, per student) aur kab milega.
+Batch khatam hone par statement: kitna banta hai, kitna kata (tax), kitna milega, status (Pending, Approved, Paid) aur date.
+Kuch galat lage to faculty dispute daal sake. Admin approve kare, phir paid mark ho aur transaction ka reference save ho.
+Purane payouts ka history aur download.
+10. Feedback aur sudhaar
+Student ki rating aur comment (naam ke bina), attendance ka trend, test ke question ka analysis.
+Agli batch ke liye "kya badlein" ka ek chhota form.
+Jab kuch galat ho (faculty side)
+Faculty bimar ya gair-haazir: staff turant badli faculty laga sake, students ko khabar jaye, aur class ya to reschedule ho ya replay.
+Faculty ka net chala gaya: backup link, ya TA class chalaye, ya recording baad mein.
+Test ka question galat nikla: us question ko hata do, sabko marks do, ya dobara score karo, aur sab changes record hon.
+Faculty beech mein chhod de: admin aage ka plan banaye, payout ka pro-rata hisaab.
+Kisi student ke saath faculty ka rishta ho (conflict of interest) ya shikayat: wo student alag review ke liye.
+Kisi ke saath dukhad ya galat vyavhaar: ek confidential report ka rasta, jo seedha admin tak jaye.
+Staff: roz ka operations
+Staff wo log hain jo batch ko chalate hain: coordinator, support, finance assistant. Inke paas wahi power ho jo kaam ke liye chahiye, usse zyada nahi. Staff ke din ka centre ek "aaj ka kaam" dashboard hai.
+Aaj ka dashboard
+Aaj ki classes (kaun si batch, kaun faculty, link theek hai ya nahi), chal rahe tests, pending verifications, khule support tickets (purane upar), payment mein atke application, aaj ke reminders jo jaane hain.
+Har cheez par click karke seedha kaam ki jagah pahunch sake.
+Student ki verification
+College ID ki queue: photo ya file dekhna, student ke diye naam aur roll number se milana, approve ya reject (wajah chuno ya likho).
+Rejected ko student ko wajah ke saath message jaye, aur wo dobara upload kar sake.
+Ek hi ID par do accounts, ya fake ID ka shaq: flag karke admin ko bhejna.
+Application aur payment sambhalna
+Ek application ka ek poora view: student ki detail, application ki state, payment ki state, access, aur jo-jo action allowed hai (jo allowed nahi, wo band dikhe aur wajah likhi ho).
+Offline payment aane par proof dekhkar paid mark karna (reference number, amount, date ke saath).
+Kisi student ko waive ya manual enrol karna: sirf permission ke saath, aur wajah likhni zaroori.
+Galat gateway mode ya atke order ko theek karne ka tareeka, sirf tab jab paisa nahi kata ho, aur har baar record.
+Student ko ek batch se doosri batch mein le jaana (rules ke andar).
+Class ke din
+Class se pehle: faculty aaya, link chal raha hai, recording on hai, reminders gaye.
+Class ke dauran: attendance sahi lag rahi hai, koi student join nahi kar pa raha to turant madad.
+Class ke baad: replay upload, slides unlock, test khula, absent students ki list.
+Agar kuch toote: badli faculty, backup link, ya reschedule, aur students ko ek click mein message.
+Test ke din
+Live test dekhna: kitne start kiye, kitne atke hain, kaun disconnect hua.
+Disruption par (bijli, server) window badhana ya kisi ka attempt reset karna, kaaran ke saath.
+Proctoring flags ki queue: video ya log dekhkar decision, aur har decision ka record.
+Support desk
+Saare tickets ek jagah. Category, priority, kitni der se khule, kiske paas hain.
+Tayyar jawab (templates) jo badal bhi sakein. Internal note jo student ko na dikhe.
+Payment ya refund ka sawal finance ya admin ko bhejna (escalate), aur student ko pata chale ki aage bheja gaya hai.
+Ticket band karne par student ko chhota feedback.
+Communication
+Batch ya chune hue students ko announcement: email, WhatsApp, SMS. Pehle preview aur kitno ko jayega ka count, phir send.
+Scheduled message (jaise kal subah 8 baje). Delivery ki report: kitne gaye, kitne bounce hue.
+Certificates ka kaam
+Batch khatam hone par eligible students ki list, jisme saaf likha ho kaun kyon eligible nahi hai.
+Generate, aur ek sample dekhkar approve karna, phir sab ko ek saath jaana.
+Naam ya detail ki galti sudhaarna (approval ke saath), aur kisi certificate ko revoke karne ki request admin ko.
+Reports
+Attendance sheet, result sheet, payment summary, pending list. Download CSV ya PDF, aur jisme sensitive data ho uska download record rahe.
+Staff ki seema
+Refund approve, role badalna, payment settings, aur kisi ka data permanently delete karna: nahi.
+Har action ka record. Shift badalne par ek handover note (kya pending hai, kis se baat chal rahi hai).
+Admin: setup, control, paisa, risk
+Admin ke paas poora control hai, isliye uske kaam mein sabse zyada safai chahiye: har badlav ka record, aur khatarnak kaam se pehle confirmation.
+1. Ek baar ka setup
+Institute ki profile, logo, contact details (asli email, phone, pata), terms, privacy, refund policy.
+Payment gateway: test aur live mode alag, keys, webhook, aur "kya sab theek hai" ka ek hari-laal check (keys, webhook secret, ek chhota asli payment).
+Email, SMS, WhatsApp ke providers, sender ID, templates (approved).
+Roles aur permissions: kaun staff kya kar sakta hai. Admin ke liye 2-step login, kuch der baad apne aap logout.
+College ke students pehchanne ke liye: college ka email domain ya ID ki list.
+Tax (GST) ki setting, invoice ka format, certificate ka template, signing authority.
+Backup kab aur kahan, aur wapas laane ka tareeka (kabhi ek baar aazma kar dekha ho).
+2. Course aur proposal
+Faculty ke proposals ki queue: padhna, comment, "badlav maango", approve ya reject.
+Course ka ek apne aap bana hua ID (jaise title ke initials se), taaki do course ke ID na takrayein.
+Course ki state: Draft, Published, Archived, Deleted (wapas laya ja sake).
+Course ki fee ka default, aur batch ke hisaab se badalne ka option.
+3. Batch banana aur chalana
+Ek jagah se batch banana: course, batch ID (course ID + mahina-saal + serial), dates, roz ka time, seats, fee, last date, mode, faculty.
+Pehle se bhari form ya purani batch ka copy. Batch tabhi "intake open" ho sake jab sab zaroori cheezein bhari hon (checklist: faculty, link, test, fee, dates).
+Intake kholna, band karna, waitlist chalana, seats badhana.
+Batch postpone ya cancel karna: ek button jo students ko message de, paisa wapas ya doosri batch ka option khole, aur faculty ko bataye.
+Ek course ki ek hi samay par ek hi active batch ho, ya kai (policy tay karo). Purani batch ko archive karte waqt uska sab record bacha rahe.
+Batch ka "completion checklist": sab results aa gaye, certificates gaye, faculty ka payout, feedback, archive.
+4. Admissions
+Saare applications ek table mein: filter (course, batch, state, college), search (naam, email, reference), bulk actions.
+Quota (college ke students aur bahar ke), scholarship ya coupon, manual enrolment, waiver (wajah zaroori).
+Dubara apply, duplicate, ya galat course mein aaye applications ko theek karna.
+5. Finance
+Ledger: har payment, refund, waiver, offline entry, aur uska match gateway ke record se.
+Reconciliation: gateway ke settlement aur apne record ka mel. Jo match nahi hota (paid par application unpaid, ya ulta) uski alag list.
+Webhook ki sehat: kab aaya, fail hua kya, dobara bhejo.
+Refund ka flow: request, wajah, policy check, approve (sirf admin), gateway se process, student ko pata, ledger mein entry. Partial refund bhi.
+Invoice ya receipt dobara bhejna, GST ka report.
+Faculty payout: batch ke baad hisaab, approve, bank se bhejne ke baad "paid" aur reference, tax ki katauti ka record.
+Revenue: course, batch, mahine ke hisaab se. Free aur paid ka ratio. Waiver ki kul rakam.
+6. Academics ke niyam
+Pass hone ki shart (attendance %, test average, final) ek jagah tay, aur har batch ke liye badli ja sake.
+Test ki setting ka template. Grade ka dispute: dekhna, faisla, record.
+Certificate: numbering ka format, template, bulk generate, revoke (wajah ke saath, public verify par "revoked" dikhe), dobara issue.
+Proctoring ke niyam: kitni baar tab badalna ok, kab flag, kab invalid.
+7. Overview aur insights
+Pehla page: "aaj mujhe kya dekhna hai": atke payments, pending proposals, batches jo khulne wali hain par adhoori hain, khule tickets jo late ho rahe hain.
+Funnel: visit, sign up, apply, pay, class mein aaye, pass, certificate. Kahan sabse zyada log gir rahe hain.
+Seats ka use, faculty ki rating, student feedback ka saar, batch ki tulna.
+8. Security aur kaanoon
+Audit log: kisne, kab, kya, kisko, kyun. Isko band ya mita nahi sakte.
+Personal data par kam se kam access, sensitive cheezein (bank, ID) chhupi hui, aur dekhne par bhi record.
+Data retention: kitne saal tak kya rakhna hai. Student ke "mera data hatao" par kya hatega aur kya kaanooni wajah se rahega.
+Rate limit, galat login par lock, suspicious activity ki alert.
+Secrets (keys, tokens) kabhi page par ya log mein na dikhein, aur badalne ka tareeka.
+Student ko delete karne par: agar uske paas payment ya certificate hai to saaf bataya jaye ki delete kyon nahi ho sakta ya kya archive hoga.
+9. Jab kuch bigde (admin ke exceptions)
+Gateway galat mode (test ya live) mein chala gaya: kaun se orders prabhavit hue, kaise saaf karein.
+Ek insaan ke do account: merge, aur payment aur certificate ka kya hoga.
+Test ya dummy data live mein mil gaya: pehchan ke saath saaf karna.
+Maintenance mode: ek button jo "kuch der mein wapas" ka page dikhaye aur payment band kar de.
+Galat publish hua: pichhle version par wapas jaane ka tareeka.
+Koi aaropi ya shikayat: staff ya faculty ke khilaf, ya student ke khilaf, alag gopniya process.
+Jo cheezein sab roles ko chhooti hain
+Ye wo hisse hain jo kisi ek role ke nahi, par poore platform ke liye zaroori hain. Inme se ek bhi adhoora ho to baaki sab par asar padta hai.
+Payment ki states aur kya dikhna chahiye
+State
+Matlab
+Student ko kya dikhe
+Staff ya admin ko kya dikhe
+Created
+Order bana, paisa nahi aaya
+"Payment shuru karo"
+Order, kitni der se
+Pending
+Gateway ne abhi tak confirm nahi kiya
+"Hum check kar rahe hain, dobara pay mat karo"
+Webhook ka intezaar, dobara check ka button
+Paid
+Paisa mila aur match hua
+Receipt, access
+Payment id, amount, mode
+Failed
+Paisa nahi kata
+"Dobara try karo"
+Wajah (agar mile)
+Duplicate
+Ek hi application par do baar kata
+"Extra rakam wapas hogi"
+Wapas karne ka action
+Waived
+Free diya gaya
+"Free, college student"
+Kisne waive kiya aur kyun
+Offline paid
+Cash ya transfer, haath se mark
+Receipt
+Proof, kisne verify kiya
+Refunded
+Wapas gaya (poora ya aadha)
+Kitna, kab tak aayega
+Refund id, gateway status
+Seat hold
+Payment ke dauran seat kuch minute ke liye roki gayi
+"Seat aapke liye roki hai, X minute"
+Kitni seat hold par, kab chhootegi
+Expired
+Hold ka samay khatam, paisa nahi aaya (gateway ka antim jawab aane ke baad)
+"Samay khatam, dobara apply karo" ya waitlist
+Order band, seat pool mein wapas
+Late payment
+Hold ya batch band hone ke baad paisa aaya
+"Paisa mila, seat check ho rahi hai", phir seat mili ya poora refund
+Alag queue: seat bachi to confirm, nahi to refund. Haath se faisla, record ke saath
+Refund pending ya failed
+Refund shuru hua par bank ya gateway ne poora nahi kiya
+"Refund process mein hai", fail par "hum dobara try kar rahe hain"
+Failed refund ki alag list, retry ya offline transfer, kitne din se atka
+Partially refunded
+Kai chhote refund mile, kul fee se kam
+Kitna wapas gaya, kitna baaki
+Kul refund kabhi paid se zyada nahi, har refund ki alag line
+Disputed
+Bank ke raaste se chargeback aaya (marks ke dispute se alag)
+Default: chargeback khulte hi nayi class ka access pause (purani recording aur certificate nahi chhune), jawab jeetne par wapas; policy mein pehle se likha ho
+Jawab dene ki aakhri tareekh, saboot (attendance, receipt), pehle refund hua ho to wahi record
+Test mode ka order live mode mein aur live ka test mein kabhi nahi chalna chahiye, aur galti hone par saaf message.
+Gateway ka webhook dobara aaye (same event) to double na gine. Signature galat ho to reject.
+Roz ek reconciliation: gateway ke record aur apne record mein farq ho to alert.
+Refund policy ke tareeke (institute ek chune)
+Koi refund nahi, sirf galti ya duplicate payment wapas.
+Batch shuru hone se X din pehle tak poora, uske baad nahi.
+Slab ke hisaab se (jaise 7 din pehle 100%, 3 din pehle 50%, uske baad 0).
+Batch cancel hone par hamesha poora wapas ya doosri batch.
+Chuna hua tareeka course page, apply page, payment page aur policy page par ek jaisa likha ho.
+Certificate ka poora jeevan
+Eligible, Held, Generated, Issued, Corrected, Revoked, Reissued. Har badlav ka record.
+Number ka ek pakka format (jaise institute + batch + serial), jisse dekhte hi pata chale kis batch ka hai.
+Public verify page par: naam, course, batch, date, valid ya revoked. Phone number, email ya marks nahi.
+PDF mein naam ka sahi spelling, QR, aur signing authority. Kharab ya khaali template na jaye.
+Result ya certificate ke baad sudhaar aaye to purana Revoked, naya Reissued, aur public verify page par purana number "badla gaya" dikhe, naya number ke saath.
+Certificate hold: ID verification, fee ya payment chargeback atka ho (marks ka dispute alag cheez hai, usse certificate nahi rukta jab tak faisla na ho) to certificate "Held" rahe, bante hi issue na ho; wajah student ko dikhe.
+Paisa poora refund hone par certificate Revoked; sirf duplicate ka extra paisa lautane par nahi.
+Proctoring (nigrani) ke niyam
+Kya record hoga (camera, tab, screen), kitne din rakha jayega, kaun dekh sakta hai, ye student ko pehle bataya jaye.
+Machine ka flag sirf sanket hai, final faisla insaan ka. Student ko apna paksh rakhne ka mauka.
+Jinke paas camera ya achha net nahi, unke liye vikalp (jaise class mein baithkar ya baad mein test).
+Sandesh (notifications): kaun si ghatna par kisko kya
+Ghatna
+Student
+Faculty
+Staff
+Admin
+Sign up
+Welcome, verify
+Welcome, verification pending
+-
+Naya faculty verify karna hai
+ID upload
+Mila, check hoga
+-
+Queue mein aaya
+-
+ID verified ya rejected
+Haan, wajah ke saath
+-
+-
+-
+Application
+Confirmation
+-
+Naya application
+Count badha
+Payment success ya fail
+Receipt ya retry
+-
+Sirf atka ho to
+Webhook fail ho to
+Proposal ka faisla
+-
+Approve, ya badlav ke notes
+-
+-
+Batch mili
+-
+Accept ya decline karo
+-
+Faculty ne mana kiya to
+Class se 24h aur 1h pehle
+Reminder + link
+Reminder
+Aaj ki list
+-
+Class chhooti ya badli
+Naya time ya replay
+Haan
+Haan
+Gambhir ho to
+Test khula ya band hone wala
+Haan
+-
+-
+-
+Result aaya
+Haan
+Summary
+-
+-
+Certificate
+Download link
+-
+Bulk bana
+-
+Ticket
+Jawab aaya
+Kisi par laga to
+Naya ticket
+Late ho to
+Refund
+Status
+-
+-
+Approval chahiye
+Payout
+-
+Statement, paid
+-
+Approval chahiye
+Seat hold khatam ya late payment
+Haan, seat ka naya status
+-
+Late payment ki queue
+Zyada ho to
+Refund fail ya chargeback
+Status ka update
+-
+Haan, turant
+Haan, jawab ki deadline ke saath
+Meeting link badla ya access hata
+Naya link, purana band
+Naya link
+Haan
+-
+Result ya certificate mein sudhaar
+Haan, wajah aur naya certificate
+-
+Haan
+Haan
+Account recovery ya number badla
+Purane aur naye dono contact par
+-
+Haath se recovery ho to
+Sandehjanak ho to
+Har sandesh ke liye ek channel (email, WhatsApp, SMS, portal), student ki pasand ke hisaab se, aur band karne ka tareeka (zaroori sandesh chhodkar).
+Bhejne ki report: gaya, nahi gaya, bounce. Nahi gaya to doosra channel.
+Pehchaan ke number (IDs), taaki kabhi confusion na ho
+Cheez
+Kaisa dikhe
+Kahan dikhe
+Course ID
+Chhota code, jaise title ke initials
+Admin, course page, certificate ke number mein
+Batch ID
+Course ID + mahina-saal + serial
+Student, faculty, staff, admin, certificate
+Application reference
+Alag chhota number
+Student, staff (tracking code nahi)
+Receipt number
+Series mein
+Student, finance
+Certificate number
+Pakka format
+Certificate, verify page
+Privacy aur suraksha
+Student ka data sirf wahi dekhe jise zaroori ho. Faculty ko student ka personal phone ya email nahi, unka naam aur result.
+Bank, ID, password jaisi cheezein encrypted, aur logs mein kabhi nahi.
+Har form par galat jagah se bheji request (doosri site se) reject, aur bahut zyada baar try karne par roka jaye.
+Naabalig (18 se kam) students ke liye alag niyam agar aap unhe lete hain.
+Student ko apna data download aur delete karwane ka haq, aur uska jawab tay samay mein.
+Accessibility aur bhasha
+Keyboard se sab chale, screen reader ke liye labels, kam se kam contrast, bade text par bhi na toote.
+Saaf aur chhoti bhasha. Zaroorat ho to Hindi aur English dono.
+Samay hamesha ek time zone (India) aur saaf likha.
+Nigrani aur sthirta
+Server ya payment ka dikkat ho to admin ko turant alert, aur student ko ek saaf "status" page.
+Raat mein ya bheed (class ke time, test ke time) mein bhi chale: load ka andaaza pehle se.
+Mobile par poora kaam hona chahiye, kyunki bahut se students sirf phone se aate hain.
+Ek batch ki poori timeline
+Ek 5-din ke batch ki poori zindagi, "D1" matlab class ka pehla din. Isse dikhta hai ki har role ko kab kya karna hai, aur kaun kiske intezaar mein hai.
+Kab
+Admin
+Staff
+Faculty
+Student
+System
+D1 se 45 din pehle
+Proposal approve, course banaya
+-
+Proposal bheja, badlav kiye
+-
+-
+D1 se 30 din pehle
+Batch banayi: dates, seats, fee, faculty
+Checklist dekha
+Batch accept ki
+-
+Batch "Draft"
+D1 se 28 din pehle
+Intake khola
+Announcement bheja
+Slides ka pehla draft
+Course dikha, sign up
+Waitlist chalu
+D1 se 28 se 3 din pehle
+Roz ke numbers (funnel, payments)
+ID verify, payment sambhala, tickets
+Test aur materials taiyar
+Apply, pay, ID upload
+Reminders, webhook, receipts
+D1 se 3 din pehle
+Last date par intake band
+Roster final, link check
+Dry-run, backup link
+Device check
+Roster lock, seat count
+D1 se 1 din pehle
+Faculty payout rate confirm
+Reminder, atke payments ki safai
+Class ka plan
+Reminder, link dekhna
+24h reminder
+D1 se D5 (roz)
+Exceptions dekha
+Class aur test live dekhna, attendance
+Padhana, test kholna, doubts
+Class, test, doubts
+Attendance, auto-grade, replay
+D5 ke baad (D+1 se D+3)
+Final assessment ke rules
+Absent aur makeup tests
+Subjective grading
+Final assessment, makeup
+Result calculate
+D+3 se D+7
+Dispute ka faisla
+Certificate list banayi, sample dekha
+Disputes ke jawab
+Result dekha, dispute (agar hai)
+Eligibility list
+D+7 se D+10
+Certificates approve
+Bulk generate, bhejna
+-
+Certificate mila, feedback
+Verify page chalu
+D+10 se D+30
+Payout approve, batch archive, revenue report
+Pending tickets band
+Payout dekha, feedback padha
+Support, share
+Payout statement, archive
+Is timeline se teen cheezein nikalti hain:
+Atakne wali jagahein: intake band hone se pehle roster, test taiyar hone se pehle D1, aur result se pehle sab grading. Inke liye alert chahiye.
+Jo kaam kabhi haath se nahi hona chahiye: reminders, attendance, receipts, access dena, certificate number. Ye system kare.
+Jo kaam kabhi system ke bharose nahi chhodna: refund approve, certificate revoke, kisi ko waive karna, payout approve. Ye insaan kare, record ke saath.
+Jab kuch galat ho: scenarios ki master list
+Achhe platform ki pehchaan ye hai ki jab kuch bigde to kya hota hai. Har row ek scenario hai, aur "kya hona chahiye" wo jawab hai jo system ya team ke paas pehle se hona chahiye.
+Jagah
+Scenario
+Kya hona chahiye
+Sign up
+OTP nahi aaya
+Dobara bhejo (limit ke saath), doosra channel, support link
+Sign up
+Ek insaan ke do account
+Pehle se hai to sign in dikhao; baad mein admin merge kare
+Sign up
+Email galat likhi
+Verify hone tak access nahi, sahi karne ka rasta
+ID
+Photo dhundhli ya galat
+Reject, wajah ke saath, dobara upload
+ID
+Doosre ka ID lagaya
+Staff flag kare, admin ko, account rok sakein
+Apply
+Batch full ho gayi form bharte waqt
+Waitlist ka option, paise na kate
+Apply
+Fee badal gayi beech mein
+Student ko purana ya naya dikhe, saaf likha
+Apply
+Deadline nikal gayi
+Apply band, par staff ek exception de sake (wajah ke saath)
+Apply
+Do batch ek hi samay par
+Chetavani, par rok nahi (student ka faisla)
+Payment
+Paisa kata par application unpaid
+Webhook se apne aap theek, nahi to ticket aur manual match
+Payment
+Do baar paisa kata
+Duplicate pehchan kar extra wapas
+Payment
+Bank slow, "pending" lamba
+"Dobara pay mat karo", apne aap update, 24h mein na ho to staff check
+Payment
+Student ne galat amount diya (offline)
+Staff difference dekhe, baaki maange ya wapas kare
+Payment
+Gateway ka webhook fail
+Alert, dobara bhejo, aur roz reconciliation
+Payment
+Live ki jagah test mode chala
+Order alag, student ko saaf message, admin ko alert
+Class
+Link kaam nahi kar raha
+Backup link, staff turant, students ko message
+Class
+Faculty nahi aaya
+Badli, ya reschedule, ya replay; students ko khabar
+Class
+Student late aaya
+Join ho, late mark, replay
+Class
+Student ka net gaya
+Dobara join, attendance ka hisaab joda jaye
+Class
+Recording kharab ya chhooti
+Staff ko alert, faculty se dobara ya summary
+Test
+Test chalte hue net ya bijli gayi
+Wahi se resume, timer ka niyam pehle se, ya ek mauka
+Test
+Server ya platform band
+Window badhao, sabko poora time, record
+Test
+Question galat nikla
+Hata do ya sabko marks, dobara score, record
+Test
+Proctoring ne galat flag kiya
+Insaan dekhe, student ko paksh ka mauka
+Test
+Camera nahi hai
+Vikalp (class mein ya baad mein)
+Test
+Naqal ka shaq
+Evidence, student se baat, faisla, appeal
+Test
+Kisi ne ek hi attempt kharab kar diya
+Faculty ya staff ka reset, kaaran ke saath
+Marks
+Student ko marks par aapatti
+Dispute ek jagah, faculty jawab, admin ka final
+Marks
+Final assessment ka result nahi aaya
+Staff follow up, upload ka rasta
+Certificate
+Naam galat
+Correction request, approval, naya certificate, purana invalid
+Certificate
+Galti se certificate mil gaya
+Revoke, verify par "revoked", student ko soochna
+Certificate
+Student ko mila nahi
+Dobara bhejo, download kabhi bhi
+Certificate
+Kisi ne nakli banaya
+Verify page par ID match nahi karti, ya naam alag
+Support
+Ticket ka jawab der se
+SLA se pehle alert, escalate
+Support
+Student gussa ya abusive
+Niyam, warning, staff ki suraksha
+Faculty
+Payout ka jhagda
+Dispute, admin approve, record
+Faculty
+Bank detail galat
+Badalne par dobara verification, pehle payout rok
+Faculty
+Beech mein chhod diya
+Badli, pro-rata payout, students ko khabar
+Admin
+Galat student delete ho gaya
+Delete ki jagah archive, wapas laane ka rasta, record
+Admin
+Staff ne galat approve kiya
+Audit log se pata chale, ulta kar sake (kuch cheezein)
+Admin
+Admin ka login chori
+2-step login, session cut, sab keys badalna, log dekhna
+Data
+Server ka data kho gaya
+Roz backup, wapas laane ka aazmaya hua tareeka
+Data
+Student data ka leak
+Ghatna ka plan: pata lagana, roknaa, batana, sudhaar
+Batch
+Kam students (jaise 5 se kam)
+Cancel ya merge karne ki limit pehle se, paisa wapas
+Batch
+Bahut zyada students
+Seats badhao ya doosri batch, aur server tayyar
+Batch
+Institute ki taraf se cancel
+Sab ko ek saath message, paisa wapas ya doosri batch
+Rules
+Kuch niyam mein chhoot do
+Exception ka ek rasta: koi manzoor kare, wajah likhe, record rahe
+Doosra daur: samay, paisa aur data ke mushkil scenarios
+Upar ki list mein aam galtiyan thi. Ye wo hain jahan do cheezein ek saath ya galat order mein ho jaati hain. Inhi mein sabse zyada paise aur bharose ka nuksaan hota hai, isliye inka jawab pehle se tay hona chahiye.
+A. Seat aur payment ki daud
+Scenario
+Kya hona chahiye
+Do students ek hi aakhri seat ke liye apply karein
+Payment shuru hote hi seat 10 se 15 minute ke liye "hold" ho aur timer dikhe. Pehle jise hold mila use seat, doosre ko waitlist (ya, agar waitlist abhi nahi hai, "seats full") aur saaf message.
+Student payment adhoora chhod de
+Hold khatam hote hi seat wapas pool mein, par agar bank mein payment abhi pending hai to hold gateway ke antim jawab tak (kuch minute) rukta hai. Student ko "time khatam, dobara try karo" aur uska bhara hua form bacha rahe.
+Hold khatam hone ke baad bank ka paisa aa jaye
+Late payment alag state mein: agar seat khali hai to confirm, nahi to doosri batch ya poora refund, jo student chune ya admin approve kare (refund apne aap nahi hota), aur staff ko queue mein dikhe. Seat kabhi limit se zyada na bike.
+Batch band ya badal gayi, par purane order ka payment baad mein confirm hua
+Har order ke saath us waqt ki batch aur fee ka record (snapshot). Aisa payment "late" mark ho, student ko message, aur admin choose kare: doosri batch ya poora refund. Ledger mein saaf dikhe.
+Ek hi student do tab mein ya do baar click karke apply kare
+Ek hi application bane (idempotent). Dusra click purane wale par le jaye, naya order nahi.
+Free (waived) aur paid seats ka quota
+Quota alag ginein. Free seats bhar jayein to student ko saaf bataya jaye ki paid ya waitlist ka option hai.
+Waitlist se seat khali hui
+Pehle wale ko offer (jaise 12 ghante ka time), na maane to apne aap agle ko. Offer ki soochna email aur WhatsApp par jaye.
+Coupon beech mein expire ho jaye, ya baar-baar use ho
+Payment shuru hote waqt hi coupon check ho aur order ke saath lock. Ek coupon ki use-limit gine.
+Admission class shuru hone ke baad
+Cut-off pehle se tay (jaise Day 1 ke baad nahi). Allowed ho to replay aur makeup tests ka rasta.
+B. Refund aur paise ki hadein
+Scenario
+Kya hona chahiye
+Refund gateway par fail ho jaye
+Refund ki alag state: Pending, Processed, Failed. Failed par dobara try, admin ko alert, student ko "process ho raha hai" (jhooth nahi).
+Kai partial refunds mil kar poori fee ke barabar ho jayein
+Refund ka total kabhi bhugtaan se zyada na ho (system roke). Poora hote hi application "Refunded", access band, ledger mein ek line.
+Refund ke baad certificate ya access
+Policy pehle se likhi ho: poori fee wapas jane par (sirf duplicate ka extra lautane par nahi) certificate revoke aur access band; duplicate wapas karne par kuch nahi badle.
+Student ka bank chargeback ya dispute kar de
+Alag state "Disputed", access pause (jawab jeetne par wapas), saboot (attendance, access log) ek click mein nikle, aur ledger mein alag line. Agar refund pehle ho chuka ho to chargeback ka jawab usi record se, taaki dohri haani na ho.
+Gateway ke events ulte order mein aayein (refund pehle, captured baad mein)
+Har event ki apni timeline par jaanch, galat order mein bhi sahi final state. Duplicate event ek hi baar gine.
+Paise ki invoice mein GST detail ya naam badalna ho
+Ek tay samay tak invoice dobara issue, purani cancel ke saath, aur record.
+Seat kisi doosre ko dena ho
+Naam badalna nahi. Pehla student withdraw (policy ke hisaab se), doosra naya apply kare.
+C. Pehchaan aur account
+Scenario
+Kya hona chahiye
+Student ka email ya phone khoya, aur usme paid course ya certificate hai
+Recovery ka rasta: application reference, payment id, college ID jaisa saboot, staff check, admin approve. Naya email bind hone par purana band, aur audit mein record. Certificate ka public verify page pehle jaisa chale.
+College ID verification payment ke baad poori ho
+Pehle se likha ho: naya waiver peeche nahi lagta, ya admin ek baar credit ya refund de sakta hai. Student ko ye kahin pehle dikhe, na ki baad mein.
+ID verify hokar waiver mila, baad mein ID fake nikli
+Access ka grace period, phir paid mein badalna ya band karna, student ko saaf soochna, aur record.
+Profile ka naam, ID ka naam aur payment ka naam alag
+Certificate ka naam student khud confirm kare (aur ID se milaye), warna staff ki jaanch.
+Ek hi insaan faculty bhi, student bhi
+Ek pehchaan, do roles. Ek role ka data doosre mein na dikhe.
+Bot ya nakli accounts ki baadh
+Rate limit, email aur phone verify, shak par staff ki queue, bulk sign up par CAPTCHA jaisa roka.
+Student account delete karwana chahe jabki batch chal rahi hai
+Pehle chetavani (progress, certificate), phir delete ya archive. Certificate aur payment ka record kaanooni wajah se rahe, baaki hataya jaye.
+D. Test, result aur certificate
+Scenario
+Kya hona chahiye
+Test chal raha ho aur faculty questions ya answer key badal de
+Test shuru hone ke baad questions "lock". Badalna ho to naya version, jo chal rahe attempts par nahi lagta. Galti nikli to "question void" aur sab ke marks dobara, student ko khabar, aur record.
+CodeChef (ya bahari) result galat student se match ho
+Match ek pakki key (email ya handle) se, adhoora match staff ki list mein, certificate tab tak nahi jab tak match confirm na ho.
+Certificate jaari hone ke baad result mein sudhaar aaye
+Purana "superseded", naya number ya "revision 2", verify page par dono ka sahi sandesh, student ko khabar.
+Kisi student ko extra time ya alag tareeka chahiye (disability, camera nahi)
+Staff ek student ke liye extra time ya vikalp set kare (wajah aur approval ke saath), aur ye test mein apne aap lage.
+Student camera dene se mana kare
+Pehle se likha vikalp: class mein baithkar ya kisi aur tareeke se, ya test nahi.
+Bahari final assessment ka platform band ho
+Naya samay ya waqt badhana, sab students ko ek saath, aur record.
+Certificate bulk banate waqt beech mein fail
+Wahin se aage badhe (dobara shuru na ho), koi certificate do baar na bane, serial mein ek bhi number do baar na aaye.
+Class mein thodi der hi rukne par attendance
+Kam se kam minute ka niyam pehle se (jaise 75% samay) aur wahi har jagah lagu.
+E. Class aur access
+Scenario
+Kya hona chahiye
+Class reschedule hui, par purana meeting link ya calendar invite pahle hi bheja ja chuka hai
+Student ko seedha meeting link nahi, apne portal ka "Join" link do jo hamesha taaza meeting par le jaye. Calendar invite wahi (same event) update ho, naya na bane. Purane meeting link par waiting room, jahan staff kisi ko andar ya bahar kare (agar class ka platform ye support kare).
+Student ka access hata diya (refund, fraud), par meeting link uske paas hai
+Portal ka join band, aur meeting mein bhi waiting room se rok. Zaroorat par link badal do.
+Student class ka link ya recording public kar de
+Replay apne player mein dikhao, student ke naam ke watermark ke saath. Class mein ek-ek ko waiting room se andar lo (ya platform unique links deta ho to wo). Leak mile to access band aur record.
+Class chat mein badtameezi
+Staff ya faculty mute ya bahar kare, record, aur batch ko saaf niyam pehle se dikhe.
+Zaroori sandesh (class cancel) kisi tak na pahunche
+Doosra channel, "pahuncha nahi" ki list, aur staff ke liye call karne ki list.
+Server badalte ya update karte waqt live class ya test chal raha ho
+Aise samay par kuch publish na ho (freeze window), aur admin ko dikhe ki kab safe hai.
+F. Team aur faculty
+Scenario
+Kya hona chahiye
+Pehli class ya payout ki entry ke baad faculty badalni pade
+Naya faculty puraana content, replay aur tests dekhe. Purane faculty ko aage ke dinon ka access band par peeche ka record dikhe. Payout dinon ke hisaab se baantein, students ko khabar, aur certificate par signing authority wahi rahe. Sab record mein.
+Staff ya faculty sangathan chhode
+Usi din access band, uske khule kaam (tickets, queues) kisi aur ko, aur uske pichhle actions ka ek review.
+Admin ka login kho jaye ya akela admin ho
+Kam se kam do admin, aur ek surakshit tareeka (break-glass) jisme dono ki sahmati chahiye.
+Galat batch ko bulk message chala gaya
+Bhejne se pehle preview aur kitno ko jayega ka count, aur bhejne ke baad uski report.
+Backup se data wapas laaya gaya
+Wapas laane ke turant baad gateway ke record se milaan, taaki koi payment ya refund chhoot na jaye.
+Kya pehle, kya baad mein
+Sab kuch ek saath perfect nahi hota. Launch se pehle wo hona chahiye jiske bina paisa, bharosa ya student ka kaam rukta hai. Baaki dheere-dheere.
+Launch se pehle (bina iske live nahi)
+Sign up, login, aur ID verification, saaf status ke saath.
+Apply aur payment ka poora raasta, galat mode se bachav, webhook se apne aap status, duplicate se bachav, receipt.
+Refund policy ek hi likhi hui, har jagah wahi.
+Class ka link sirf paid ya waived ko, reminders, attendance.
+Roz ka test: save-as-you-go, resume, timer ka saaf niyam, kam se kam ek proctoring ka tareeka aur insaan ka faisla.
+Result aur certificate: ek pakka format, public verify page, revoke aur correction.
+Support ticket: student likhe, staff dekhe, jawab aaye.
+Admin: batch banana, intake kholna, finance ledger, refund ka flow, audit log.
+Asli contact details, terms, privacy, aur footer ka final shabd ("draft" jaisa kuch nahi).
+Backup aur ek wapas laane ki koshish. Admin ke liye 2-step login.
+Phone par poora chale, dark aur light dono mein padha jaye.
+Seat hold, late payment aur refund failed ka alag flow (upar ki payment states), taaki paisa aur seat kabhi na ladkhadaye.
+Class ya link badalne par purana link band, aur test chalte waqt sawal ya answer key badalne ka niyam.
+Pehli 2-3 batch ke baad
+Waitlist, coupons aur scholarship, batch ka copy, bulk messages ke templates.
+Faculty payout ka poora automation, tax ka report.
+Funnel ka dashboard, feedback ka analysis, test ke question ka analysis.
+Batch ko ek jagah se postpone ya cancel karna, aur sabko apne aap message.
+Reconciliation ka roz ka automatic report.
+Chargeback ka pura jawab-system, saboot ke saath. Pehle haath se, phir semi-automatic.
+Baad mein, jab kaam badhe
+WhatsApp ka two-way chat, Hindi aur English dono bhasha.
+Alumni page, referral, related course ke suggestion.
+Company ke liye bulk booking aur invoice.
+Mobile app, ya push notification.
+Naabalig ya doosre desh ke students ke niyam.
+Mera sujhaav: pehle jo "launch se pehle" wali list hai, use ek ek karke asli test karo: ek naya student ban kar poora raasta (sign up se certificate tak) ek baar chalao, ek faculty ban kar, ek staff ban kar, aur ek admin ban kar. Jo bhi atke, wahi sabse zaroori kaam hai.
+","complete":true},"frame":{"slug":"1dcfcf9f-20ac-4bcd-9c2b-ef083b8acf05","url":"https://claude.ai/artifact/4gWqaM3BZDKLMRYSN6YAfW","artifactUrl":"https://claude.ai/artifact/4gWqaM3BZDKLMRYSN6YAfW"}}

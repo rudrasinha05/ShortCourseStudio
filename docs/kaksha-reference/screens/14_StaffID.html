@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Staff: ID verification</title>
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EE;color:#17212B;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55}
+a{color:#0F6B5B}
+.h{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-0.01em;margin:0}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;font-family:inherit;box-sizing:border-box}
+.btn.p{background:#0F6B5B;color:#fff}.btn.s{background:#fff;color:#17212B;border-color:#CFC8B8}.btn.d{background:#fff;color:#B3361F;border-color:#E3B8AE}
+.card{background:#fff;border:1px solid #E3DDD0;border-radius:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:#E3F1EC;color:#0A4F43}
+.chip.w{background:#FBEBC8;color:#6B4200}.chip.r{background:#F8DDD6;color:#8A2814}.chip.g{background:#ECE8DD;color:#5B6670}
+.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.inp{border:1px solid #CFC8B8;border-radius:10px;min-height:44px;padding:0 12px;display:flex;align-items:center;font-size:15px;background:#fff;box-sizing:border-box;color:#17212B}
+.hint{font-size:13px;color:#5B6670;margin-top:4px}
+th{text-align:left;font-size:13px;color:#5B6670;font-weight:600;padding:10px 16px;border-bottom:1px solid #E3DDD0}
+td{padding:12px 16px;border-bottom:1px solid #EFEADD;font-size:14px;vertical-align:middle}
+.row{display:flex;flex-wrap:wrap;gap:16px}.row>.f{flex:1 1 240px}
+</style>
+
+<div>
+<header style="background:#fff;border-bottom:1px solid #E3DDD0">
+<div style="max-width:1120px;margin:0 auto;padding:8px 24px;min-height:64px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<a href="#" class="h" style="font-size:26px;color:#17212B;text-decoration:none;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%%;background:#E8A317"></span>Kaksha <span style="font-family:Inter;font-size:13px;font-weight:600;color:#0A4F43;background:#E3F1EC;border-radius:999px;padding:3px 10px">Staff</span></a>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;align-items:center;gap:22px;font-size:15px"><a href="#" style="color:#17212B;text-decoration:none;">Today</a><a href="#" style="color:#17212B;text-decoration:none;font-weight:600">Students</a><a href="#" style="color:#17212B;text-decoration:none;">Classes</a><a href="#" style="color:#17212B;text-decoration:none;">Support</a><a href="#" style="color:#17212B;text-decoration:none;">Reports</a></nav>
+</div>
+</header>
+<div style="max-width:1120px;margin:0 auto;padding:32px 24px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end"><div><h1 class="h" style="font-size:32px">College ID check</h1><div style="color:#5B6670">6 waiting · oldest 2 days</div></div><a href="#" class="btn s">Back to queue</a></div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section class="card" style="flex:1 1 440px;padding:18px"><div style="font-size:13px;color:#5B6670;margin-bottom:8px">Uploaded 9 Dec, 3:12 PM</div>
+<div style="height:300px;border-radius:10px;background:linear-gradient(135deg,#E6E0D2,#D9D2C0);display:flex;align-items:center;justify-content:center;color:#5B6670;font-size:14px;filter:blur(0.4px)">[ photo of ID, right edge blurred ]</div>
+<div style="display:flex;gap:8px;margin-top:10px"><a href="#" class="btn s">Zoom</a><a href="#" class="btn s">Rotate</a></div></section>
+<section style="flex:1 1 400px;max-width:480px;display:flex;flex-direction:column;gap:16px">
+<div class="card" style="padding:20px 22px"><h2 style="margin:0 0 10px;font-size:16px">What the student typed</h2>
+<dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px"><dt style="color:#5B6670">Name</dt><dd style="margin:0;text-align:right">Neha Rao</dd><dt style="color:#5B6670">Roll no.</dt><dd style="margin:0;text-align:right" class="mono">2301•••</dd><dt style="color:#5B6670">College</dt><dd style="margin:0;text-align:right">GL Bajaj</dd><dt style="color:#5B6670">Year</dt><dd style="margin:0;text-align:right">3rd, CSE (AI)</dd></dl></div>
+<div class="card" style="padding:20px 22px;border-color:#E3B8AE"><div style="font-size:14px"><span class="chip r">Check</span> Another account used this roll number 4 days ago.</div><a href="#" style="font-size:14px">See the other account</a></div>
+<div class="card" style="padding:20px 22px"><h2 style="margin:0 0 10px;font-size:16px">Decision</h2>
+<div class="inp" style="margin-bottom:10px;color:#5B6670">Reason if rejecting (student will see this)</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><a href="#" class="btn p">Approve, free access</a><a href="#" class="btn d">Reject with reason</a><a href="#" class="btn s">Flag to admin</a></div>
+<div class="hint" style="margin-top:8px">Every decision is saved with your name and the time.</div></div>
+</section></div></div>
+</div>
+
+
+</body>
+</html>

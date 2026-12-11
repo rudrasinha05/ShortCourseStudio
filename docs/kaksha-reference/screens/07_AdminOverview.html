@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin overview</title>
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EE;color:#17212B;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55}
+a{color:#0F6B5B}
+.h{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-0.01em;margin:0}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;font-family:inherit}
+.btn.p{background:#0F6B5B;color:#fff}.btn.s{background:#fff;color:#17212B;border-color:#CFC8B8}
+.card{background:#fff;border:1px solid #E3DDD0;border-radius:14px}
+</style>
+
+<div style="display:flex;flex-wrap:wrap;min-height:960px">
+<nav aria-label="Admin" style="flex:0 0 220px;box-sizing:border-box;background:#17212B;color:#F7F4EE;padding:24px 16px;display:flex;flex-direction:column;gap:4px;font-size:15px;min-width:200px">
+<a href="#" class="h" style="font-size:24px;color:#F7F4EE;text-decoration:none;display:flex;align-items:center;gap:8px;padding:0 10px 18px"><span style="width:10px;height:10px;border-radius:50%;background:#E8A317"></span>Kaksha</a>
+<a href="#" style="color:#17212B;background:#F7F4EE;text-decoration:none;font-weight:600;border-radius:8px;padding:10px 12px">Overview</a>
+<a href="#" style="color:#D9DEE3;text-decoration:none;border-radius:8px;padding:10px 12px">Courses and batches</a>
+<a href="#" style="color:#D9DEE3;text-decoration:none;border-radius:8px;padding:10px 12px">Applications</a>
+<a href="#" style="color:#D9DEE3;text-decoration:none;border-radius:8px;padding:10px 12px">Finance</a>
+<a href="#" style="color:#D9DEE3;text-decoration:none;border-radius:8px;padding:10px 12px">Faculty</a>
+<a href="#" style="color:#D9DEE3;text-decoration:none;border-radius:8px;padding:10px 12px">Certificates</a>
+<a href="#" style="color:#D9DEE3;text-decoration:none;border-radius:8px;padding:10px 12px">Settings</a>
+<a href="#" style="color:#D9DEE3;text-decoration:none;border-radius:8px;padding:10px 12px">Audit log</a>
+</nav>
+
+<main style="flex:1 1 640px;min-width:0;padding:32px 36px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px">
+<div><h1 class="h" style="font-size:36px">Overview</h1><div style="color:#5B6670">What needs you today</div></div>
+<a href="#" class="btn p">Launch a batch</a>
+</div>
+
+<section aria-label="Launch readiness" class="card" style="padding:22px 24px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px"><h2 style="margin:0;font-size:18px">Launch readiness</h2><span style="font-size:14px;font-weight:600;background:#FBEBC8;color:#6B4200;border-radius:999px;padding:4px 12px">5 of 7 ready</span></div>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 28px;font-size:15px">
+<li style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 22px;height:22px;border-radius:50%;background:#0F6B5B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px">✓</span><span>Payments are in live mode</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 22px;height:22px;border-radius:50%;background:#0F6B5B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px">✓</span><span>Webhook received an event in the last 24 hours</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 22px;height:22px;border-radius:50%;background:#0F6B5B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px">✓</span><span>Terms, privacy and refund policy are saved</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 22px;height:22px;border-radius:50%;background:#0F6B5B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px">✓</span><span>Certificate template and numbering set</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 22px;height:22px;border-radius:50%;background:#0F6B5B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px">✓</span><span>Admin sign-in uses two steps</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 22px;height:22px;border-radius:50%;background:#FBE4DE;color:#B3361F;border:1px solid #B3361F;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">!</span><span><strong>Contact email and phone are missing</strong> <a href="#">Add them</a></span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="flex:0 0 22px;height:22px;border-radius:50%;background:#FBE4DE;color:#B3361F;border:1px solid #B3361F;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">!</span><span><strong>No real ₹1 payment recorded yet</strong> <a href="#">How to test</a></span></li>
+</ul>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section aria-label="Batches" class="card" style="flex:999 1 520px;min-width:0;overflow:hidden">
+<div style="padding:18px 22px;border-bottom:1px solid #E3DDD0"><h2 style="margin:0;font-size:18px">Batches</h2></div>
+<div style="padding:18px 22px;border-bottom:1px solid #EFEADD;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+<div style="flex:1 1 220px;min-width:0"><strong>Python for Data Analytics</strong><div class="mono" style="font-size:12px;color:#5B6670">PDA-2612-01 · 15 to 19 Dec</div></div>
+<span style="font-size:13px;font-weight:600;background:#E3F1EC;color:#0A4F43;border-radius:999px;padding:3px 12px">Ongoing · Day 3</span>
+<span style="font-size:14px;color:#3E4A55">31 of 40 seats</span>
+</div>
+<div style="padding:18px 22px;border-bottom:1px solid #EFEADD;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+<div style="flex:1 1 220px;min-width:0"><strong>Network Troubleshooting</strong><div class="mono" style="font-size:12px;color:#5B6670">NTR-2701-01 · 11 to 15 Jan</div></div>
+<span style="font-size:13px;font-weight:600;background:#E3F1EC;color:#0A4F43;border-radius:999px;padding:3px 12px">Admissions open</span>
+<span style="font-size:14px;color:#3E4A55">12 of 40 seats</span>
+</div>
+<div style="padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+<div style="flex:1 1 220px;min-width:0"><strong>Data Warehousing</strong><div class="mono" style="font-size:12px;color:#5B6670">DWH-2702-01 · 1 to 5 Feb</div></div>
+<span style="font-size:13px;font-weight:600;background:#FBEBC8;color:#6B4200;border-radius:999px;padding:3px 12px">Draft: 2 items missing</span>
+<a href="#" style="font-size:14px">Finish setup</a>
+</div>
+</section>
+
+<section aria-label="Money to match" class="card" style="flex:1 1 320px;max-width:420px;min-width:0;padding:20px 22px">
+<h2 style="margin:0 0 4px;font-size:18px">Money to match</h2>
+<p style="margin:0 0 14px;font-size:14px;color:#5B6670">Gateway and our records disagree on 2 payments.</p>
+<div style="border:1px solid #E3DDD0;border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:14px"><strong>Paid on gateway, unpaid here</strong><div class="mono" style="font-size:12px;color:#5B6670;margin:2px 0 8px">pay_Q8x…41F · ₹1,500 · Dev M.</div><a href="#" class="btn s">Match</a></div>
+<div style="border:1px solid #E3DDD0;border-radius:10px;padding:12px 14px;font-size:14px"><strong>Paid twice for one application</strong><div class="mono" style="font-size:12px;color:#5B6670;margin:2px 0 8px">2 × ₹1,500 · Sana B.</div><a href="#" class="btn s">Refund extra ₹1,500</a></div>
+<p style="margin:14px 0 0;font-size:13px;color:#5B6670">A refund needs your approval and is recorded in the audit log.</p>
+</section>
+</div>
+
+<section aria-label="Recent changes" class="card" style="padding:20px 24px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px"><h2 style="margin:0;font-size:18px">Recent changes</h2><a href="#" style="font-size:14px">Open the full audit log</a></div>
+<ul style="list-style:none;margin:0;padding:0;font-size:14px;color:#3E4A55;display:flex;flex-direction:column;gap:8px">
+<li style="display:flex;flex-wrap:wrap;gap:4px 16px"><span class="mono" style="flex:0 0 120px;font-size:12px;color:#5B6670">Today 10:41</span><span>Riya (staff) marked an offline payment as paid for Yash G.</span></li>
+<li style="display:flex;flex-wrap:wrap;gap:4px 16px"><span class="mono" style="flex:0 0 120px;font-size:12px;color:#5B6670">Today 09:12</span><span>You approved the proposal "Data Warehousing" by a faculty member</span></li>
+<li style="display:flex;flex-wrap:wrap;gap:4px 16px"><span class="mono" style="flex:0 0 120px;font-size:12px;color:#5B6670">Yesterday 18:03</span><span>Ankit (staff) extended the Day 2 test window by 30 minutes. Reason: platform slowdown</span></li>
+</ul>
+</section>
+</main>
+</div>
+
+
+</body>
+</html>

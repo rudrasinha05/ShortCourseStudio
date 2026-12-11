@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Staff today</title>
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EE;color:#17212B;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55}
+a{color:#0F6B5B}
+.h{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-0.01em;margin:0}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;font-family:inherit}
+.btn.p{background:#0F6B5B;color:#fff}.btn.s{background:#fff;color:#17212B;border-color:#CFC8B8}
+.card{background:#fff;border:1px solid #E3DDD0;border-radius:14px}
+th{text-align:left;font-size:13px;color:#5B6670;font-weight:600;padding:10px 16px;border-bottom:1px solid #E3DDD0}
+td{padding:12px 16px;border-bottom:1px solid #EFEADD;font-size:14px;vertical-align:middle}
+</style>
+
+<div>
+<header style="background:#fff;border-bottom:1px solid #E3DDD0">
+<div style="max-width:1120px;margin:0 auto;padding:8px 24px;min-height:64px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<a href="#" class="h" style="font-size:26px;color:#17212B;text-decoration:none;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#E8A317"></span>Kaksha <span style="font-family:Inter;font-size:13px;font-weight:600;color:#0A4F43;background:#E3F1EC;border-radius:999px;padding:3px 10px">Staff</span></a>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;align-items:center;gap:22px;font-size:15px">
+<a href="#" style="color:#17212B;text-decoration:none;font-weight:600">Today</a>
+<a href="#" style="color:#17212B;text-decoration:none">Students</a>
+<a href="#" style="color:#17212B;text-decoration:none">Classes</a>
+<a href="#" style="color:#17212B;text-decoration:none">Support</a>
+<a href="#" style="color:#17212B;text-decoration:none">Reports</a>
+</nav>
+</div>
+</header>
+
+<div style="max-width:1120px;margin:0 auto;padding:32px 24px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px">
+<div><h1 class="h" style="font-size:36px">Today's work</h1><div style="color:#5B6670">Friday 18 December · morning shift</div></div>
+<a href="#" class="btn s">Read last shift's handover</a>
+</div>
+
+<section aria-label="Queues" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+<a href="#" class="card" style="padding:18px 20px;text-decoration:none;color:#17212B;display:block"><div style="font-size:14px;color:#5B6670">ID checks waiting</div><div class="h" style="font-size:40px">6</div><div style="font-size:13px;color:#B3361F">Oldest waited 2 days</div></a>
+<a href="#" class="card" style="padding:18px 20px;text-decoration:none;color:#17212B;display:block"><div style="font-size:14px;color:#5B6670">Payments stuck</div><div class="h" style="font-size:40px">2</div><div style="font-size:13px;color:#B3361F">1 paid on gateway, unpaid here</div></a>
+<a href="#" class="card" style="padding:18px 20px;text-decoration:none;color:#17212B;display:block"><div style="font-size:14px;color:#5B6670">Open tickets</div><div class="h" style="font-size:40px">9</div><div style="font-size:13px;color:#B3361F">3 are past their reply time</div></a>
+<a href="#" class="card" style="padding:18px 20px;text-decoration:none;color:#17212B;display:block"><div style="font-size:14px;color:#5B6670">Classes today</div><div class="h" style="font-size:40px">2</div><div style="font-size:13px;color:#5B6670">Next: 6:00 PM</div></a>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section aria-label="Needs you" class="card" style="flex:999 1 600px;min-width:0;overflow:hidden">
+<div style="padding:18px 20px;border-bottom:1px solid #E3DDD0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">Needs you, oldest first</h2><span style="font-size:13px;color:#5B6670">Showing 5 of 17</span></div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;min-width:620px">
+<thead><tr><th>What</th><th>Who</th><th>Waiting</th><th><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+<tbody>
+<tr><td><strong>College ID check</strong><div style="font-size:13px;color:#5B6670">Photo is blurred on one side</div></td><td>Neha R.</td><td><span style="font-weight:600;color:#B3361F">2 days</span></td><td style="text-align:right"><a href="#" class="btn p">Review</a></td></tr>
+<tr><td><strong>Paid on gateway, unpaid here</strong><div class="mono" style="font-size:12px;color:#5B6670">pay_Q8x…41F · ₹1,500</div></td><td>Dev M.</td><td><span style="font-weight:600;color:#B3361F">1 day</span></td><td style="text-align:right"><a href="#" class="btn p">Match payment</a></td></tr>
+<tr><td><strong>Ticket: cannot open Day 1 slides</strong><div style="font-size:13px;color:#5B6670">Access category</div></td><td>Sana B.</td><td><span style="font-weight:600;color:#B3361F">9 hours</span></td><td style="text-align:right"><a href="#" class="btn p">Reply</a></td></tr>
+<tr><td><strong>Offline payment proof</strong><div style="font-size:13px;color:#5B6670">Bank transfer slip uploaded</div></td><td>Yash G.</td><td>5 hours</td><td style="text-align:right"><a href="#" class="btn p">Verify</a></td></tr>
+<tr><td style="border-bottom:0"><strong>Name correction for certificate</strong><div style="font-size:13px;color:#5B6670">Needs a second person to approve</div></td><td style="border-bottom:0">Pooja L.</td><td style="border-bottom:0">3 hours</td><td style="border-bottom:0;text-align:right"><a href="#" class="btn p">Review</a></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<aside style="flex:1 1 320px;max-width:380px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section class="card" style="padding:20px 22px;border-color:#0F6B5B;border-width:2px">
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#0A4F43"><span style="width:8px;height:8px;border-radius:50%;background:#0F6B5B"></span>LIVE NOW</div>
+<h2 style="margin:6px 0 2px;font-size:18px">Day 3 · Cleaning with pandas</h2>
+<div class="mono" style="font-size:13px;color:#5B6670">PDA-2612-01</div>
+<dl style="margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px">
+<dt style="color:#5B6670">Faculty</dt><dd style="margin:0;text-align:right">Joined 5:52 PM</dd>
+<dt style="color:#5B6670">Students</dt><dd style="margin:0;text-align:right">24 of 31 in class</dd>
+<dt style="color:#5B6670">Recording</dt><dd style="margin:0;text-align:right">On</dd>
+<dt style="color:#5B6670">Link</dt><dd style="margin:0;text-align:right">Working, backup ready</dd>
+</dl>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px"><a href="#" class="btn s">Message batch</a><a href="#" class="btn s">Switch to backup</a></div>
+</section>
+<section class="card" style="padding:20px 22px">
+<h2 style="margin:0 0 8px;font-size:16px">Handover note for the next shift</h2>
+<p style="margin:0 0 12px;font-size:14px;color:#5B6670">Write what is half done and who you are waiting on.</p>
+<div style="border:1px solid #CFC8B8;border-radius:10px;min-height:72px;padding:10px 12px;font-size:14px;color:#5B6670;background:#FAF8F2">Dev M.'s payment: waiting for gateway settlement report.</div>
+</section>
+</aside>
+</div>
+</div>
+</div>
+
+
+</body>
+</html>

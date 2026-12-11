@@ -1,0 +1,22 @@
+/* Kaksha design tokens. Source of truth for the SCS redesign.
+   Light = approved by owner. Dark = proposed (warm near-black, NOT navy). */
+:root{
+  --bg:#F7F4EE; --surface:#FFFFFF; --surface-2:#FAF8F2; --line:#E3DDD0; --line-soft:#EFEADD; --line-strong:#CFC8B8;
+  --ink:#17212B; --muted:#5B6670;
+  --accent:#0F6B5B; --accent-dark:#0A4F43; --accent-soft:#E3F1EC; --on-accent:#FFFFFF;
+  --marigold:#E8A317; --marigold-soft:#FBEBC8; --marigold-ink:#6B4200;
+  --danger:#B3361F; --danger-soft:#F8DDD6; --danger-ink:#8A2814;
+  --progress-track:#ECE8DD;
+  --font-head:'Fraunces',Georgia,serif; --font-body:'Inter',system-ui,sans-serif; --font-mono:'JetBrains Mono',monospace;
+  --radius-card:14px; --radius-ctl:10px; --tap:44px;
+}
+:root[data-theme="dark"]{
+  --bg:#0C0D0C; --surface:#141614; --surface-2:#191C19; --line:#262A27; --line-soft:#1E221F; --line-strong:#353A36;
+  --ink:#ECEDE8; --muted:#9BA39D;
+  --accent:#3DBFA4; --accent-dark:#2A9C84; --accent-soft:#12332C; --on-accent:#06110E;
+  --marigold:#E8A317; --marigold-soft:#33260A; --marigold-ink:#F2C766;
+  --danger:#F0705A; --danger-soft:#3A1913; --danger-ink:#F4A396;
+  --progress-track:#262A27;
+}
+/* Primary button in dark: bg var(--accent), text var(--on-accent). Verify every text/background pair >= 4.5:1. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){/* same values as [data-theme=dark] */}}

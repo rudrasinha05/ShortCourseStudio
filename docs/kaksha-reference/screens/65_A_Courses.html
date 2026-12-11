@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Courses and batches list</title>
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EE;color:#17212B;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55}
+a{color:#0F6B5B}
+.h{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-0.01em;margin:0}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;font-family:inherit;box-sizing:border-box}
+.btn.p{background:#0F6B5B;color:#fff}.btn.s{background:#fff;color:#17212B;border-color:#CFC8B8}.btn.d{background:#fff;color:#B3361F;border-color:#E3B8AE}
+.card{background:#fff;border:1px solid #E3DDD0;border-radius:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:#E3F1EC;color:#0A4F43}
+.chip.w{background:#FBEBC8;color:#6B4200}.chip.r{background:#F8DDD6;color:#8A2814}.chip.g{background:#ECE8DD;color:#5B6670}
+.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.inp{border:1px solid #CFC8B8;border-radius:10px;min-height:44px;padding:0 12px;display:flex;align-items:center;font-size:15px;background:#fff;box-sizing:border-box;color:#17212B}
+.hint{font-size:13px;color:#5B6670;margin-top:4px}
+th{text-align:left;font-size:13px;color:#5B6670;font-weight:600;padding:10px 16px;border-bottom:1px solid #E3DDD0}
+td{padding:12px 16px;border-bottom:1px solid #EFEADD;font-size:14px;vertical-align:middle}
+.row{display:flex;flex-wrap:wrap;gap:16px}.row>.f{flex:1 1 240px}
+</style>
+
+<div>
+<header style="background:#fff;border-bottom:1px solid #E3DDD0"><div style="max-width:1120px;margin:0 auto;padding:8px 24px;min-height:64px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><a href="#" class="h" style="font-size:26px;color:#17212B;text-decoration:none;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#E8A317"></span>Kaksha <span style="font-family:Inter;font-size:13px;font-weight:600;color:#0A4F43;background:#E3F1EC;border-radius:999px;padding:3px 10px">Admin</span></a><nav aria-label="Main" style="display:flex;flex-wrap:wrap;align-items:center;gap:22px;font-size:15px"><a href="#" style="color:#17212B;text-decoration:none;">Overview</a><a href="#" style="color:#17212B;text-decoration:none;font-weight:600">Batches</a><a href="#" style="color:#17212B;text-decoration:none;">Admissions</a><a href="#" style="color:#17212B;text-decoration:none;">Finance</a><a href="#" style="color:#17212B;text-decoration:none;">Settings</a></nav></div></header>
+<div style="max-width:1120px;margin:0 auto;padding:32px 24px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end"><div><h1 class="h" style="font-size:34px">Courses and batches</h1><div style="color:#5B6670"><div style="display:flex;flex-wrap:wrap;gap:10px"><a href="#" class="btn s" style="">New course</a><a href="#" class="btn p" style="">New batch</a></div></div></div></div><section class="card" style="overflow:hidden"><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:760px"><thead><tr><th>Course</th><th>ID</th><th>Batches</th><th>State</th><th>Action</th></tr></thead><tbody><tr><td><strong>Python for Data Analysis</strong></td><td><span class="mono" style="font-size:13px;color:#5B6670">PDA</span></td><td>3 (1 open)</td><td><span class="chip ">Published</span></td><td><a href="#">Open</a></td></tr><tr><td><strong>Build a Website from Zero</strong></td><td><span class="mono" style="font-size:13px;color:#5B6670">WEB</span></td><td>2 (1 open)</td><td><span class="chip ">Published</span></td><td><a href="#">Open</a></td></tr><tr><td><strong>UI Design with Figma</strong></td><td><span class="mono" style="font-size:13px;color:#5B6670">UIX</span></td><td>1 draft</td><td><span class="chip g">Draft</span></td><td><a href="#">Open</a></td></tr><tr><td style="border-bottom:0"><strong>Excel for Work</strong></td><td style="border-bottom:0"><span class="mono" style="font-size:13px;color:#5B6670">EXC</span></td><td style="border-bottom:0">4 completed</td><td style="border-bottom:0"><span class="chip g">Archived</span></td><td style="border-bottom:0"><a href="#">Restore</a></td></tr></tbody></table></div></section><div class="card" style="padding:16px;"><div style="font-size:14px;color:#5B6670">Courses are archived, not deleted, so old certificates and receipts keep working.</div></div></div>
+</div>
+
+
+</body>
+</html>
