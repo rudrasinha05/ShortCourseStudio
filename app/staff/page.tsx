@@ -1,3 +1,4 @@
+import "@/app/admin/admin-people-restyle.css";
 import {redirect} from "next/navigation";
 import {portalLoginPath} from "@/app/site-auth";
 import {headers} from "next/headers";
