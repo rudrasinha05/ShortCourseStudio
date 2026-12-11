@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {Frame} from "@/app/ui";
 import {getSiteContent} from "@/lib/admin-controls";
 import {publicPageMetadata} from "@/lib/seo";

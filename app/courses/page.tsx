@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {headers} from "next/headers";
 import {Catalogue,discoveryList} from "../catalogue";
 import {HomeCourseDiscovery} from "../home-course-discovery";

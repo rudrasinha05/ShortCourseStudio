@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {headers} from "next/headers";
 import {BrandMark,CertificatePreview,GlBajajAtAGlance,StudentReviews,SubjectTracks} from "./home-sections";
 import {CourseRail} from "./course-rail";

@@ -1,5 +1,6 @@
 "use client";
 
+import "@/app/public-restyle.css";
 import {AlertTriangle,Home,LifeBuoy,RefreshCw} from "lucide-react";
 import {MenuToggle} from "./menu-toggle";
 import {ThemeToggle} from "./theme-toggle";

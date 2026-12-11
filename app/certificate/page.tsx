@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {CRASH_TITLE} from "@/lib/courses";
 import {Frame} from "@/app/ui";
 import {verifyCertificate,verifyCertificateRevocation} from "@/lib/admin-controls";

@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {Frame} from "@/app/ui";
 import {getSiteContent} from "@/lib/admin-controls";
 import {DEPARTMENT,INSTITUTE,SITE_NAME} from "@/lib/programme";
