@@ -1,3 +1,4 @@
+import "./faculty-restyle.css";
 import {FacultyGuidelines} from "./guidelines";
 import {loadReminderContact} from "@/lib/class-reminders";
 import {ReminderContactForm} from "@/app/reminder-contact-form";
@@ -87,7 +88,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     <PortalNotice message={noticeMessage} ok={noticeOk}/>
     {view==="overview"&&<>
      <div className="admin-metrics" aria-label="Key numbers">{stats.map(([label,value,target])=><a key={label} href={url(target)}><span>{label}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
-     {revisions.length>0&&<p className="mutedbox" role="status"><strong>{revisions.length} course proposal{revisions.length===1?" needs":"s need"} revision.</strong> <a className="textlink" href={url("proposals")}>Review feedback and submit an update</a></p>}
+     {revisions.length>0&&<p className="mutedbox faculty-revision-banner" role="status"><strong>{revisions.length} course proposal{revisions.length===1?" needs":"s need"} revision.</strong> <a className="textlink" href={url("proposals")}>Review feedback and submit an update</a></p>}
      {assignments.length===0&&proposals.length===0&&<p className="mutedbox">No batches are assigned to you yet, and you have not submitted a course proposal. Start with a proposal or check back after an administrator assigns a batch.</p>}
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">{actions.map(({label,help,view,icon:Icon})=><a className="panel admin-quick-card" href={url(view)} key={view}><span className="admin-icon"><Icon size={19} aria-hidden="true"/></span><span><strong>{label}</strong><small>{help}</small></span><ArrowRight size={16} aria-hidden="true"/></a>)}</div></section>
      {faculty.bio&&<section className="panel portal-panel" aria-label="My faculty bio"><h2>My bio</h2><p>{faculty.bio}</p><a className="textlink" href={url("profile")}>View profile</a></section>}
@@ -116,11 +117,11 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     const batchId=ids?formatBatchCode(ids.courseId,a.batch,c?.schedule):a.batch;
     const finalMat=materials[i].find(m=>m.day===6);
     const students=studentLearning[i]??[];
-    return <article className="panel portal-panel" key={a.slug+"/"+a.batch}><h3>{c?.title??a.slug}</h3><p>{ids?<>Course ID <code>{ids.courseId}</code> · Batch ID <code>{batchId}</code> · </>:null}Batch {a.batch} · <strong>{percent}% complete</strong> · {5-done.size} classes remaining · {rosters[i].enrolled} enrolled student{rosters[i].enrolled===1?"":"s"}</p>
+    return <article className="panel portal-panel faculty-batch-card" key={a.slug+"/"+a.batch}><h3>{c?.title??a.slug}</h3><p>{ids?<>Course ID <code>{ids.courseId}</code> · Batch ID <code>{batchId}</code> · </>:null}Batch {a.batch} · <strong>{percent}% complete</strong> · {5-done.size} classes remaining · {rosters[i].enrolled} enrolled student{rosters[i].enrolled===1?"":"s"}</p>
      <progress max={100} value={percent} aria-label={(c?.title??a.slug)+" completion"}/>
-     <ul className="portal-checklist">{teachingDays.map(day=>{
+     <ul className="portal-checklist faculty-day-list">{teachingDays.map(day=>{
       const slot=sessions[i][day-1],complete=done.has(day),dayState=sessionState(slot,complete),dayMat=materials[i].find(m=>m.day===day);
-      return <li key={day}><strong>{complete?"✓ ":""}Day {day} · {c?.days[day-1]?.[0]??"Class"}</strong><span>{slot.starts_at?formatClassTime(slot.starts_at)+" IST":"Not scheduled"} · {complete?"Completed":"Remaining"}</span>
+      return <li className="faculty-day-card" data-state={dayState} data-complete={complete?"yes":"no"} key={day}><strong>{complete?"✓ ":""}Day {day} · {c?.days[day-1]?.[0]??"Class"}</strong><span>{slot.starts_at?formatClassTime(slot.starts_at)+" IST":"Not scheduled"} · {complete?"Completed":"Remaining"}</span>
        <form method="post" action="/forms/faculty/progress"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/><button className="btn secondary" name="done" value={complete?"no":"yes"}>{complete?"Undo completion":"Mark complete"}</button></form>
        <small>{dayState==="live"?"Live now":dayState==="completed"?"Class finished":"Upcoming"} · {rosters[i].perDay[day-1]}/{rosters[i].enrolled} attended</small>
        {slot.live_url&&<a className="textlink" href={slot.live_url} target="_blank" rel="noopener noreferrer">Open meeting link</a>}
@@ -156,8 +157,8 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
      })}</ul>
      {finalMat?.assignment_url&&<p className="mutedbox"><strong>Final assessment (CodeChef):</strong> <a className="textlink" href={finalMat.assignment_url} target="_blank" rel="noopener noreferrer">{finalMat.assignment_title||"Open final assessment"}</a> · Unlocks for students after all 5 classes finish.</p>}
      <details className="portal-details"><summary>Enrolled students, attendance &amp; results ({students.length})</summary>
-      {students.length?<div className="student-table-wrap" role="region" aria-label="Enrolled students attendance and results" tabIndex={0}>
-       <table><thead><tr><th scope="col">Student</th><th scope="col">Attendance</th><th scope="col">Day tests</th><th scope="col">Final result</th></tr></thead><tbody>
+      {students.length?<div className="student-table-wrap tablewrap faculty-table-wrap" role="region" aria-label="Enrolled students attendance and results" tabIndex={0}>
+       <table className="tablewrap faculty-table"><thead><tr><th scope="col">Student</th><th scope="col">Attendance</th><th scope="col">Day tests</th><th scope="col">Final result</th></tr></thead><tbody>
         {students.map(st=><tr key={st.id}>
          <td><strong>{st.name}</strong><br/><small>{st.email}</small></td>
          <td>{st.attendance.length}/5 days{st.attendance.length>0?<><br/><small>Days {st.attendance.join(", ")}</small></>:null}</td>
@@ -171,7 +172,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    }):<p className="mutedbox">No batches assigned yet. Approved courses and batches assigned by the administrator will appear here.</p>}
   </section>}
   {view==="proposals"&&<section className="portal-section" id="proposals">
-   {proposals.length>0?<div className="grid">{proposals.map(p=>{const liveCourse=courses.find(c=>c.slug===proposalSlug(p.id));return <article className="panel portal-panel" key={p.id}><h3>{p.title}</h3><p>{p.track} · {p.format==="exclusive"?"Exclusive":"Regular"} · {proposalStatuses[p.status]??p.status}</p>{p.revision_note&&<p className="mutedbox"><strong>Revision note:</strong> {p.revision_note}</p>}{p.status==="approved"&&(liveCourse?.visibility==="published"?<a className="textlink" href={"/courses/"+proposalSlug(p.id)}>View course</a>:<small>Approved (currently {liveCourse?.visibility??"draft"} in catalogue)</small>)}<details className="portal-details"><summary>Submitted syllabus</summary><p>{p.summary}</p><ol>{(JSON.parse(p.days) as [string,string][]).map(([topic,lab],i)=><li key={i}>{topic} — {lab}</li>)}</ol>{p.syllabus_url&&<a className="textlink" href={p.syllabus_url} target="_blank" rel="noopener noreferrer">Open syllabus document</a>}</details></article>;})}</div>:<p className="mutedbox">No course proposals submitted yet. Use the form below to submit a five-session syllabus for administrator review.</p>}
+   {proposals.length>0?<div className="grid">{proposals.map(p=>{const liveCourse=courses.find(c=>c.slug===proposalSlug(p.id));return <article className="panel portal-panel faculty-proposal-card" key={p.id}><h3>{p.title}</h3><p>{p.track} · {p.format==="exclusive"?"Exclusive":"Regular"} · {proposalStatuses[p.status]??p.status}</p>{p.revision_note&&<p className="mutedbox faculty-revision-note"><strong>Revision note:</strong> {p.revision_note}</p>}{p.status==="approved"&&(liveCourse?.visibility==="published"?<a className="textlink" href={"/courses/"+proposalSlug(p.id)}>View course</a>:<small>Approved (currently {liveCourse?.visibility??"draft"} in catalogue)</small>)}<details className="portal-details"><summary>Submitted syllabus</summary><p>{p.summary}</p><ol>{(JSON.parse(p.days) as [string,string][]).map(([topic,lab],i)=><li key={i}>{topic} — {lab}</li>)}</ol>{p.syllabus_url&&<a className="textlink" href={p.syllabus_url} target="_blank" rel="noopener noreferrer">Open syllabus document</a>}</details></article>;})}</div>:<p className="mutedbox">No course proposals submitted yet. Use the form below to submit a five-session syllabus for administrator review.</p>}
    <form className="panel formpanel faculty-proposal-form" action="/forms/faculty/proposal" method="post" encType="multipart/form-data">
     <header className="faculty-proposal-heading">
      <div><h3>Submit a new or revised course</h3><p>An administrator reviews your proposal before it appears in the catalogue.</p></div>
@@ -214,9 +215,9 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
   {view==="income"&&<section className="portal-section" id="income"><h2>Faculty income</h2><p>Amounts recorded by the administrator. This dashboard does not send payments.</p>
    <Stats items={[["Earned",money(income)],["Paid",money(paid)],["Outstanding",money(income-paid)]]}/>
    <FacultyPayoutBank id={faculty.id} status={p.bankStatus}/>
-   {assignments.length>0?<ul className="panel portal-checklist">{assignments.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul>:<p className="mutedbox">No assigned batches with recorded income yet.</p>}
+   {assignments.length>0?<ul className="panel portal-checklist faculty-ledger-list">{assignments.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul>:<p className="mutedbox">No assigned batches with recorded income yet.</p>}
    <h3>Income record history</h3>
-   {payouts.length>0?<ul className="panel portal-checklist">{payouts.map((entry,i)=><li key={entry.created_at+"-"+i}><strong>{courses.find(c=>c.slug===entry.slug)?.title??entry.slug} · {entry.batch}</strong><span>{entry.created_at.slice(0,10)} · Earned {money(entry.earned_before)} → {money(entry.earned_after)} · Paid {money(entry.paid_before)} → {money(entry.paid_after)}</span></li>)}</ul>:<p className="mutedbox">No income updates recorded yet.</p>}
+   {payouts.length>0?<ul className="panel portal-checklist faculty-ledger-list">{payouts.map((entry,i)=><li key={entry.created_at+"-"+i}><strong>{courses.find(c=>c.slug===entry.slug)?.title??entry.slug} · {entry.batch}</strong><span>{entry.created_at.slice(0,10)} · Earned {money(entry.earned_before)} → {money(entry.earned_after)} · Paid {money(entry.paid_before)} → {money(entry.paid_after)}</span></li>)}</ul>:<p className="mutedbox">No income updates recorded yet.</p>}
   </section>}
    </div>
   </div>

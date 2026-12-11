@@ -1,3 +1,4 @@
+import "../faculty-restyle.css";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {ArrowRight,BookOpen,CalendarDays,ClipboardCheck,GraduationCap,KeyRound,Mail,Phone,UserRound} from "lucide-react";
@@ -31,7 +32,7 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
  const token=typeof p.token==="string"&&/^[a-f0-9]{64}$/.test(p.token)?p.token:"";
  const {account,identity}=await facultyAccess(h);
  if(!verify&&(account||identity))redirect(facultyPath(view));
- return <PortalLoginShell role="Faculty" path="/faculty/login" backHref="/#site-portals" label="Faculty access" intro={intro}>
+ return <PortalLoginShell role="Faculty" path="/faculty/login" backHref="/#site-portals" label="Faculty access" intro={intro}><div className="faculty-auth-scope">
    <h1>{verify?"Verify your email":signup?"Create faculty account":"Faculty sign in"}</h1>
    <p>{verify?"Confirm the email on your faculty account.":signup?"Use the email registered with your administrator. A new account does not grant teaching access.":"Access your teaching workspace with your faculty account."}</p>
    {p.message&&Object.hasOwn(messages,p.message)&&<p className="error" role="alert">{messages[p.message]}</p>}
@@ -74,5 +75,5 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
    <p className="faculty-access-note">{signup?"Teaching access requires a verified email and an active faculty profile.":"Use your registered faculty account. If you don’t have one yet, choose Create account."}</p>
    <a className="textlink" href="/help#sign-in">Need sign-in help?</a>
    </>}
- </PortalLoginShell>;
+   </div></PortalLoginShell>;
 }

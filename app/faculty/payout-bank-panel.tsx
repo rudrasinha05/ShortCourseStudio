@@ -23,7 +23,7 @@ export async function FacultyPayoutBank({id,status}:{id:string;status?:string}){
   <PortalNotice message={message} ok={success}/>
   {!ready?<p className="mutedbox">Bank details are temporarily unavailable. Contact the course organiser if a payout is due.</p>:<>
    {unreadable?<p className="mutedbox">Saved details could not be displayed. You can replace them with your current bank details.</p>:
-    summary?<p><strong>Account ending in {summary.lastFour}</strong> · Updated <time dateTime={summary.updatedAt}>{summary.updatedAt.slice(0,10)}</time></p>:
+    summary?<p className="payout-bank-summary"><strong>Account ending in {summary.lastFour}</strong> · Updated <time dateTime={summary.updatedAt}>{summary.updatedAt.slice(0,10)}</time></p>:
     <p className="mutedbox">No payout bank details saved yet.</p>}
    <details className="portal-details" open={message&&!success?true:undefined}>
     <summary>{summary||unreadable?"Update bank details":"Add bank details"}</summary>

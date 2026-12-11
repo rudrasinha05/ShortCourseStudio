@@ -1,5 +1,5 @@
 export function FacultyGuidelines() {
- return <section className="panel portal-panel guidelines" aria-label="Faculty guidelines">
+ return <section className="panel portal-panel guidelines faculty-guidelines" aria-label="Faculty guidelines">
   <h3>Faculty enrolling as participants</h3>
   <ol>
    <li><strong>Review the course fit and workload.</strong> Check the learning outcomes, prerequisites, lab requirements and project expectations against your professional development goals and teaching schedule.</li>
