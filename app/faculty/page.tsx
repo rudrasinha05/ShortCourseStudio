@@ -1,3 +1,4 @@
+import {AcademicLink} from "@/app/academic-link";
 import "./faculty-restyle.css";
 import {FacultyGuidelines} from "./guidelines";
 import {loadReminderContact} from "@/lib/class-reminders";
@@ -81,6 +82,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
  const noticeOk=p.message==="session-saved"||p.message==="slides-saved"||p.message==="test-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"||(!p.message&&p.auth==="email-verified");
  return <Frame portalHeader={{role:"Faculty",path:url(view),signedIn:true}}><div className="wrap portal admin-shell faculty-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Faculty Portal</h1><p>{faculty.name} · {faculty.designation}</p></div><PortalAccount email={signedInEmail} path={url(view)} facultyUsername={account?.username}/></header>
+   <AcademicLink kind="faculty"/>
   <div className="admin-layout">
    <nav className="admin-sidebar" aria-label="Faculty sections"><p className="admin-nav-label">Workspace</p>{sections.map(({id,label,icon:Icon})=><a href={url(id)} key={id} aria-current={id===view?"page":undefined}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</nav>
    <div className="admin-workspace">

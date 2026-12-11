@@ -11,6 +11,7 @@ import {batchCode,courseIdFor} from "@/lib/ids";
 import {publicCourseTitle} from "@/lib/programme";
 import {studentAccountId} from "@/lib/onboarding";
 import {ProctoredTest} from "./proctored-test";
+import {AcademicExtras} from "./academic-extras";
 export const dynamic="force-dynamic";
 export const metadata={title:"Day test",robots:{index:false,follow:false}};
 
@@ -19,7 +20,7 @@ async function finalizeIfExpired(studentId:string,courseId:string,day:number){
  if(lapsed&&lapsed.deadline+45e3<Date.now())await finalizeSession(studentId,courseId,day,"expired");
 }
 
-export default async function Assessment({searchParams}:{searchParams:Promise<{course?:string;day?:string}>}){
+export default async function Assessment({searchParams}:{searchParams:Promise<{course?:string;day?:string;notice?:string}>}){
  const p=await searchParams,h=await headers(),user=wishlistStudentIdentity(h),day=Number(p.day);
  if(!user)redirect("/login?return_to=%2Fstudent");
  const app=(await studentApplications(user)).find(r=>r.id===p.course&&hasClassAccess(r));
@@ -40,5 +41,5 @@ export default async function Assessment({searchParams}:{searchParams:Promise<{c
    <ol>{test.questions.map((q,i)=><li key={i}><strong>{q.q}</strong><br/>Your answer: {q.options[attempt.answers[i]]??"—"} {attempt.answers[i]===q.answer?"✓":"✗"}{attempt.answers[i]!==q.answer&&<><br/>Correct answer: {q.options[q.answer]}</>}</li>)}</ol></section>
   :!open?<p className="mutedbox">This test opens after the Day {day} class ends.</p>
   :<ProctoredTest course={app.id} day={day} title={test.title} count={test.questions.length} minutes={test.duration_minutes} pass={test.pass_percent}/>}
- </div></Frame>;
+ <AcademicExtras course={app.id} slug={app.slug} batch={app.batch} day={day} hasResult={!!attempt} questionCount={test.questions.length} notice={typeof p.notice==="string"?p.notice:undefined}/></div></Frame>;
 }
