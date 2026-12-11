@@ -6,6 +6,7 @@ import {publicCourseTitle} from "@/lib/programme";
 import {checkoutStatus,checkoutUrl,getBillingAddress} from "@/lib/billing";
 import {CheckoutProgress,CheckoutSummary,requireCheckout} from "../checkout-ui";
 import PaymentCheckout from "../payment-checkout";
+import {acquireSeatHold,holdMessage} from "@/lib/payment-lifecycle";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Course payment",referrer:"same-origin",robots:{index:false,follow:false}};
@@ -15,12 +16,16 @@ export default async function PaymentPage({searchParams}:{searchParams:Promise<{
  const [billing,status]=await Promise.all([getBillingAddress(id),checkoutStatus(row)]);
  if(!billing)redirect(checkoutUrl("billing",id));
  const receipt=checkoutUrl("receipt",id),fee=priceText(status.amount);
+ // Seat hold (flag seat_hold, default OFF): null when the flag is off, so nothing below changes.
+ const hold=status.available&&status.mode?await acquireSeatHold(row):null;
+ const holdText=hold?holdMessage(hold):"";
  return <Frame><section className="wrap narrow prose checkout-page"><span className="eyebrow">COURSE ENROLLMENT</span><h1>Course payment</h1>
   <CheckoutProgress step={3}/><p>Review your fee and continue with your preferred payment method.</p>
   <CheckoutSummary course={status.course?publicCourseTitle(status.course):"Short course"} batch={row.batch} fee={fee} id={id}/>
   <section className="panel formpanel" aria-labelledby="billing-summary"><h2 id="billing-summary">Bill to</h2><p>{billing.name}<br/>{billing.addressLine}{billing.addressExtra&&<><br/>{billing.addressExtra}</>}<br/>{billing.city}, {billing.state} {billing.pin}, India</p><a className="textlink" href={checkoutUrl("billing",id)}>Edit billing address</a></section>
   <section className="panel formpanel" aria-labelledby="checkout-heading"><h2 id="checkout-heading">Payment options</h2>
-   {status.available&&status.mode?<PaymentCheckout id={id} token={token} mode={status.mode} fee={fee} receipt={receipt}/>:status.wrongMode?<>
+   {holdText&&<p role={hold?.state==="full"?"alert":"status"} className={hold?.state==="full"?"error":"mutedbox"}>{holdText}</p>}
+   {status.available&&status.mode&&hold?.state!=="full"?<PaymentCheckout id={id} token={token} mode={status.mode} fee={fee} receipt={receipt}/>:status.wrongMode?<>
     <div role="alert" className="error">
      <p><strong>Checkout order needs a reset before payment.</strong></p>
      <p>{status.message}</p>

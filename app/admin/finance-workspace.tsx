@@ -4,8 +4,11 @@ import {priceText} from "@/lib/admin-controls";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
 import {cDayNumber} from "@/lib/courses";
 import {financeData,financeView,financeViews,staffFinanceUrl,type FinanceParams,type FinanceRecord} from "@/lib/finance";
-import {getCourses,paymentMode} from "@/lib/enrollment";
+import {getCourses,paymentMode,db} from "@/lib/enrollment";
 import {paymentLabels,reviewLabels} from "@/lib/form-workflows";
+import {readFlags} from "@/lib/feature-flags";
+import {anyPaymentFlag} from "@/lib/payment-lifecycle";
+import {PaymentCases,RefundRequestForm} from "./payments/payment-cases";
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 const dates=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeZone:"Asia/Kolkata"});
@@ -14,7 +17,8 @@ const labels={online:"Razorpay",offline:"Offline","":"No payment reference"} as 
 const refundNote="Refunded records are counted separately. Amounts shown are recorded course fees, and verified fees are not a bank settlement balance.";
 
 export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];params:FinanceParams&{financeMessage?:string};admin:boolean}) {
- const view=financeView(params.financeView),report=await financeData(params,view);
+ const view=financeView(params.financeView),[report,flags]=await Promise.all([financeData(params,view),readFlags(db())]);
+ const caseAlert=anyPaymentFlag(flags)?params.financeMessage==="case-saved"?"Payment case updated.":params.financeMessage==="case-invalid"?"That change was not saved. Check the amount, batch and current status.":"":"";
  const {filters,totals,rows,batches,next,page}=report;
  const {financePage:ignored,...base}=filters;
  const link=(target= view,values:Record<string,string>={})=>admin
@@ -28,6 +32,7 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
  return <section className="portal-section am-section" id="finance-workspace" aria-label="Finance workspace">
   {!admin&&<nav className="admin-tabs" aria-label="Finance views">{financeViews.map(([key,label])=><a key={key} href={link(key)} aria-current={key===view?"page":undefined}>{label}</a>)}</nav>}
   {alert&&<p role="status" className={alertOk?"success":"error"}>{alert}</p>}
+   {caseAlert&&<p role="status" className={params.financeMessage==="case-saved"?"success":"error"}>{caseAlert}</p>}
   {admin&&<div className="actions am-actions">
    <a className="btn primary" href={adminTarget("permissions-dashboard",{permissionAssign:"staff",permissionRole:"finance"})}><UserRoundPlus size={16} aria-hidden="true"/> Assign Finance role</a>
    <a className="textlink" href={adminTarget("permissions-dashboard",{permissionPortal:"staff",permissionRole:"finance"})}>Review Finance access</a>
@@ -77,7 +82,8 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
    </div>
    <p className="am-note">{refundNote}</p>
   </section>}
-  {view==="finance-ledger"&&<section className="panel formpanel am-card">
+  {view==="finance-overview"&&anyPaymentFlag(flags)&&<PaymentCases flags={flags} admin={admin} filters={filters}/>}
+   {view==="finance-ledger"&&<section className="panel formpanel am-card">
    <h2>Payment ledger</h2><p>{totals?.applications??0} matching payment records. Dates show when the application was submitted.</p>
    {rows.length?<><div className="actions am-actions"><a className="btn secondary" href={"/forms/admin/finance-export?"+new URLSearchParams(filters)}><Download size={16} aria-hidden="true"/> Download this page as CSV</a></div>
     <div className="student-table-wrap am-table-wrap" role="region" aria-label="Payment ledger" tabIndex={0}>
@@ -92,7 +98,7 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
        <td>{coursesBySlug.get(row.slug)??row.slug}<small>{row.batch}</small></td>
        <td><strong>{priceText(row.amount)}</strong><small>{paymentLabels[row.payment_state as keyof typeof paymentLabels]??row.payment_state} · {reviewLabels[row.review_state]??row.review_state}</small><small>{row.billingSaved?"Billing address recorded":"No billing address recorded"}</small></td>
        <td>{labels[row.channel]}{row.order_id&&<small className="am-mono">Order {row.order_id}{orderMode?` (${orderMode} mode)`:""}</small>}{wrongMode&&<small className="error">Wrong payment mode — reset required</small>}{refundDue&&<small className="error">Declined after payment — refund review</small>}{testMismatch&&!refundDue&&<small className="error">Test payment on live checkout</small>}{row.payment_id&&<small className="am-mono">Payment {row.payment_id}</small>}</td>
-       <td><LedgerAction row={row} filters={filters} admin={admin} orderMode={orderMode} currentMode={mode}/></td>
+       <td><LedgerAction row={row} filters={filters} admin={admin} orderMode={orderMode} currentMode={mode} refundFlow={flags.refund_flow}/></td>
       </tr>;
      })}</tbody></table>
     </div></>:<p className="mutedbox">No payment records match these filters.</p>}
@@ -116,7 +122,7 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
  </section>;
 }
 
-function LedgerAction({row,filters,admin,orderMode,currentMode}:{row:FinanceRecord;filters:Record<string,string>;admin:boolean;orderMode:string|null;currentMode:"test"|"live"|null}) {
+function LedgerAction({row,filters,admin,orderMode,currentMode,refundFlow=false}:{row:FinanceRecord;filters:Record<string,string>;admin:boolean;orderMode:string|null;currentMode:"test"|"live"|null;refundFlow?:boolean}) {
  const isDay=!!cDayNumber(row.slug);
  const offlineEligible=!isDay&&row.payment_state==="unpaid"&&row.review_state!=="declined"&&!row.payment_id&&row.amount>=100;
  const canReset=admin&&row.payment_state==="unpaid"&&!row.payment_id&&!!row.order_id;
@@ -124,11 +130,13 @@ function LedgerAction({row,filters,admin,orderMode,currentMode}:{row:FinanceReco
  const refundDue=row.review_state==="declined"&&(row.payment_state==="paid"||row.payment_state==="test_paid");
  const appLink=admin?<a className="textlink" href={adminTarget("applications",{application:row.id})}>Open application &amp; history</a>:null;
  if(!offlineEligible&&!canReset){
+   const refundForm=refundFlow&&admin&&(row.payment_state==="paid"||row.payment_state==="test_paid")&&row.amount>0?<RefundRequestForm id={row.id} amount={row.amount} filters={filters}/>:null;
   if(refundDue){
    return <div className="formpanel">
     <small className="error">Refund review required: application declined after payment. Issue full refund in Razorpay; webhook marks it Refunded.</small>
     <button type="button" className="btn secondary" disabled>Offline payment disabled</button>
     {appLink}
+    {refundForm}
    </div>;
   }
   if(!admin&&wrongMode){
@@ -150,7 +158,8 @@ function LedgerAction({row,filters,admin,orderMode,currentMode}:{row:FinanceReco
     {appLink}
    </div>;
   }
-  return <small>{row.payment_state==="refunded"?"Refund recorded — offline payment and order reset disabled.":row.payment_state==="waived"?"No fee due (fee waived) — payment actions disabled.":row.payment_state==="paid"?"Payment verified — offline payment and order reset disabled.":isDay?"Managed on the full C Programming application.":"No payment action available."}</small>;
+  const done=<small>{row.payment_state==="refunded"?"Refund recorded — offline payment and order reset disabled.":row.payment_state==="waived"?"No fee due (fee waived) — payment actions disabled.":row.payment_state==="paid"?"Payment verified — offline payment and order reset disabled.":isDay?"Managed on the full C Programming application.":"No payment action available."}</small>;
+  return refundForm?<div className="formpanel">{done}{refundForm}</div>:done;
  }
  return <div className="actions am-actions">
   {canReset&&<details className="admin-detail am-detail" open={wrongMode||undefined}><summary>{wrongMode?"Reset wrong-mode order":"Reset unpaid order"}</summary>

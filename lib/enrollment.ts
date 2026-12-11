@@ -4,6 +4,7 @@ import { env } from "cloudflare:workers";
 import { COURSES, cDayNumber, CRASH_SLUG, CRASH_TITLE, C_LAUNCH_MODE, C_LAUNCH_SCHEDULE, PAISE, type Course, type Day } from "./courses";
 import { z } from "zod";
 import {learningPreferencesSchema} from "./learning-preferences";
+import {flagEnabled} from "./feature-flags";
 export const cfg=env as Cloudflare.Env;
 export const validStatus=z.enum(["soon","open","closed"]);
 const day=z.tuple([z.string().trim().min(2).max(140),z.string().trim().min(2).max(320)]);
@@ -39,19 +40,29 @@ export const paidStatesSql=()=>paidStates().map(s=>"'"+s+"'").join(",");
 // SQL condition for an enrolled application. The C course also needs a verified fee, and a test
 // capture never counts outside test mode, for any course.
 export const enrolledSql=(alias="")=>`${alias}review_state='accepted' AND ${alias}class_access=1 AND (${alias}slug<>'${CRASH_SLUG}' OR ${alias}payment_state IN (${paidStatesSql()},'waived'))`+(paymentMode()==="test"?"":` AND ${alias}payment_state<>'test_paid'`);
+// Seats taken in a batch while the seat_hold flag is ON: verified payments, fee waivers and live seat holds.
+// Abandoned unpaid applications do not take a seat. `alias` names the batch_rules row in the outer query.
+export function heldSeatCountSql(alias="r",excludeParam=false){
+ return `(SELECT COUNT(*) FROM applications a WHERE a.slug=${alias}.slug AND a.batch=${alias}.batch AND a.review_state<>'declined'`
+  +(excludeParam?" AND a.id<>?":"")
+  +` AND (a.payment_state IN (${paidStatesSql()},'waived') OR EXISTS (SELECT 1 FROM seat_holds h WHERE h.application_id=a.id AND (h.status IN ('bank_pending','converted') OR (h.status='active' AND h.expires_at>CAST(strftime('%s','now') AS INTEGER)*1000)))))`;
+}
+// application_limit counting. Flag OFF (today): every application that is not declined, paid or not.
+export const applicationCountSql=(alias="r",seatHold=false)=>seatHold?heldSeatCountSql(alias):`(SELECT COUNT(*) FROM applications a WHERE a.slug=${alias}.slug AND a.batch=${alias}.batch AND a.review_state<>'declined')`;
 export async function getSiteControls(){
  return cfg.DB?(await db().prepare("SELECT intake_paused,announcement FROM site_controls WHERE id=1").first<{intake_paused:number;announcement:string}>()??{intake_paused:0,announcement:""}):{intake_paused:0,announcement:""};
 }
 export async function getCourses(){
  let intakePaused=false, uploaded:Course[]=[], rows:Overrides[]=[], catalogue:{slug:string;visibility:string;definition:string|null}[]=[], limits:{slug:string;batch:string;application_limit:number;closes_at:string;applications:number;fee_paise:number|null}[]=[], faculty:{slug:string;batch:string;faculty:string}[]=[];
  if(cfg.DB){
-  const [settings,banners,proposals,controls,catalogueRows,limitRows]=await db().batch([
+  const seatHold=await flagEnabled(db(),"seat_hold");
+   const [settings,banners,proposals,controls,catalogueRows,limitRows]=await db().batch([
    db().prepare("SELECT * FROM course_settings"),
    db().prepare("SELECT slug,batch,faculty FROM course_banners WHERE faculty<>''"),
    db().prepare("SELECT p.id,p.title,p.track,p.format,p.summary,p.outcome,p.level,p.tools,p.days,f.name AS instructor FROM faculty_proposals p JOIN faculty_profiles f ON p.faculty_id=f.id WHERE p.status='approved' ORDER BY p.created_at"),
    db().prepare("SELECT intake_paused FROM site_controls WHERE id=1"),
    db().prepare("SELECT * FROM course_catalogue"),
-   db().prepare("SELECT r.slug,r.batch,r.application_limit,r.closes_at,r.fee_paise,(SELECT COUNT(*) FROM applications a WHERE a.slug=r.slug AND a.batch=r.batch AND a.review_state<>'declined') AS applications FROM batch_rules r"),
+   db().prepare("SELECT r.slug,r.batch,r.application_limit,r.closes_at,r.fee_paise,"+applicationCountSql("r",seatHold)+" AS applications FROM batch_rules r"),
   ]);
   rows=settings.results as Overrides[]; catalogue=catalogueRows.results as typeof catalogue; limits=limitRows.results as typeof limits;
   intakePaused=!!(controls.results[0] as {intake_paused:number}|undefined)?.intake_paused;
