@@ -1,0 +1,754 @@
+/* Kaksha restyle for Admin Money, Permissions, Launch Readiness & Security (A6).
+   Uses ONLY CSS variables from docs/kaksha-reference/tokens.css & app/globals.css. */
+
+/* === SHARED SECTION & CARD SURFACES === */
+.am-section {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.am-section > h2 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.am-section > h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: clamp(20px, 2.4vw, 24px);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 6px 0 0;
+}
+
+.am-section > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.am-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: clamp(18px, 2.5vw, 24px);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0;
+}
+
+.am-card h2,
+.am-card h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.am-card h2 {
+  font-size: clamp(20px, 2.4vw, 25px);
+}
+
+.am-card h3 {
+  font-size: 18px;
+}
+
+.am-card > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.am-note {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  padding-top: 4px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* === KPI METRIC TILES === */
+.am-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.am-metrics > div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.am-metrics dt {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.am-metrics dd {
+  font-family: var(--font-head);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.am-metrics small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* === FORMS, FILTERS & CONTROLS === */
+.am-section label,
+.am-security-form label {
+  display: grid;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.am-section label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.am-section input:not([type="checkbox"]):not([type="hidden"]),
+.am-section select,
+.am-section textarea,
+.am-security-form input:not([type="checkbox"]):not([type="hidden"]) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.am-section input:read-only {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.am-section .admin-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.am-section .admin-filters .actions {
+  grid-column: 1 / -1;
+}
+
+/* === BUTTONS & ACTIONS === */
+.am-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.am-section .btn,
+.am-security-card .btn {
+  min-height: var(--tap);
+  padding: 0 18px;
+  border-radius: var(--radius-ctl);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.am-section .btn.primary,
+.am-security-card .btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.am-section .btn.primary:hover,
+.am-security-card .btn.primary:hover {
+  background: var(--accent-dark);
+}
+
+.am-section .btn.secondary,
+.am-security-card .btn.secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.am-section .btn.secondary:hover:not(:disabled),
+.am-security-card .btn.secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+.am-section .textlink {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  margin-top: 0;
+}
+
+.am-section .textlink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.am-actions > .textlink {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+}
+
+/* === TABLES (Kaksha Ledger / Roles / Readiness) === */
+.am-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: 0;
+}
+
+.am-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.am-table thead th {
+  text-align: left;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.am-table tbody th,
+.am-table tbody td {
+  text-align: left;
+  vertical-align: top;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.am-table tbody tr:last-child th,
+.am-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.am-table tbody th {
+  background: transparent;
+  font-weight: 600;
+}
+
+.am-table tbody th small,
+.am-table tbody td small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.am-table tbody td small.error {
+  color: var(--danger-ink);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-ctl);
+  padding: 6px 10px;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.am-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* === CHIPS & STATUS PILLS === */
+.am-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.am-status-pill[data-status="green"] {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-color: var(--line);
+}
+
+.am-status-pill[data-status="red"] {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  border-color: var(--danger);
+}
+
+.am-access-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.am-access-badge[data-state="enabled"],
+.am-access-badge[data-enrolled] {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-color: transparent;
+}
+
+.am-access-badge[data-state="pending"] {
+  background: var(--marigold-soft);
+  color: var(--marigold-ink);
+  border-color: transparent;
+}
+
+.am-access-badge[data-state="disabled"] {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  border-color: transparent;
+}
+
+/* === CHECKLISTS & DETAILS DISCLOSURES === */
+.am-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.am-checklist > li {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-soft);
+  overflow-wrap: anywhere;
+}
+
+.am-checklist > li:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.am-checklist > li > strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.am-checklist > li > span {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.am-checklist > li > .textlink {
+  justify-self: start;
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+}
+
+.am-detail {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  padding: 8px 12px;
+  min-width: 0;
+}
+
+.am-detail > summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.am-detail .formpanel {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* === ALERTS & EMPTY STATES === */
+.am-section .success,
+.am-security-card .success {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.am-section > .error,
+.am-security-card .error {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-ctl);
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.am-section .mutedbox {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* === ADMIN LOGIN & OWNER ENTRY === */
+.am-login-credentials {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.am-login-credentials label {
+  display: grid;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.am-login-credentials label > span {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  min-height: var(--tap);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.am-login-credentials label > span:focus-within {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.am-login-credentials input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.am-login-credentials .btn.primary {
+  min-height: var(--tap);
+  border-radius: var(--radius-ctl);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.am-login-credentials .btn.primary:hover {
+  background: var(--accent-dark);
+}
+
+.am-login-google {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.am-login-google p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.am-login-google .btn.secondary {
+  min-height: var(--tap);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  font-weight: 600;
+}
+
+.am-login-google .btn.secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+.am-login-google small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.am-owner-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.am-owner-entry > svg {
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.am-owner-entry strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.am-owner-entry .textlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0;
+  margin-top: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* === ADMIN SECURITY PAGE === */
+.am-security-shell {
+  padding-block: clamp(24px, 4vw, 44px) 56px;
+  display: grid;
+  gap: 16px;
+}
+
+.am-security-shell .faculty-login-back {
+  justify-self: start;
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 600;
+  margin: 0;
+}
+
+.am-security-card {
+  max-width: 580px;
+  width: 100%;
+  margin-inline: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: clamp(20px, 3.5vw, 32px);
+  display: grid;
+  gap: 16px;
+}
+
+.am-security-card h1 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: clamp(26px, 4vw, 34px);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.am-security-card > p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.am-security-form {
+  display: grid;
+  gap: 14px;
+}
+
+.am-security-meta {
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* === DARK MODE REFINEMENTS (warm near-black, >= 4.5:1 contrast) === */
+:root[data-theme="dark"] .am-metrics > div,
+:root[data-theme="dark"] .am-card,
+:root[data-theme="dark"] .am-table-wrap,
+:root[data-theme="dark"] .am-security-card {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .am-table thead th,
+:root[data-theme="dark"] .am-detail,
+:root[data-theme="dark"] .am-owner-entry {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .am-status-pill[data-status="green"],
+:root[data-theme="dark"] .am-access-badge[data-state="enabled"],
+:root[data-theme="dark"] .am-access-badge[data-enrolled],
+:root[data-theme="dark"] .am-section .success,
+:root[data-theme="dark"] .am-security-card .success {
+  color: var(--accent);
+}
+
+:root[data-theme="dark"] .am-section .btn.secondary,
+:root[data-theme="dark"] .am-security-card .btn.secondary,
+:root[data-theme="dark"] .am-login-google .btn.secondary {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+:root[data-theme="dark"] .am-section .btn.secondary:hover:not(:disabled),
+:root[data-theme="dark"] .am-security-card .btn.secondary:hover:not(:disabled),
+:root[data-theme="dark"] .am-login-google .btn.secondary:hover:not(:disabled) {
+  background: var(--line);
+  border-color: var(--accent);
+}
+
+:root[data-theme="dark"] .am-login-credentials label {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .am-login-credentials label > span {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .am-status-pill[data-status="green"],
+  :root:not([data-theme="light"]) .am-access-badge[data-state="enabled"],
+  :root:not([data-theme="light"]) .am-access-badge[data-enrolled],
+  :root:not([data-theme="light"]) .am-section .success,
+  :root:not([data-theme="light"]) .am-security-card .success {
+    color: var(--accent);
+  }
+}
+
+/* === MOBILE (390px) === */
+@media (max-width: 600px) {
+  .am-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .am-metrics > div {
+    padding: 12px 14px;
+  }
+  .am-card {
+    padding: 16px;
+  }
+  .am-table thead th,
+  .am-table tbody th,
+  .am-table tbody td {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 390px) {
+  .am-metrics {
+    grid-template-columns: 1fr;
+  }
+}

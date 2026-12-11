@@ -1,3 +1,4 @@
+import "../admin-money-restyle.css";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
@@ -12,19 +13,19 @@ export default async function AdminSecurity({searchParams}:{searchParams:Promise
  const h=await headers();
  if(h.get(portalRoleHeader)!=="admin"||!isAdminIdentity(h))redirect("/admin/login");
  const [stored,{status}]=await Promise.all([adminPassword(),searchParams]),current=!!stored&&h.get(ownerAuthHeader)==="password";
- return <Frame portalHeader={{role:"Admin",path:"/admin/security",signedIn:true}}><div className="wrap portal faculty-login-shell">
+ return <Frame portalHeader={{role:"Admin",path:"/admin/security",signedIn:true}}><div className="wrap portal faculty-login-shell am-security-shell">
   <a className="textlink faculty-login-back" href="/admin">← Admin Portal</a>
-  <section className="panel formpanel faculty-login-card">
+  <section className="panel formpanel faculty-login-card am-security-card">
    <h1>Admin security</h1><PortalAccount email={ownerEmail()} path="/admin/security"/>
    <p>{stored?"Change the password for the registered administrator.":"Set the password you want to use on the Admin login page."}</p>
    {status&&Object.hasOwn(messages,status)&&<p role={status==="saved"?"status":"alert"} className={status==="saved"?"success":"error"}>{messages[status]}</p>}
-   <form className="faculty-login-form" method="post" action="/admin/auth/set-password" target="_top">
+   <form className="faculty-login-form am-security-form" method="post" action="/admin/auth/set-password" target="_top">
     {current&&<label>Current password<input type="password" name="current" autoComplete="current-password" required maxLength={128}/></label>}
     <label>New password<input type="password" name="password" autoComplete="new-password" minLength={14} maxLength={128} required/></label>
     <label>Confirm new password<input type="password" name="confirm" autoComplete="new-password" minLength={14} maxLength={128} required/></label>
     <button className="btn primary">Save password</button>
    </form>
-   <p>Google sign-in {adminGoogleConfigured()?"is configured":"is not configured yet"}.</p>
+   <p className="am-security-meta">Google sign-in {adminGoogleConfigured()?"is configured":"is not configured yet"}.</p>
   </section>
  </div></Frame>;
 }
