@@ -1,7 +1,7 @@
 import {db} from "./enrollment";
 import {notifyBatch,notify} from "./student-notifications";
 
-export type Question={q:string;options:string[];answer:number};
+export type Question={q:string;options:string[];answer:number;void?:boolean};
 export type Assessment={slug:string;batch:string;day:number;title:string;questions:Question[];pass_percent:number;duration_minutes:number;updated_at:number};
 export type Attempt={application_id:string;day:number;answers:number[];correct:number;total:number;score_percent:number;submitted_at:number;status:string;violations:number};
 
@@ -75,7 +75,7 @@ export async function finalizeSession(studentId:string,applicationId:string,day:
  const test=await getAssessment(app.slug,app.batch,day);
  if(!test)return "none" as const;
  const answers=test.questions.map((_,i)=>session.answers[i]??-1);
- const correct=test.questions.filter((q,i)=>q.answer===answers[i]).length,total=test.questions.length,percent=Math.round(correct*100/total);
+ const correct=test.questions.filter((q,i)=>!q.void&&q.answer===answers[i]).length,total=test.questions.filter(q=>!q.void).length||test.questions.length,percent=Math.round(correct*100/total);
  const r=await d.prepare("INSERT OR IGNORE INTO assessment_attempts(application_id,slug,batch,day,answers,correct,total,score_percent,submitted_at,status,violations) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
   .bind(applicationId,app.slug,app.batch,day,JSON.stringify(answers),correct,total,percent,Date.now(),status,session.violations).run();
  await d.prepare("DELETE FROM assessment_sessions WHERE application_id=? AND day=?").bind(applicationId,day).run();

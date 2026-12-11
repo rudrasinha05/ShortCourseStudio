@@ -1,3 +1,4 @@
+import {AcademicLink} from "@/app/academic-link";
 import "./admin-people-restyle.css";
 import {redirect} from "next/navigation";
 import {LaunchReadiness} from "./launch-readiness";
@@ -81,6 +82,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  const ok=["courses-bulk-deleted","courses-bulk-restored","saved","reviewed","reviewed-refund","classes-saved","access-saved","banner-saved","faculty-added","faculty-updated","assignment-saved","proposal-reviewed","account-verified","account-removed","student-deleted","courses-bulk-saved","intake-saved","intake-faculty-saved","site-saved"].includes(p.message??p.portalMessage??p.intakeMessage??p.controlMessage??"");
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal admin-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Admin Portal</h1><p>Manage courses, students and the website from one place.</p></div><div className="admin-header-account"><PortalAccount email={user.email} path="/admin" actions={<><a className="admin-site-link" href={adminTarget("administrator-access")}>Manage admins</a>{owner&&<a className="admin-site-link" href="/admin/security">Admin security</a>}</>}/></div></header>
+   <AcademicLink kind="admin"/>
   <div className="admin-layout">
    <nav className="admin-sidebar" aria-label="Admin sections"><p className="admin-nav-label">Workspace</p>{adminSections.map(item=>{const Icon=icons[item.id];return <a key={item.id} aria-current={item.id===section?"page":undefined} href={adminUrl(item.id,navCourse)}><Icon size={17} aria-hidden="true"/><span>{item.label}</span></a>;})}</nav>
    <div className="admin-workspace" id="admin-workspace">

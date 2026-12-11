@@ -1,3 +1,4 @@
+import {AcademicLink} from "@/app/academic-link";
 import "@/app/admin/admin-people-restyle.css";
 import {redirect} from "next/navigation";
 import {portalLoginPath} from "@/app/site-auth";
@@ -36,6 +37,7 @@ export default async function Staff({searchParams}:{searchParams:Promise<Finance
  const notice=p.message?(p.message==="saved"?"Change saved.":"Nothing saved. Check that the student is eligible and all fields are valid."):undefined;
  return <Frame portalHeader={{role:"Staff",path:"/staff",signedIn:true}}><section className="wrap portal prose"><header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Staff Portal</h1><p>Role: {role}</p></div><PortalAccount email={user.email} path="/staff"/></header>
   <PortalNotice message={notice} ok={p.message==="saved"}/>
+  {role==="academic"&&<AcademicLink kind="staff"/>}
   {role==="reports"?(reports.length?<ul className="panel portal-checklist">{reports.map(r=><li key={r.slug+"/"+r.batch}><strong>{courseMap.get(r.slug)??r.slug} · {r.batch}</strong><span>{r.applications} applications · {r.enrolled} enrolled · {priceText(r.verified)} verified fees</span></li>)}</ul>:<p className="mutedbox">No batch reports yet. Totals appear once student applications are submitted.</p>):
   <><form method="get" className="panel formpanel"><label>Find applicant<input name="q" defaultValue={q} maxLength={120}/></label><div className="actions"><button className="btn secondary">Search</button>{q&&<a className="textlink" href="/staff">Clear search</a>}</div></form>
    {rows.length?<><p>Showing up to 50 matching records.</p>

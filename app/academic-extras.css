@@ -1,0 +1,22 @@
+/* Swarm 2 academic extras. Uses only design tokens from app/globals.css. */
+.ax-card{display:grid;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);min-width:0}
+.ax-card h2,.ax-card h3{margin:0;color:var(--ink)}
+.ax-card p{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.ax-stack{display:grid;gap:16px;min-width:0}
+.ax-form{display:grid;gap:10px}
+.ax-form label{display:grid;gap:4px;color:var(--ink);font-weight:600}
+.ax-form input,.ax-form select,.ax-form textarea{min-height:var(--tap);padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-ctl);background:var(--surface);color:var(--ink);font:inherit;width:100%;box-sizing:border-box}
+.ax-form textarea{min-height:96px}
+.ax-form .btn,.ax-card .btn{min-height:var(--tap)}
+.ax-checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ax-checks li{padding:10px 12px;border-radius:var(--radius-ctl);border:1px solid var(--line)}
+.ax-ok{background:var(--accent-soft);color:var(--accent-dark)}
+.ax-warn{background:var(--danger-soft);color:var(--danger-ink)}
+.ax-note{padding:10px 12px;border-radius:var(--radius-ctl);background:var(--marigold-soft);color:var(--marigold-ink)}
+.ax-item{display:grid;gap:8px;padding:12px;border:1px solid var(--line-soft);border-radius:var(--radius-ctl);background:var(--surface-2)}
+.ax-meta{color:var(--muted);font-size:14px}
+.ax-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.ax-inline>*{flex:1 1 140px;min-width:0}
+.ax-table{overflow-x:auto}
+.ax-table table{width:100%;border-collapse:collapse}
+.ax-table th,.ax-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink)}
