@@ -457,6 +457,11 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
         selector: "#launch-batch-form",
       },
       {
+        path: "/admin?section=courses&view=catalogue&course=dbms",
+        headers: { ...adminHeaders, cookie: admCookie },
+        selector: "#catalogue-controls",
+      },
+      {
         path: "/admin?section=finance",
         headers: { ...adminHeaders, cookie: admCookie },
         selector: "#finance-workspace",
@@ -492,6 +497,18 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
             theme: document.documentElement.dataset.theme || '',
             hasMainNav: Boolean(document.querySelector('nav[aria-label="Main"]')),
             hasTarget: Boolean(document.querySelector(${JSON.stringify(route.selector)})),
+            invalidPatterns: Array.from(document.querySelectorAll('input[pattern]'))
+              .flatMap((el) => {
+                const p = el.getAttribute('pattern') || '';
+                try {
+                  new RegExp('^(?:' + p + ')$', 'v');
+                  return [];
+                } catch (err) {
+                  return [
+                    (el.getAttribute('name') || 'input') + ': ' + p + ' -> ' + String(err),
+                  ];
+                }
+              }),
             bodyText: document.body ? document.body.innerText.slice(0, 1000) : '',
             path: location.pathname + location.search
           }))()`);
@@ -518,6 +535,11 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
           assert.ok(
             !metrics.bodyText.includes("We could not find that page"),
             `${vp.name}/${theme} ${route.path} rendered 404`,
+          );
+          assert.deepEqual(
+            metrics.invalidPatterns,
+            [],
+            `${vp.name}/${theme} ${route.path} invalid <input pattern> for /v mode`,
           );
           if (metrics.scrollWidth > metrics.clientWidth) {
             overflowFindings.push(

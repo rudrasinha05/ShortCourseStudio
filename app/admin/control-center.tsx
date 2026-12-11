@@ -38,7 +38,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      {c.status==="open"&&<p className="mutedbox">Batch <code>{currentBatchId}</code> is currently open. <a className="textlink" href={adminTarget("enrollment-controls",{course:c.slug})}>Close applications</a> before launching or restoring another batch.</p>}
      <fieldset className="admin-fieldset"><legend>Batch identity</legend>
       <label>Action<select name="batchAction"><option value="new">Create new draft batch</option><option value="restore">Restore a previous batch</option></select></label>
-      <label>Batch ID<input name="nextBatch" list="prior-batches" pattern="[a-z0-9][a-z0-9-]{0,29}" maxLength={30} defaultValue={suggestedBatch}/></label>
+      <label>Batch ID<input name="nextBatch" list="prior-batches" pattern="[a-z0-9][a-z0-9\-]{0,29}" maxLength={30} defaultValue={suggestedBatch}/></label>
       <p className="admin-field-hint">Suggested: <code>{suggestedBatch}</code> ({suggestedBatch.toUpperCase()}). Format: course ID, start month (YYMM), two-digit number. Leave blank to auto-generate, or choose a previous batch to restore.</p>
       <datalist id="prior-batches">{history.filter(b=>b.batch!==c.batch).map(b=><option key={b.batch} value={b.batch}>{formatBatchCode(courseId,b.batch,b.schedule)} · {b.schedule||"No schedule"}</option>)}</datalist>
      </fieldset>
@@ -95,7 +95,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
    <details className="panel formpanel"><summary>Create a course draft</summary>
     <form action="/forms/admin/control/catalogue" method="post" className="formpanel">
      <input type="hidden" name="visibility" value="draft"/><input type="hidden" name="create" value="yes"/>
-     <label>Course URL slug (start with studio-)<input name="slug" required pattern="studio-[a-z0-9-]+" maxLength={90}/></label>
+     <label>Course URL slug (start with studio-)<input name="slug" required pattern="studio-[a-z0-9\-]+" maxLength={90}/></label>
      <Field name="title" label="Course title" max={100}/>
      <p className="admin-field-hint">An uppercase Course ID (for example <code>CPF</code>) is auto-created from the course title when saved.</p>
      <label>Subject<select name="track">{Object.keys(TRACK_DETAILS).map(k=><option key={k}>{k}</option>)}</select></label>
