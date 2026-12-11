@@ -1,22 +1,18 @@
 import {actorFor} from "@/lib/admin-controls";
 import {adminUrl} from "@/lib/admin-navigation";
 import {authorizedAdmin} from "@/lib/enrollment";
-import {financeFilters,staffFinanceUrl} from "@/lib/finance";
+import {financeFilters} from "@/lib/finance";
 import {addDisputeNote,decideRefund,requestRefund,resolveLatePayment} from "@/lib/payment-lifecycle";
-import {isAllowed} from "@/lib/staff";
 
 export const dynamic="force-dynamic";
 const common={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
-// Finance staff may only request a refund. Approving, rejecting, closing refunds, late-payment decisions
-// and chargeback notes are administrator-only.
-const STAFF_OPS=new Set(["refund-request"]);
+// All refund, late-payment and chargeback operations are administrator-only (never staff).
 const OPS=new Set(["refund-request","refund-approve","refund-reject","refund-processed","refund-failed","late-move","late-refund","dispute-note"]);
 
 export async function POST(req:Request){
  const url=new URL(req.url),op=url.searchParams.get("op")??"";
  if(!OPS.has(op))return new Response("Not found.",{status:404,headers:common});
- const admin=await authorizedAdmin(req);
- if(!admin&&!(STAFF_OPS.has(op)&&await isAllowed(req,["finance"])))return new Response("Administrator access is required.",{status:403,headers:common});
+ if(!await authorizedAdmin(req))return new Response("Administrator access is required.",{status:403,headers:common});
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
  if(site==="cross-site"||(origin!==url.origin&&((origin!==null&&origin!=="null")||site!=="same-origin"))){
   return new Response("Invalid request origin.",{status:403,headers:common});
@@ -43,6 +39,6 @@ export async function POST(req:Request){
  if(isJson)return Response.json(result,{status:result.ok?200:result.status,headers:common});
  const filters=financeFilters({financeCourse:val("financeCourse"),financeBatch:val("financeBatch"),financeState:val("financeState"),financeChannel:val("financeChannel"),financeCheck:val("financeCheck"),financeQ:val("financeQ"),financePage:val("financePage")});
  const financeMessage=result.ok?"case-saved":"case-invalid";
- const location=admin?adminUrl("finance",{...filters,view:"finance-overview",financeMessage},"finance-workspace"):staffFinanceUrl({...filters,financeView:"finance-overview",financeMessage});
+ const location=adminUrl("finance",{...filters,view:"finance-overview",financeMessage},"finance-workspace");
  return new Response(null,{status:303,headers:{...common,Location:location}});
 }

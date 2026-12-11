@@ -228,6 +228,23 @@ test("late payment after batch closed, wrong mode never grants live access, admi
   assert.equal((await t.refundEvent("refund.processed","rfnd_LateClosed1","pay_LateClosed1",175050)).status,200);
   assert.equal(await t.count("SELECT COUNT(*) AS n FROM payment_refunds WHERE application_id=? AND status='processed' AND gateway_refund_id='rfnd_LateClosed1'",closed),1);
   assert.equal((await t.app(closed)).payment_state,"unpaid","refunding a late payment does not touch payment_state");
+  // Late-payment refund cap: cannot open another refund via refund-request after late-refund.
+  assert.match((await t.lc("refund-request",{id:closed,paymentId:"pay_LateClosed1",amount:"100",requestKey:"late-after-ref1"})).headers.get("location")??"",/case-invalid/);
+  assert.equal(await t.count("SELECT COALESCE(SUM(amount),0) AS n FROM payment_refunds WHERE application_id=? AND payment_id='pay_LateClosed1' AND status NOT IN ('rejected','failed')",closed),175050);
+  // Reverse order: an existing refund-request on a late payment blocks late-refund from exceeding the paid cap.
+  const closedCap=await t.insertApp({order_id:"order_LateCap001"});
+  assert.equal((await t.capture("pay_LateCap001","order_LateCap001")).status,200);
+  const lateCapRow=await t.db.prepare("SELECT id FROM late_payments WHERE application_id=?").bind(closedCap).first();
+  assert.ok(ok(await t.lc("refund-request",{id:closedCap,paymentId:"pay_LateCap001",amount:"500",requestKey:"late-cap-part01"})));
+  assert.match((await t.lc("late-refund",{late:lateCapRow.id})).headers.get("location")??"",/case-invalid/);
+  assert.equal((await t.db.prepare("SELECT status FROM late_payments WHERE id=?").bind(lateCapRow.id).first()).status,"pending_admin");
+  assert.equal(await t.count("SELECT COALESCE(SUM(amount),0) AS n FROM payment_refunds WHERE application_id=? AND payment_id='pay_LateCap001' AND status NOT IN ('rejected','failed')",closedCap),50000);
+  // Concurrent race between refund-request and late-refund can never exceed the paid amount.
+  const closedRace=await t.insertApp({order_id:"order_LateRace01"});
+  assert.equal((await t.capture("pay_LateRace01","order_LateRace01")).status,200);
+  const lateRaceRow=await t.db.prepare("SELECT id FROM late_payments WHERE application_id=?").bind(closedRace).first();
+  await Promise.all([t.lc("refund-request",{id:closedRace,paymentId:"pay_LateRace01",amount:"1750.50",requestKey:"late-race-req01"}),t.lc("late-refund",{late:lateRaceRow.id})]);
+  assert.ok(await t.count("SELECT COALESCE(SUM(amount),0) AS n FROM payment_refunds WHERE application_id=? AND payment_id='pay_LateRace01' AND status NOT IN ('rejected','failed')",closedRace)<=175050);
   // Wrong mode: a test-mode late payment cannot be applied on the live site.
   const wrong=await t.insertApp({order_id:"order_LateTest01",payment_order_mode:"test"});
   await t.db.prepare("INSERT INTO late_payments(id,application_id,order_id,payment_id,amount,payment_mode,reason,status,created_at) VALUES('late_wrongmode1',?,?,?,?,?,?,?,?)").bind(wrong,"order_LateTest01","pay_LateTest01",175050,"test","batch_closed","pending_admin",new Date().toISOString()).run();
@@ -253,6 +270,10 @@ test("refunds: admin-only approval, total cap, double click, replay, partial vs 
   const r=await t.insertApp({order_id:"order_Refund0001"});
   assert.equal((await t.capture("pay_Refund0001","order_Refund0001")).status,200);
   await t.db.prepare("INSERT INTO learning_records(application_id,result,certificate_id,issued_at,issued_name,issued_course) VALUES(?,?,?,?,?,?)").bind(r,"passed","SCS-CERT-G1-0001",new Date().toISOString(),"Lifecycle Tester","Python").run();
+  // Finance staff cannot request refunds (all refund ops are admin-only, 403).
+  const staffReq=await t.lc("refund-request",{id:r,amount:"500",requestKey:"staff-denied-001"},staff);
+  assert.equal(staffReq.status,403);
+  assert.equal(await t.count("SELECT COUNT(*) AS n FROM payment_refunds WHERE application_id=?",r),0);
   // Double click with one request key = one row.
   const [q1,q2]=await Promise.all([t.lc("refund-request",{id:r,amount:"500",requestKey:"partial-key-0001"}),t.lc("refund-request",{id:r,amount:"500",requestKey:"partial-key-0001"})]);
   assert.ok(ok(q1)&&ok(q2));

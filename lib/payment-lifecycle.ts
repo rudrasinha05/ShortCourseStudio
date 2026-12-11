@@ -103,6 +103,8 @@ export async function latePaymentQueue(limit=50){
 type Outcome={ok:true;message:string}|{ok:false;error:string;status:number};
 const bad=(error:string,status=409):Outcome=>({ok:false,error,status});
 
+const OPEN_REFUND="status NOT IN ('rejected','failed')";
+
 // Admin decision for a queued late payment: move the student to a batch, or start a refund. Never automatic.
 export async function resolveLatePayment(actor:string,lateId:string,action:string,targetBatch:string):Promise<Outcome>{
  const flags=await lifecycleFlags();
@@ -115,11 +117,22 @@ export async function resolveLatePayment(actor:string,lateId:string,action:strin
  if(!row)return bad("Application not found.",404);
  if(action==="refund"){
   if(!late.payment_id)return bad("No payment reference to refund.");
+  if(!Number.isSafeInteger(late.amount)||late.amount<=0)return bad("No valid payment amount to refund.");
   const now=iso(),refundId=await stableId("rf",late.id+":late");
-  const claimed=await d.prepare("UPDATE late_payments SET status='refund_initiated',resolved_by=?,resolved_at=? WHERE id=? AND status='pending_admin'").bind(actor,now,late.id).run();
-  if(!claimed.meta.changes)return bad("This late payment was already resolved.");
-  await d.prepare("INSERT INTO payment_refunds(id,application_id,payment_id,amount,kind,status,reason,requested_by,approved_by,created_at,updated_at) VALUES(?,?,?,?,'standard','pending',?,?,?,?,?) ON CONFLICT(id) DO NOTHING")
-   .bind(refundId,row.id,late.payment_id,late.amount,"Late payment ("+late.reason.replace("_"," ")+")",actor,actor,now,now).run();
+  // Atomic cap check + claim in one transaction so combined open refunds can never exceed late.amount.
+  const results=await d.batch([
+   d.prepare(`INSERT INTO payment_refunds(id,application_id,payment_id,amount,kind,status,reason,requested_by,approved_by,created_at,updated_at)
+    SELECT ?,?,?,?,'standard','pending',?,?,?,?,? WHERE EXISTS (SELECT 1 FROM late_payments WHERE id=? AND status='pending_admin')
+    AND (SELECT COALESCE(SUM(amount),0) FROM payment_refunds WHERE application_id=? AND payment_id=? AND ${OPEN_REFUND})+?<=?
+    ON CONFLICT(id) DO NOTHING`)
+    .bind(refundId,row.id,late.payment_id,late.amount,"Late payment ("+late.reason.replace("_"," ")+")",actor,actor,now,now,late.id,row.id,late.payment_id,late.amount,late.amount),
+   d.prepare("UPDATE late_payments SET status='refund_initiated',resolved_by=?,resolved_at=? WHERE id=? AND status='pending_admin' AND EXISTS (SELECT 1 FROM payment_refunds WHERE id=?)")
+    .bind(actor,now,late.id,refundId),
+  ]);
+  if(!results[0]?.meta.changes||!results[1]?.meta.changes){
+   const stillPending=await d.prepare("SELECT 1 AS one FROM late_payments WHERE id=? AND status='pending_admin'").bind(late.id).first();
+   return stillPending?bad("Total refunds cannot exceed the amount paid."):bad("This late payment was already resolved.");
+  }
   await audit(actor,"late payment "+late.payment_id+" set for refund; issue it in Razorpay",row.id);
   return {ok:true,message:"refund"};
  }
@@ -147,7 +160,6 @@ export async function resolveLatePayment(actor:string,lateId:string,action:strin
 
 // ---------------------------------------------------------------- refunds
 export type Refund={id:string;application_id:string;payment_id:string|null;gateway_refund_id:string|null;amount:number;kind:string;status:string;reason:string;requested_by:string;approved_by:string|null;created_at:string;updated_at:string};
-const OPEN_REFUND="status NOT IN ('rejected','failed')";
 
 // The most that may ever be refunded against one payment reference of an application.
 async function refundCap(row:Application,paymentId:string){
@@ -157,7 +169,7 @@ async function refundCap(row:Application,paymentId:string){
  return 0;
 }
 
-// Finance staff or administrators may request; only administrators approve (enforced by the route).
+// Administrators only (enforced by the route).
 // `requestKey` makes a double-clicked form create one row.
 export async function requestRefund(actor:string,input:{id:string;paymentId?:string;amount:string;kind?:string;reason?:string;requestKey?:string}):Promise<Outcome>{
  const flags=await lifecycleFlags();
