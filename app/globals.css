@@ -1711,3 +1711,6 @@ code,pre,kbd,.mono{font-family:var(--font-mono)}
 .home-hero,.page-hero,.home-cta,.upcoming-banner,.crash-banner,.portal-hero,.admin-hero,.admin-login-intro,.admin-header-account,.batch-countdown,.proctor-bar,.proctor-overlay,.wishlist-toast,.home-glb-badges li,.logo,.admin-avatar{--accent-dark:var(--inv-a);--deep:var(--inv-a);--accent:var(--inv-b);--green:var(--inv-b);--on-accent:var(--inv-ink);--ink:var(--inv-ink);--muted:var(--inv-muted);--surface:var(--inv-a);--line-strong:var(--inv-b);--marigold-soft:var(--inv-gold-soft);--marigold-ink:var(--inv-gold-ink)}
 .crash-banner{--poster-ink:var(--inv-a);--poster-gold:var(--inv-gold)}
 html:root .home-hero .btn.primary,html:root .home-cta .btn.primary{background:var(--inv-gold-soft);color:var(--inv-gold-ink)}
+html:root .home-hero .hero-download,html:root .home-hero .btn.secondary,html:root .upcoming-banner .primary,html:root .upcoming-banner .btn.primary{background:var(--inv-ink);color:var(--inv-a);border-color:var(--inv-ink)}
+html:root .home-hero .hero-download:hover,html:root .home-hero .btn.secondary:hover,html:root .upcoming-banner .primary:hover,html:root .upcoming-banner .btn.primary:hover{background:var(--inv-gold-soft);color:var(--inv-gold-ink)}
+html:root .home-hero-points,html:root .home-hero-points li,html:root .home-hero p{color:var(--inv-muted)}
