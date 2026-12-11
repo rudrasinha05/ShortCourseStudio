@@ -217,6 +217,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
   {view==="income"&&<section className="portal-section" id="income"><h2>Faculty income</h2><p>Amounts recorded by the administrator. This dashboard does not send payments.</p>
    <Stats items={[["Earned",money(income)],["Paid",money(paid)],["Outstanding",money(income-paid)]]}/>
    <FacultyPayoutBank id={faculty.id} status={p.bankStatus}/>
+   {await (await import("@/app/admin/reports-link")).PayoutStatementLink()}
    {assignments.length>0?<ul className="panel portal-checklist faculty-ledger-list">{assignments.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul>:<p className="mutedbox">No assigned batches with recorded income yet.</p>}
    <h3>Income record history</h3>
    {payouts.length>0?<ul className="panel portal-checklist faculty-ledger-list">{payouts.map((entry,i)=><li key={entry.created_at+"-"+i}><strong>{courses.find(c=>c.slug===entry.slug)?.title??entry.slug} · {entry.batch}</strong><span>{entry.created_at.slice(0,10)} · Earned {money(entry.earned_before)} → {money(entry.earned_after)} · Paid {money(entry.paid_before)} → {money(entry.paid_after)}</span></li>)}</ul>:<p className="mutedbox">No income updates recorded yet.</p>}

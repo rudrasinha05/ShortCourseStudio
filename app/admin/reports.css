@@ -1,0 +1,20 @@
+/* Reports and insights (G5). Design tokens only. */
+.rp-stack{display:grid;gap:18px;min-width:0;max-width:100%}
+.rp-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.rp-row label{display:grid;gap:4px;font-weight:600;color:var(--ink);min-width:0}
+.rp-row input,.rp-row select{min-height:var(--tap,44px);padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-ctl);background:var(--surface);color:var(--ink);font:inherit;max-width:100%}
+.rp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.rp-stats li{border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-2);padding:12px}
+.rp-stats strong{display:block;font-family:var(--font-head);font-size:1.25rem;color:var(--ink)}
+.rp-stats span{color:var(--muted)}
+.rp-table{width:100%;border-collapse:collapse}
+.rp-table th,.rp-table td{padding:10px 12px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top;color:var(--ink)}
+.rp-table th{background:var(--surface-2);font-weight:600}
+.rp-table td.num,.rp-table th.num{text-align:right;font-variant-numeric:tabular-nums}
+.rp-table form{margin:0}
+.rp-btn{min-height:var(--tap,44px);min-width:var(--tap,44px)}
+.rp-done{color:var(--accent-dark);font-weight:600}
+.rp-open{color:var(--marigold-ink);font-weight:600}
+.rp-note{color:var(--muted);margin:0}
+.rp-skip{display:inline-block;min-height:var(--tap,44px);padding:10px 0}
+@media (max-width:480px){.rp-row>*{flex:1 1 100%}}

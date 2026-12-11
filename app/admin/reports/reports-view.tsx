@@ -1,0 +1,85 @@
+import "../admin-money-restyle.css";
+import "../reports.css";
+import {headers} from "next/headers";
+import {notFound,redirect} from "next/navigation";
+import {Frame} from "@/app/ui";
+import {db,isPortalAdmin} from "@/lib/enrollment";
+import {flagEnabled} from "@/lib/feature-flags";
+import {canViewReportsHeaders} from "@/lib/reports-access";
+import {adminStatements,assignmentChoices,batchesWithApplications,checklist,formatRupees,funnel,reconciliation,savedReconciliation,todayIst,validDay} from "@/lib/reports-insights";
+
+const messages:Record<string,string>={
+ "recon-saved":"Reconciliation snapshot saved.","bad-date":"Enter a valid date.",
+ "statement-issued":"Statement created as a draft.","statement-exists":"That statement already exists. No new one was added.","statement-nothing":"There is no unstatemented paid amount for that batch.",
+ "statement-approved":"Statement approved. The faculty member can now see it.","statement-invalid":"Check the statement details and try again.",
+ "checklist-saved":"Checklist saved.","checklist-invalid":"Could not save the checklist.",
+};
+const safe=/^[a-z0-9_.-]{1,100}$/i;
+
+export async function ReportsView({searchParams,base}:{searchParams:Promise<{date?:string;status?:string;slug?:string;batch?:string}>;base:"/admin/reports"|"/staff/reports"}){
+ const h=await headers(),d=db();
+ const [reportsOn,payoutsOn]=await Promise.all([flagEnabled(d,"reports_insights"),flagEnabled(d,"payout_tds_statements")]);
+ if(!reportsOn)notFound();
+ if(!await canViewReportsHeaders(h))redirect(base==="/staff/reports"?"/login?return_to=%2Fstaff":"/admin/login");
+ const admin=isPortalAdmin(h),p=await searchParams;
+ const day=p.date&&validDay(p.date)?p.date:todayIst();
+ const [recon,saved,rows,batches]=await Promise.all([reconciliation(d,day),savedReconciliation(d,day),funnel(d),batchesWithApplications(d)]);
+ const pick=batches.find(b=>b.slug===p.slug&&b.batch===p.batch&&safe.test(b.slug)&&safe.test(b.batch))??batches[0];
+ const list=pick?await checklist(d,pick.slug,pick.batch):null;
+ const [statements,choices]=admin&&payoutsOn?await Promise.all([adminStatements(d),assignmentChoices(d)]):[[],[]];
+ const t=recon.totals,status=p.status&&Object.hasOwn(messages,p.status)?messages[p.status]:"";
+ return <Frame portalHeader={{role:base==="/admin/reports"?"Admin":"Staff",path:base,signedIn:true}}><div className="wrap portal rp-stack">
+  <a className="textlink rp-skip" href={base==="/admin/reports"?"/admin":"/staff"}>Back</a>
+  <h1>Reports and insights</h1>
+  {status&&<p role="status" className="success">{status}</p>}
+
+  <section className="panel formpanel am-card" aria-labelledby="recon-h">
+   <h2 id="recon-h">Daily reconciliation</h2>
+   <p className="rp-note">Online payments are dated by application date. Offline payments use the date an administrator verified them. Test payments are not counted.</p>
+   <form className="rp-row" method="get" action={base}><label>Date (IST)<input type="date" name="date" defaultValue={day} required/></label><button className="btn rp-btn">Show day</button></form>
+   <ul className="rp-stats">
+    <li><strong>{t.captured_count}</strong><span>Online captured, Rs {formatRupees(t.captured_paise)}</span></li>
+    <li><strong>{t.offline_count}</strong><span>Offline verified, Rs {formatRupees(t.offline_paise)}</span></li>
+    <li><strong>{t.refund_count}</strong><span>Refunds processed, Rs {formatRupees(t.refund_paise)}</span></li>
+    <li><strong>{t.mismatch_count}</strong><span>Mismatches</span></li>
+   </ul>
+   {t.notes&&<p className="rp-note">{t.notes}</p>}
+   {saved&&<p className="rp-note">Last snapshot saved by {saved.generated_by} at {saved.generated_at.slice(0,16).replace("T"," ")} UTC.</p>}
+   <div className="rp-row">
+    <a className="btn rp-btn" href={base+"/reconciliation?date="+day}>Download CSV</a>
+    {admin&&<form method="post" action={base+"/reconciliation"}><input type="hidden" name="date" value={day}/><button className="btn primary rp-btn">Save snapshot</button></form>}
+   </div>
+  </section>
+
+  <section className="panel formpanel am-card" aria-labelledby="funnel-h">
+   <h2 id="funnel-h">Funnel by course and batch</h2>
+   <p className="rp-note">Counts come from applications, payments and learning records.</p>
+   <div className="tablewrap"><table className="rp-table"><caption className="rp-note">Applicants at each step</caption><thead><tr><th scope="col">Course</th><th scope="col">Batch</th><th scope="col" className="num">Applied</th><th scope="col" className="num">Accepted</th><th scope="col" className="num">Paid or waived</th><th scope="col" className="num">Attended</th><th scope="col" className="num">Passed</th><th scope="col" className="num">Certified</th></tr></thead>
+    <tbody>{rows.length?rows.map(r=><tr key={r.slug+"/"+r.batch}><td>{r.slug}</td><td>{r.batch}</td><td className="num">{r.submitted}</td><td className="num">{r.accepted}</td><td className="num">{r.paid_or_waived}</td><td className="num">{r.attended}</td><td className="num">{r.passed}</td><td className="num">{r.certified}</td></tr>):<tr><td colSpan={8}>No applications yet.</td></tr>}</tbody></table></div>
+  </section>
+
+  <section id="checklist" className="panel formpanel am-card" aria-labelledby="check-h">
+   <h2 id="check-h">Batch completion checklist</h2>
+   {pick&&list?<>
+    <ul className="rp-note">{batches.map(b=><li key={b.slug+"/"+b.batch}><a className="textlink rp-skip" href={base+"?slug="+encodeURIComponent(b.slug)+"&batch="+encodeURIComponent(b.batch)+"#checklist"}>{b.slug} / {b.batch}</a></li>)}</ul>
+    <p>{pick.slug} / {pick.batch}: {list.complete?<strong className="rp-done">Complete</strong>:<strong className="rp-open">Not complete</strong>}</p>
+    <div className="tablewrap"><table className="rp-table"><caption className="rp-note">Checklist items</caption><thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Detail</th>{admin&&<th scope="col">Sign off</th>}</tr></thead><tbody>
+     {list.items.map(i=><tr key={i.key}><td>{i.label}</td><td>{i.done?<span className="rp-done">Done{i.signed&&!i.computed?" (signed off)":""}</span>:<span className="rp-open">Open</span>}</td><td>{i.detail}</td>
+      {admin&&<td><form method="post" action={base+"/checklist"}><input type="hidden" name="slug" value={pick.slug}/><input type="hidden" name="batch" value={pick.batch}/><input type="hidden" name="key" value={i.key}/><input type="hidden" name="sign" value={i.signed?"off":"on"}/><button className="btn rp-btn">{i.signed?"Clear sign-off":"Sign off"}</button></form></td>}</tr>)}
+    </tbody></table></div></>:<p>No batches yet.</p>}
+  </section>
+
+  {admin&&payoutsOn&&<section id="statements" className="panel formpanel am-card" aria-labelledby="stmt-h">
+   <h2 id="stmt-h">Faculty payout statements</h2>
+   <p className="rp-note">Gross is the paid amount not yet on a statement. TDS defaults to 10%. Bank details are never shown here.</p>
+   <form className="rp-row" method="post" action={base+"/statements"}><input type="hidden" name="intent" value="issue"/>
+    <label>Batch and faculty<select name="assignment" required aria-label="Batch and faculty" defaultValue="">{choices.length?null:<option value="">No assignments</option>}{choices.map(c=><option key={c.faculty_id+c.slug+c.batch} value={c.faculty_id+"|"+c.slug+"|"+c.batch}>{c.faculty_name}, {c.slug} / {c.batch}, paid Rs {formatRupees(c.paid)}</option>)}</select></label>
+    <label>TDS percent<input name="tds_percent" inputMode="decimal" defaultValue="10" pattern="\d{1,2}(\.\d{1,2})?"/></label>
+    <button className="btn primary rp-btn">Create draft statement</button></form>
+   <div className="tablewrap"><table className="rp-table"><caption className="rp-note">Statements</caption><thead><tr><th scope="col">Reference</th><th scope="col">Faculty</th><th scope="col">Batch</th><th scope="col" className="num">Gross</th><th scope="col" className="num">TDS</th><th scope="col" className="num">Net</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>
+    {statements.length?statements.map(s=><tr key={s.id}><td>{s.reference}</td><td>{s.faculty_name}</td><td>{s.slug} / {s.batch}</td><td className="num">{formatRupees(s.gross_paise)}</td><td className="num">{formatRupees(s.tds_paise)} ({(s.tds_bps/100).toFixed(2)}%)</td><td className="num">{formatRupees(s.net_paise)}</td><td>{s.status}</td>
+     <td>{s.status==="draft"?<form method="post" action={base+"/statements"}><input type="hidden" name="intent" value="approve"/><input type="hidden" name="id" value={s.id}/><button className="btn rp-btn">Approve</button></form>:null}</td></tr>):<tr><td colSpan={8}>No statements yet.</td></tr>}
+   </tbody></table></div>
+  </section>}
+ </div></Frame>;
+}
