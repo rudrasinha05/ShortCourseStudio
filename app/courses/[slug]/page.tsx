@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {WishlistButton} from "@/app/wishlist-client";
 import {BackLink} from "@/app/back-link";
 import {priceText} from "@/lib/admin-controls";

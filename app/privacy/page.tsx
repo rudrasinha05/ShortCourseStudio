@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {getSiteContent} from "@/lib/admin-controls";
 import {STUDENT_PRIVACY_VERSION} from "@/lib/student-privacy";
 import {Frame} from "@/app/ui";

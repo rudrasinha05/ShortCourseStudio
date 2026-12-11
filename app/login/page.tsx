@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {UsernameField} from "@/app/username-field";
 import {ArrowRight,Bookmark,BookOpen,ClipboardList,GraduationCap,KeyRound,LifeBuoy,Mail,ShieldCheck,UserRound} from "lucide-react";
 import {redirect} from "next/navigation";

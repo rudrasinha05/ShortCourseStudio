@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {Frame} from "@/app/ui";
 import {BookOpen,Compass,Home,LifeBuoy} from "lucide-react";
 

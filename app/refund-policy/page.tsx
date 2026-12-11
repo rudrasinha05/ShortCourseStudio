@@ -1,3 +1,4 @@
+import "@/app/public-restyle.css";
 import {Frame} from "@/app/ui";
 import {PolicyText} from "@/app/policy-text";
 import {getSiteContent} from "@/lib/admin-controls";
