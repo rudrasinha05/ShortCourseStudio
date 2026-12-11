@@ -1,0 +1,3521 @@
+{
+  "generatedFrom": [
+    "app",
+    "components"
+  ],
+  "summary": {
+    "filesScanned": 190,
+    "filesWithUi": 82,
+    "forms": 90,
+    "buttons": 148,
+    "internalLinks": 364
+  },
+  "files": {
+    "app/about/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{DEPARTMENT_URL}",
+          "label": "Department website",
+          "line": 17
+        },
+        {
+          "href": "{CAREER_DEPARTMENT_URL}",
+          "label": "CDC overview",
+          "line": 17
+        },
+        {
+          "href": "/courses",
+          "label": "Browse course catalogue",
+          "line": 18
+        },
+        {
+          "href": "{content.brochure||\"/brochure.pdf\"}",
+          "label": "Programme brochure",
+          "line": 18
+        },
+        {
+          "href": "/contact",
+          "label": "Contact us",
+          "line": 18
+        }
+      ]
+    },
+    "app/admin/admin-owner-entry.tsx": {
+      "forms": [
+        {
+          "action": "/session/enter",
+          "method": "post",
+          "line": 17
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Set up your admin password",
+          "type": "submit",
+          "line": 20
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/admin/administrator-panel.tsx": {
+      "forms": [
+        {
+          "action": "/admin/auth/members/add",
+          "method": "post",
+          "line": 21
+        },
+        {
+          "action": "/admin/auth/members/remove",
+          "method": "post",
+          "line": 36
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Add admin",
+          "line": 26
+        },
+        {
+          "label": "Remove admin",
+          "line": 39
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/admin/login",
+          "label": "Admin sign-in link",
+          "line": 23
+        }
+      ]
+    },
+    "app/admin/applications.tsx": {
+      "forms": [
+        {
+          "action": "/admin#applications",
+          "method": "get",
+          "line": 63
+        },
+        {
+          "action": "/admin/payments/reset",
+          "method": "post",
+          "line": 222
+        },
+        {
+          "action": "/admin/payments/reset",
+          "method": "post",
+          "line": 231
+        },
+        {
+          "action": "/forms/admin/control/assessment-reset",
+          "method": "post",
+          "line": 244
+        },
+        {
+          "action": "/forms/admin/review",
+          "method": "post",
+          "line": 258
+        },
+        {
+          "action": "/forms/admin/class-access",
+          "method": "post",
+          "line": 266
+        },
+        {
+          "action": "/forms/admin/control/support",
+          "method": "post",
+          "line": 312
+        },
+        {
+          "action": "/admin#student-application-history",
+          "method": "get",
+          "line": 334
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Apply filters",
+          "line": 76
+        },
+        {
+          "label": "Download page as CSV",
+          "type": "button",
+          "line": 96
+        },
+        {
+          "label": "Reset wrong-mode order",
+          "line": 226
+        },
+        {
+          "label": "Reset unpaid order",
+          "line": 234
+        },
+        {
+          "label": "Reset Day {attempt.day} test attempt",
+          "line": 247
+        },
+        {
+          "label": "Update status",
+          "line": 261
+        },
+        {
+          "label": "{selected.class_access?\"Revoke class access\":\"Grant class access\"}",
+          "line": 271
+        },
+        {
+          "label": "Grant class access",
+          "type": "button",
+          "line": 274
+        },
+        {
+          "label": "Record verified offline payment",
+          "type": "button",
+          "line": 279
+        },
+        {
+          "label": "Save attendance and result",
+          "type": "button",
+          "line": 285
+        },
+        {
+          "label": "Issue certificate",
+          "type": "button",
+          "line": 286
+        },
+        {
+          "label": "Issue certificate",
+          "type": "button",
+          "line": 292
+        },
+        {
+          "label": "Deletion unavailable (protected records)",
+          "type": "button",
+          "line": 297
+        },
+        {
+          "label": "Save response",
+          "line": 317
+        },
+        {
+          "label": "Filter history",
+          "line": 339
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{adminTarget(\"applications\")}",
+          "label": "All",
+          "line": 55
+        },
+        {
+          "href": "{adminTarget(\"applications\",{review:\"pending\"})}",
+          "label": "Pending review",
+          "line": 56
+        },
+        {
+          "href": "{adminTarget(\"applications\",{exception:\"wrong-mode\"})}",
+          "label": "Wrong-mode orders",
+          "line": 57
+        },
+        {
+          "href": "{adminTarget(\"applications\",{exception:\"awaiting\"})}",
+          "label": "Awaiting captures",
+          "line": 58
+        },
+        {
+          "href": "{adminTarget(\"applications\",{exception:\"refund-due\"})}",
+          "label": "Declined paid refunds",
+          "line": 59
+        },
+        {
+          "href": "{adminTarget(\"applications\",{exception:\"learning\"})}",
+          "label": "Learning &amp; test exceptions",
+          "line": 60
+        },
+        {
+          "href": "{adminTarget(\"applications\",{exception:\"support\"})}",
+          "label": "Open support",
+          "line": 61
+        },
+        {
+          "href": "{adminTarget(\"applications\")}",
+          "label": "Clear filters",
+          "line": 76
+        },
+        {
+          "href": "/forms/admin/export?{exportParams}",
+          "label": "Download page as CSV",
+          "line": 99
+        },
+        {
+          "href": "{adminTarget(\"applications\",{...list,application:row.id})}",
+          "label": "{row.id} · {row.name}",
+          "line": 114
+        },
+        {
+          "href": "{link(page-1)}",
+          "label": "Previous page",
+          "line": 120
+        },
+        {
+          "href": "{link(page+1)}",
+          "label": "Next page",
+          "line": 120
+        },
+        {
+          "href": "{adminTarget(\"applications\",list)}",
+          "label": "Back to application results",
+          "line": 129
+        },
+        {
+          "href": "{adminUrl(\"students\",{view:\"roster\",student:selected.id})}",
+          "label": "Open student profile",
+          "line": 196
+        },
+        {
+          "href": "{adminUrl(\"finance\",{view:\"finance-ledger\",financeQ:selected.id},\"finance-workspace\")}",
+          "label": "Open in Finance ledger",
+          "line": 197
+        },
+        {
+          "href": "/admin/students/delete?application={encodeURIComponent(selected.id)}",
+          "label": "Delete student…",
+          "line": 199
+        },
+        {
+          "href": "/certificate?id={record.certificate_id}",
+          "label": "{record.certificate_id}",
+          "line": 212
+        },
+        {
+          "href": "/admin/students/delete?application={encodeURIComponent(selected.id)}",
+          "label": "Delete student status",
+          "line": 298
+        },
+        {
+          "href": "{adminUrl(\"students\",formState,\"student-application-history\")}",
+          "label": "Clear history filters",
+          "line": 339
+        },
+        {
+          "href": "{adminTarget(\"applications\",{...detail,...historyFields,application:row.id})}",
+          "label": "{row.id}",
+          "line": 344
+        }
+      ]
+    },
+    "app/admin/batch-schedule-fields.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Pick date &amp; time",
+          "type": "button",
+          "line": 21
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/admin/bulk-tools.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Copy emails",
+          "type": "button",
+          "line": 72
+        },
+        {
+          "label": "Download CSV",
+          "type": "button",
+          "line": 73
+        },
+        {
+          "label": "Email selected",
+          "type": "button",
+          "line": 74
+        },
+        {
+          "label": "Delete selected…",
+          "type": "button",
+          "line": 75
+        },
+        {
+          "label": "Clear selection",
+          "type": "button",
+          "line": 76
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/admin/college-ids/page.tsx": {
+      "forms": [
+        {
+          "action": "/admin/college-ids",
+          "method": "get",
+          "line": 46
+        },
+        {
+          "action": "/admin/college-ids/{r.student_id}",
+          "method": "post",
+          "line": 59
+        },
+        {
+          "action": "/admin/college-ids/{r.student_id}",
+          "method": "post",
+          "line": 60
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Filter",
+          "line": 49
+        },
+        {
+          "label": "Approve verified ID",
+          "line": 59
+        },
+        {
+          "label": "Reject ID",
+          "line": 60
+        },
+        {
+          "label": "Approve verified ID",
+          "type": "button",
+          "line": 62
+        },
+        {
+          "label": "Reject ID",
+          "type": "button",
+          "line": 63
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/admin?section=students&view=roster",
+          "label": "Back to Student directory",
+          "line": 31
+        },
+        {
+          "href": "/admin/college-ids?{new URLSearchParams({...(f!==\"all\"?{filter:f}:{}),...(q?{q}:{})})}",
+          "label": "{label}",
+          "line": 43
+        },
+        {
+          "href": "/admin/college-ids",
+          "label": "Clear filters",
+          "line": 49
+        },
+        {
+          "href": "/admin/college-ids/{r.student_id}",
+          "label": "View private college ID",
+          "line": 56
+        },
+        {
+          "href": "{adminTarget(\"applications\",{q:r.email})}",
+          "label": "View applications",
+          "line": 57
+        }
+      ]
+    },
+    "app/admin/control-center.tsx": {
+      "forms": [
+        {
+          "action": "/forms/admin/control/batch-switch",
+          "method": "post",
+          "line": 34
+        },
+        {
+          "action": "/forms/admin/control/batch-rules",
+          "method": "post",
+          "line": 61
+        },
+        {
+          "action": "/forms/admin/control/catalogue",
+          "method": "post",
+          "line": 89
+        },
+        {
+          "action": "/forms/admin/control/catalogue",
+          "method": "post",
+          "line": 96
+        },
+        {
+          "action": "/forms/admin/control/content",
+          "method": "post",
+          "line": 112
+        },
+        {
+          "action": "/forms/admin/control/notices",
+          "method": "post",
+          "line": 143
+        },
+        {
+          "action": "/forms/admin/control/materials",
+          "method": "post",
+          "line": 152
+        },
+        {
+          "action": "/forms/admin/control/assessment",
+          "method": "post",
+          "line": 164
+        },
+        {
+          "action": "/admin",
+          "method": "get",
+          "line": 175
+        },
+        {
+          "action": "/forms/admin/control/restore",
+          "method": "post",
+          "line": 186
+        },
+        {
+          "action": "/forms/admin/control/note",
+          "method": "post",
+          "line": 202
+        },
+        {
+          "action": "/forms/admin/control/offline-payment",
+          "method": "post",
+          "line": 207
+        },
+        {
+          "action": "/forms/admin/control/learning",
+          "method": "post",
+          "line": 214
+        },
+        {
+          "action": "/forms/admin/control/certificate",
+          "method": "post",
+          "line": 221
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Launch or restore batch",
+          "line": 59
+        },
+        {
+          "label": "Save batch rules",
+          "line": 77
+        },
+        {
+          "label": "Save catalogue visibility",
+          "line": 93
+        },
+        {
+          "label": "Create draft",
+          "line": 105
+        },
+        {
+          "label": "Save class resources",
+          "line": 159
+        },
+        {
+          "label": "Save Day {day} test",
+          "line": 169
+        },
+        {
+          "label": "Apply filters",
+          "line": 182
+        },
+        {
+          "label": "Restore settings before this change",
+          "line": 186
+        },
+        {
+          "label": "Add note",
+          "line": 203
+        },
+        {
+          "label": "Record verified offline payment",
+          "line": 212
+        },
+        {
+          "label": "Save attendance and result",
+          "line": 219
+        },
+        {
+          "label": "{record.certificate_id?\"Revoke certificate\":\"Issue certificate\"}",
+          "line": 224
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{adminTarget(\"enrollment-controls\",{course:c.slug})}",
+          "label": "Close applications",
+          "line": 38
+        },
+        {
+          "href": "/",
+          "label": "Open the homepage",
+          "line": 110
+        },
+        {
+          "href": "#grp-brand",
+          "label": "Branding",
+          "line": 111
+        },
+        {
+          "href": "#grp-home",
+          "label": "Homepage text",
+          "line": 111
+        },
+        {
+          "href": "#grp-sections",
+          "label": "Homepage sections",
+          "line": 111
+        },
+        {
+          "href": "#grp-student",
+          "label": "Student dashboard",
+          "line": 111
+        },
+        {
+          "href": "#grp-legal",
+          "label": "Contact &amp; policies",
+          "line": 111
+        },
+        {
+          "href": "{adminTarget(\"applications\",{course:row.slug,filter:row.slug,batch:row.batch})}",
+          "label": "{courses.find(x=>x.slug===row.slug)?.title??row.slug} · {cid?cid+\" · \":\"\"} {bid} {row.batch!==bid.toLowerCase()?\" (\"+row.batch+\")\":\"\"}",
+          "line": 172
+        },
+        {
+          "href": "/admin?section=reports&view=audit",
+          "label": "Clear filters",
+          "line": 182
+        },
+        {
+          "href": "/admin?{new URLSearchParams({section:\"reports\",view:\"audit\",...audit,page:String(log.page-1)} as Record<string,string>).toString()}",
+          "label": "Newer",
+          "line": 189
+        },
+        {
+          "href": "/admin?{new URLSearchParams({section:\"reports\",view:\"audit\",...audit,page:String(log.page+1)} as Record<string,string>).toString()}",
+          "label": "Older",
+          "line": 190
+        },
+        {
+          "href": "/certificate?id={record.certificate_id}",
+          "label": "View issued certificate",
+          "line": 223
+        }
+      ]
+    },
+    "app/admin/course-bulk-tools.tsx": {
+      "forms": [
+        {
+          "action": "/admin/courses/bulk",
+          "method": "post",
+          "line": 67
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Confirm: {a.label} {count}",
+          "type": "button",
+          "line": 70
+        },
+        {
+          "label": "{a.label}",
+          "type": "button",
+          "line": 71
+        },
+        {
+          "label": "Copy course IDs",
+          "type": "button",
+          "line": 72
+        },
+        {
+          "label": "Download CSV",
+          "type": "button",
+          "line": 73
+        },
+        {
+          "label": "{pending?\"Cancel\":\"Clear selection\"}",
+          "type": "button",
+          "line": 74
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/admin/course-overview.tsx": {
+      "forms": [
+        {
+          "action": "/admin/courses/bulk",
+          "method": "post",
+          "line": 49
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Restore as draft",
+          "ariaLabel": "Restore {c.title} as draft",
+          "line": 49
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/courses/{c.slug}",
+          "label": "View public page",
+          "line": 25
+        },
+        {
+          "href": "{adminUrl(\"students\",{view:\"applications\",course:c.slug,filter:c.slug})}",
+          "label": "Review applicants",
+          "line": 25
+        },
+        {
+          "href": "{go(\"catalogue\",c.slug)}",
+          "label": "Visibility",
+          "line": 45
+        },
+        {
+          "href": "{go(\"admissions\",c.slug)}",
+          "label": "Applications",
+          "line": 45
+        },
+        {
+          "href": "{go(\"batch\",c.slug)}",
+          "label": "Launch / fees",
+          "line": 45
+        },
+        {
+          "href": "{go(\"syllabus\",c.slug)}",
+          "label": "Syllabus",
+          "line": 45
+        }
+      ]
+    },
+    "app/admin/finance-workspace.tsx": {
+      "forms": [
+        {
+          "action": "{(admin?\"/admin\":\"/staff\")}#finance-workspace",
+          "method": "get",
+          "line": 36
+        },
+        {
+          "action": "/admin/payments/reset",
+          "method": "post",
+          "line": 156
+        },
+        {
+          "action": "/forms/admin/control/offline-payment",
+          "method": "post",
+          "line": 171
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Apply filters",
+          "line": 54
+        },
+        {
+          "label": "Offline payment disabled",
+          "type": "button",
+          "line": 129
+        },
+        {
+          "label": "Reset payment order (Admin only)",
+          "type": "button",
+          "line": 136
+        },
+        {
+          "label": "Offline payment disabled",
+          "type": "button",
+          "line": 142
+        },
+        {
+          "label": "Reset payment order",
+          "line": 163
+        },
+        {
+          "label": "Reset payment order (Admin only)",
+          "type": "button",
+          "line": 168
+        },
+        {
+          "label": "Save verified payment",
+          "line": 178
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{link(key)}",
+          "label": "{label}",
+          "line": 28
+        },
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{permissionAssign:\"staff\",permissionRole:\"finance\"})}",
+          "label": "Assign Finance role",
+          "line": 31
+        },
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{permissionPortal:\"staff\",permissionRole:\"finance\"})}",
+          "label": "Review Finance access",
+          "line": 32
+        },
+        {
+          "href": "{admin?adminUrl(\"finance\",{view},\"finance-workspace\"):staffFinanceUrl({financeView:view})}",
+          "label": "Clear filters",
+          "line": 55
+        },
+        {
+          "href": "{link(\"finance-ledger\",{financeCheck:\"awaiting\",financeState:\"unpaid\",financeChannel:\"online\"})}",
+          "label": "Review awaiting orders",
+          "line": 68
+        },
+        {
+          "href": "{link(\"finance-ledger\",{financeCheck:\"wrong-mode\",financeState:\"unpaid\"})}",
+          "label": "Review wrong-mode orders",
+          "line": 69
+        },
+        {
+          "href": "{link(\"finance-ledger\",{financeCheck:\"refund-due\"})}",
+          "label": "Review refund exceptions",
+          "line": 70
+        },
+        {
+          "href": "{link(\"finance-ledger\",{financeCheck:\"exceptions\"})}",
+          "label": "Review all payment exceptions",
+          "line": 73
+        },
+        {
+          "href": "{link(\"finance-batches\")}",
+          "label": "View batch reconciliation",
+          "line": 74
+        },
+        {
+          "href": "{adminTarget(\"assignments\")}",
+          "label": "Faculty assignments and recorded payouts",
+          "line": 75
+        },
+        {
+          "href": "/forms/admin/finance-export?{new URLSearchParams(filters)}",
+          "label": "Download this page as CSV",
+          "line": 81
+        },
+        {
+          "href": "{adminTarget(\"applications\",{application:row.id})}",
+          "label": "{row.id}",
+          "line": 90
+        },
+        {
+          "href": "{link(\"finance-ledger\",{financeCourse:batch.slug,financeBatch:batch.batch})}",
+          "label": "{coursesBySlug.get(batch.slug)??batch.slug}",
+          "line": 104
+        },
+        {
+          "href": "{link(view,{financePage:page>2?String(page-1):\"\"})}",
+          "label": "Previous page",
+          "line": 112
+        },
+        {
+          "href": "{link(view,{financePage:String(page+1)})}",
+          "label": "Next page",
+          "line": 113
+        },
+        {
+          "href": "{adminTarget(\"applications\",{application:row.id})}",
+          "label": "Open application &amp; history",
+          "line": 124
+        }
+      ]
+    },
+    "app/admin/form-helpers.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "{label}",
+          "line": 36
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/admin/intake-panel.tsx": {
+      "forms": [
+        {
+          "action": "/admin#batch-editor",
+          "method": "get",
+          "line": 42
+        },
+        {
+          "action": "/forms/admin/intake",
+          "method": "post",
+          "line": 49
+        },
+        {
+          "action": "/forms/admin/site-controls",
+          "method": "post",
+          "line": 68
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Load course",
+          "line": 47
+        },
+        {
+          "label": "Save admissions settings",
+          "line": 55
+        },
+        {
+          "label": "Save site-wide settings",
+          "line": 76
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{load(course.slug)}",
+          "label": "Load",
+          "line": 39
+        },
+        {
+          "href": "{adminTarget(\"batch-rules\",{course:c.slug})}",
+          "label": "Launch or configure batch",
+          "line": 55
+        },
+        {
+          "href": "{adminTarget(\"applications\",{course:c.slug,filter:c.slug})}",
+          "label": "Review applicants",
+          "line": 55
+        },
+        {
+          "href": "{canApply(c)?\"/apply?course=\"+c.slug:\"/courses/\"+c.slug}",
+          "label": "{canApply(c)?\"View application form\":\"View course page\"}",
+          "line": 55
+        }
+      ]
+    },
+    "app/admin/launch-readiness.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{r.link}",
+          "label": "Open settings",
+          "line": 55
+        },
+        {
+          "href": "{adminTarget(\"class-schedule\",{course:c.slug})}",
+          "label": "Edit timetable",
+          "line": 73
+        },
+        {
+          "href": "{adminTarget(\"batch-rules\",{course:c.slug})}",
+          "label": "Edit batch fee",
+          "line": 73
+        }
+      ]
+    },
+    "app/admin/login/page.tsx": {
+      "forms": [
+        {
+          "action": "/admin/auth/password",
+          "method": "post",
+          "line": 24
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Sign in",
+          "line": 27
+        },
+        {
+          "label": "Sign in with Google",
+          "type": "button",
+          "line": 31
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/admin/auth/google/start",
+          "label": "Sign in with Google",
+          "line": 31
+        }
+      ]
+    },
+    "app/admin/page.tsx": {
+      "forms": [
+        {
+          "action": "/admin",
+          "method": "get",
+          "line": 123
+        },
+        {
+          "action": "/forms/admin/course",
+          "method": "post",
+          "line": 236
+        },
+        {
+          "action": "/forms/admin/control/assessment-reset",
+          "method": "post",
+          "line": 260
+        },
+        {
+          "action": "/forms/admin/sessions",
+          "method": "post",
+          "line": 262
+        },
+        {
+          "action": "/forms/admin/banner",
+          "method": "post",
+          "line": 287
+        }
+      ],
+      "buttons": [
+        {
+          "label": "{button}",
+          "line": 126
+        },
+        {
+          "label": "Save changes",
+          "line": 248
+        },
+        {
+          "label": "Confirm reset",
+          "line": 260
+        },
+        {
+          "label": "Save class schedule",
+          "line": 271
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/staff",
+          "label": "Staff Portal",
+          "line": 51
+        },
+        {
+          "href": "{adminTarget(\"administrator-access\")}",
+          "label": "Manage admins",
+          "line": 82
+        },
+        {
+          "href": "/admin/security",
+          "label": "Admin security",
+          "line": 82
+        },
+        {
+          "href": "{adminUrl(item.id,navCourse)}",
+          "label": "{item.label}",
+          "line": 84
+        },
+        {
+          "href": "{adminUrl(section,{view:id,...navCourse})}",
+          "label": "{label}",
+          "line": 87
+        },
+        {
+          "href": "{adminTarget(\"batch-rules\",{course:c.slug})}",
+          "label": "Launch or configure batch",
+          "line": 117
+        },
+        {
+          "href": "{adminTarget(\"class-schedule\",{course:s.slug})}",
+          "label": "{title(s.slug)} · Day {s.day}",
+          "line": 183
+        },
+        {
+          "href": "{q.href}",
+          "label": "{q.name} {q.value} {q.detail}",
+          "line": 186
+        },
+        {
+          "href": "{adminTarget(target,args)}",
+          "label": "{name} {value}",
+          "line": 188
+        },
+        {
+          "href": "{x.href}",
+          "label": "Open",
+          "line": 190
+        },
+        {
+          "href": "{adminTarget(\"applications\",{exception:\"wrong-mode\"})}",
+          "label": "Open in Applications",
+          "line": 194
+        },
+        {
+          "href": "{awaitingFilterUrl}",
+          "label": "Open in Finance",
+          "line": 195
+        },
+        {
+          "href": "{adminUrl(\"finance\",{view:\"finance-ledger\",financeCheck:\"refund-due\"},\"finance-workspace\")}",
+          "label": "Open in Finance",
+          "line": 196
+        },
+        {
+          "href": "{adminTarget(\"applications\",{exception:\"learning\"})}",
+          "label": "Open in Applications",
+          "line": 197
+        },
+        {
+          "href": "{adminTarget(\"support-requests\",{})}",
+          "label": "Open Support requests",
+          "line": 198
+        },
+        {
+          "href": "/admin/college-ids?filter=pending",
+          "label": "Open College ID review",
+          "line": 199
+        },
+        {
+          "href": "{adminTarget(\"class-schedule\")}",
+          "label": "Tests submitted {o.tests?.taken??0}",
+          "line": 211
+        },
+        {
+          "href": "{adminTarget(\"class-schedule\")}",
+          "label": "Average score {o.tests?.avg==null?\"—\":Math.round(o.tests.avg)+\"%\"}",
+          "line": 212
+        },
+        {
+          "href": "{adminTarget(\"class-schedule\")}",
+          "label": "Attempts with violations {o.tests?.flagged??0}",
+          "line": 213
+        },
+        {
+          "href": "{adminTarget(\"applications\",{course:r.slug,filter:r.slug,batch:r.batch})}",
+          "label": "{title(r.slug)}",
+          "line": 218
+        },
+        {
+          "href": "{adminTarget(\"applications\",{application:a.id})}",
+          "label": "{a.name}",
+          "line": 222
+        },
+        {
+          "href": "{adminTarget(\"applications\")}",
+          "label": "All applications",
+          "line": 222
+        },
+        {
+          "href": "{adminTarget(\"change-history\")}",
+          "label": "Full change history",
+          "line": 223
+        },
+        {
+          "href": "{anchor===\"add-faculty\"?adminTarget(\"permissions-dashboard\",{permissionAssign:\"faculty\"}):adminTarget(anchor,{course:selected.slug})}",
+          "label": "{label} {description}",
+          "line": 226
+        },
+        {
+          "href": "{adminTarget(\"launch-readiness\")}",
+          "label": "{mode===\"live\"?\"Live\":mode===\"test\"?\"Test only\":\"Not configured\"} · Launch checklist",
+          "line": 229
+        },
+        {
+          "href": "{adminTarget(\"support-requests\")}",
+          "label": "{t?.support??0} · View requests",
+          "line": 230
+        },
+        {
+          "href": "/courses/{c.slug}",
+          "label": "View course page",
+          "line": 248
+        }
+      ]
+    },
+    "app/admin/payout-bank-reveal.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Hide bank details",
+          "type": "button",
+          "line": 44
+        },
+        {
+          "label": "{loading?\"Opening bank details…\":\"Show bank details\"}",
+          "type": "button",
+          "line": 51
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/admin/permissions-dashboard.tsx": {
+      "forms": [
+        {
+          "action": "/admin#permissions-dashboard",
+          "method": "get",
+          "line": 48
+        },
+        {
+          "action": "/forms/admin/faculty-account",
+          "method": "post",
+          "line": 65
+        },
+        {
+          "action": "/forms/admin/faculty-account",
+          "method": "post",
+          "line": 70
+        },
+        {
+          "action": "{faculty?\"/forms/admin/faculty-active\":\"/forms/admin/control/staff\"}",
+          "method": "post",
+          "line": 111
+        },
+        {
+          "action": "{faculty?\"/forms/admin/faculty\":\"/forms/admin/control/staff\"}",
+          "method": "post",
+          "line": 128
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Apply filters",
+          "line": 54
+        },
+        {
+          "label": "Verify email",
+          "line": 68
+        },
+        {
+          "label": "Remove sign-up",
+          "line": 73
+        },
+        {
+          "label": "{action} {label} access",
+          "ariaLabel": "{action} {label} access for {person.name}",
+          "line": 114
+        },
+        {
+          "label": "{faculty?\"Assign faculty access\":candidate?.staffRole?\"Save staff role\":\"Assign and enable staff access\"}",
+          "line": 148
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{...filters,permissionAssign:\"faculty\"})}",
+          "label": "Add faculty access",
+          "line": 36
+        },
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{...filters,permissionAssign:\"staff\"})}",
+          "label": "Assign staff role",
+          "line": 37
+        },
+        {
+          "href": "{adminTarget(\"permissions-dashboard\")}",
+          "label": "Clear filters",
+          "line": 54
+        },
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{...filters,permissionAssign:\"faculty\",permissionEmail:person.email})}",
+          "label": "Add faculty profile",
+          "line": 82
+        },
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{...filters,permissionAssign:\"staff\",permissionEmail:person.email})}",
+          "label": "Edit role",
+          "line": 91
+        },
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{...filters,permissionAssign:\"staff\",permissionEmail:person.email})}",
+          "label": "Assign staff role",
+          "line": 94
+        },
+        {
+          "href": "{adminTarget(\"staff-access\")}",
+          "label": "Manage staff roles",
+          "line": 100
+        },
+        {
+          "href": "{adminTarget(\"faculty-directory\")}",
+          "label": "Faculty directory",
+          "line": 100
+        },
+        {
+          "href": "{cancel}",
+          "label": "Cancel",
+          "line": 148
+        }
+      ]
+    },
+    "app/admin/portal-panel.tsx": {
+      "forms": [
+        {
+          "action": "/forms/admin/control/faculty-profile",
+          "method": "post",
+          "line": 36
+        },
+        {
+          "action": "/forms/admin/proposal",
+          "method": "post",
+          "line": 47
+        },
+        {
+          "action": "/forms/admin/control/proposal-revision",
+          "method": "post",
+          "line": 48
+        },
+        {
+          "action": "/forms/admin/assignment",
+          "method": "post",
+          "line": 54
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Save faculty profile",
+          "line": 37
+        },
+        {
+          "label": "Approve course",
+          "line": 47
+        },
+        {
+          "label": "Decline",
+          "line": 47
+        },
+        {
+          "label": "Request revision",
+          "line": 48
+        },
+        {
+          "label": "Save assignment and income",
+          "line": 57
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{permissionAssign:\"faculty\"})}",
+          "label": "Add or manage faculty access",
+          "line": 25
+        },
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{permissionQ:f.email,permissionPortal:\"faculty\"})}",
+          "label": "Manage access",
+          "line": 34
+        },
+        {
+          "href": "{p.syllabus_url}",
+          "label": "Open submitted document",
+          "line": 45
+        },
+        {
+          "href": "{adminTarget(\"course-management\",{course:proposalSlug(p.id),view:\"syllabus\"})}",
+          "label": "Manage this course",
+          "line": 49
+        }
+      ]
+    },
+    "app/admin/security/page.tsx": {
+      "forms": [
+        {
+          "action": "/admin/auth/set-password",
+          "method": "post",
+          "line": 21
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Save password",
+          "line": 25
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/admin",
+          "label": "← Admin Portal",
+          "line": 16
+        }
+      ]
+    },
+    "app/admin/staff-panel.tsx": {
+      "forms": [
+        {
+          "action": "/admin#staff-access",
+          "method": "get",
+          "line": 35
+        },
+        {
+          "action": "/forms/admin/control/support",
+          "method": "post",
+          "line": 65
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Filter staff",
+          "line": 40
+        },
+        {
+          "label": "Save response",
+          "line": 69
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{permissionAssign:\"staff\"})}",
+          "label": "Add staff access",
+          "line": 27
+        },
+        {
+          "href": "/staff",
+          "label": "Open Staff Portal",
+          "line": 28
+        },
+        {
+          "href": "{adminTarget(\"staff-access\")}",
+          "label": "Clear filters",
+          "line": 40
+        },
+        {
+          "href": "{adminTarget(\"permissions-dashboard\",{permissionQ:item.email,permissionPortal:\"staff\"})}",
+          "label": "Manage permissions",
+          "line": 50
+        }
+      ]
+    },
+    "app/admin/student-directory.tsx": {
+      "forms": [
+        {
+          "action": "/admin",
+          "method": "get",
+          "line": 38
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Search",
+          "line": 43
+        },
+        {
+          "label": "Delete student unavailable",
+          "type": "button",
+          "line": 104
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/admin/college-ids",
+          "label": "Review GL Bajaj college ID requests",
+          "line": 37
+        },
+        {
+          "href": "{directory()}",
+          "label": "Clear filters",
+          "line": 43
+        },
+        {
+          "href": "{link}",
+          "label": "{row.name}",
+          "line": 56
+        },
+        {
+          "href": "{link}",
+          "label": "Profile",
+          "line": 61
+        },
+        {
+          "href": "{adminUrl(\"students\",{view:\"applications\",q:row.email})}",
+          "label": "Applications",
+          "line": 61
+        },
+        {
+          "href": "/admin/students/delete?application={encodeURIComponent(row.id)}",
+          "label": "{protectedRow?\"Protected (view why)\":\"Delete student\"}",
+          "line": 61
+        },
+        {
+          "href": "{listUrl(page-1)}",
+          "label": "Previous page",
+          "line": 66
+        },
+        {
+          "href": "{listUrl(page+1)}",
+          "label": "Next page",
+          "line": 66
+        },
+        {
+          "href": "{adminUrl(\"students\",{view:\"applications\",q:account.email})}",
+          "label": "Applications",
+          "line": 75
+        },
+        {
+          "href": "/admin/students/delete?account={encodeURIComponent(account.id)}",
+          "label": "{protectedAccount?\"Protected (view why)\":\"Delete student\"}",
+          "line": 75
+        },
+        {
+          "href": "{directory({...filters,registeredPage:String(registeredPage-1)})}",
+          "label": "Previous registered accounts",
+          "line": 79
+        },
+        {
+          "href": "{directory({...filters,registeredPage:String(registeredPage+1)})}",
+          "label": "Next registered accounts",
+          "line": 80
+        },
+        {
+          "href": "{back}",
+          "label": "Back to student directory",
+          "line": 87
+        },
+        {
+          "href": "{back}",
+          "label": "Back to student directory",
+          "line": 101
+        },
+        {
+          "href": "/admin/students/delete?application={encodeURIComponent(reference)}",
+          "label": "Inspect protected records",
+          "line": 104
+        },
+        {
+          "href": "/admin/students/delete?application={encodeURIComponent(reference)}",
+          "label": "Delete student {deletionTarget?` (${deletionTarget.applications} unpaid application${deletionTarget.applications===1?\"\":\"s\"}${deletionTarget.accounts?`, ${deletionTarget.accounts} account`:\"\"})`:\"\"}",
+          "line": 107
+        },
+        {
+          "href": "{adminTarget(\"applications\",{application:row.id})}",
+          "label": "Review",
+          "line": 127
+        },
+        {
+          "href": "/courses/{course.slug}",
+          "label": "{course.title}",
+          "line": 133
+        }
+      ]
+    },
+    "app/admin/students/delete/bulk/page.tsx": {
+      "forms": [
+        {
+          "action": "/admin/students/delete/bulk/confirm",
+          "method": "post",
+          "line": 47
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Permanently delete {deletable.length}",
+          "type": "submit",
+          "line": 51
+        },
+        {
+          "label": "Deletion blocked (protected records)",
+          "type": "button",
+          "line": 52
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{back}",
+          "label": "Back to Student Directory",
+          "line": 32
+        },
+        {
+          "href": "{back}",
+          "label": "Back to Student Directory",
+          "line": 41
+        },
+        {
+          "href": "/admin?section=students&view=roster&studentQ={encodeURIComponent(target!.email)}",
+          "label": "Open in Student Directory",
+          "line": 46
+        },
+        {
+          "href": "{back}",
+          "label": "Cancel",
+          "line": 51
+        },
+        {
+          "href": "{back}",
+          "label": "Back",
+          "line": 52
+        }
+      ]
+    },
+    "app/admin/students/delete/page.tsx": {
+      "forms": [
+        {
+          "action": "/admin/students/delete/confirm",
+          "method": "post",
+          "line": 51
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Deletion blocked (protected records)",
+          "type": "button",
+          "line": 47
+        },
+        {
+          "label": "Permanently delete student",
+          "type": "submit",
+          "line": 56
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/admin?section=students&view=roster",
+          "label": "Back to Student Directory",
+          "line": 26
+        },
+        {
+          "href": "{adminTarget(\"applications\",{application:a.id})}",
+          "label": "Open application",
+          "line": 39
+        },
+        {
+          "href": "{adminTarget(\"applications\",{q:target.email})}",
+          "label": "Student applications",
+          "line": 46
+        },
+        {
+          "href": "{adminUrl(\"finance\",{view:\"finance-ledger\"},\"finance-workspace\")}",
+          "label": "Finance → Payment ledger",
+          "line": 46
+        },
+        {
+          "href": "/admin?section=students&view=roster",
+          "label": "Back to Student Directory",
+          "line": 47
+        },
+        {
+          "href": "/admin?section=students&view=roster",
+          "label": "Cancel",
+          "line": 56
+        }
+      ]
+    },
+    "app/application-status/page.tsx": {
+      "forms": [
+        {
+          "action": "/forms/status",
+          "method": "post",
+          "line": 64
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Open application",
+          "line": 69
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/student?view=applications",
+          "label": "Student Portal",
+          "line": 37
+        },
+        {
+          "href": "/apply?ref={encodeURIComponent(row.id)}",
+          "label": "Open application receipt",
+          "line": 51
+        },
+        {
+          "href": "{checkoutUrl(billing?\"payment\":\"billing\",row.id)}",
+          "label": "{billing?\"Continue to payment\":\"Add billing address\"}",
+          "line": 52
+        },
+        {
+          "href": "/student?view=courses&course={encodeURIComponent(row.id)}",
+          "label": "Open my enrolled course",
+          "line": 53
+        },
+        {
+          "href": "/application-status?ref={encodeURIComponent(item.id)}",
+          "label": "Check status",
+          "line": 61
+        },
+        {
+          "href": "/apply?ref={encodeURIComponent(item.id)}",
+          "label": "Open receipt",
+          "line": 61
+        },
+        {
+          "href": "/help",
+          "label": "Get help recovering your application",
+          "line": 69
+        }
+      ]
+    },
+    "app/apply/application-form.tsx": {
+      "forms": [
+        {
+          "action": "{active?.open?\"/forms/apply\":undefined}",
+          "method": "post",
+          "line": 29
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Submit application",
+          "line": 64
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{profile?\"/profile\":\"/login?return_to=%2Fapply\"}",
+          "label": "{profile?\"Manage profile photo\":\"Sign in / Sign up\"}",
+          "line": 31
+        },
+        {
+          "href": "/#courses",
+          "label": "Browse course plans",
+          "line": 36
+        }
+      ]
+    },
+    "app/apply/billing/page.tsx": {
+      "forms": [
+        {
+          "action": "/apply/billing/save",
+          "method": "post",
+          "line": 25
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Continue to payment",
+          "line": 41
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{checkoutUrl(\"receipt\",id)}",
+          "label": "View application status",
+          "line": 41
+        }
+      ]
+    },
+    "app/apply/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/guidelines/students",
+          "label": "Read the student guidelines",
+          "line": 77
+        },
+        {
+          "href": "/apply?course={CRASH_SLUG}",
+          "label": "Open the full five-day course application",
+          "line": 85
+        },
+        {
+          "href": "{s.live_url}",
+          "label": "Join live",
+          "line": 91
+        },
+        {
+          "href": "{s.replay_url}",
+          "label": "Watch replay",
+          "line": 92
+        },
+        {
+          "href": "{checkoutUrl(billing?\"payment\":\"billing\",row.id)}",
+          "label": "{billing?\"Continue to payment\":\"Add billing address\"}",
+          "line": 96
+        },
+        {
+          "href": "/student?view=courses",
+          "label": "Open my enrolled course",
+          "line": 96
+        },
+        {
+          "href": "/apply?ref={row.id}",
+          "label": "Refresh status",
+          "line": 96
+        },
+        {
+          "href": "/apply",
+          "label": "Apply for another course",
+          "line": 96
+        },
+        {
+          "href": "/student?view=applications",
+          "label": "Student Portal",
+          "line": 98
+        },
+        {
+          "href": "/application-status?ref={id}",
+          "label": "application recovery",
+          "line": 98
+        },
+        {
+          "href": "{signInHref}",
+          "label": "Student sign in",
+          "line": 99
+        },
+        {
+          "href": "/#courses",
+          "label": "Browse courses",
+          "line": 99
+        }
+      ]
+    },
+    "app/apply/payment-checkout.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "{busy?\"Opening checkout…\":mode===\"test\"?\"Run test checkout\":\"Pay \"+fee}",
+          "type": "button",
+          "line": 55
+        },
+        {
+          "label": "Retry payment",
+          "type": "button",
+          "line": 59
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/contact",
+          "label": "Contact support",
+          "line": 60
+        },
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 61
+        }
+      ]
+    },
+    "app/apply/payment-status-check.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "{busy?\"Checking Razorpay…\":buttonLabel}",
+          "type": "button",
+          "line": 22
+        },
+        {
+          "label": "Retry status check",
+          "type": "button",
+          "line": 26
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/apply/payment?ref={encodeURIComponent(id)}",
+          "label": "Return to payment checkout",
+          "line": 27
+        },
+        {
+          "href": "/contact",
+          "label": "Contact support",
+          "line": 28
+        },
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 29
+        }
+      ]
+    },
+    "app/apply/payment/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{checkoutUrl(\"billing\",id)}",
+          "label": "Edit billing address",
+          "line": 21
+        },
+        {
+          "href": "/apply/payment?ref={encodeURIComponent(id)}",
+          "label": "Check checkout again",
+          "line": 28
+        },
+        {
+          "href": "/contact",
+          "label": "Contact support",
+          "line": 29
+        },
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 30
+        },
+        {
+          "href": "/apply/payment?ref={encodeURIComponent(id)}",
+          "label": "Check again",
+          "line": 37
+        },
+        {
+          "href": "/contact",
+          "label": "Contact support",
+          "line": 38
+        },
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 39
+        },
+        {
+          "href": "/terms",
+          "label": "Terms &amp; conditions",
+          "line": 45
+        },
+        {
+          "href": "/refund-policy",
+          "label": "Cancellation &amp; refund policy",
+          "line": 45
+        },
+        {
+          "href": "{receipt}",
+          "label": "View application status",
+          "line": 46
+        }
+      ]
+    },
+    "app/back-button.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Back",
+          "ariaLabel": "Go back to the previous page",
+          "type": "button",
+          "line": 10
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/back-link.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{href}",
+          "label": "{children}",
+          "line": 6
+        }
+      ]
+    },
+    "app/catalogue.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "#{id}",
+          "label": "{TRACK_DETAILS[track].tag} {TRACK_DETAILS[track].label}",
+          "line": 18
+        },
+        {
+          "href": "/courses/{cCourse.slug}",
+          "label": "View full course",
+          "line": 65
+        },
+        {
+          "href": "/apply?course={cCourse.slug}",
+          "label": "{content.cta||\"Start application\"}",
+          "line": 65
+        }
+      ]
+    },
+    "app/certificate/page.tsx": {
+      "forms": [
+        {
+          "action": "(no-action)",
+          "method": "get",
+          "line": 14
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Verify certificate",
+          "line": 14
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/certificate",
+          "label": "Verify another certificate",
+          "line": 12
+        },
+        {
+          "href": "/sample-certificate.pdf?v=signatories",
+          "label": "View sample certificate (PDF)",
+          "line": 19
+        }
+      ]
+    },
+    "app/contact/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/student?view=support",
+          "label": "Use Student Support in the Student Portal",
+          "line": 18
+        },
+        {
+          "href": "/student?view=support",
+          "label": "Open Student Support",
+          "line": 26
+        },
+        {
+          "href": "/application-status",
+          "label": "Check an application",
+          "line": 26
+        },
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 28
+        },
+        {
+          "href": "/refund-policy",
+          "label": "Cancellation &amp; refunds",
+          "line": 28
+        },
+        {
+          "href": "/terms",
+          "label": "Terms &amp; conditions",
+          "line": 28
+        },
+        {
+          "href": "/privacy",
+          "label": "Privacy notice",
+          "line": 28
+        }
+      ]
+    },
+    "app/course-rail.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Previous {noun}",
+          "type": "button",
+          "line": 54
+        },
+        {
+          "label": "{playing?<Pause size={16} aria-hidden=\"true\"/>:<Play size={16} aria-hidden=\"true\"/>}",
+          "ariaLabel": "{playing?\"Pause slideshow\":\"Play slideshow\"}",
+          "type": "button",
+          "line": 55
+        },
+        {
+          "label": "Next {noun}",
+          "type": "button",
+          "line": 56
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/courses/[slug]/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/brochure.pdf",
+          "label": "Download the detailed brochure",
+          "line": 38
+        },
+        {
+          "href": "/apply?course={registrationSlug(c.slug)}",
+          "label": "Start application",
+          "line": 38
+        },
+        {
+          "href": "/courses/{C_DAY_SLUGS[i]}",
+          "label": "View detailed day plan",
+          "line": 40
+        }
+      ]
+    },
+    "app/error.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Try again",
+          "type": "button",
+          "line": 41
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "#main",
+          "label": "Skip to content",
+          "line": 15
+        },
+        {
+          "href": "/",
+          "label": "SCS {SITE_NAME} From classroom to career-ready skills",
+          "line": 19
+        },
+        {
+          "href": "/",
+          "label": "Home",
+          "line": 25
+        },
+        {
+          "href": "/courses",
+          "label": "Courses",
+          "line": 26
+        },
+        {
+          "href": "/help",
+          "label": "Help",
+          "line": 27
+        },
+        {
+          "href": "/",
+          "label": "Back to home",
+          "line": 44
+        },
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 47
+        }
+      ]
+    },
+    "app/faculty-courses/[slug]/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/apply?course={c.slug}",
+          "label": "Start application",
+          "line": 47
+        }
+      ]
+    },
+    "app/faculty/login/page.tsx": {
+      "forms": [
+        {
+          "action": "/faculty/auth/verify",
+          "method": "post",
+          "line": 41
+        },
+        {
+          "action": "/faculty/auth/{(signup?\"signup\":\"signin\")}",
+          "method": "post",
+          "line": 51
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Confirm email",
+          "line": 42
+        },
+        {
+          "label": "{signup?\"Create account\":\"Sign in\"}",
+          "line": 64
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/faculty",
+          "label": "Open Faculty Portal",
+          "line": 40
+        },
+        {
+          "href": "{account?\"/faculty\":\"/faculty/login\"}",
+          "label": "{account?\"Return to Faculty Portal\":\"Sign in to continue\"}",
+          "line": 45
+        },
+        {
+          "href": "/faculty/login?mode=signin{query}",
+          "label": "Sign in",
+          "line": 48
+        },
+        {
+          "href": "/faculty/login?mode=signup{query}",
+          "label": "Create account",
+          "line": 49
+        },
+        {
+          "href": "/faculty/auth/google/start?view={view}",
+          "label": "Sign in with Google",
+          "line": 70
+        },
+        {
+          "href": "/faculty/auth/github/start?view={view}",
+          "label": "Sign in with GitHub",
+          "line": 71
+        },
+        {
+          "href": "/help#sign-in",
+          "label": "Need sign-in help?",
+          "line": 75
+        }
+      ]
+    },
+    "app/faculty/page.tsx": {
+      "forms": [
+        {
+          "action": "/faculty/auth/resend",
+          "method": "post",
+          "line": 57
+        },
+        {
+          "action": "/forms/faculty/progress",
+          "method": "post",
+          "line": 124
+        },
+        {
+          "action": "/forms/faculty/session",
+          "method": "post",
+          "line": 129
+        },
+        {
+          "action": "/forms/faculty/slides",
+          "method": "post",
+          "line": 140
+        },
+        {
+          "action": "/forms/faculty/assessment",
+          "method": "post",
+          "line": 148
+        },
+        {
+          "action": "/forms/faculty/proposal",
+          "method": "post",
+          "line": 175
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Send a verification link",
+          "line": 57
+        },
+        {
+          "label": "{complete?\"Undo completion\":\"Mark complete\"}",
+          "line": 124
+        },
+        {
+          "label": "Save meeting and schedule",
+          "line": 136
+        },
+        {
+          "label": "Save slides",
+          "line": 144
+        },
+        {
+          "label": "Save test",
+          "line": 154
+        },
+        {
+          "label": "Submit for review",
+          "line": 211
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "#faculty-access-status",
+          "label": "Access status Check your workspace access",
+          "line": 49
+        },
+        {
+          "href": "#faculty-access-account",
+          "label": "Account setup Use your registered email",
+          "line": 50
+        },
+        {
+          "href": "#faculty-access-help",
+          "label": "Sign-in help Find the right next step",
+          "line": 51
+        },
+        {
+          "href": "/profile/complete?role=faculty",
+          "label": "Complete your faculty profile",
+          "line": 62
+        },
+        {
+          "href": "/help#sign-in",
+          "label": "Get sign-in help",
+          "line": 64
+        },
+        {
+          "href": "{url(id)}",
+          "label": "{label}",
+          "line": 84
+        },
+        {
+          "href": "{url(target)}",
+          "label": "{label} {value}",
+          "line": 89
+        },
+        {
+          "href": "{url(\"proposals\")}",
+          "label": "Review feedback and submit an update",
+          "line": 90
+        },
+        {
+          "href": "{url(view)}",
+          "label": "{label} {help}",
+          "line": 92
+        },
+        {
+          "href": "{url(\"profile\")}",
+          "label": "View profile",
+          "line": 93
+        },
+        {
+          "href": "{slot.live_url}",
+          "label": "Open meeting link",
+          "line": 126
+        },
+        {
+          "href": "{dayMat.resource_url}",
+          "label": "{dayMat.resource_title||\"Resource\"}",
+          "line": 127
+        },
+        {
+          "href": "{dayMat.assignment_url}",
+          "label": "{dayMat.assignment_title||\"Assignment\"}",
+          "line": 127
+        },
+        {
+          "href": "{finalMat.assignment_url}",
+          "label": "{finalMat.assignment_title||\"Open final assessment\"}",
+          "line": 157
+        },
+        {
+          "href": "/courses/{proposalSlug(p.id)}",
+          "label": "View course",
+          "line": 174
+        },
+        {
+          "href": "{p.syllabus_url}",
+          "label": "Open syllabus document",
+          "line": 174
+        }
+      ]
+    },
+    "app/faculty/payout-bank-panel.tsx": {
+      "forms": [
+        {
+          "action": "/faculty/payout-bank",
+          "method": "post",
+          "line": 30
+        },
+        {
+          "action": "/faculty/payout-bank",
+          "method": "post",
+          "line": 44
+        }
+      ],
+      "buttons": [
+        {
+          "label": "{summary||unreadable?\"Replace bank details\":\"Save bank details\"}",
+          "line": 39
+        },
+        {
+          "label": "Remove saved details",
+          "line": 46
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/faq/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/help",
+          "label": "Get help",
+          "line": 34
+        },
+        {
+          "href": "/contact",
+          "label": "Contact us",
+          "line": 34
+        },
+        {
+          "href": "/courses",
+          "label": "Explore courses",
+          "line": 34
+        }
+      ]
+    },
+    "app/guidelines/students/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/courses",
+          "label": "Explore courses",
+          "line": 35
+        },
+        {
+          "href": "/apply",
+          "label": "Apply or track an application",
+          "line": 35
+        },
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 35
+        }
+      ]
+    },
+    "app/help/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/student?view=support",
+          "label": "Open Student Support",
+          "line": 14
+        },
+        {
+          "href": "/application-status",
+          "label": "Recover an unlinked application",
+          "line": 14
+        },
+        {
+          "href": "/student",
+          "label": "Student Portal",
+          "line": 15
+        },
+        {
+          "href": "/faculty",
+          "label": "Faculty Portal",
+          "line": 15
+        },
+        {
+          "href": "/staff",
+          "label": "Staff Portal",
+          "line": 15
+        },
+        {
+          "href": "/contact",
+          "label": "Contact us",
+          "line": 16
+        },
+        {
+          "href": "/faq",
+          "label": "Read the FAQ",
+          "line": 17
+        },
+        {
+          "href": "/contact",
+          "label": "Contact us",
+          "line": 17
+        },
+        {
+          "href": "/privacy",
+          "label": "Privacy notice",
+          "line": 17
+        }
+      ]
+    },
+    "app/home-carousel.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Previous featured course",
+          "type": "button",
+          "line": 34
+        },
+        {
+          "label": "{playing?<Pause size={17} aria-hidden=\"true\"/>:<Play size={17} aria-hidden=\"true\"/>}",
+          "ariaLabel": "{playing?\"Pause slideshow\":\"Play slideshow\"}",
+          "type": "button",
+          "line": 35
+        },
+        {
+          "label": "Next featured course",
+          "type": "button",
+          "line": 36
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/home-course-discovery.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Search courses",
+          "type": "button",
+          "line": 35
+        },
+        {
+          "label": "{open?<X size={19} aria-hidden=\"true\"/>:<SlidersHorizontal size={19} aria-hidden=\"true\"/>}",
+          "ariaLabel": "{open?\"Close course search\":\"Open course filters\"}",
+          "type": "button",
+          "line": 37
+        },
+        {
+          "label": "Clear filters",
+          "type": "button",
+          "line": 45
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{course.href}",
+          "label": "{course.title}",
+          "line": 49
+        },
+        {
+          "href": "{course.href}",
+          "label": "View course plan",
+          "line": 51
+        },
+        {
+          "href": "/courses",
+          "label": "Browse full course catalogue",
+          "line": 53
+        }
+      ]
+    },
+    "app/home-sections.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/courses",
+          "label": "See every course",
+          "line": 40
+        },
+        {
+          "href": "/courses#{anchorFor(track)}",
+          "label": "{d.tag} {d.label} {d.description} {count} course {count===1?\"\":\"s\"}",
+          "line": 41
+        },
+        {
+          "href": "{GLB_SITE}",
+          "label": "Visit glbitm.org",
+          "line": 50
+        },
+        {
+          "href": "/sample-certificate.pdf",
+          "label": "Open sample (PDF)",
+          "line": 76
+        },
+        {
+          "href": "/certificate",
+          "label": "Verify a certificate",
+          "line": 76
+        },
+        {
+          "href": "/sample-certificate.pdf",
+          "label": "Open the sample certificate as a PDF",
+          "line": 77
+        }
+      ]
+    },
+    "app/login/page.tsx": {
+      "forms": [
+        {
+          "action": "/student/auth/{(staff?\"staff\":signup?\"signup\":\"signin\")}",
+          "method": "post",
+          "line": 27
+        },
+        {
+          "action": "/student/auth/google/start",
+          "method": "post",
+          "line": 38
+        }
+      ],
+      "buttons": [
+        {
+          "label": "{signup?\"Create account\":\"Sign in\"}",
+          "line": 34
+        },
+        {
+          "label": "Sign in with Google",
+          "type": "submit",
+          "line": 40
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{modePath(\"signin\")}",
+          "label": "Sign in",
+          "line": 26
+        },
+        {
+          "href": "{modePath(\"signup\")}",
+          "label": "Create account",
+          "line": 26
+        },
+        {
+          "href": "/privacy",
+          "label": "Student Privacy Notice",
+          "line": 44
+        },
+        {
+          "href": "/help#sign-in",
+          "label": "Need sign-in help?",
+          "line": 46
+        }
+      ]
+    },
+    "app/menu-toggle.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "{open?<X size={22} aria-hidden=\"true\"/>:<Menu size={22} aria-hidden=\"true\"/>}",
+          "ariaLabel": "{open?\"Close menu\":\"Open menu\"}",
+          "type": "button",
+          "line": 19
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/not-found.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/courses",
+          "label": "Browse courses",
+          "line": 15
+        },
+        {
+          "href": "/",
+          "label": "Back to home",
+          "line": 18
+        },
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 21
+        }
+      ]
+    },
+    "app/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/courses",
+          "label": "Browse courses",
+          "line": 65
+        },
+        {
+          "href": "{content.brochure||\"/brochure.pdf\"}",
+          "label": "Programme brochure",
+          "line": 65
+        },
+        {
+          "href": "{n.link}",
+          "label": "{n.title}",
+          "line": 75
+        },
+        {
+          "href": "/courses",
+          "label": "View all courses",
+          "line": 87
+        },
+        {
+          "href": "{courseHref(c.slug)}",
+          "label": "{c.exclusive?\"EXCLUSIVE\":TRACK_DETAILS[c.track].tag} {publicCourseTitle(c)} {c.blurb} {c.level} {priceText(c.feePaise)} {c.exclusive?\"15 hours\":\"5 days\"} View syllabus",
+          "line": 88
+        },
+        {
+          "href": "{p.url}",
+          "label": "{body}",
+          "line": 106
+        },
+        {
+          "href": "{DEPARTMENT_URL}",
+          "label": "About the department",
+          "line": 113
+        },
+        {
+          "href": "{CAREER_DEPARTMENT_URL}",
+          "label": "About the CDC",
+          "line": 114
+        },
+        {
+          "href": "/courses",
+          "label": "Browse courses",
+          "line": 120
+        },
+        {
+          "href": "/faq",
+          "label": "Read the FAQ",
+          "line": 120
+        }
+      ]
+    },
+    "app/portal-login-shell.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{backHref}",
+          "label": "{role} Portal",
+          "line": 9
+        }
+      ]
+    },
+    "app/portal-ui.tsx": {
+      "forms": [
+        {
+          "action": "/session/logout",
+          "method": "post",
+          "line": 6
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Sign out",
+          "type": "submit",
+          "line": 6
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "#{id}",
+          "label": "{label}",
+          "line": 16
+        },
+        {
+          "href": "/help#sign-in",
+          "label": "Get sign-in help",
+          "line": 22
+        }
+      ]
+    },
+    "app/privacy/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/contact",
+          "label": "Contact us",
+          "line": 38
+        },
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 38
+        },
+        {
+          "href": "/terms",
+          "label": "Terms &amp; conditions",
+          "line": 40
+        },
+        {
+          "href": "/refund-policy",
+          "label": "Cancellation &amp; refunds",
+          "line": 40
+        },
+        {
+          "href": "/contact",
+          "label": "Contact us",
+          "line": 40
+        }
+      ]
+    },
+    "app/profile-banner.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Close profile reminder",
+          "type": "button",
+          "line": 15
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{href}",
+          "label": "Complete your profile",
+          "line": 14
+        }
+      ]
+    },
+    "app/profile/complete/profile-modal.tsx": {
+      "forms": [
+        {
+          "action": "/profile/complete/save",
+          "method": "post",
+          "line": 18
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Save &amp; continue",
+          "type": "submit",
+          "line": 46
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{next}",
+          "label": "Finish later",
+          "line": 46
+        }
+      ]
+    },
+    "app/profile/page.tsx": {
+      "forms": [
+        {
+          "action": "/student/auth/google/start",
+          "method": "post",
+          "line": 40
+        },
+        {
+          "action": "/session/logout",
+          "method": "post",
+          "line": 42
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Link Google account",
+          "line": 40
+        },
+        {
+          "label": "Sign out",
+          "line": 42
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{contactOnly?\"/profile/complete?role=student\":\"/profile/complete?role=faculty\"}",
+          "label": "Edit your complete profile",
+          "line": 36
+        },
+        {
+          "href": "/profile/verify",
+          "label": "Verify email &amp; mobile",
+          "line": 36
+        },
+        {
+          "href": "/student",
+          "label": "Student dashboard →",
+          "line": 37
+        },
+        {
+          "href": "/student?view=applications",
+          "label": "My applications & payments →",
+          "line": 37
+        },
+        {
+          "href": "/faculty",
+          "label": "Faculty teaching workspace →",
+          "line": 37
+        },
+        {
+          "href": "/staff",
+          "label": "Staff workspace →",
+          "line": 37
+        },
+        {
+          "href": "/admin",
+          "label": "Admin portal →",
+          "line": 37
+        }
+      ]
+    },
+    "app/profile/photo-editor.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Remove photo",
+          "type": "button",
+          "line": 18
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/profile/verify/page.tsx": {
+      "forms": [
+        {
+          "action": "/profile/otp/send",
+          "method": "post",
+          "line": 29
+        },
+        {
+          "action": "/profile/otp/verify",
+          "method": "post",
+          "line": 30
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Send code",
+          "line": 29
+        },
+        {
+          "label": "Verify",
+          "line": 31
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{next}",
+          "label": "Continue",
+          "line": 37
+        },
+        {
+          "href": "{studentProfilePath(next)}",
+          "label": "Edit profile details",
+          "line": 37
+        }
+      ]
+    },
+    "app/programme-glance.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{brochure}",
+          "label": "Programme brochure",
+          "line": 11
+        },
+        {
+          "href": "/courses",
+          "label": "Explore courses",
+          "line": 13
+        }
+      ]
+    },
+    "app/refund-policy/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/student?view=support",
+          "label": "Student Support",
+          "line": 20
+        },
+        {
+          "href": "/student?view=support",
+          "label": "Student Support",
+          "line": 25
+        },
+        {
+          "href": "/contact",
+          "label": "contact the organiser",
+          "line": 25
+        },
+        {
+          "href": "/terms",
+          "label": "Terms &amp; conditions",
+          "line": 26
+        },
+        {
+          "href": "/privacy",
+          "label": "Privacy notice",
+          "line": 26
+        },
+        {
+          "href": "/contact",
+          "label": "Contact us",
+          "line": 26
+        }
+      ]
+    },
+    "app/reminder-contact-form.tsx": {
+      "forms": [
+        {
+          "action": "/forms/{role}/reminder-contact",
+          "method": "post",
+          "line": 2
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Save reminder preferences",
+          "line": 6
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/staff/page.tsx": {
+      "forms": [
+        {
+          "action": "(no-action)",
+          "method": "get",
+          "line": 39
+        },
+        {
+          "action": "/forms/admin/review",
+          "method": "post",
+          "line": 42
+        },
+        {
+          "action": "/forms/admin/control/learning",
+          "method": "post",
+          "line": 43
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Search",
+          "line": 39
+        },
+        {
+          "label": "Update review",
+          "line": 42
+        },
+        {
+          "label": "Save attendance and result",
+          "line": 43
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/admin",
+          "label": "Owner Admin Portal",
+          "line": 24
+        },
+        {
+          "href": "/staff",
+          "label": "Clear search",
+          "line": 39
+        }
+      ]
+    },
+    "app/student-privacy-consent.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/privacy",
+          "label": "Student Privacy Notice (opens in a new tab)",
+          "line": 7
+        }
+      ]
+    },
+    "app/student/assessment/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{back}",
+          "label": "← Back to course",
+          "line": 36
+        }
+      ]
+    },
+    "app/student/assessment/proctored-test.tsx": {
+      "forms": [
+        {
+          "action": "(no-action)",
+          "method": "get",
+          "line": 122
+        }
+      ],
+      "buttons": [
+        {
+          "label": "{phase===\"loading\"?\"Starting…\":\"Start test\"}",
+          "type": "button",
+          "line": 114
+        },
+        {
+          "label": "Return to full screen",
+          "type": "button",
+          "line": 121
+        },
+        {
+          "label": "{phase===\"closing\"?\"Submitting…\":\"Submit test\"}",
+          "line": 124
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/student/course-journey.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/apply?ref={encodeURIComponent(application.id)}",
+          "label": "View application receipt",
+          "line": 89
+        },
+        {
+          "href": "/apply/billing?ref={encodeURIComponent(application.id)}",
+          "label": "Continue to billing &amp; payment",
+          "line": 94
+        },
+        {
+          "href": "{final.assignment_url}",
+          "label": "Open final assessment",
+          "line": 114
+        },
+        {
+          "href": "/certificate?id={encodeURIComponent(record.certificate_id)}",
+          "label": "View / print certificate",
+          "line": 121
+        },
+        {
+          "href": "/certificate?id={encodeURIComponent(revokedCert.certificate_id)}",
+          "label": "Check verification status",
+          "line": 124
+        }
+      ]
+    },
+    "app/student/course-slideshow.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Previous course",
+          "type": "button",
+          "line": 18
+        },
+        {
+          "label": "Next course",
+          "type": "button",
+          "line": 20
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/courses/{slide.slug}",
+          "label": "Explore course",
+          "line": 15
+        }
+      ]
+    },
+    "app/student/course-timeline.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{s.live_url}",
+          "label": "Join live class",
+          "line": 23
+        },
+        {
+          "href": "{s.replay_url}",
+          "label": "Watch recording",
+          "line": 24
+        },
+        {
+          "href": "{slides.url}",
+          "label": "Slides: {slides.title}",
+          "line": 25
+        },
+        {
+          "href": "{m.resource_url}",
+          "label": "{m.resource_title||\"Resource\"}",
+          "line": 26
+        },
+        {
+          "href": "{m.assignment_url}",
+          "label": "Assessment: {m.assignment_title||\"Open\"}",
+          "line": 27
+        },
+        {
+          "href": "/student/assessment?course={courseId}&day={s.day}",
+          "label": "View result",
+          "line": 32
+        },
+        {
+          "href": "/student/assessment?course={courseId}&day={s.day}",
+          "label": "Start test ( {test.duration_minutes} min, proctored)",
+          "line": 32
+        }
+      ]
+    },
+    "app/student/notifications/page.tsx": {
+      "forms": [
+        {
+          "action": "/student/notifications/read",
+          "method": "post",
+          "line": 18
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Mark all as read",
+          "line": 18
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{gaps[0].href}",
+          "label": "Complete your profile",
+          "line": 19
+        },
+        {
+          "href": "{n.href}",
+          "label": "Open",
+          "line": 21
+        }
+      ]
+    },
+    "app/student/page.tsx": {
+      "forms": [
+        {
+          "action": "/forms/student/learning-profile",
+          "method": "post",
+          "line": 170
+        },
+        {
+          "action": "/forms/student/claim",
+          "method": "post",
+          "line": 182
+        },
+        {
+          "action": "/forms/student/support",
+          "method": "post",
+          "line": 190
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Save learning preferences",
+          "line": 173
+        },
+        {
+          "label": "Link application",
+          "line": 184
+        },
+        {
+          "label": "Submit support request",
+          "line": 194
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{studentUrl(id)}",
+          "label": "{label}",
+          "line": 91
+        },
+        {
+          "href": "{studentUrl(s.view)}",
+          "label": "{s.label} {s.value}",
+          "line": 96
+        },
+        {
+          "href": "/apply",
+          "label": "Apply for a course Choose a batch that is accepting applications.",
+          "line": 98
+        },
+        {
+          "href": "{studentUrl(\"courses\")}",
+          "label": "Open my courses Find class links, recordings and learning materials.",
+          "line": 99
+        },
+        {
+          "href": "{studentUrl(\"courses\")}&course={encodeURIComponent(r.id)}",
+          "label": "Open learning timeline",
+          "line": 102
+        },
+        {
+          "href": "{r.payment_state===\"unpaid\"&&r.review_state!==\"declined\"?\"/apply/billing?ref=\"+encodeURIComponent(r.id):\"/apply?ref=\"+encodeURIComponent(r.id)}",
+          "label": "{r.payment_state===\"unpaid\"&&r.review_state!==\"declined\"?\"Complete payment\":\"Open application\"}",
+          "line": 103
+        },
+        {
+          "href": "/guidelines/students",
+          "label": "Read the student guidelines",
+          "line": 105
+        },
+        {
+          "href": "{studentUrl(\"courses\")}",
+          "label": "← Back to My courses",
+          "line": 109
+        },
+        {
+          "href": "{href}",
+          "label": "{title}",
+          "line": 121
+        },
+        {
+          "href": "{href}",
+          "label": "Continue learning",
+          "line": 142
+        },
+        {
+          "href": "/apply?ref={encodeURIComponent(r.id)}",
+          "label": "Open application receipt",
+          "line": 162
+        },
+        {
+          "href": "/apply/billing?ref={encodeURIComponent(r.id)}",
+          "label": "Complete payment",
+          "line": 163
+        },
+        {
+          "href": "/apply?ref={r.id}",
+          "label": "Open application",
+          "line": 181
+        },
+        {
+          "href": "/apply/billing?ref={encodeURIComponent(r.id)}",
+          "label": "Complete payment",
+          "line": 181
+        },
+        {
+          "href": "/apply",
+          "label": "Apply for an open batch",
+          "line": 186
+        },
+        {
+          "href": "/student?view=applications",
+          "label": "Link an application",
+          "line": 195
+        }
+      ]
+    },
+    "app/terms/page.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/refund-policy",
+          "label": "Cancellation &amp; refund policy",
+          "line": 30
+        },
+        {
+          "href": "/privacy",
+          "label": "Student Privacy Notice",
+          "line": 30
+        },
+        {
+          "href": "/contact",
+          "label": "Contact us",
+          "line": 32
+        },
+        {
+          "href": "/student?view=support",
+          "label": "Student Support",
+          "line": 32
+        }
+      ]
+    },
+    "app/theme-toggle.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "{dark?<Sun size={18} aria-hidden=\"true\"/>:<Moon size={18} aria-hidden=\"true\"/>}",
+          "ariaLabel": "{dark?\"Switch to light mode\":\"Switch to dark mode\"}",
+          "type": "button",
+          "line": 19
+        }
+      ],
+      "internalLinks": []
+    },
+    "app/ui.tsx": {
+      "forms": [
+        {
+          "action": "/session/logout",
+          "method": "post",
+          "line": 34
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Sign out",
+          "ariaLabel": "Sign out of your student account",
+          "type": "submit",
+          "line": 34
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/",
+          "label": "SCS {SITE_NAME} {content.tagline||\"From classroom to career-ready skills\"}",
+          "line": 25
+        },
+        {
+          "href": "/",
+          "label": "Home",
+          "line": 31
+        },
+        {
+          "href": "/courses",
+          "label": "Courses",
+          "line": 31
+        },
+        {
+          "href": "/student",
+          "label": "Student Dashboard",
+          "line": 31
+        },
+        {
+          "href": "/student?view=wishlist",
+          "label": "Wishlist",
+          "line": 31
+        },
+        {
+          "href": "/help",
+          "label": "Help",
+          "line": 31
+        },
+        {
+          "href": "/student/notifications",
+          "label": "{unread>0&&<span className=\"notify-badge\">{unread>9?\"9+\":unread}</span>}",
+          "line": 32
+        },
+        {
+          "href": "/profile",
+          "label": "Open my profile",
+          "line": 33
+        },
+        {
+          "href": "{portalLoginPath(\"/student\")}",
+          "label": "Student sign in / Sign up",
+          "line": 33
+        },
+        {
+          "href": "/#site-portals",
+          "label": "Portals",
+          "line": 33
+        },
+        {
+          "href": "{login?.role===\"Admin\"&&login.path!==\"/admin/login\"?\"/admin/login\":privatePortal?\"#portal-sign-in\":portalLoginPath(login?.path??\"/student\")}",
+          "label": "{privatePortal?\" \"+login?.role+\" sign in\":\" Sign in / Sign up\"}",
+          "line": 33
+        },
+        {
+          "href": "{href}",
+          "label": "{label}",
+          "line": 58
+        },
+        {
+          "href": "#main",
+          "label": "Skip to content",
+          "line": 62
+        }
+      ]
+    },
+    "app/upcoming-banner.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "/apply?course={item.slug}",
+          "label": "Apply now",
+          "line": 41
+        },
+        {
+          "href": "/courses#c-programming",
+          "label": "View the five-day plan",
+          "line": 41
+        },
+        {
+          "href": "/courses#c-programming",
+          "label": "View the five-day plan",
+          "line": 41
+        },
+        {
+          "href": "/apply?course={item.slug}",
+          "label": "Apply now",
+          "line": 74
+        },
+        {
+          "href": "/courses/{item.slug}",
+          "label": "View course plan",
+          "line": 75
+        }
+      ]
+    },
+    "app/voice-assistant.tsx": {
+      "forms": [
+        {
+          "action": "(no-action)",
+          "method": "get",
+          "line": 187
+        }
+      ],
+      "buttons": [
+        {
+          "label": "Voice assistant",
+          "type": "button",
+          "line": 164
+        },
+        {
+          "label": "Close voice assistant",
+          "type": "button",
+          "line": 177
+        },
+        {
+          "label": "Replay",
+          "type": "button",
+          "line": 184
+        },
+        {
+          "label": "{listening ? \"Stop listening\" : \"Use microphone\"}",
+          "type": "button",
+          "line": 191
+        },
+        {
+          "label": "Send",
+          "line": 194
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "/help",
+          "label": "Help &amp; support",
+          "line": 198
+        }
+      ]
+    },
+    "app/wishlist-client.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "{active?\"Wishlisted\":\"Wishlist\"}",
+          "ariaLabel": "{(active?\"Remove from wishlist: \":\"Wishlist \")}{title}",
+          "type": "button",
+          "line": 93
+        },
+        {
+          "label": "{importing?\"Copying…\":\"Import previous browser saves\"}",
+          "type": "button",
+          "line": 108
+        }
+      ],
+      "internalLinks": [
+        {
+          "href": "{wishlistSignIn(slug)}",
+          "label": "Wishlist",
+          "line": 85
+        },
+        {
+          "href": "{wishlistSignIn()}",
+          "label": "Student sign in",
+          "line": 105
+        },
+        {
+          "href": "{selected.href}",
+          "label": "{selected.title}",
+          "line": 110
+        },
+        {
+          "href": "{c.href}",
+          "label": "{c.title}",
+          "line": 111
+        },
+        {
+          "href": "/#courses",
+          "label": "Explore courses",
+          "line": 111
+        }
+      ]
+    },
+    "app/wishlist-course-card.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{href}",
+          "label": "{label}",
+          "line": 8
+        }
+      ]
+    },
+    "components/connector-error.tsx": {
+      "forms": [],
+      "buttons": [],
+      "internalLinks": [
+        {
+          "href": "{recovery.action.href}",
+          "label": "{recovery.action.label}",
+          "line": 28
+        }
+      ]
+    },
+    "components/ui/sidebar.tsx": {
+      "forms": [],
+      "buttons": [
+        {
+          "label": "Toggle Sidebar",
+          "line": 286
+        }
+      ],
+      "internalLinks": []
+    }
+  }
+}
