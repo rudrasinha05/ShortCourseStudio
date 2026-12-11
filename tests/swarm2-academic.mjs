@@ -21,7 +21,7 @@ test("swarm2 academic extras: flags OFF hide everything; each feature works with
  const get = async (path, headers) => req(path, headers);
  const text = async (path, headers) => (await (await get(path, headers)).text()).replace(/<!--.*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
  const post = (path, fields, headers, extra = {}) => req(path, headers, {method: "POST", headers: {"content-type": "application/x-www-form-urlencoded", origin: O, ...extra}, body: new URLSearchParams(fields)});
- const postJson = (path, body, headers) => req(path, headers, {method: "POST", headers: {"content-type": "application/json", origin: O}, body: JSON.stringify(body)});
+ const postJson = (path, body, headers, extra = {}) => req(path, headers, {method: "POST", headers: {"content-type": "application/json", origin: O, ...extra}, body: JSON.stringify(body)});
  try {
   const db = await mf.getD1Database("DB");
   for (const file of (await readdir("drizzle")).filter((x) => x.endsWith(".sql")).sort()) {
@@ -272,20 +272,22 @@ test("swarm2 academic extras: flags OFF hide everything; each feature works with
   });
 
   await t.test("rate limiting: student submits and device check log enforce D1 limits", async () => {
+   // Use an isolated RFC 5737 test IP so prior subtests' hits on 127.0.0.1 do not trip ipLimit=30 on Linux CI.
+   const rlIp = {"cf-connecting-ip": "198.51.100.77"};
    const formFields = {intent: "makeup", course: "app-c", day: "1", kind: "extension", reason: "Need extra time for test"};
    for (let i = 0; i < 20; i++) {
-    const res = await post("/student/academic/act", formFields, stu("c"));
+    const res = await post("/student/academic/act", formFields, stu("c"), rlIp);
     assert.equal(res.status, 303, "student submit #" + (i + 1) + " should be allowed");
    }
-   const blockedForm = await post("/student/academic/act", formFields, stu("c"));
+   const blockedForm = await post("/student/academic/act", formFields, stu("c"), rlIp);
    assert.equal(blockedForm.status, 429);
    assert.equal(blockedForm.headers.get("retry-after"), "900");
 
    for (let i = 0; i < 15; i++) {
-    const res = await postJson("/student/assessment/device-check/log", {course: "app-c", camera: true, mic: true, fullscreen: true, network: true}, stu("c"));
+    const res = await postJson("/student/assessment/device-check/log", {course: "app-c", camera: true, mic: true, fullscreen: true, network: true}, stu("c"), rlIp);
     assert.equal(res.status, 200, "device check #" + (i + 1) + " should be allowed");
    }
-   const blockedDevice = await postJson("/student/assessment/device-check/log", {course: "app-c", camera: true, mic: true, fullscreen: true, network: true}, stu("c"));
+   const blockedDevice = await postJson("/student/assessment/device-check/log", {course: "app-c", camera: true, mic: true, fullscreen: true, network: true}, stu("c"), rlIp);
    assert.equal(blockedDevice.status, 429);
    assert.equal(blockedDevice.headers.get("retry-after"), "900");
   });
