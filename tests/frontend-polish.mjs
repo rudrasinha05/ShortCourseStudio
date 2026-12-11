@@ -30,7 +30,7 @@ test("globals.css preserves existing rules, appends polish block, and enforces d
   // Dark mode contrast fixes for secondary buttons, portal shells, subject posters, and login fields
   const polishSection = css.split("/* === ROUND 2 FRONTEND-POLISH === */")[1] ?? "";
   assert.match(polishSection, /html\[data-theme=dark\]\s+\.secondary\s*\{/);
-  assert.match(polishSection, /html\[data-theme=dark\]\s+\.admin-shell\s*\{[^}]*--admin-ink:\s*#e7eefb/);
+  assert.match(polishSection, /html\[data-theme=dark\]\s+\.admin-shell\s*\{[^}]*--admin-ink:\s*var\(--ink\)/);
   assert.match(polishSection, /html\[data-theme=dark\]\s+\.admin-tabs\s+a\[aria-current=page\]\s*\{/);
   assert.match(polishSection, /html\[data-theme=dark\]\s+\.portal-slideshow\s*\{/);
   assert.match(polishSection, /html\[data-theme=dark\]\s+\.upcoming-banner\.subject-poster\s+\.primary\s*\{/);
