@@ -1,0 +1,14 @@
+﻿.sd-thread{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.sd-msg{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px 14px;overflow-wrap:anywhere}
+.sd-msg[data-from="student"]{background:var(--accent-soft)}
+.sd-msg[data-internal="true"]{background:var(--marigold-soft);color:var(--marigold-ink);border-color:var(--marigold)}
+.sd-msg small{display:block;color:var(--muted);margin-bottom:4px}
+.sd-msg[data-internal="true"] small{color:var(--marigold-ink)}
+.sd-msg p{white-space:pre-wrap;margin:0}
+.sd-late{background:var(--danger-soft);color:var(--danger-ink);border-radius:var(--radius-ctl);padding:2px 8px;font-weight:600}
+.sd-form{display:grid;gap:10px;max-width:640px}
+.sd-form textarea{min-height:110px;width:100%}
+.sd-form .btn,.sd-actions .btn{min-height:var(--tap)}
+.sd-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sd-table{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.sd-table li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px 14px;overflow-wrap:anywhere}
