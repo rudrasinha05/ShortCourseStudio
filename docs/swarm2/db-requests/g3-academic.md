@@ -1,0 +1,53 @@
+# DB Request — G3 (Academic: Marks Dispute, Void/Re-score, Make-up, Proctoring Flags, Feedback, Cert States, Device Check)
+
+Additive tables & nullable columns only (in consolidated Wave 3 migration pack from `0033+`):
+
+- `marks_disputes` table (`F_Dispute`):
+  - `id TEXT PRIMARY KEY`
+  - `application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE`
+  - `slug TEXT NOT NULL`, `batch TEXT NOT NULL`, `day INTEGER NOT NULL`, `question_index INTEGER`
+  - `student_note TEXT NOT NULL`, `status TEXT NOT NULL DEFAULT 'open'` (`open` | `resolved` | `dismissed`)
+  - `resolution_note TEXT NOT NULL DEFAULT ''`, `resolved_by TEXT`, `created_at TEXT NOT NULL`, `updated_at TEXT NOT NULL`
+  - Index on `(slug, batch, status)`
+- `assessment_question_adjustments` table (void or re-score audit trail):
+  - `id TEXT PRIMARY KEY`
+  - `slug TEXT NOT NULL`, `batch TEXT NOT NULL`, `day INTEGER NOT NULL`, `question_index INTEGER NOT NULL`
+  - `action TEXT NOT NULL` (`void` | `rescore`)
+  - `previous_answer TEXT`, `new_answer TEXT`, `reason TEXT NOT NULL`
+  - `affected_attempts INTEGER NOT NULL DEFAULT 0`, `actor TEXT NOT NULL`, `created_at TEXT NOT NULL`
+  - Index on `(slug, batch, day)`
+- `makeup_requests` table (`S_Final` make-up / extension):
+  - `id TEXT PRIMARY KEY`
+  - `application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE`
+  - `kind TEXT NOT NULL` (`makeup_test` | `deadline_extension`)
+  - `day INTEGER`, `reason TEXT NOT NULL`, `requested_until TEXT NOT NULL DEFAULT ''`
+  - `status TEXT NOT NULL DEFAULT 'pending'` (`pending` | `approved` | `declined`)
+  - `decision_note TEXT NOT NULL DEFAULT ''`, `decided_by TEXT`, `created_at TEXT NOT NULL`, `updated_at TEXT NOT NULL`
+  - Index on `(application_id, status)`
+- `proctoring_flag_reviews` table (`F_Flags`, `T_Flags`):
+  - `id TEXT PRIMARY KEY`
+  - `application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE`
+  - `slug TEXT NOT NULL`, `batch TEXT NOT NULL`, `day INTEGER NOT NULL`
+  - `flag_summary TEXT NOT NULL`, `status TEXT NOT NULL DEFAULT 'pending'` (`pending` | `student_replied` | `cleared` | `upheld`)
+  - `student_reply TEXT NOT NULL DEFAULT ''`, `reviewer_note TEXT NOT NULL DEFAULT ''`, `reviewed_by TEXT`
+  - `created_at TEXT NOT NULL`, `updated_at TEXT NOT NULL`
+  - Index on `(slug, batch, status)`
+- `course_feedback` table (`S_Feedback`, `F_Feedback`):
+  - `id TEXT PRIMARY KEY`
+  - `application_id TEXT NOT NULL UNIQUE REFERENCES applications(id) ON DELETE CASCADE`
+  - `slug TEXT NOT NULL`, `batch TEXT NOT NULL`
+  - `rating INTEGER NOT NULL`, `pace_rating INTEGER NOT NULL DEFAULT 0`, `comment TEXT NOT NULL DEFAULT ''`
+  - `created_at TEXT NOT NULL`
+  - Index on `(slug, batch)`
+- `certificate_lifecycle` table (`Certificate`, `A_Certs` — additive without changing `learning_records` columns):
+  - `certificate_id TEXT PRIMARY KEY`
+  - `application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE`
+  - `state TEXT NOT NULL DEFAULT 'active'` (`active` | `held` | `corrected` | `reissued` | `revoked`)
+  - `replaced_by_certificate_id TEXT`, `replaces_certificate_id TEXT`
+  - `reason TEXT NOT NULL DEFAULT ''`, `actor TEXT NOT NULL`, `updated_at TEXT NOT NULL`
+  - Index on `(application_id, updated_at)`
+- `device_check_logs` table (`S_DeviceCheck`):
+  - `id TEXT PRIMARY KEY`
+  - `student_user_id TEXT NOT NULL`, `application_id TEXT`
+  - `camera_ok INTEGER NOT NULL DEFAULT 0`, `mic_ok INTEGER NOT NULL DEFAULT 0`, `fullscreen_ok INTEGER NOT NULL DEFAULT 0`, `network_ok INTEGER NOT NULL DEFAULT 0`
+  - `checked_at TEXT NOT NULL`
