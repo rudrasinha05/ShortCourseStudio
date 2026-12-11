@@ -89,6 +89,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
     <PortalNotice message={notice} ok={ok}/>
     {picker&&<CoursePicker courses={courses} selected={c} section={section} view={view} ids={idMap} {...picker}/>}
     {section==="courses"&&view!=="admissions"?<CourseStrip c={c} ids={idMap}/>:section!=="overview"?<SelectedContextBar c={c} ids={idMap}/>:null}
+    {section==="overview"&&await (await import("./reports-link")).ReportsLink()}
     {section==="courses"&&view==="catalogue"&&<CourseOverview courses={courses} deleted={deletedCourses} ids={idMap}/>}
     {section==="overview"?<Overview courses={courses} selected={c} ids={idMap}/>:
      view==="roster"?<StudentDirectory courses={courses} params={p}/>:
