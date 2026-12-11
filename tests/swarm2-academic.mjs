@@ -127,6 +127,9 @@ test("swarm2 academic extras: flags OFF hide everything; each feature works with
    assert.deepEqual([row.status, row.resolution_note], ["resolved", "Checked and fixed"]);
    assert.match(await text(assessmentUrl, stu("a")), /Teacher reply: Checked and fixed/);
    assert.equal((await one("SELECT COUNT(*) AS n FROM student_notifications WHERE title LIKE 'Your marks question%'")).n, 1);
+   const auditRow = await one("SELECT actor,action,previous,next FROM admin_audit WHERE action='resolve marks dispute'");
+   assert.deepEqual(auditRow, {actor: "faculty:one.faculty@example.invalid", action: "resolve marks dispute", previous: "open", next: "resolved"});
+   assert.equal((await one("SELECT COUNT(*) AS n FROM admin_audit WHERE action='resolve marks dispute'")).n, 1);
   });
 
   await t.test("void and re-score: permissions, only affected attempts change, audit kept, no deletes", async () => {
@@ -169,6 +172,9 @@ test("swarm2 academic extras: flags OFF hide everything; each feature works with
    const row = await one("SELECT status,decision_note FROM makeup_requests");
    assert.deepEqual([row.status, row.decision_note], ["approved", "Approved for next week"]);
    assert.match(await text(assessmentUrl, stu("a")), /Reply: Approved for next week/);
+   const makeupAudit = await one("SELECT actor,action,previous,next FROM admin_audit WHERE action='decide makeup request'");
+   assert.deepEqual(makeupAudit, {actor: "faculty:one.faculty@example.invalid", action: "decide makeup request", previous: "pending", next: "approved"});
+   assert.equal((await one("SELECT COUNT(*) AS n FROM admin_audit WHERE action='decide makeup request'")).n, 1);
   });
 
   await t.test("proctoring flag review: faculty opens, student replies, only the owner may reply", async () => {
@@ -195,6 +201,9 @@ test("swarm2 academic extras: flags OFF hide everything; each feature works with
    assert.equal((await one("SELECT status FROM proctoring_flag_reviews")).status, "cleared");
    // existing rules unchanged: attempts are never altered by a review
    assert.equal((await one("SELECT violations FROM assessment_attempts WHERE application_id='app-a'")).violations, 1);
+   const flagAudit = await one("SELECT actor,action,previous,next FROM admin_audit WHERE action='decide proctoring review'");
+   assert.deepEqual(flagAudit, {actor: "faculty:one.faculty@example.invalid", action: "decide proctoring review", previous: "replied", next: "cleared"});
+   assert.equal((await one("SELECT COUNT(*) AS n FROM admin_audit WHERE action='decide proctoring review'")).n, 1);
   });
 
   await t.test("feedback: only after completion, one per student, anonymous summary for faculty", async () => {
@@ -260,6 +269,25 @@ test("swarm2 academic extras: flags OFF hide everything; each feature works with
    assert.equal((await postJson("/student/assessment/device-check/log", {course: "app-a", camera: true}, stu("b"))).status, 403);
    // the test page itself still loads for a student who skipped the check
    assert.match(await text("/student/assessment?course=app-d&day=1", stu("d")), /Day one test/);
+  });
+
+  await t.test("rate limiting: student submits and device check log enforce D1 limits", async () => {
+   const formFields = {intent: "makeup", course: "app-c", day: "1", kind: "extension", reason: "Need extra time for test"};
+   for (let i = 0; i < 20; i++) {
+    const res = await post("/student/academic/act", formFields, stu("c"));
+    assert.equal(res.status, 303, "student submit #" + (i + 1) + " should be allowed");
+   }
+   const blockedForm = await post("/student/academic/act", formFields, stu("c"));
+   assert.equal(blockedForm.status, 429);
+   assert.equal(blockedForm.headers.get("retry-after"), "900");
+
+   for (let i = 0; i < 15; i++) {
+    const res = await postJson("/student/assessment/device-check/log", {course: "app-c", camera: true, mic: true, fullscreen: true, network: true}, stu("c"));
+    assert.equal(res.status, 200, "device check #" + (i + 1) + " should be allowed");
+   }
+   const blockedDevice = await postJson("/student/assessment/device-check/log", {course: "app-c", camera: true, mic: true, fullscreen: true, network: true}, stu("c"));
+   assert.equal(blockedDevice.status, 429);
+   assert.equal(blockedDevice.headers.get("retry-after"), "900");
   });
 
  } finally {

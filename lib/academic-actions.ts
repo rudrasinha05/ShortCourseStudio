@@ -1,6 +1,7 @@
 // Form handlers for the Swarm 2 academic extras. Every handler checks its feature flag first (OFF = 404).
 import {db} from "./enrollment";
 import {flagEnabled,type FlagName} from "./feature-flags";
+import {checkRateLimit} from "./rate-limit";
 import * as ax from "./academic-extensions";
 
 const common={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
@@ -23,6 +24,9 @@ export async function studentPost(req:Request){
  if(!flag||!await flagEnabled(db(),flag))return plain("Not found.",404);
  const course=f.get("course")??"",owned=await ax.studentOwns(req,course);
  if(!owned)return plain("Not allowed.",403);
+ if(!await checkRateLimit(req.headers,{action:"academic-student",subject:owned.studentId,limit:20,ipLimit:30,unknownIpLimit:120})){
+  return new Response("Too many requests. Wait a few minutes before trying again.",{status:429,headers:{...common,"Content-Type":"text/plain; charset=utf-8","Retry-After":"900"}});
+ }
  const d=day(f.get("day")),base=d?"/student/assessment?course="+encodeURIComponent(course)+"&day="+d:"/student?view=courses&course="+encodeURIComponent(course);
  const go=(code:string,path=base)=>moved(path+(path.includes("?")?"&":"?")+"notice="+code+"#academic-extras");
  if(intent==="dispute"){

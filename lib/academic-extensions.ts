@@ -73,8 +73,10 @@ export async function resolveDispute(desk:Desk,id:string,decision:string,noteTex
  if(!refOk(id)||!["resolved","rejected"].includes(decision)||note.length<3)return "invalid" as const;
  const d=db(),row=await d.prepare("SELECT application_id,slug,batch,day,status FROM marks_disputes WHERE id=?").bind(id).first<{application_id:string;slug:string;batch:string;day:number;status:string}>();
  if(!row||!await canManage(desk,row.slug,row.batch))return "denied" as const;
- const r=await d.prepare("UPDATE marks_disputes SET status=?,resolution_note=?,resolved_by=?,updated_at=? WHERE id=? AND status='open'").bind(decision,note,desk.actor,iso(),id).run();
+ const now=iso();
+ const r=await d.prepare("UPDATE marks_disputes SET status=?,resolution_note=?,resolved_by=?,updated_at=? WHERE id=? AND status='open'").bind(decision,note,desk.actor,now,id).run();
  if(!r.meta.changes)return "already" as const;
+ await d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) VALUES(?,?,?,?,?,?)").bind(desk.actor,"resolve marks dispute",row.application_id+"/day"+row.day+"/"+id,now,"open",decision).run();
  const sid=await studentIdOf(row.application_id);
  if(sid)await notify(sid,"assessment","Your marks question was answered","Day "+row.day+" test: "+(decision==="resolved"?"resolved. ":"reviewed. ")+note,"/student/assessment?course="+row.application_id+"&day="+row.day);
  return "saved" as const;
@@ -150,8 +152,10 @@ export async function decideMakeup(desk:Desk,id:string,decision:string,noteText:
  if(!refOk(id)||!["approved","rejected"].includes(decision)||note.length<3)return "invalid" as const;
  const d=db(),row=await d.prepare("SELECT m.application_id,m.kind,m.day,a.slug,a.batch FROM makeup_requests m JOIN applications a ON a.id=m.application_id WHERE m.id=?").bind(id).first<{application_id:string;kind:string;day:number|null;slug:string;batch:string}>();
  if(!row||!await canManage(desk,row.slug,row.batch))return "denied" as const;
- const r=await d.prepare("UPDATE makeup_requests SET status=?,decision_note=?,decided_by=?,updated_at=? WHERE id=? AND status='pending'").bind(decision,note,desk.actor,iso(),id).run();
+ const now=iso();
+ const r=await d.prepare("UPDATE makeup_requests SET status=?,decision_note=?,decided_by=?,updated_at=? WHERE id=? AND status='pending'").bind(decision,note,desk.actor,now,id).run();
  if(!r.meta.changes)return "already" as const;
+ await d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) VALUES(?,?,?,?,?,?)").bind(desk.actor,"decide "+row.kind+" request",row.application_id+"/"+id,now,"pending",decision).run();
  const sid=await studentIdOf(row.application_id);
  if(sid)await notify(sid,"assessment","Your "+(row.kind==="makeup"?"make-up":"extension")+" request was "+decision,note,"/student?view=courses&course="+row.application_id);
  return "saved" as const;
@@ -179,6 +183,7 @@ export async function openFlagReview(desk:Desk,applicationId:string,day:number){
  const now=iso();
  const r=await db().prepare("INSERT INTO proctoring_flag_reviews(id,application_id,slug,batch,day,flag_summary,status,created_at,updated_at) SELECT ?,?,?,?,?,?,'pending',?,? WHERE NOT EXISTS(SELECT 1 FROM proctoring_flag_reviews WHERE application_id=? AND day=?)").bind(uid(),applicationId,a.slug,a.batch,day,summary,now,now,applicationId,day).run();
  if(!r.meta.changes)return "already" as const;
+ await db().prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) VALUES(?,?,?,?,?,?)").bind(desk.actor,"open proctoring review",applicationId+"/day"+day,now,null,"pending").run();
  const sid=await studentIdOf(applicationId);
  if(sid)await notify(sid,"assessment","Your Day "+day+" test was flagged for review","You can reply with your side before a decision is made.","/student/assessment?course="+applicationId+"&day="+day);
  return "saved" as const;
@@ -192,10 +197,12 @@ export async function replyFlagReview(applicationId:string,id:string,replyText:s
 export async function decideFlagReview(desk:Desk,id:string,decision:string,noteText:string){
  const note=clip(noteText,1000);
  if(!refOk(id)||!["cleared","upheld"].includes(decision)||note.length<3)return "invalid" as const;
- const d=db(),row=await d.prepare("SELECT application_id,slug,batch,day FROM proctoring_flag_reviews WHERE id=?").bind(id).first<{application_id:string;slug:string;batch:string;day:number}>();
+ const d=db(),row=await d.prepare("SELECT application_id,slug,batch,day,status FROM proctoring_flag_reviews WHERE id=?").bind(id).first<{application_id:string;slug:string;batch:string;day:number;status:string}>();
  if(!row||!await canManage(desk,row.slug,row.batch))return "denied" as const;
- const r=await d.prepare("UPDATE proctoring_flag_reviews SET status=?,reviewer_note=?,reviewed_by=?,updated_at=? WHERE id=? AND status IN ('pending','replied')").bind(decision,note,desk.actor,iso(),id).run();
+ const now=iso();
+ const r=await d.prepare("UPDATE proctoring_flag_reviews SET status=?,reviewer_note=?,reviewed_by=?,updated_at=? WHERE id=? AND status IN ('pending','replied')").bind(decision,note,desk.actor,now,id).run();
  if(!r.meta.changes)return "already" as const;
+ await d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) VALUES(?,?,?,?,?,?)").bind(desk.actor,"decide proctoring review",row.application_id+"/day"+row.day+"/"+id,now,row.status,decision).run();
  const sid=await studentIdOf(row.application_id);
  if(sid)await notify(sid,"assessment","Your Day "+row.day+" proctoring review is "+decision,note,"/student/assessment?course="+row.application_id+"&day="+row.day);
  return "saved" as const;
