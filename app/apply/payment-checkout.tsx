@@ -35,7 +35,7 @@ export default function PaymentCheckout({id,token,mode,fee,receipt}:{id:string;t
    const Razorpay=await loadCheckout();
    const chosen=methods.find(option=>option.id===method)!;
    const config={display:{blocks:{selected:{name:chosen.label,instruments:[{method}]}},sequence:["block.selected"],preferences:{show_default_blocks:true}}};
-   const instance=new Razorpay({key:o.key,order_id:o.orderId,amount:o.amount,currency:"INR",name:"Short Course Studio",description:o.course,config,theme:{color:"#234c7b"},modal:{ondismiss:()=>setBusy(false)},handler:async(payload:Record<string,string>)=>{
+   const instance=new Razorpay({key:o.key,order_id:o.orderId,amount:o.amount,currency:"INR",name:"Short Course Studio",description:o.course,config,theme:{color:getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"currentColor"},modal:{ondismiss:()=>setBusy(false)},handler:async(payload:Record<string,string>)=>{
     try{const p=await post<{paymentState:string}>("verify",{...ref,...payload});if(p.paymentState==="pending")setError("Payment is awaiting confirmation. Check application status shortly.");else location.assign(receipt);}
     catch(e){setError(e instanceof Error?e.message:"Could not verify payment.");}finally{setBusy(false);}
    }});
