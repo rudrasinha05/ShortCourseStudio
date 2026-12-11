@@ -1,3 +1,4 @@
+import "./admin-money-restyle.css";
 import {CheckCircle2,XCircle} from "lucide-react";
 import {adminTarget} from "@/lib/admin-navigation";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
@@ -12,10 +13,9 @@ type ReadinessRow={title:string;ok:boolean;state:string;detail:string;link?:stri
 
 function StatusIndicator({ok,label}:{ok:boolean;label:string}){
  return <span
-  className={ok?"admin-pill published":"admin-pill"}
+  className={ok?"admin-pill published am-status-pill":"admin-pill am-status-pill"}
   data-status={ok?"green":"red"}
   aria-label={(ok?"Green status: ":"Red status: ")+label}
-  style={ok?{display:"inline-flex",alignItems:"center",gap:"6px"}:{display:"inline-flex",alignItems:"center",gap:"6px",background:"#fff0ee",color:"#912e25",borderColor:"#e3b5b5"}}
  >
   {ok?<CheckCircle2 size={14} aria-hidden="true"/>:<XCircle size={14} aria-hidden="true"/>}
   <strong>{label}</strong>
@@ -48,18 +48,18 @@ export async function LaunchReadiness({courses}:{courses:Course[]}){
   {title:"Class reminders",ok:remindersReady,state:remindersReady?"Configured":"Not configured",detail:"Email "+(channels.email?"configured":"not connected")+" · WhatsApp "+(channels.whatsapp?"configured":"not connected")+" · Job secret "+(cfg.REMINDER_JOB_SECRET?.trim()?"set":"missing")+". Verify scheduled execution and actual delivery separately."},
  ];
  const readyCount=rows.filter(r=>r.ok).length;
- return <section className="portal-section" id="launch-readiness"><h2>Launch readiness</h2>
+ return <section className="portal-section am-section" id="launch-readiness"><h2>Launch readiness</h2>
   <p>{readyCount} of {rows.length} launch checks green ({mode==="live"?"live checkout active":mode==="test"?"test checkout active":"checkout disabled"}). Configuration alone does not verify provider delivery.</p>
-  <div className="panel student-table-wrap" role="region" tabIndex={0} aria-label="Launch checklist">
-   <table className="student-table"><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead><tbody>
+  <div className="panel student-table-wrap am-table-wrap" role="region" tabIndex={0} aria-label="Launch checklist">
+   <table className="student-table am-table"><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead><tbody>
    {rows.map(r=><tr key={r.title}><th scope="row">{r.title}</th><td><StatusIndicator ok={r.ok} label={r.state}/></td><td>{r.detail}{r.link&&<small><a className="textlink" href={r.link}>Open settings</a></small>}</td></tr>)}
    <tr><th scope="row">Student access</th><td><strong>Check site sharing</strong></td><td>Verify that a non-owner can apply and see only their own records. Admin stays owner-only.</td></tr>
    </tbody></table>
   </div>
   <h3>Open batch setup</h3>
   <p>Link counts show configuration only. Check that your video provider lets enrolled students join and keeps links private. Add recordings as they become available.</p>
-  {batches.length===0?<p>No batches are currently accepting applications.</p>:<div className="panel student-table-wrap" role="region" tabIndex={0} aria-label="Open batch setup">
-   <table className="student-table"><thead><tr><th scope="col">Course &amp; batch</th><th scope="col">Published details</th><th scope="col">Timetable &amp; links</th><th scope="col">Settings</th></tr></thead><tbody>
+  {batches.length===0?<p>No batches are currently accepting applications.</p>:<div className="panel student-table-wrap am-table-wrap" role="region" tabIndex={0} aria-label="Open batch setup">
+   <table className="student-table am-table"><thead><tr><th scope="col">Course &amp; batch</th><th scope="col">Published details</th><th scope="col">Timetable &amp; links</th><th scope="col">Settings</th></tr></thead><tbody>
    {batches.map(({course:c,sessions})=>{
     const timed=sessions.filter(s=>s.starts_at&&s.ends_at&&s.starts_at<s.ends_at).length;
     const live=sessions.filter(s=>s.live_url).length;

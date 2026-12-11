@@ -1,3 +1,4 @@
+import "./admin-money-restyle.css";
 import {ArrowRight, Download, Search, UserRoundPlus} from "lucide-react";
 import {priceText} from "@/lib/admin-controls";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
@@ -24,14 +25,14 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
  const alert=params.financeMessage==="saved"?"Verified offline payment recorded.":params.financeMessage==="order-reset"?"Pending payment order reset. The student can now start a fresh checkout in the current payment mode.":params.financeMessage==="invalid"?"Payment was not recorded. Check the reference, fee and current payment status.":"";
  const alertOk=params.financeMessage==="saved"||params.financeMessage==="order-reset";
  const totalExceptions=(totals?.awaiting??0)+(totals?.wrongMode??0)+(totals?.refundDue??0);
- return <section className="portal-section" id="finance-workspace" aria-label="Finance workspace">
+ return <section className="portal-section am-section" id="finance-workspace" aria-label="Finance workspace">
   {!admin&&<nav className="admin-tabs" aria-label="Finance views">{financeViews.map(([key,label])=><a key={key} href={link(key)} aria-current={key===view?"page":undefined}>{label}</a>)}</nav>}
   {alert&&<p role="status" className={alertOk?"success":"error"}>{alert}</p>}
-  {admin&&<div className="actions">
+  {admin&&<div className="actions am-actions">
    <a className="btn primary" href={adminTarget("permissions-dashboard",{permissionAssign:"staff",permissionRole:"finance"})}><UserRoundPlus size={16} aria-hidden="true"/> Assign Finance role</a>
    <a className="textlink" href={adminTarget("permissions-dashboard",{permissionPortal:"staff",permissionRole:"finance"})}>Review Finance access</a>
   </div>}
-  <section className="panel formpanel" aria-labelledby="finance-filter-heading">
+  <section className="panel formpanel am-card" aria-labelledby="finance-filter-heading">
    <h2 id="finance-filter-heading">Filter finance records</h2>
    <form className="filter-form admin-filters" method="get" action={(admin?"/admin":"/staff")+"#finance-workspace"}>
     {admin?<><input type="hidden" name="section" value="finance"/><input type="hidden" name="view" value={view}/></>:<input type="hidden" name="financeView" value={view}/>}
@@ -51,55 +52,55 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
      <option value="wrong-mode">Wrong payment mode orders</option>
      <option value="refund-due">Declined paid applications needing refund</option>
     </select></label>
-    <div className="actions"><button className="btn secondary"><Search size={15} aria-hidden="true"/> Apply filters</button>
+    <div className="actions am-actions"><button className="btn secondary"><Search size={15} aria-hidden="true"/> Apply filters</button>
      <a className="textlink" href={admin?adminUrl("finance",{view},"finance-workspace"):staffFinanceUrl({financeView:view})}>Clear filters</a></div>
    </form>
   </section>
-  {totals&&<dl className="student-profile-metrics permission-metrics">
+  {totals&&<dl className="student-profile-metrics permission-metrics am-metrics">
    <div><dt>Verified fees</dt><dd>{priceText(totals.paidAmount)}</dd><small>{totals.paid} paid applications</small></div>
    <div><dt>Unpaid fees</dt><dd>{priceText(totals.unpaidAmount)}</dd><small>{totals.unpaid} open payment records</small></div>
    <div><dt>Refunded / waived</dt><dd>{totals.refunded} / {totals.waived}</dd><small>Application counts</small></div>
    <div><dt>Test payments</dt><dd>{priceText(totals.testAmount)}</dd><small>{totals.testPaid} test records</small></div>
   </dl>}
-  {view==="finance-overview"&&<section className="panel formpanel">
+  {view==="finance-overview"&&<section className="panel formpanel am-card">
    <h2>Payment reconciliation</h2>
    <p>Checkout mode <strong>{mode==="live"?"Live":mode==="test"?"Test only":"Not configured"}</strong> · <strong>{totalExceptions}</strong> payment exception{totalExceptions===1?"":"s"} in this filter.</p>
-   <ul className="portal-checklist">
+   <ul className="portal-checklist am-checklist">
     <li><strong>Online orders awaiting payment: {totals?.awaiting??0}</strong><span>Compare the order or payment reference in Razorpay before recording offline payment or resetting a stuck order.</span><a className="textlink" href={link("finance-ledger",{financeCheck:"awaiting",financeState:"unpaid",financeChannel:"online"})}>Review awaiting orders</a></li>
     <li><strong>Wrong-mode payment orders: {totals?.wrongMode??0}</strong><span>Unpaid orders created in another checkout mode (for example test orders on a live site) must be reset before the student can pay.</span><a className="textlink" href={link("finance-ledger",{financeCheck:"wrong-mode",financeState:"unpaid"})}>Review wrong-mode orders</a></li>
     <li><strong>Declined paid applications (refund review): {totals?.refundDue??0}</strong><span>Applications declined after payment require issuing a refund in Razorpay so the webhook marks them Refunded.</span><a className="textlink" href={link("finance-ledger",{financeCheck:"refund-due"})}>Review refund exceptions</a></li>
    </ul>
-   <div className="actions">
+   <div className="actions am-actions">
     <a className="btn secondary" href={link("finance-ledger",{financeCheck:"exceptions"})}>Review all payment exceptions <ArrowRight size={15} aria-hidden="true"/></a>
     <a className="textlink" href={link("finance-batches")}>View batch reconciliation</a>
     {admin&&<a className="textlink" href={adminTarget("assignments")}>Faculty assignments and recorded payouts</a>}
    </div>
-   <p>{refundNote}</p>
+   <p className="am-note">{refundNote}</p>
   </section>}
-  {view==="finance-ledger"&&<section className="panel formpanel">
+  {view==="finance-ledger"&&<section className="panel formpanel am-card">
    <h2>Payment ledger</h2><p>{totals?.applications??0} matching payment records. Dates show when the application was submitted.</p>
-   {rows.length?<><div className="actions"><a className="btn secondary" href={"/forms/admin/finance-export?"+new URLSearchParams(filters)}><Download size={16} aria-hidden="true"/> Download this page as CSV</a></div>
-    <div className="student-table-wrap" role="region" aria-label="Payment ledger" tabIndex={0}>
-     <table className="student-table finance-table"><thead><tr><th scope="col">Application</th><th scope="col">Course and batch</th><th scope="col">Fee and status</th><th scope="col">Payment references</th><th scope="col">Reconciliation</th></tr></thead>
+   {rows.length?<><div className="actions am-actions"><a className="btn secondary" href={"/forms/admin/finance-export?"+new URLSearchParams(filters)}><Download size={16} aria-hidden="true"/> Download this page as CSV</a></div>
+    <div className="student-table-wrap am-table-wrap" role="region" aria-label="Payment ledger" tabIndex={0}>
+     <table className="student-table finance-table am-table"><thead><tr><th scope="col">Application</th><th scope="col">Course and batch</th><th scope="col">Fee and status</th><th scope="col">Payment references</th><th scope="col">Reconciliation</th></tr></thead>
      <tbody>{rows.map(row=>{
       const orderMode=row.payment_order_mode??null;
       const wrongMode=!!(row.payment_state==="unpaid"&&row.order_id&&(!row.payment_id||!row.payment_id.startsWith("offline:"))&&orderMode!==mode);
       const refundDue=row.review_state==="declined"&&(row.payment_state==="paid"||row.payment_state==="test_paid");
       const testMismatch=row.payment_state==="test_paid"&&mode==="live";
       return <tr key={row.id}>
-       <th scope="row">{admin?<a className="textlink" href={adminTarget("applications",{application:row.id})}>{row.id}</a>:row.id}<small>{displayDate(row.created_at)}</small></th>
+       <th scope="row">{admin?<a className="textlink am-mono" href={adminTarget("applications",{application:row.id})}>{row.id}</a>:<span className="am-mono">{row.id}</span>}<small>{displayDate(row.created_at)}</small></th>
        <td>{coursesBySlug.get(row.slug)??row.slug}<small>{row.batch}</small></td>
        <td><strong>{priceText(row.amount)}</strong><small>{paymentLabels[row.payment_state as keyof typeof paymentLabels]??row.payment_state} · {reviewLabels[row.review_state]??row.review_state}</small><small>{row.billingSaved?"Billing address recorded":"No billing address recorded"}</small></td>
-       <td>{labels[row.channel]}{row.order_id&&<small>Order {row.order_id}{orderMode?` (${orderMode} mode)`:""}</small>}{wrongMode&&<small className="error">Wrong payment mode — reset required</small>}{refundDue&&<small className="error">Declined after payment — refund review</small>}{testMismatch&&!refundDue&&<small className="error">Test payment on live checkout</small>}{row.payment_id&&<small>Payment {row.payment_id}</small>}</td>
+       <td>{labels[row.channel]}{row.order_id&&<small className="am-mono">Order {row.order_id}{orderMode?` (${orderMode} mode)`:""}</small>}{wrongMode&&<small className="error">Wrong payment mode — reset required</small>}{refundDue&&<small className="error">Declined after payment — refund review</small>}{testMismatch&&!refundDue&&<small className="error">Test payment on live checkout</small>}{row.payment_id&&<small className="am-mono">Payment {row.payment_id}</small>}</td>
        <td><LedgerAction row={row} filters={filters} admin={admin} orderMode={orderMode} currentMode={mode}/></td>
       </tr>;
      })}</tbody></table>
     </div></>:<p className="mutedbox">No payment records match these filters.</p>}
-   <p>{refundNote}</p>
+   <p className="am-note">{refundNote}</p>
   </section>}
-  {view==="finance-batches"&&<section className="panel formpanel"><h2>Batch reconciliation</h2>
-   {batches.length?<div className="student-table-wrap" role="region" aria-label="Batch reconciliation" tabIndex={0}>
-    <table className="student-table finance-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Verified fees</th><th scope="col">Unpaid fees</th><th scope="col">Refunded / waived</th><th scope="col">Test payments</th></tr></thead>
+  {view==="finance-batches"&&<section className="panel formpanel am-card"><h2>Batch reconciliation</h2>
+   {batches.length?<div className="student-table-wrap am-table-wrap" role="region" aria-label="Batch reconciliation" tabIndex={0}>
+    <table className="student-table finance-table am-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Verified fees</th><th scope="col">Unpaid fees</th><th scope="col">Refunded / waived</th><th scope="col">Test payments</th></tr></thead>
      <tbody>{batches.map(batch=><tr key={batch.slug+"/"+batch.batch}>
       <th scope="row"><a className="textlink" href={link("finance-ledger",{financeCourse:batch.slug,financeBatch:batch.batch})}>{coursesBySlug.get(batch.slug)??batch.slug}</a><small>{batch.batch} · {batch.applications} applications{batch.wrongMode>0?` · ${batch.wrongMode} wrong-mode`:""}{batch.refundDue>0?` · ${batch.refundDue} refund due`:""}</small></th>
       <td>{priceText(batch.paidAmount)}<small>{batch.paid} paid</small></td>
@@ -108,7 +109,7 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
      </tr>)}</tbody>
     </table></div>:<p className="mutedbox">No batches match these filters.</p>}
    </section>}
-  {view!=="finance-overview"&&(page>1||next)&&<nav className="actions" aria-label="Finance result pages">
+  {view!=="finance-overview"&&(page>1||next)&&<nav className="actions am-actions" aria-label="Finance result pages">
    {page>1&&<a className="btn secondary" href={link(view,{financePage:page>2?String(page-1):""})}>Previous page</a>}
    <span>Page {page}</span>{next&&<a className="btn secondary" href={link(view,{financePage:String(page+1)})}>Next page</a>}
   </nav>}
@@ -151,8 +152,8 @@ function LedgerAction({row,filters,admin,orderMode,currentMode}:{row:FinanceReco
   }
   return <small>{row.payment_state==="refunded"?"Refund recorded — offline payment and order reset disabled.":row.payment_state==="waived"?"No fee due (fee waived) — payment actions disabled.":row.payment_state==="paid"?"Payment verified — offline payment and order reset disabled.":isDay?"Managed on the full C Programming application.":"No payment action available."}</small>;
  }
- return <div className="actions">
-  {canReset&&<details className="admin-detail" open={wrongMode||undefined}><summary>{wrongMode?"Reset wrong-mode order":"Reset unpaid order"}</summary>
+ return <div className="actions am-actions">
+  {canReset&&<details className="admin-detail am-detail" open={wrongMode||undefined}><summary>{wrongMode?"Reset wrong-mode order":"Reset unpaid order"}</summary>
    <form className="formpanel" method="post" action="/admin/payments/reset">
     <input type="hidden" name="id" value={row.id}/>
     {Object.entries(filters).map(([key,value])=><input type="hidden" key={key} name={key} value={value}/>)}
@@ -167,7 +168,7 @@ function LedgerAction({row,filters,admin,orderMode,currentMode}:{row:FinanceReco
    <small className="error">Resetting wrong-mode order ({orderMode??"unknown"} mode) requires an Administrator. Ask an Admin to reset this order in Admin → Finance.</small>
    <button type="button" className="btn secondary" disabled>Reset payment order (Admin only)</button>
   </div>}
-  {offlineEligible&&<details className="admin-detail"><summary>Record offline payment</summary>
+  {offlineEligible&&<details className="admin-detail am-detail"><summary>Record offline payment</summary>
    <form className="formpanel" method="post" action="/forms/admin/control/offline-payment">
     <input type="hidden" name="id" value={row.id}/><input type="hidden" name="returnFinance" value="yes"/>
     {!admin&&<input type="hidden" name="staff" value="yes"/>}
