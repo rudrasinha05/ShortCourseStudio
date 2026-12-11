@@ -18,5 +18,5 @@ export function UsernameField({name="username",defaultValue="",label="Username",
  const state=!v?"idle":!valid?"format":lookup?.v===v?lookup.status:"checking";
  const msg={idle:"",checking:"Checking…",ok:"✓ Username is available",taken:"✗ Already taken — try another",format:"Use 3–32 lowercase letters, numbers, dot, dash or underscore"}[state];
  return <label>{label}<input name={name} value={value} onChange={e=>setValue(e.target.value)} required={required} minLength={3} maxLength={32} pattern="[a-z0-9][a-z0-9._\-]{2,31}" autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} aria-describedby={name+"-status"}/>
-  <small id={name+"-status"} role="status" aria-live="polite" style={{color:state==="ok"?"#15803d":state==="taken"||state==="format"?"#b91c1c":undefined}}>{msg||hint||""}</small></label>;
+  <small id={name+"-status"} role="status" aria-live="polite" style={{color:state==="ok"?"var(--accent-dark)":state==="taken"||state==="format"?"var(--danger-ink)":undefined}}>{msg||hint||""}</small></label>;
 }

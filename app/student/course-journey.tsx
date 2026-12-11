@@ -75,7 +75,7 @@ export function CourseJourneyTimeline({
   </dl>
   <div aria-label={"Learning achievement: "+earned+" of "+total+" stars"} style={{margin:"12px 0"}}>
    <p style={{margin:"0 0 4px",fontWeight:600}}>Learning achievement · {earned}/{total} stars</p>
-   <div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"#a16207":"#64748b"}}>{n<earned?"★":"☆"}</span>)}</div>
+   <div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"var(--marigold-ink)":"var(--muted)"}}>{n<earned?"★":"☆"}</span>)}</div>
    <p style={{margin:"4px 0"}}>{taskPercent}% task progress · {progress.attended}/{timeline.length} attendance stars · {assessmentRecorded?"Final assessment recorded":"Final assessment pending"}</p>
    <progress max={100} value={taskPercent} aria-label="Student task progress"/>
    <small>Earn one star for each recorded attendance and one for a recorded final assessment result. Stars update automatically when your records are updated.</small>
