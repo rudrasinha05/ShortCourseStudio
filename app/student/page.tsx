@@ -8,6 +8,7 @@ import {LearningPreferenceFields} from "@/app/learning-preference-fields";
 import {emptyLearningPreferences,matchCourses} from "@/lib/learning-preferences";
 import {loadLearningProfile} from "@/lib/student-learning-profile";
 import {studentSupport,supportTypes} from "@/lib/staff";
+import {readFlags} from "@/lib/feature-flags";
 import {certificateRevokedForApplication,getMaterials,getNoticeTemplates,getSiteContent,learningFor} from "@/lib/admin-controls";
 import {batchCode,courseIdFor} from "@/lib/ids";
 import {headers} from "next/headers";
@@ -56,6 +57,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const selectedSlug=view==="wishlist"&&typeof p.course==="string"&&/^[a-z0-9][a-z0-9-]{0,99}$/.test(p.course)?p.course:undefined;
  if(!user)redirect(portalLoginPath(selectedSlug?wishlistStudentPath(selectedSlug):studentUrl(view)));
  const [courses,rows,content,notices,support,preferences,reminderContact,appMetaRows]=await Promise.all([getCourses(),studentApplications(user),getSiteContent(),view==="courses"?getNoticeTemplates():null,view==="support"?studentSupport(user.id):[],view==="explore"?loadLearningProfile(user.id):null,view==="support"?loadReminderContact(user.id):null,view==="courses"?db().prepare("SELECT id,created_at,amount FROM applications WHERE student_user_id=?").bind(user.id).all<{id:string;created_at:string;amount:number}>().then(r=>r.results):Promise.resolve([])]);
+ const sdFlags=view==="support"?await readFlags(db()):null;
  const appMeta=new Map(appMetaRows.map(m=>[m.id,m]));
  const publicCourses=publicCatalogue(courses);
  const enrolled=rows.filter(hasClassAccess),taken=new Set(rows.map(row=>row.slug));
@@ -193,7 +195,8 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
     <label>Request type<select name="type" required defaultValue=""><option value="" disabled>Select a request type</option>{Object.entries(supportTypes).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
     <label>How can we help?<textarea name="message" required minLength={3} maxLength={1000}/></label><button className="btn primary">Submit support request</button>
    </form>:<p className="mutedbox"><a className="textlink" href="/student?view=applications">Link an application</a> to send a support request.</p>}
-   {support.length>0&&<section aria-labelledby="your-requests"><h3 id="your-requests">Your requests</h3><ul className="panel portal-checklist">{support.map(s=><li key={s.id}><strong>{supportTypes[s.type]} · {s.status==="open"?"Open":"Resolved"}</strong><span>{s.application_id}</span><p>{s.message}</p>{s.response&&<p><strong>Organiser reply</strong> {s.response}</p>}</li>)}</ul></section>}
+   {support.length>0&&<section aria-labelledby="your-requests"><h3 id="your-requests">Your requests</h3><ul className="panel portal-checklist">{support.map(s=><li key={s.id}><strong>{supportTypes[s.type]} · {s.status==="open"?"Open":"Resolved"}</strong><span>{s.application_id}</span><p>{s.message}</p>{s.response&&<p><strong>Organiser reply</strong> {s.response}</p>}{sdFlags?.support_threads&&<a className="textlink" href={"/student/support/"+s.id}>Open thread</a>}</li>)}</ul></section>}
+   {sdFlags?.student_data_requests&&<p className="mutedbox"><a className="textlink" href="/student/data">Download or delete my data</a></p>}
    <ReminderContactForm role="student" contact={reminderContact}/>
   </section>}
    </div>

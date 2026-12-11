@@ -19,3 +19,11 @@ export async function unreadCount(studentId:string){
 export async function markAllRead(studentId:string){
  await db().prepare("UPDATE student_notifications SET read_at=? WHERE student_id=? AND read_at IS NULL").bind(Date.now(),studentId).run();
 }
+
+// Swarm 2 G4 matrix additions (support reply, data request outcome). Additive only.
+export async function notifySupportReply(studentId:string,ticketId:string){
+ await notify(studentId,"support","You have a reply from support","Open the request to read it.","/student/support/"+ticketId);
+}
+export async function notifyDataRequestOutcome(studentId:string,outcome:"rejected"|"archived_protected"){
+ await notify(studentId,"data",outcome==="rejected"?"Your data request was declined":"Your account was archived","Payment and certificate records are kept. See your data page for details.","/student/data");
+}
