@@ -8,6 +8,7 @@ import {accessCookie,refPattern,reviewLabels} from "@/lib/form-workflows";
 import {batchCode,courseIdFor} from "@/lib/ids";
 import {requestIdentity,studentApplications} from "@/lib/portals";
 import {publicCourseTitle} from "@/lib/programme";
+import {studentPaymentNotices} from "@/lib/payment-lifecycle";
 export const dynamic="force-dynamic";
 export const metadata={title:"Application recovery",robots:{index:false,follow:false},referrer:"same-origin"};
 const paymentLabel=(state:string)=>state==="paid"?"Payment verified":state==="test_paid"?"Test payment verified — no real fee collected":state==="waived"?"Fee waived — ₹0 (verified GL Bajaj student)":state==="refunded"?"Refunded":"Not paid";
@@ -27,6 +28,7 @@ export default async function ApplicationStatus({searchParams}:{searchParams:Pro
  const enrolled=!!row&&!legacyDay&&hasClassAccess(row);
  const canContinue=!!row&&!legacyDay&&row.payment_state==="unpaid"&&row.review_state!=="declined";
  const [billing,checkout]=canContinue?await Promise.all([getBillingAddress(row.id),checkoutStatus(row)]):[null,null];
+ const notices=row&&!legacyDay?await studentPaymentNotices(row):[];
  const linkedItems=await Promise.all(linked.map(async item=>{
   const c=courseMap.get(item.slug);
   const title=c?.title??item.slug;
@@ -47,6 +49,7 @@ export default async function ApplicationStatus({searchParams}:{searchParams:Pro
    <dt>Class access</dt><dd>{enrolled?"Granted":"Not granted yet"}</dd>
   </dl>
   {canContinue&&checkout&&!checkout.available&&<p className="mutedbox">{checkout.message}</p>}
+   {notices.map(notice=><p key={notice.text} role={notice.tone} className={notice.tone==="alert"?"error":"mutedbox"}>{notice.text}</p>)}
   <div className="actions">
    <a className="btn primary" href={"/apply?ref="+encodeURIComponent(row.id)}>Open application receipt</a>
    {canContinue&&<a className="btn secondary" href={checkoutUrl(billing?"payment":"billing",row.id)}>{billing?"Continue to payment":"Add billing address"}</a>}

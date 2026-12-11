@@ -8,12 +8,14 @@ import { cDayNumber } from "@/lib/courses";
 import {applicationSchema,db,getCourses,paymentMode,razorpay,authorizedAdmin,secureEqual,signature,getApplication,getOwnedApplication,gateway,markPaid,markRefunded,type Application} from "@/lib/enrollment";
 import { createApplication,saveCourse } from "@/lib/form-workflows";
 import { checkRateLimit } from "@/lib/rate-limit";
+import {readFlags,type FeatureFlags} from "@/lib/feature-flags";
+import {acquireSeatHold,anyPaymentFlag,applyCapture,bankDeclined,disputePattern,handleDisputeWebhook,handleRefundWebhook,holdForBank,holdMessage,refundPattern,rememberWebhook,webhookSeen} from "@/lib/payment-lifecycle";
 export const dynamic = "force-dynamic";
 const ref=z.object({id:z.string().max(30),token:z.string().max(80).optional()});
 const orderPattern=/^order_[A-Za-z0-9]{5,40}$/,paymentPattern=/^pay_[A-Za-z0-9]{5,40}$/;
 // Shape of a Razorpay webhook body. Every field is checked at runtime before use.
 type RazorpayEntity={id?:unknown;status?:unknown;currency?:unknown;order_id?:unknown;payment_id?:unknown;amount?:unknown};
-type PaymentWebhook={event?:unknown;payload?:{payment?:{entity?:RazorpayEntity};refund?:{entity?:RazorpayEntity}}};
+type PaymentWebhook={event?:unknown;payload?:{payment?:{entity?:RazorpayEntity};refund?:{entity?:RazorpayEntity};dispute?:{entity?:RazorpayEntity}}};
 type OrderPayments={items?:{id:string;order_id:string;amount:number;currency:string;status:string}[]};
 const verify=ref.extend({razorpay_order_id:z.string().regex(orderPattern),razorpay_payment_id:z.string().regex(paymentPattern),razorpay_signature:z.string().regex(/^[a-f0-9]{64}$/)});
 const reply=(body:unknown,status=200,extraHeaders?:Record<string,string>)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...extraHeaders}});
@@ -41,6 +43,46 @@ function paymentValidationError(issues:z.ZodIssue[]){
  if(field==="razorpay_payment_id")return "Invalid Razorpay payment ID.";
  if(field==="razorpay_signature")return "Invalid payment signature format.";
  return "Invalid application or payment details.";
+}
+// Swarm 2 webhook handling, used only while a payment feature flag is ON. Returns null to fall back
+// to the original handler. A replayed event (same Razorpay event id, or same event and entity) has one effect.
+const eventIdPattern=/^[A-Za-z0-9_-]{5,64}$/;
+async function lifecycleWebhook(event:PaymentWebhook|null,flags:FeatureFlags,mode:"test"|"live",eventId:string|null):Promise<Response|null>{
+  const type=typeof event?.event==="string"?event.event:"";
+  const payment=event?.payload?.payment?.entity,refund=event?.payload?.refund?.entity,dispute=event?.payload?.dispute?.entity;
+  const entityId=type.startsWith("refund.")?refund?.id:type.startsWith("payment.dispute.")?dispute?.id:payment?.id;
+  const key=eventId&&eventIdPattern.test(eventId)?"evt:"+eventId:typeof entityId==="string"&&entityId.length<=60?type+":"+entityId:"";
+  if(key&&await webhookSeen(key))return reply({received:true});
+  const done=async(outcome:string)=>{if(key)await rememberWebhook(key,type,outcome);return reply({received:true});};
+  if((type==="refund.processed"||type==="refund.failed")&&flags.refund_flow){
+    if(typeof refund?.id!=="string"||!refundPattern.test(refund.id)||typeof refund.payment_id!=="string"||!paymentPattern.test(refund.payment_id)||typeof refund.amount!=="number"||!Number.isSafeInteger(refund.amount)||refund.amount<=0)return fail("Invalid refund.",400);
+    return done(await handleRefundWebhook(type,{id:refund.id,paymentId:refund.payment_id,amount:refund.amount}));
+  }
+  if(type.startsWith("payment.dispute.")&&flags.chargeback_dispute){
+    const paymentId=typeof dispute?.payment_id==="string"?dispute.payment_id:typeof payment?.id==="string"?payment.id:"";
+    if(typeof dispute?.id!=="string"||!disputePattern.test(dispute.id)||!paymentPattern.test(paymentId))return fail("Invalid dispute.",400);
+    return done(await handleDisputeWebhook(type,{id:dispute.id,paymentId}));
+  }
+  if((type==="payment.authorized"||type==="payment.failed")&&flags.seat_hold){
+    if(typeof payment?.order_id!=="string"||!orderPattern.test(payment.order_id))return reply({received:true});
+    const row=await db().prepare("SELECT id FROM applications WHERE order_id=?").bind(payment.order_id).first<{id:string}>();
+    if(row){if(type==="payment.authorized")await holdForBank(row.id);else await bankDeclined(row.id);}
+    return done(type);
+  }
+  if(type==="payment.captured"){
+    const p=payment;
+    if(p?.status!=="captured"||p?.currency!=="INR"||typeof p?.id!=="string"||!paymentPattern.test(p.id)||typeof p?.order_id!=="string"||!orderPattern.test(p.order_id)||typeof p?.amount!=="number"||!Number.isSafeInteger(p.amount)||p.amount<=0)return fail("Invalid payment.",400);
+    const row=await db().prepare("SELECT * FROM applications WHERE order_id = ?").bind(p.order_id).first<Application>();
+    // Wrong mode or unknown order: logged exactly like the original handler; a test capture never grants live access.
+    if(!row||row.amount!==p.amount||row.payment_order_mode!==mode){await audit("razorpay webhook","unmatched captured payment "+p.id+" for order "+p.order_id,row?.id??"payments");return reply({received:true});}
+    const outcome=await applyCapture(row,p.id,p.amount,flags);
+    if(outcome==="failed"){
+      if(row.payment_id!==p.id)await audit("razorpay webhook","captured payment "+p.id+" could not be applied; refund or reconcile",row.id);
+      return fail("Payment needs reconciliation.",409);
+    }
+    return done(outcome);
+  }
+  return null;
 }
 async function rawBody(req:Request){
  const reader=req.body?.getReader();if(!reader)return "";
@@ -78,6 +120,11 @@ export async function POST(req:Request){
    const secret=razorpay().webhookSecret;
    if(!mode||!secret||!secureEqual(await signature(secret,raw),provided))return fail("Invalid webhook signature.",401);
    const event=data as PaymentWebhook|null;
+    const lifecycle=await readFlags(db());
+    if(anyPaymentFlag(lifecycle)){
+      const handled=await lifecycleWebhook(event,lifecycle,mode,req.headers.get("x-razorpay-event-id"));
+      if(handled)return handled;
+    }
    if(event?.event==="refund.processed"){
      const r=event.payload?.refund?.entity;
      if(typeof r?.payment_id!=="string"||!paymentPattern.test(r.payment_id)||typeof r.amount!=="number"||!Number.isSafeInteger(r.amount)||r.amount<=0)return fail("Invalid refund.",400);
@@ -124,6 +171,9 @@ export async function POST(req:Request){
    if(!row)return fail("Application not found.",404);
    const day=!!cDayNumber(row.slug);
    const mode=day?null:paymentMode();
+    const lifecycle=await readFlags(db());
+    // With every payment flag OFF this is exactly the original markPaid call.
+    const settle=async(paymentId:string)=>anyPaymentFlag(lifecycle)?applyCapture(row,paymentId,row.amount,lifecycle):(await markPaid(row,paymentId)?"applied":"failed");
    if(path==="/api/applications/status")return reply({id:row.id,paymentState:day?"not_required":row.payment_state,paymentMode:mode,slug:row.slug,enrolled:!day&&hasClassAccess(row)});
    if(day)return fail("Use the application for the complete five-day course.",409);
    if(!mode)return fail("Online payment is not enabled.",503);
@@ -135,14 +185,22 @@ export async function POST(req:Request){
      if(!Array.isArray(result.items))throw new Error("Unexpected payment list");
      const matching=result.items.filter(p=>p.order_id===row.order_id&&p.amount===row.amount&&p.currency==="INR"&&paymentPattern.test(p.id));
      const captured=matching.find(p=>p.status==="captured");
-     if(!captured)return reply({paymentState:matching.some(p=>p.status==="authorized")?"pending":"unpaid"});
-     if(!await markPaid(row,captured.id))return fail("Payment needs reconciliation. Contact the organiser.",409);
+     if(!captured){
+        const authorized=matching.some(p=>p.status==="authorized");
+        if(authorized&&lifecycle.seat_hold)await holdForBank(row.id);
+        return reply({paymentState:authorized?"pending":"unpaid"});
+      }
+     const settled=await settle(captured.id);
+      if(settled==="late")return reply({paymentState:"late"});
+      if(settled!=="applied")return fail("Payment needs reconciliation. Contact the organiser.",409);
      return reply({paymentState:mode==="test"?"test_paid":"paid"});
    }
    if(path.endsWith("/order")){
      const checkout=await checkoutStatus(row);
      if(!checkout.available||!checkout.course)return fail(checkout.message,409);
      if(!await getBillingAddress(row.id))return fail("Add a billing address before continuing to payment.",409);
+      const hold=await acquireSeatHold(row);
+      if(hold?.state==="full")return fail(holdMessage(hold),409);
      let order=row.order_id;
      const amount=checkout.amount;
      if(!order){
@@ -157,14 +215,16 @@ export async function POST(req:Request){
        if(!saved?.order_id||saved.payment_order_mode!==mode||saved.amount!==amount)return fail("The order could not be confirmed. Open application status before retrying.",409);
        order=saved.order_id;
      }
-     return reply({orderId:order,key:razorpay().keyId,amount,course:checkout.course.title,mode});
+     return reply({orderId:order,key:razorpay().keyId,amount,course:checkout.course.title,mode,...(hold?{holdExpiresAt:hold.expiresAt}:{})});
    }
    const p=verify.parse(data);
    if(!row.order_id||p.razorpay_order_id!==row.order_id||!razorpay().keySecret||!secureEqual(await signature(razorpay().keySecret,row.order_id+"|"+p.razorpay_payment_id),p.razorpay_signature))return fail("Payment signature could not be verified.",400);
    const payment=await gateway("payments/"+p.razorpay_payment_id);
    if(payment.id!==p.razorpay_payment_id||payment.order_id!==row.order_id||payment.amount!==row.amount||payment.currency!=="INR")return fail("Payment details do not match this application.",400);
-   if(payment.status!=="captured")return reply({paymentState:"pending"},202);
-   if(!await markPaid(row,p.razorpay_payment_id))return fail("Payment is being reconciled. Check status before trying again.",409);
+   if(payment.status!=="captured"){if(lifecycle.seat_hold)await holdForBank(row.id);return reply({paymentState:"pending"},202);}
+   const settled=await settle(p.razorpay_payment_id);
+    if(settled==="late")return reply({paymentState:"late"},202);
+    if(settled!=="applied")return fail("Payment is being reconciled. Check status before trying again.",409);
    return reply({paymentState:mode==="test"?"test_paid":"paid"});
  }
  return fail("Not found.",404);

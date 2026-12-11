@@ -14,7 +14,7 @@ export function PaymentStatusCheck({id,token,buttonLabel="Check payment status",
     if(onReceipt)location.reload();else location.assign(receipt);
     return;
    }
-   setMessage(data.paymentState==="pending"?"Razorpay shows the payment is awaiting capture. Please do not pay again.":"No captured payment was found. If your bank shows a debit, contact support before retrying.");
+   setMessage(data.paymentState==="late"?"We received your payment after your seat hold ended. Our team will move you to another batch or refund you. Please do not pay again.":data.paymentState==="pending"?"Razorpay shows the payment is awaiting capture. Please do not pay again.":"No captured payment was found. If your bank shows a debit, contact support before retrying.");
   }catch(e){setFailed(true);setMessage(e instanceof Error?e.message:"Payment status could not be checked.");}
   finally{setBusy(false);}
  }
