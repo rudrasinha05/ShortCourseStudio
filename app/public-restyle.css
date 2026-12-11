@@ -385,6 +385,7 @@
 }
 
 :root[data-theme="dark"] .track-heading .track-num {
+  background: var(--accent-soft);
   color: var(--accent);
 }
 

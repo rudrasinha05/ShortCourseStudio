@@ -657,6 +657,34 @@
   margin: 0;
 }
 
+.am-security-card .portal-account {
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.am-security-card .portal-account strong {
+  color: var(--ink);
+}
+
+.am-security-card .portal-account .admin-site-link {
+  min-height: var(--tap);
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.am-security-card .portal-account .admin-site-link:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
 .am-security-form {
   display: grid;
   gap: 14px;
