@@ -1,0 +1,22 @@
+/* Kaksha restyle for admin people/courses + staff. Tokens only; no hardcoded colours. */
+.portal .panel,.portal .formpanel,.portal .portal-section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);color:var(--ink)}
+.portal .mutedbox{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:var(--radius-ctl);color:var(--muted)}
+.portal .admin-field-hint{color:var(--muted)}
+.portal .admin-kicker{color:var(--accent-dark);font-family:var(--font-body)}
+.portal .admin-hero h1,.portal .admin-hero h2,.portal .panel h2,.portal .panel h3,.portal .formpanel h2,.portal .formpanel h3,.portal .portal-section h2{font-family:var(--font-head);color:var(--ink)}
+.portal .admin-fieldset{border:1px solid var(--line);border-radius:var(--radius-ctl);background:var(--surface-2)}
+.portal .portal-details{border:1px solid var(--line-soft);border-radius:var(--radius-ctl);background:var(--surface)}
+.portal .portal-details>summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer;color:var(--ink)}
+.portal .error{background:var(--danger-soft);color:var(--danger-ink);border:1px solid var(--danger);border-radius:var(--radius-ctl)}
+.portal .admin-pending{background:var(--marigold-soft);color:var(--marigold-ink);border-radius:var(--radius-ctl)}
+.portal .btn,.portal .textlink,.portal .admin-tabs a,.portal .admin-row-links a{min-height:var(--tap);display:inline-flex;align-items:center}
+.portal .btn{border-radius:var(--radius-ctl);font-family:var(--font-body)}
+.portal .btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.portal .btn.primary:hover{background:var(--accent-dark)}
+.portal .btn.secondary{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
+.portal .textlink{color:var(--accent-dark)}
+.portal input,.portal select,.portal textarea{min-height:var(--tap);border:1px solid var(--line-strong);border-radius:var(--radius-ctl);background:var(--surface);color:var(--ink);font-family:var(--font-body)}
+.portal .btn:focus-visible,.portal .textlink:focus-visible,.portal input:focus-visible,.portal select:focus-visible,.portal textarea:focus-visible,.portal summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.portal .tablewrap,.portal .student-table-wrap{border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface);overflow-x:auto}
+.portal table th{background:var(--surface-2);color:var(--muted);border-bottom:1px solid var(--line)}
+.portal table td{border-bottom:1px solid var(--line-soft);color:var(--ink)}

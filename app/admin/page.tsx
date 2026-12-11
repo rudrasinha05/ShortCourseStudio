@@ -1,3 +1,4 @@
+import "./admin-people-restyle.css";
 import {redirect} from "next/navigation";
 import {LaunchReadiness} from "./launch-readiness";
 import {BatchScheduleFields} from "./batch-schedule-fields";
