@@ -232,3 +232,125 @@ export const batchCodes=sqliteTable("batch_codes",{
  slug:text().notNull(),batch:text().notNull(),code:text().notNull(),startDate:text("start_date").notNull(),
  nextSerial:integer("next_serial").notNull().default(1),createdAt:text("created_at").notNull(),
 },t=>[primaryKey({columns:[t.slug,t.batch]}),uniqueIndex("batch_codes_code").on(t.code)]);
+
+// ---- Swarm 2 additive tables (migrations 0033, 0034) ----
+export const seatHolds=sqliteTable("seat_holds",{
+ applicationId:text("application_id").primaryKey().references(()=>applications.id,{onDelete:"cascade"}),slug:text().notNull(),batch:text().notNull(),
+ heldAt:integer("held_at").notNull(),expiresAt:integer("expires_at").notNull(),status:text().notNull().default("active"),updatedAt:integer("updated_at").notNull(),
+},t=>[index("seat_holds_batch_status").on(t.slug,t.batch,t.status,t.expiresAt)]);
+export const latePayments=sqliteTable("late_payments",{
+ id:text().primaryKey(),applicationId:text("application_id").notNull().references(()=>applications.id,{onDelete:"cascade"}),
+ orderId:text("order_id"),paymentId:text("payment_id").unique(),amount:integer().notNull(),paymentMode:text("payment_mode").notNull(),
+ reason:text().notNull(),status:text().notNull().default("pending_admin"),targetBatch:text("target_batch"),resolvedBy:text("resolved_by"),resolvedAt:text("resolved_at"),createdAt:text("created_at").notNull(),
+},t=>[index("late_payments_status").on(t.status,t.createdAt)]);
+export const paymentRefunds=sqliteTable("payment_refunds",{
+ id:text().primaryKey(),applicationId:text("application_id").notNull().references(()=>applications.id,{onDelete:"cascade"}),
+ paymentId:text("payment_id"),gatewayRefundId:text("gateway_refund_id").unique(),amount:integer().notNull(),kind:text().notNull().default("standard"),
+ status:text().notNull().default("requested"),reason:text().notNull().default(""),requestedBy:text("requested_by").notNull(),approvedBy:text("approved_by"),
+ createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("payment_refunds_application_status").on(t.applicationId,t.status)]);
+export const paymentDisputes=sqliteTable("payment_disputes",{
+ id:text().primaryKey(),applicationId:text("application_id").notNull().references(()=>applications.id,{onDelete:"cascade"}),
+ paymentId:text("payment_id"),gatewayDisputeId:text("gateway_dispute_id").unique(),status:text().notNull().default("open"),
+ accessPaused:integer("access_paused").notNull().default(1),linkedRefundId:text("linked_refund_id"),notes:text().notNull().default(""),
+ openedAt:text("opened_at").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("payment_disputes_application_status").on(t.applicationId,t.status)]);
+export const paymentWebhookEvents=sqliteTable("payment_webhook_events",{
+ eventKey:text("event_key").primaryKey(),eventType:text("event_type").notNull(),paymentMode:text("payment_mode").notNull(),
+ receivedAt:integer("received_at").notNull(),outcome:text().notNull(),
+});
+export const offlinePaymentProofs=sqliteTable("offline_payment_proofs",{
+ id:text().primaryKey(),applicationId:text("application_id").notNull().references(()=>applications.id,{onDelete:"cascade"}),
+ reference:text().notNull(),amount:integer().notNull(),proofKey:text("proof_key").notNull().default(""),status:text().notNull().default("submitted"),
+ reviewedBy:text("reviewed_by"),reviewedAt:text("reviewed_at"),createdAt:text("created_at").notNull(),
+},t=>[index("offline_payment_proofs_application").on(t.applicationId,t.status)]);
+
+export const courseWaitlist=sqliteTable("course_waitlist",{
+ id:text().primaryKey(),slug:text().notNull(),batch:text().notNull().default(""),email:text().notNull(),name:text().notNull().default(""),
+ studentUserId:text("student_user_id"),status:text().notNull().default("waiting"),createdAt:text("created_at").notNull(),notifiedAt:text("notified_at"),
+},t=>[uniqueIndex("course_waitlist_slug_batch_email").on(t.slug,t.batch,t.email)]);
+export const batchLifecycleEvents=sqliteTable("batch_lifecycle_events",{
+ id:text().primaryKey(),slug:text().notNull(),batch:text().notNull(),action:text().notNull(),reason:text().notNull(),
+ previousSchedule:text("previous_schedule").notNull().default(""),newSchedule:text("new_schedule").notNull().default(""),
+ affectedCount:integer("affected_count").notNull().default(0),messageBody:text("message_body").notNull(),actor:text().notNull(),createdAt:text("created_at").notNull(),
+},t=>[index("batch_lifecycle_events_batch").on(t.slug,t.batch,t.createdAt)]);
+export const bulkMessages=sqliteTable("bulk_messages",{
+ id:text().primaryKey(),slug:text().notNull(),batch:text().notNull(),audience:text().notNull(),subject:text().notNull(),body:text().notNull(),
+ recipientCount:integer("recipient_count").notNull().default(0),deliveredCount:integer("delivered_count").notNull().default(0),failedCount:integer("failed_count").notNull().default(0),
+ actor:text().notNull(),createdAt:text("created_at").notNull(),
+});
+export const bulkMessageDeliveries=sqliteTable("bulk_message_deliveries",{
+ id:text().primaryKey(),messageId:text("message_id").notNull().references(()=>bulkMessages.id,{onDelete:"cascade"}),
+ recipientEmail:text("recipient_email").notNull(),studentUserId:text("student_user_id"),status:text().notNull(),error:text().notNull().default(""),createdAt:text("created_at").notNull(),
+},t=>[index("bulk_message_deliveries_message_status").on(t.messageId,t.status)]);
+export const meetingLinkHistory=sqliteTable("meeting_link_history",{
+ id:text().primaryKey(),slug:text().notNull(),batch:text().notNull(),day:integer().notNull(),oldUrl:text("old_url").notNull(),newUrl:text("new_url").notNull(),
+ changedBy:text("changed_by").notNull(),changedAt:text("changed_at").notNull(),
+},t=>[index("meeting_link_history_day").on(t.slug,t.batch,t.day)]);
+export const marksDisputes=sqliteTable("marks_disputes",{
+ id:text().primaryKey(),applicationId:text("application_id").notNull().references(()=>applications.id,{onDelete:"cascade"}),
+ slug:text().notNull(),batch:text().notNull(),day:integer().notNull(),questionIndex:integer("question_index"),studentNote:text("student_note").notNull(),
+ status:text().notNull().default("open"),resolutionNote:text("resolution_note").notNull().default(""),resolvedBy:text("resolved_by"),
+ createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("marks_disputes_batch_status").on(t.slug,t.batch,t.status)]);
+export const assessmentQuestionAdjustments=sqliteTable("assessment_question_adjustments",{
+ id:text().primaryKey(),slug:text().notNull(),batch:text().notNull(),day:integer().notNull(),questionIndex:integer("question_index").notNull(),
+ action:text().notNull(),previousAnswer:text("previous_answer"),newAnswer:text("new_answer"),reason:text().notNull(),
+ affectedAttempts:integer("affected_attempts").notNull().default(0),actor:text().notNull(),createdAt:text("created_at").notNull(),
+},t=>[index("assessment_question_adjustments_day").on(t.slug,t.batch,t.day)]);
+export const makeupRequests=sqliteTable("makeup_requests",{
+ id:text().primaryKey(),applicationId:text("application_id").notNull().references(()=>applications.id,{onDelete:"cascade"}),
+ kind:text().notNull(),day:integer(),reason:text().notNull(),requestedUntil:text("requested_until").notNull().default(""),
+ status:text().notNull().default("pending"),decisionNote:text("decision_note").notNull().default(""),decidedBy:text("decided_by"),
+ createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("makeup_requests_application_status").on(t.applicationId,t.status)]);
+export const proctoringFlagReviews=sqliteTable("proctoring_flag_reviews",{
+ id:text().primaryKey(),applicationId:text("application_id").notNull().references(()=>applications.id,{onDelete:"cascade"}),
+ slug:text().notNull(),batch:text().notNull(),day:integer().notNull(),flagSummary:text("flag_summary").notNull(),status:text().notNull().default("pending"),
+ studentReply:text("student_reply").notNull().default(""),reviewerNote:text("reviewer_note").notNull().default(""),reviewedBy:text("reviewed_by"),
+ createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("proctoring_flag_reviews_batch_status").on(t.slug,t.batch,t.status)]);
+export const courseFeedback=sqliteTable("course_feedback",{
+ id:text().primaryKey(),applicationId:text("application_id").notNull().unique().references(()=>applications.id,{onDelete:"cascade"}),
+ slug:text().notNull(),batch:text().notNull(),rating:integer().notNull(),paceRating:integer("pace_rating").notNull().default(0),
+ comment:text().notNull().default(""),createdAt:text("created_at").notNull(),
+},t=>[index("course_feedback_batch").on(t.slug,t.batch)]);
+export const certificateLifecycle=sqliteTable("certificate_lifecycle",{
+ certificateId:text("certificate_id").primaryKey(),applicationId:text("application_id").notNull().references(()=>applications.id,{onDelete:"cascade"}),
+ state:text().notNull().default("active"),replacedByCertificateId:text("replaced_by_certificate_id"),replacesCertificateId:text("replaces_certificate_id"),
+ reason:text().notNull().default(""),actor:text().notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("certificate_lifecycle_application").on(t.applicationId,t.updatedAt)]);
+export const deviceCheckLogs=sqliteTable("device_check_logs",{
+ id:text().primaryKey(),studentUserId:text("student_user_id").notNull(),applicationId:text("application_id"),
+ cameraOk:integer("camera_ok").notNull().default(0),micOk:integer("mic_ok").notNull().default(0),fullscreenOk:integer("fullscreen_ok").notNull().default(0),
+ networkOk:integer("network_ok").notNull().default(0),checkedAt:text("checked_at").notNull(),
+},t=>[index("device_check_logs_student").on(t.studentUserId,t.checkedAt)]);
+export const supportThreadMessages=sqliteTable("support_thread_messages",{
+ id:text().primaryKey(),ticketId:text("ticket_id").notNull().references(()=>applicantSupport.id,{onDelete:"cascade"}),
+ senderRole:text("sender_role").notNull(),senderId:text("sender_id").notNull(),isInternal:integer("is_internal").notNull().default(0),
+ body:text().notNull(),createdAt:text("created_at").notNull(),
+},t=>[index("support_thread_messages_ticket").on(t.ticketId,t.createdAt)]);
+export const supportTicketSla=sqliteTable("support_ticket_sla",{
+ ticketId:text("ticket_id").primaryKey().references(()=>applicantSupport.id,{onDelete:"cascade"}),
+ firstReplyDueAt:text("first_reply_due_at").notNull(),firstRepliedAt:text("first_replied_at"),escalated:integer().notNull().default(0),
+});
+export const studentDataRequests=sqliteTable("student_data_requests",{
+ id:text().primaryKey(),studentUserId:text("student_user_id").notNull(),email:text().notNull(),kind:text().notNull(),
+ status:text().notNull().default("requested"),hasPaidOrCertified:integer("has_paid_or_certified").notNull().default(0),
+ note:text().notNull().default(""),resolutionNote:text("resolution_note").notNull().default(""),reviewedBy:text("reviewed_by"),
+ createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("student_data_requests_student_status").on(t.studentUserId,t.status)]);
+export const dailyReconciliationReports=sqliteTable("daily_reconciliation_reports",{
+ reportDate:text("report_date").primaryKey(),capturedCount:integer("captured_count").notNull().default(0),capturedPaise:integer("captured_paise").notNull().default(0),
+ offlineCount:integer("offline_count").notNull().default(0),offlinePaise:integer("offline_paise").notNull().default(0),
+ refundCount:integer("refund_count").notNull().default(0),refundPaise:integer("refund_paise").notNull().default(0),
+ mismatchCount:integer("mismatch_count").notNull().default(0),notes:text().notNull().default(""),generatedBy:text("generated_by").notNull(),generatedAt:text("generated_at").notNull(),
+});
+export const facultyPayoutStatements=sqliteTable("faculty_payout_statements",{
+ id:text().primaryKey(),facultyId:text("faculty_id").notNull().references(()=>facultyProfiles.id),slug:text().notNull(),batch:text().notNull(),
+ grossPaise:integer("gross_paise").notNull(),tdsBps:integer("tds_bps").notNull().default(1000),tdsPaise:integer("tds_paise").notNull(),netPaise:integer("net_paise").notNull(),
+ status:text().notNull().default("draft"),reference:text().notNull().default(""),issuedBy:text("issued_by").notNull(),issuedAt:text("issued_at").notNull(),
+},t=>[index("faculty_payout_statements_faculty").on(t.facultyId,t.issuedAt)]);
+export const batchCompletionChecklists=sqliteTable("batch_completion_checklists",{
+ slug:text().notNull(),batch:text().notNull(),itemsJson:text("items_json").notNull().default("{}"),updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[primaryKey({columns:[t.slug,t.batch]})]);
