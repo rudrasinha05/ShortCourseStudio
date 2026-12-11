@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import {Fraunces,Inter,JetBrains_Mono} from "next/font/google";
 import {SITE_NAME} from "@/lib/programme";
 import {getSiteBaseUrl} from "@/lib/seo";
 import "./globals.css";
 import {WishlistStatus} from "./wishlist-client";
 import {PageEffects} from "./effects";
+const fraunces=Fraunces({subsets:["latin"],variable:"--font-fraunces",display:"swap"});
+const inter=Inter({subsets:["latin"],variable:"--font-inter",display:"swap"});
+const jetbrains=JetBrains_Mono({subsets:["latin"],variable:"--font-jetbrains",display:"swap"});
 const DEFAULT_DESCRIPTION="Five-day practical courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj.";
 export async function generateMetadata(): Promise<Metadata> {
  const metadataBase=await getSiteBaseUrl();
@@ -17,5 +21,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const viewport: Viewport = {width:"device-width", initialScale:1};
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="en-IN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:"try{var t=localStorage.getItem('scs-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t}catch(e){}try{if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('home-intro')}catch(e){}"}}/></head><body><div id="scroll-progress" aria-hidden="true"/>{children}<WishlistStatus/><PageEffects/></body></html>;
+ return <html lang="en-IN" className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:"try{var t=localStorage.getItem('scs-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t}catch(e){}try{if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('home-intro')}catch(e){}"}}/></head><body><div id="scroll-progress" aria-hidden="true"/>{children}<WishlistStatus/><PageEffects/></body></html>;
 }

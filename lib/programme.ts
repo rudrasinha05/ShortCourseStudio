@@ -1,5 +1,6 @@
 import type {Course} from "./courses";
-export const SITE_NAME = "Short Course Studio";
+export const BRAND_NAME = "Short Course Studio";
+export const SITE_NAME = BRAND_NAME;
 export const POWERED_BY = "Powered by GL Bajaj";
 export const INSTITUTE = "GL Bajaj Institute of Technology & Management";
 export const DEPARTMENT = "Department of Computer Science and Engineering (Artificial Intelligence)";

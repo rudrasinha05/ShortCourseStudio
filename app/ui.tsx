@@ -24,7 +24,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
   <div className="nav-sticky"><div className={"wrap nav"+(headerSearch?" nav-with-search":"")}>
    <a className="brand" href="/">
     <span className="logo3d"><img className="brand-logo" src={content.studioLogo||"/favicon.svg"} alt="" aria-hidden="true" width={40} height={40}/><span className="logo-scs" aria-hidden="true">SCS</span></span>
-    <span><strong>{SITE_NAME}</strong><small>{content.tagline||"From classroom to career-ready skills"}</small></span>
+    <span><strong>{SITE_NAME}<i className="wordmark-dot" aria-hidden="true"/></strong><small>{content.tagline||"From classroom to career-ready skills"}</small></span>
    </a>
    <MenuToggle/>
    {headerSearch&&<div className="header-course-search">{headerSearch}</div>}
