@@ -1714,3 +1714,18 @@ html:root .home-hero .btn.primary,html:root .home-cta .btn.primary{background:va
 html:root .home-hero .hero-download,html:root .home-hero .btn.secondary,html:root .upcoming-banner .primary,html:root .upcoming-banner .btn.primary{background:var(--inv-ink);color:var(--inv-a);border-color:var(--inv-ink)}
 html:root .home-hero .hero-download:hover,html:root .home-hero .btn.secondary:hover,html:root .upcoming-banner .primary:hover,html:root .upcoming-banner .btn.primary:hover{background:var(--inv-gold-soft);color:var(--inv-gold-ink)}
 html:root .home-hero-points,html:root .home-hero-points li,html:root .home-hero p{color:var(--inv-muted)}
+
+/* === ROUND 3 KAKSHA A7 QA POLISH (tokens only, zero hardcoded hex) === */
+:root{--admin-line:var(--line);--admin-ink:var(--ink);--admin-blue:var(--accent);--admin-muted:var(--muted)}
+.home-hero .eyebrow,.page-hero .eyebrow,html[data-theme=dark] .home-hero .eyebrow,html[data-theme=dark] .page-hero .eyebrow{color:var(--inv-gold-soft)}
+.admin-hero .admin-kicker,html[data-theme=dark] .admin-hero .admin-kicker{color:var(--inv-gold)}
+html[data-theme=dark] .admin-section-head .admin-kicker,html[data-theme=dark] .admin-fieldset legend,html[data-theme=dark] .admin-group>legend,html[data-theme=dark] .admin-sidebar a svg,html[data-theme=dark] .admin-metrics svg,html[data-theme=dark] .admin-quick-arrow,html[data-theme=dark] .admin-icon{color:var(--accent)}
+html[data-theme=dark] .admin-progress i,html[data-theme=dark] .course-rail-dots i[data-on]{background:var(--accent)}
+.institution-mark:focus-visible,html[data-theme=dark] .institution-mark:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.btn.student-delete-button:focus-visible,html[data-theme=dark] .btn.student-delete-button:focus-visible{outline:3px solid var(--danger);outline-offset:3px}
+:is(.home-hero,.page-hero,.home-cta,.upcoming-banner,.crash-banner,.portal-hero,.admin-hero,.admin-login-intro,.admin-header-account,.proctor-bar,.proctor-overlay) :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible,html[data-theme=dark] :is(.home-hero,.page-hero,.home-cta,.upcoming-banner,.crash-banner,.portal-hero,.admin-hero,.admin-login-intro,.admin-header-account,.proctor-bar,.proctor-overlay) :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible,.admin-header-account .admin-account-actions .admin-site-link:focus-visible,html[data-theme=dark] .admin-header-account .admin-account-actions .admin-site-link:focus-visible{outline:3px solid var(--inv-gold);outline-offset:3px}
+.back-button,.back,.admin-login-back,.faculty-login-back,.admin-site-link,.admin-tabs a,.portal-nav a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.profile-home-link{display:flex;min-height:var(--tap)}
+.admin-sidebar a{min-height:var(--tap)}
+.portal-slide-controls button{min-width:var(--tap);min-height:var(--tap)}
+.formpanel input:not([type=checkbox]):not([type=radio]),.formpanel select,.formpanel textarea{min-height:var(--tap)}
