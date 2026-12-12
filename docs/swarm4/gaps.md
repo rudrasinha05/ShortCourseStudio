@@ -43,3 +43,8 @@ Consistent with [`docs/swarm2/fidelity-gaps.md`](../swarm2/fidelity-gaps.md) and
    - WhatsApp integration (`lib/class-reminders.ts`) is outbound template delivery only; no inbound webhook or two-way support chat exists.
 4. **Other Unbacked Reference Widgets:**
    - Passwordless SMS/email OTP login (`20_V_SignIn`), course hero photo galleries (`18_V_Home`, `01_Main`, `74_P_Course`), Mbps speed tests (`30_S_DeviceCheck`), LinkedIn credential deep-linking (`12_Certificate`), and per-question miss-rate analytics (`48_F_Feedback`).
+
+---
+
+Screen 44 (44_F_Grading): not supported — existing assessment schema is MCQ-only (no written-answer storage); needs product decision
+

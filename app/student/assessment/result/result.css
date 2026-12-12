@@ -1,0 +1,65 @@
+/* Screen 32: Student Assessment Result Summary — Kaksha design tokens only (0 hardcoded hex). */
+.res-shell{padding:24px 0 48px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.res-back{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);color:var(--accent);font-weight:600;width:fit-content}
+.res-back:hover{text-decoration:underline}
+.res-head{display:flex;flex-direction:column;gap:6px;min-width:0}
+.res-head h1{font-family:var(--font-head);font-size:clamp(26px,4vw,34px);font-weight:600;color:var(--ink);margin:0;line-height:1.15}
+.res-sub{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.res-mono{font-family:var(--font-mono);font-size:13px}
+
+.res-grid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;min-width:0}
+.res-main{flex:999 1 540px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.res-aside{flex:1 1 300px;max-width:380px;min-width:0;display:flex;flex-direction:column;gap:16px}
+
+.res-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.res-card h2{font-size:17px;font-weight:700;color:var(--ink);margin:0}
+.res-card p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+
+.res-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.res-chip{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:700;letter-spacing:.03em;padding:6px 16px;font-size:15px}
+.res-chip-pass{background:var(--accent-soft);color:var(--accent-dark)}
+:root[data-theme="dark"] .res-chip-pass{color:var(--accent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .res-chip-pass{color:var(--accent)}}
+.res-chip-fail{background:var(--danger-soft);color:var(--danger-ink)}
+.res-chip-warn{background:var(--marigold-soft);color:var(--marigold-ink)}
+.res-chip-sm{padding:3px 10px;font-size:12px}
+
+.res-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:0}
+.res-metric{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:var(--radius-ctl);padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.res-metric dt{font-size:12px;font-weight:600;color:var(--muted)}
+.res-metric dd{margin:0;font-size:16px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+
+.res-table-card{border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;background:var(--surface)}
+.res-table-scroll{overflow-x:auto}
+.res-table{width:100%;border-collapse:collapse;min-width:320px}
+.res-table th{text-align:left;font-size:13px;font-weight:600;color:var(--muted);background:var(--surface-2);padding:10px 14px;border-bottom:1px solid var(--line)}
+.res-table td{padding:11px 14px;border-bottom:1px solid var(--line-soft);font-size:14px;color:var(--ink);vertical-align:middle}
+.res-table tr:last-child td{border-bottom:0}
+.res-row-active td{background:var(--surface-2);font-weight:600}
+.res-day-link{display:inline-flex;align-items:center;min-height:var(--tap);color:var(--accent);font-weight:600;text-decoration:underline}
+
+.res-dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;font-size:14px}
+.res-dl dt{color:var(--muted);font-weight:500}
+.res-dl dd{margin:0;text-align:right;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+
+.res-cta{width:100%;min-height:var(--tap)}
+.res-btn-inline{width:fit-content;min-height:var(--tap)}
+
+.res-q-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.res-q-item{border:1px solid var(--line-soft);border-radius:var(--radius-ctl);background:var(--surface-2);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.res-q-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.res-q-title{font-weight:600;color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+.res-q-meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+
+.res-empty{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:28px 22px;display:flex;flex-direction:column;gap:12px;max-width:600px}
+.res-empty h1{font-family:var(--font-head);font-size:26px;color:var(--ink);margin:0}
+.res-empty p{margin:0;color:var(--muted);font-size:15px}
+
+@media (max-width:760px){
+ .res-aside{max-width:none;flex-basis:100%}
+ .res-card{padding:16px}
+}
+@media (max-width:420px){
+ .res-dl{grid-template-columns:1fr;gap:4px}
+ .res-dl dd{text-align:left;margin-bottom:6px}
+}

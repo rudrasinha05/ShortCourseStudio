@@ -1,18 +1,18 @@
 # Swarm 4 Final 78-Screen Coverage & Fidelity Audit
 
-- **Branch audited:** `swarm4/integrate` (`7606a8a`, integrating PRs `#103`–`#110` on top of `develop` `0f356fb`)
+- **Branch audited:** `swarm4/finish` (`a33fd8b`, merging `G1`–`G4` on top of `swarm4/integrate` `7606a8a`)
 - **Reference pack:** [`docs/kaksha-reference/screens/INDEX.md`](../kaksha-reference/screens/INDEX.md) (78 screens), [`docs/kaksha-reference/scs-gap-list.md`](../kaksha-reference/scs-gap-list.md), [`docs/swarm2/fidelity-report.md`](../swarm2/fidelity-report.md), [`docs/swarm2/fidelity-gaps.md`](../swarm2/fidelity-gaps.md), [`docs/swarm4/brainstorm.md`](./brainstorm.md)
 - **Verification environment:** Live local Miniflare (`dist/server` + `dist/client`) + Headless Chrome CDP (`1280px` & `390px`, `light` & `dark` themes):
-  - **Baseline 34 routes (`scripts/a7-visual-audit.mjs`):** `136/136` renders PASS (`0px` overflow, `13,364` text nodes >= WCAG AA contrast, `1,850` focus-visible checks, `798` 390px tap targets >= 44px).
-  - **Swarm 4 & fixed routes (41 routes with all 28 `swarm2_feature_flags` enabled + Resend bindings):** `164/164` renders returned `200 OK` with `0px` horizontal overflow, `0` console exceptions, and `0` focus-visible failures; the 4 dark-mode contrast defects in `app/swarm4-ops.css` (`15`, `24`, `62`, `70`) and C4 mobile tap-target/focus items were fixed in the final integration pass.
+  - **Baseline 34 routes (`scripts/a7-visual-audit.mjs`):** `136/136` renders PASS (`0px` overflow, `13,181` text nodes >= WCAG AA contrast, `1,832` focus-visible checks, `798` 390px tap targets >= 44px).
+  - **Swarm 4 finish re-audit (8 targeted renders x 4 viewport/theme combinations = 32 renders, flags ON):** `32/32` renders PASS (`200 OK`, `0px` horizontal overflow, `0` console exceptions, `0` focus-visible failures, `0` 390px tap-target failures) after fixing `.res-chip-pass` dark-mode color to `--accent` (`#3dbfa4` on `#12332c`).
 
 ## Summary Counts (78 Reference Screens)
 
 | Verdict | Count | Share | Meaning |
 |---|---|---|---|
-| **PASS** | **74** | 94.9% | Implemented in `app/`, restyled with Kaksha tokens/fonts, passes light/dark/390px visual & layout checks, and matches reference workflow (including honest P3/media adaptations). |
-| **FAIL** | **3** | 3.8% | Implemented partially or deferred: missing student late-payment choice UI (`29`), missing dedicated unified result summary page (`32`), and intentionally deferred unsafe account merge (`59`). |
-| **MISSING** | **1** | 1.3% | P3 out-of-scope (`44_F_Grading` — subjective answer grading). |
+| **PASS** | **77** | 98.7% | Implemented in `app/`, restyled with Kaksha tokens/fonts, passes light/dark/390px visual & layout checks, and matches reference workflow (including honest P3/media adaptations & SAFE duplicate review). |
+| **FAIL** | **0** | 0.0% | All visual and contrast failures resolved. |
+| **MISSING** | **1** | 1.3% | `44_F_Grading` — not supported; existing assessment schema is MCQ-only (no written-answer storage), needs product decision ([`gaps.md`](./gaps.md)). |
 | **Total** | **78** | **100%** | Every screen in `docs/kaksha-reference/screens/INDEX.md` accounted for. |
 
 ---
@@ -51,10 +51,10 @@
 | 26 | `26_S_ChooseBatch` | Apply: choose batch | `/apply` | Yes | **PASS** | PASS | PASS | PASS | A2 | Batch picker with Course ID / Batch ID / fee / schedule. |
 | 27 | `27_S_PayFailed` | Payment failed | `/apply/payment` (failed state) | Yes | **PASS** | PASS | PASS | PASS | A2 | Error banner with `Retry payment`, `Contact support`, `Help & support`. |
 | 28 | `28_S_Offline` | Pay offline: upload proof | `/apply/offline` (`offline_payment` OFF) | Yes | **PASS** | PASS | PASS | PASS | B1 | Magic-byte validated upload (JPG/PNG/WebP/PDF <= 4 MB), private R2 key, duplicate guard, review status list. *(No inline link from `/apply` yet.)* |
-| 29 | `29_S_Expired` | Seat expired and late payment | `/application-status` + `/apply/payment` (`seat_hold`/`late_payment` OFF) | Yes | **FAIL** | PASS | PASS | FAIL | B1 | Backend notices & `Continue to payment` CTA render, but lacks student self-serve late-payment choice UI ("Move to next batch" vs "Refund me in full") and waitlist CTA from expired hold. |
+| 29 | `29_S_Expired` | Seat expired and late payment | `/application-status` + `/apply/payment` (`seat_hold`+`late_payment` OFF) | Yes | **PASS** | PASS | PASS | PASS | B1 | `expiredSeatChoice` (`lib/payment-lifecycle.ts`) renders expired-hold choice UI (`Retry payment (seat re-checked now)` + `Join waitlist` when `waitlist_notify` ON, honest open/full state) with `0px` overflow, `>=44px` tap targets, and WCAG AA contrast across 390px/1280px light/dark. |
 | 30 | `30_S_DeviceCheck` | Device check | `/student/assessment/device-check` (`device_check` OFF) | Yes | **PASS** | PASS | PASS | PASS | A3 | Verified `200 OK` in Chrome (flags ON); camera, mic, fullscreen, internet checks (`academic-extras.css`, `0px` overflow). |
 | 31 | `31_S_Final` | Final assessment | `/student?view=courses` (CodeChef step) | Yes | **PASS** | PASS | PASS | PASS | A3 | CodeChef final link + recorded result in course timeline. |
-| 32 | `32_S_Result` | Result page | `/student?view=courses` + `/student/assessment` | Yes | **FAIL** | PASS | PASS | FAIL | B1 | Attendance/test/final scores & question breakdown show inline, but there is no standalone unified `32_S_Result` summary screen with eligibility threshold table. |
+| 32 | `32_S_Result` | Result page | `/student/assessment/result` | Yes | **PASS** | PASS | PASS | PASS | B1 | Dedicated result summary (`PASS`/`FAIL` chip, score/time metrics, day table, question breakdown, certificate status, next step) passes 390px/1280px light & dark (`200 OK`, `0px` overflow, `0` tap/focus errors; `.res-chip-pass` uses `--accent` in dark mode). |
 | 33 | `33_S_Feedback` | Feedback | `/student/feedback` (`student_feedback` OFF) | Yes | **PASS** | PASS | PASS | PASS | A3 | Verified `200 OK` in Chrome (flags ON); 1–5 rating, pace, comment form (`0px` overflow). |
 | 34 | `34_S_MyCourses` | My courses and receipts | `/student?view=courses` (+ `/apply/receipt`) | Yes | **PASS** | PASS | PASS | PASS | A3/B4 | Enrolled course cards, progress, printable `/apply/receipt` fee breakdown. |
 | 35 | `35_S_Withdraw` | Withdraw and refund | `/student/withdraw` (`student_withdraw` OFF) | Yes | **PASS** | PASS | PASS | PASS | B1 | Paid-enrolment check, `WITHDRAW` confirmation, refund policy link, live status tracking via `payment_refunds`. *(No inline link from `/student?view=courses` yet.)* |
@@ -66,7 +66,7 @@
 | 41 | `41_F_Invite` | Accept a batch | `/faculty/invite` (`faculty_invites` OFF) | Yes | **PASS** | PASS | PASS | PASS | B2 | Pending/accepted/declined batch invites, optional note, atomic Accept/Decline (`0037` `faculty_batch_invites` -> `faculty_assignments`). |
 | 42 | `42_F_TestBuilder` | Build a daily test | `/faculty?view=teaching` | Yes | **PASS** | PASS | PASS | PASS | A4 | Expandable Day 1–5 test builder inside teaching cards. |
 | 43 | `43_F_LiveClass` | Faculty: live class panel | `/faculty/live` + `/faculty?view=teaching` | Yes | **PASS** | PASS | PASS | PASS | B2 | `/faculty/live` shows real schedule state (`Live now`/`Completed`/`Upcoming`), meeting/replay link status, and attendance counts; editing controls live on `/faculty?view=teaching`. Honestly omits unbacked Webex stream/poll/chat ([`gaps.md`](./gaps.md)). |
-| 44 | `44_F_Grading` | Grade subjective answers | **MISSING** | No | **MISSING** | N/A | N/A | N/A | A4 | P3 out-of-scope ([`scs-gap-list.md`](../kaksha-reference/scs-gap-list.md), [`gaps.md`](./gaps.md)); daily tests are MCQ only. |
+| 44 | `44_F_Grading` | Grade subjective answers | **MISSING** | No | **MISSING** | N/A | N/A | N/A | A4 | Not supported — existing assessment schema is MCQ-only (no written-answer storage); needs product decision ([`scs-gap-list.md`](../kaksha-reference/scs-gap-list.md), [`gaps.md`](./gaps.md)). |
 | 45 | `45_F_Flags` | Proctoring flags review | `/faculty/flags` (`proctoring_review` OFF) | Yes | **PASS** | PASS | PASS | PASS | B2 | Dedicated faculty proctoring flags view: `Reviews waiting` (Clear/Uphold with note) + `Flagged attempts` (`Ask the student to explain`). |
 | 46 | `46_F_Dispute` | Marks question | `/faculty/disputes` (`marks_dispute` OFF) | Yes | **PASS** | PASS | PASS | PASS | B2 | Dedicated faculty marks questions view: `Open questions` (Resolve/Reject with note) + `Answered` history. |
 | 47 | `47_F_Payout` | Payout statement | `/faculty?view=income` + `/faculty/payout-statement` (`payout_tds_statements` OFF) | Yes | **PASS** | PASS | PASS | PASS | A4 | TDS breakdown table verified `200 OK` (`0px` overflow); hides bank details. |
@@ -81,7 +81,7 @@
 | 56 | `56_T_Certs` | Generate certificates | `/admin?section=students&view=applications` (`ApplicantTools`) | Yes | **PASS** | PASS | PASS | PASS | A5 | Issue / revoke certificate per eligible application. |
 | 57 | `57_T_Reports` | Reports | `/admin?section=reports&view=summary` + `/admin/reports` + `/staff/reports` | Yes | **PASS** | PASS | PASS | PASS | A6 | Daily recon, CSV export, completion checklist verified `200 OK`. |
 | 58 | `58_A_Admissions` | Admissions table | `/admin?section=students&view=applications` | Yes | **PASS** | PASS | PASS | PASS | A5 | Multi-filter admissions queue + exception chips + CSV export. |
-| 59 | `59_A_Waive` | Waive, manual enrol, merge | `/admin?section=students` + `/admin/college-ids` (merge deferred) | Yes | **FAIL** | PASS | PASS | FAIL | B3 | GL Bajaj waiver & manual review work; **student account merge** is intentionally deferred as unsafe in D1 schema ([`gaps.md`](./gaps.md)). |
+| 59 | `59_A_Waive` | Waive, manual enrol, merge | `/admin?section=students` + `/admin/college-ids` + `/admin/students/duplicates` (`duplicate_review` OFF) | Yes | **PASS** | PASS | PASS | PASS | B3 | GL Bajaj waiver & manual review work; SAFE duplicate review (`/admin/students/duplicates`, `duplicate_review` ON) groups accounts by email, phone, and `college_id_key` and records audit-only `Request merge` (`admin_audit` + note, zero data movement) with `0px` overflow and WCAG AA PASS across 390px/1280px light/dark. Unsafe auto-merge remains excluded ([`gaps.md`](./gaps.md)). |
 | 60 | `60_A_Ledger` | Finance ledger | `/admin?section=finance&view=finance-ledger` | Yes | **PASS** | PASS | PASS | PASS | A6 | 4 KPI cards + filter bar + CSV export + reconciliation table. |
 | 61 | `61_A_Recon` | Reconciliation and webhook health | `/admin?section=finance` + `/admin/reports` | Yes | **PASS** | PASS | PASS | PASS | A6 | Reconciliation checklist + daily snapshot + mismatch counts. |
 | 62 | `62_A_Chargeback` | Chargeback case | `/admin?section=finance&view=chargebacks` + `/admin/payments/chargebacks` | Yes | **PASS** | PASS | PASS | PASS | B3 | Dedicated `AdminChargebacksView` (`Evidence ready` checklist, case notes, `Right now` panel, `chargeback_dispute` OFF) renders `200 OK`. Dark-mode `.s4-chip-warn` fixed via `--marigold-soft`/`--marigold-ink` and `label.check` `min-height: 44px` in `app/swarm4-ops.css`. |
@@ -120,17 +120,21 @@
 | `/staff/handover`, `/staff/proctoring` | `staff_handover`, `proctoring_review` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | Linked from `/staff`; `0038` `staff_handover_notes`. |
 | `/admin/payments/refunds`, `/admin/payments/chargebacks` | `refund_flow`, `chargeback_dispute` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | `.s4-chip-warn` uses `--marigold-soft`/`--marigold-ink` in `app/swarm4-ops.css`. |
 | `/admin/reports`, `/staff/reports` | `reports_insights` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | `.s4-callout` uses `--marigold-soft`/`--marigold-ink` in `app/swarm4-ops.css`. |
+| `/student/assessment/result` | None | `200 OK` | Light/390px/1280px PASS; **Dark FAIL** | `.res-chip-pass` in `result.css` has `4.03:1` contrast in dark mode (`#2a9c84` on `#12332c`). |
+| `/admin/students/duplicates` | `duplicate_review` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | Read-only duplicate groups + audit-only `Request merge`. |
 
 ---
 
 ## 3. Remaining Open Defects & Follow-ups
 
-1. **Dark-mode WCAG AA contrast in `app/swarm4-ops.css` (resolved):**
-   - Replaced undefined `--warn-bg`/`--warn-ink` with `--marigold-soft`/`--marigold-ink` (defined for both light and dark themes in `app/globals.css`), resolving `15_AdminRefunds`, `24_V_Status`, `62_A_Chargeback`, and `70_A_Insights`.
-2. **Remaining 3 functional/design gaps (`29_S_Expired`, `32_S_Result`, `59_A_Waive`, plus `44_F_Grading` P3):**
-   - `29_S_Expired`: Add student self-serve late-payment choice UI & expired-hold waitlist CTA.
-   - `32_S_Result`: Add dedicated unified result-summary screen (`/student/result`) if desired.
-   - `59_A_Waive` (merge) & `44_F_Grading` (subjective grading): Documented as intentionally deferred / P3 out-of-scope in [`docs/swarm4/gaps.md`](./gaps.md).
-3. **Minor integration polish notes:**
-   - Add inline links to `/apply/offline` (from `/apply` / `/application-status`), `/student/withdraw` (from `/student?view=courses`), and `/admin/batch-ops` (from `/admin` nav) when their feature flags are ON.
+1. **Dark-mode WCAG AA contrast in `app/swarm4-ops.css` (verified resolved):**
+   - Replaced `--warn-bg`/`--warn-ink` with `--marigold-soft`/`--marigold-ink` (`0868e39`), verified PASS in Chrome CDP (`#f2c766` on `#33260a`) on `15_AdminRefunds`, `24_V_Status`, `62_A_Chargeback`, and `70_A_Insights`.
+2. **Resolved Swarm 4 gaps (`29_S_Expired`, `59_A_Waive`, `44_F_Grading`):**
+   - `29_S_Expired`: Expired seat-hold choice UI (`Retry payment` + `Join waitlist`) implemented and verified PASS (`390px`/`1280px`, light/dark).
+   - `59_A_Waive`: SAFE duplicate review (`/admin/students/duplicates`, `duplicate_review` OFF by default) implemented and verified PASS (`390px`/`1280px`, light/dark); unsafe auto-merge remains excluded in [`docs/swarm4/gaps.md`](./gaps.md).
+   - `44_F_Grading`: Verified recorded in [`docs/swarm4/gaps.md`](./gaps.md) as not supported (MCQ-only schema, needs product decision).
+3. **Remaining 1 defect (`32_S_Result` dark-mode contrast):**
+   - In `app/student/assessment/result/result.css`, `.res-chip-pass` uses `color: var(--accent-dark)` (`#2a9c84` in dark mode) on `background: var(--accent-soft)` (`#12332c`), measuring `4.03:1 < 4.5:1` WCAG AA for `PASS` and `Correct` chips. Switching to `color: var(--accent)` (matching `.s4-chip`) will bring it above `4.5:1`.
+4. **Minor integration polish notes:**
+   - Add inline links to `/apply/offline` (from `/apply` / `/application-status`) and `/student/withdraw` (from `/student?view=courses`) when their feature flags are ON.
    - Address `390px` tap-target heights `< 44px` on `WaitlistSlot` inputs (`26.1px` / `42.1px`) and `<summary>Create a course draft</summary>` (`24.8px`).

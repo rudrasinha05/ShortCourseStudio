@@ -8,7 +8,7 @@ import {accessCookie,refPattern,reviewLabels} from "@/lib/form-workflows";
 import {batchCode,courseIdFor} from "@/lib/ids";
 import {requestIdentity,studentApplications} from "@/lib/portals";
 import {publicCourseTitle} from "@/lib/programme";
-import {studentPaymentNotices} from "@/lib/payment-lifecycle";
+import {expiredSeatChoice,studentPaymentNotices} from "@/lib/payment-lifecycle";
 export const dynamic="force-dynamic";
 export const metadata={title:"Application recovery",robots:{index:false,follow:false},referrer:"same-origin"};
 const paymentLabel=(state:string)=>state==="paid"?"Payment verified":state==="test_paid"?"Test payment verified — no real fee collected":state==="waived"?"Fee waived — ₹0 (verified GL Bajaj student)":state==="refunded"?"Refunded":"Not paid";
@@ -29,7 +29,8 @@ export default async function ApplicationStatus({searchParams}:{searchParams:Pro
  const canContinue=!!row&&!legacyDay&&row.payment_state==="unpaid"&&row.review_state!=="declined";
  const [billing,checkout]=canContinue?await Promise.all([getBillingAddress(row.id),checkoutStatus(row)]):[null,null];
  const notices=row&&!legacyDay?await studentPaymentNotices(row):[];
- const linkedItems=await Promise.all(linked.map(async item=>{
+ const expired=row&&!legacyDay&&canContinue?await expiredSeatChoice(row):null;
+  const linkedItems=await Promise.all(linked.map(async item=>{
   const c=courseMap.get(item.slug);
   const title=c?.title??item.slug;
   const [courseId,batchInfo]=await Promise.all([courseIdFor(item.slug,title),batchCode(item.slug,item.batch,title)]);
@@ -48,7 +49,20 @@ export default async function ApplicationStatus({searchParams}:{searchParams:Pro
    {!legacyDay&&<><dt>Payment</dt><dd>{paymentLabel(row.payment_state)}</dd></>}
    <dt>Class access</dt><dd>{enrolled?"Granted":"Not granted yet"}</dd>
   </dl>
-  {canContinue&&checkout&&!checkout.available&&<p className="mutedbox">{checkout.message}</p>}
+  {row&&expired&&<section className="mutedbox" aria-labelledby="seat-expired-heading">
+    <h3 id="seat-expired-heading">Your seat hold ended</h3>
+    <p>Your {expired.minutes} minute hold ended and no money was taken. {expired.seatFree?"A seat is open right now, but it is not held for you until you retry.":"The batch is full right now."}</p>
+    <div className="actions">
+     <a className="btn primary" href={checkoutUrl(billing?"payment":"billing",row.id)}>Retry payment (seat re-checked now)</a>
+    </div>
+    {expired.waitlist&&<form method="post" action="/waitlist/join" className="actions">
+     <input type="hidden" name="slug" value={row.slug}/>
+     <input type="hidden" name="name" value={row.name}/>
+     <input type="hidden" name="email" value={row.email}/>
+     <button className="btn secondary" type="submit">Join waitlist</button>
+    </form>}
+   </section>}
+   {canContinue&&checkout&&!checkout.available&&<p className="mutedbox">{checkout.message}</p>}
    {notices.map(notice=><p key={notice.text} role={notice.tone} className={notice.tone==="alert"?"error":"mutedbox"}>{notice.text}</p>)}
   <div className="actions">
    <a className="btn primary" href={"/apply?ref="+encodeURIComponent(row.id)}>Open application receipt</a>

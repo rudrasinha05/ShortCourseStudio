@@ -14,7 +14,7 @@ export const FLAG_NAMES=[
   "faculty_invites","faculty_agreement",
  "staff_handover",
  // Swarm 4 D1 platform additions (all default OFF).
- "cookie_notice","help_search","calendar_ics",
+ "cookie_notice","help_search","calendar_ics","duplicate_review",
 ] as const;
 export type FlagName=typeof FLAG_NAMES[number];
 export type FeatureFlags=Record<FlagName,boolean>&{seat_hold_minutes:number};
@@ -31,7 +31,7 @@ export const FLAG_LABELS:Record<FlagName,string>={
  faculty_invites:"Faculty batch invites",faculty_agreement:"Faculty agreement e-sign",
  staff_handover:"Staff shift handover",
  // Swarm 4 D1 platform additions.
- cookie_notice:"Essential cookie notice",help_search:"Help centre search",calendar_ics:"Calendar (.ics) download links",
+ cookie_notice:"Essential cookie notice",help_search:"Help centre search",calendar_ics:"Calendar (.ics) download links",duplicate_review:"Duplicate student review (request merge)",
 };
 
 export const DEFAULT_SEAT_HOLD_MINUTES=12;
