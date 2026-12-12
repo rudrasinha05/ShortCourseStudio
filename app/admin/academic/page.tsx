@@ -1,3 +1,4 @@
+import "../s3-admin.css";
 import {headers} from "next/headers";
 import {notFound,redirect} from "next/navigation";
 import {AcademicDesk,deskEnabled} from "@/app/academic-desk";
@@ -9,5 +10,5 @@ export default async function Page({searchParams}:{searchParams:Promise<{notice?
  const [h,p]=await Promise.all([headers(),searchParams]),desk=await deskFor(h,"admin");
  if(!desk)redirect("/admin/login");
  if(!await deskEnabled())notFound();
- return <AcademicDesk desk={desk} kind="admin" notice={typeof p.notice==="string"?p.notice:undefined}/>;
+ return <div className="s3a-academic-wrap"><AcademicDesk desk={desk} kind="admin" notice={typeof p.notice==="string"?p.notice:undefined}/></div>;
 }
