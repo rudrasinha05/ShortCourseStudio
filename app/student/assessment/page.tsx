@@ -7,13 +7,14 @@ import {wishlistStudentIdentity} from "@/lib/wishlist";
 import {studentApplications} from "@/lib/portals";
 import {hasClassAccess,getClassSessions} from "@/lib/class-sessions";
 import {completedDays,sessionState} from "@/lib/class-slides";
-import {getAssessment,getAttempts,getSession,finalizeSession} from "@/lib/assessments";
+import {getAssessment,getAttempts,getSession,finalizeSession,activePenalty,scoreAnswers} from "@/lib/assessments";
 import {lookup} from "@/lib/enrollment";
 import {batchCode,courseIdFor} from "@/lib/ids";
 import {publicCourseTitle} from "@/lib/programme";
 import {studentAccountId} from "@/lib/onboarding";
 import {ProctoredTest} from "./proctored-test";
 import {AcademicExtras} from "./academic-extras";
+import {TestNextSteps} from "./next-steps";
 export const dynamic="force-dynamic";
 export const metadata={title:"Day test",robots:{index:false,follow:false}};
 
@@ -36,6 +37,8 @@ export default async function Assessment({searchParams}:{searchParams:Promise<{c
  const title=course?.title??app.slug;
  const [courseId,batchInfo]=await Promise.all([courseIdFor(app.slug,title),batchCode(app.slug,app.batch,title)]);
  const passed=attempt?attempt.score_percent>=test.pass_percent:false;
+ const penalty=await activePenalty(app.slug,app.batch,day),wrong=attempt&&penalty>0?scoreAnswers(test.questions,attempt.answers,penalty).wrong:0;
+ const takenSlugs=(await studentApplications(user)).map(r=>r.slug);
  return <Frame portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}><div className="wrap portal admin-shell s3-shell">
   <div className="s3-back-row"><a className="textlink s3-back-link" href={back}>← Back to course</a></div>
   <header className="admin-hero s3-page-head">
@@ -58,7 +61,7 @@ export default async function Assessment({searchParams}:{searchParams:Promise<{c
    <div className="s3-result-top">
     <div>
      <h2>Your result: {attempt.correct}/{attempt.total} ({attempt.score_percent}%)</h2>
-     <p>{passed?"Passed":"Below the pass mark"}. You can take each test once.{attempt.status==="terminated"&&" This test ended automatically after proctoring violations."}{attempt.status==="expired"&&" The time limit ended."}</p>
+     <p>{passed?"Passed":"Below the pass mark"}. You can take each test once.{penalty>0&&" Negative marking applied: "+wrong+" wrong "+(wrong===1?"answer":"answers")+" at "+penalty+" mark each."}{attempt.status==="terminated"&&" This test ended automatically after proctoring violations."}{attempt.status==="expired"&&" The time limit ended."}</p>
     </div>
     <span className={passed?"k-pill":"k-pill danger"}>{passed?<CheckCircle2 size={15} aria-hidden="true"/>:<XCircle size={15} aria-hidden="true"/>} {passed?"Passed":"Below pass mark"}</span>
    </div>
@@ -84,7 +87,8 @@ export default async function Assessment({searchParams}:{searchParams:Promise<{c
    <span className="s3-empty-icon" aria-hidden="true"><Lock size={22}/></span>
    <p>This test opens after the Day {day} class ends.</p>
   </div>
-  :<ProctoredTest course={app.id} day={day} title={test.title} count={test.questions.length} minutes={test.duration_minutes} pass={test.pass_percent} meta={`${batchInfo.code} · ${test.questions.length} questions · ${test.duration_minutes} minutes`}/>}
+  :<ProctoredTest course={app.id} day={day} title={test.title} count={test.questions.length} minutes={test.duration_minutes} pass={test.pass_percent} penalty={penalty} meta={`${batchInfo.code} · ${test.questions.length} questions · ${test.duration_minutes} minutes`}/>}
+  <TestNextSteps slug={app.slug} day={day} state={attempt?(passed?"passed":"failed"):"before"} takenSlugs={takenSlugs}/>
   <AcademicExtras course={app.id} slug={app.slug} batch={app.batch} day={day} hasResult={!!attempt} questionCount={test.questions.length} notice={typeof p.notice==="string"?p.notice:undefined}/>
  </div></Frame>;
 }

@@ -1,5 +1,6 @@
 import {db} from "./enrollment";
 import {notifyBatch,notify} from "./student-notifications";
+import {readFlags} from "./feature-flags";
 
 export type Question={q:string;options:string[];answer:number;void?:boolean};
 export type Assessment={slug:string;batch:string;day:number;title:string;questions:Question[];pass_percent:number;duration_minutes:number;updated_at:number};
@@ -36,6 +37,26 @@ export async function getAssessments(slug:string,batch:string){
  return (await db().prepare("SELECT slug,batch,day,title,questions,pass_percent,duration_minutes,updated_at FROM assessments WHERE slug=? AND batch=? ORDER BY day").bind(slug,batch).all<Parameters<typeof row>[0]>()).results.map(row);
 }
 export async function getAssessment(slug:string,batch:string,day:number){return (await getAssessments(slug,batch)).find(a=>a.day===day)??null;}
+
+// Negative marking. The penalty is the share of one mark taken off for each answered-but-wrong question (blank answers cost nothing).
+export const PENALTIES=[0,0.25,0.33,0.5,1] as const;
+export const parsePenalty=(text:string):number|null=>{if(text.trim()==="")return 0;const n=Number(text);return PENALTIES.includes(n as typeof PENALTIES[number])?n:null;};
+export function scoreAnswers(questions:Question[],answers:number[],penalty=0){
+ const live=questions.map((q,i)=>({q,a:answers[i]??-1})).filter(x=>!x.q.void);
+ const correct=live.filter(x=>x.a===x.q.answer).length,wrong=live.filter(x=>x.a>=0&&x.a!==x.q.answer).length,total=live.length||questions.length;
+ const net=Math.max(0,correct-(penalty>0?penalty*wrong:0));
+ return {correct,wrong,total,percent:Math.round(net*100/total)};
+}
+export async function getPenalty(slug:string,batch:string,day:number){
+ try{const r=await db().prepare("SELECT penalty FROM assessment_marking WHERE slug=? AND batch=? AND day=?").bind(slug,batch,day).first<{penalty:number}>();return r&&PENALTIES.includes(r.penalty as typeof PENALTIES[number])?r.penalty:0;}catch{return 0;}
+}
+export async function setPenalty(slug:string,batch:string,day:number,penalty:number){
+ await db().prepare("INSERT INTO assessment_marking(slug,batch,day,penalty,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET penalty=excluded.penalty,updated_at=excluded.updated_at").bind(slug,batch,day,penalty,Date.now()).run();
+}
+// The penalty that applies to a test right now: 0 unless the flag is ON and the teacher set one.
+export async function activePenalty(slug:string,batch:string,day:number){
+ return (await readFlags(db())).negative_marking?getPenalty(slug,batch,day):0;
+}
 
 // Saves or clears (empty questions text) one day's test. Returns false for invalid input.
 export async function saveAssessment(slug:string,batch:string,dayText:string,title:string,questionsText:string,passText:string,minutesText="30"){
@@ -75,7 +96,7 @@ export async function finalizeSession(studentId:string,applicationId:string,day:
  const test=await getAssessment(app.slug,app.batch,day);
  if(!test)return "none" as const;
  const answers=test.questions.map((_,i)=>session.answers[i]??-1);
- const correct=test.questions.filter((q,i)=>!q.void&&q.answer===answers[i]).length,total=test.questions.filter(q=>!q.void).length||test.questions.length,percent=Math.round(correct*100/total);
+ const {correct,total,percent}=scoreAnswers(test.questions,answers,await activePenalty(app.slug,app.batch,day));
  const r=await d.prepare("INSERT OR IGNORE INTO assessment_attempts(application_id,slug,batch,day,answers,correct,total,score_percent,submitted_at,status,violations) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
   .bind(applicationId,app.slug,app.batch,day,JSON.stringify(answers),correct,total,percent,Date.now(),status,session.violations).run();
  await d.prepare("DELETE FROM assessment_sessions WHERE application_id=? AND day=?").bind(applicationId,day).run();

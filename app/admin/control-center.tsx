@@ -5,6 +5,7 @@ import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,r
 import {CRASH_SLUG,TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments,formatQuestions} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
+import {PenaltyField} from "@/app/penalty-field";
 import {batchCode,courseAndBatchIds,formatBatchCode,nextBatchKey} from "@/lib/ids";
 import {adminDashboard} from "@/lib/portals";
 import {BatchScheduleFields,LaunchBatchChecklist} from "./batch-schedule-fields";
@@ -169,6 +170,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <Field name="title" label="Test title" value={t?.title} max={120}/>
      <label>Pass mark (%)<input name="pass" type="number" min={0} max={100} defaultValue={t?.pass_percent??50}/></label>
          <label>Time limit (minutes)<input name="minutes" type="number" min={1} max={180} defaultValue={t?.duration_minutes??30}/></label>
+     <PenaltyField slug={c.slug} batch={c.batch} day={day}/>
      <label>Questions<textarea name="questions" rows={10} spellCheck={false} defaultValue={t?formatQuestions(t.questions):""} placeholder={"Q: Question text\nA) Option one\nB) Option two\nAnswer: B"}/></label>
      <button className="btn primary">Save Day {day} test</button></form></details>;})}
   </section>}

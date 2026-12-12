@@ -10,6 +10,7 @@ import {Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice,Stats} from "@/app/portal-ui";
 import {facultyDashboard,facultyFor,facultyStatusFor,money,proposalSlug,teachingDays} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
+import {PenaltyField} from "@/app/penalty-field";
 import {getClassSessions,formatClassTime} from "@/lib/class-sessions";
 import {batchRoster,batchStudentLearning,sessionState} from "@/lib/class-slides";
 import {getMaterials} from "@/lib/admin-controls";
@@ -164,7 +165,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
         <form method="post" action="/forms/faculty/assessment" className="portal-fields"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/>
          <label>Test title<input name="title" maxLength={120} defaultValue={t?.title??""} placeholder={"Day "+day+" quick test"}/></label>
          <label>Pass mark (%)<input name="pass" type="number" min={0} max={100} defaultValue={t?.pass_percent??50}/></label>
-         <label>Time limit (minutes)<input name="minutes" type="number" min={1} max={180} defaultValue={t?.duration_minutes??30}/></label>
+         <label>Time limit (minutes)<input name="minutes" type="number" min={1} max={180} defaultValue={t?.duration_minutes??30}/></label><PenaltyField slug={a.slug} batch={a.batch} day={day}/>
          <label>Questions<textarea name="questions" rows={10} spellCheck={false} defaultValue={t?formatQuestions(t.questions):""} placeholder={"Q: What does HTML stand for?\nA) HyperText Markup Language\nB) High Text Machine Language\nAnswer: A\n\nQ: Next question…"}/></label>
          <p className="mutedbox">One block per question, separated by a blank line. Options A), B), C)… and an Answer line. Students take the test once, in a proctored full-screen window, after the class ends; it is graded automatically. Clear title and questions to remove it.</p>
          <button className="btn secondary">Save test</button></form></details>;})()}

@@ -7,7 +7,7 @@ type Started={state:"started";deadline:number;now:number;violations:number;maxVi
 const labels:Record<string,string>={"fullscreen-exit":"You left full-screen mode","tab-hidden":"You switched to another tab or window","window-blur":"The test window lost focus","camera-off":"The camera was turned off","no-face":"Your face was not visible to the camera","multiple-faces":"More than one face was visible","second-tab":"The test was opened in another tab"};
 const post=async<T,>(path:string,body:object):Promise<T>=>{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return await r.json() as T;};
 
-export function ProctoredTest({course,day,title,count,minutes,pass,meta}:{course:string;day:number;title:string;count:number;minutes:number;pass:number;meta?:string}){
+export function ProctoredTest({course,day,title,count,minutes,pass,meta,penalty=0}:{course:string;day:number;title:string;count:number;minutes:number;pass:number;meta?:string;penalty?:number}){
  const [phase,setPhase]=useState<"intro"|"loading"|"running"|"closing">("intro");
  const [error,setError]=useState(""),[agree,setAgree]=useState(false);
  const [data,setData]=useState<Started|null>(null),[answers,setAnswers]=useState<number[]>([]);
@@ -134,6 +134,7 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta}:{course
      <dt>Duration</dt><dd>{minutes} minutes</dd>
      <dt>Pass mark</dt><dd>{pass}%</dd>
      <dt>Attempts</dt><dd>1 attempt</dd>
+     {penalty>0&&<><dt>Negative marking</dt><dd>{penalty} mark off per wrong answer</dd></>}
      <dt>Autosave</dt><dd>Every few seconds</dd>
     </dl>
    </div>
@@ -187,7 +188,7 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta}:{course
      </fieldset>;
     })}
     <div className="s3-card s3-submit-card">
-     <p className="mutedbox">Unanswered questions are marked wrong. You cannot retake this test.</p>
+     <p className="mutedbox">{penalty>0?"Unanswered questions score zero (no penalty). Wrong answers lose "+penalty+" mark each. You cannot retake this test.":"Unanswered questions are marked wrong. You cannot retake this test."}</p>
      <button className="btn primary" disabled={phase==="closing"}>{phase==="closing"?"Submitting…":"Submit test"}</button>
     </div>
    </form>

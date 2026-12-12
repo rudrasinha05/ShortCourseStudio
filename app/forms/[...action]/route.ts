@@ -130,7 +130,7 @@ export async function POST(req:Request){
    const proposal=path.endsWith("/proposal");
    const file=f.get("syllabus");
    if(path.endsWith("/assessment")){
-    const ok=await saveFacultyAssessment(faculty,slug,val("batch"),val("day"),val("title"),val("questions"),val("pass"),val("minutes"));
+    const ok=await saveFacultyAssessment(faculty,slug,val("batch"),val("day"),val("title"),val("questions"),val("pass"),val("minutes"),val("penalty"));
     return move("/faculty?view=teaching&message="+(ok?"test-saved":"test-invalid")+"#assigned");
    }
    if(path==="/forms/faculty/session"){
