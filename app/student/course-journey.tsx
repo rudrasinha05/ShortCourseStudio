@@ -43,6 +43,7 @@ export function CourseJourneyTimeline({
  attendance,
  classReminder,
  withdrawEnabled=false,
+ deviceCheckEnabled=false,
 }:{
  application:JourneyApp;
  courseId:string;
@@ -59,6 +60,7 @@ export function CourseJourneyTimeline({
  attendance:number[];
  classReminder?:string;
  withdrawEnabled?:boolean;
+ deviceCheckEnabled?:boolean;
 }){
  const progress=courseProgress(timeline);
  const final=materials.find(m=>m.day===6);
@@ -170,7 +172,7 @@ export function CourseJourneyTimeline({
       <li style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"baseline"}}><a className="textlink" style={{marginTop:0}} href={"/apply?ref="+encodeURIComponent(application.id)}>Application confirmation</a><span className="mono" style={{fontSize:12,color:"var(--k-muted)"}}>{application.id.slice(0,12)}</span></li>
       <li style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"baseline"}}><a className="textlink" style={{marginTop:0}} href={"/apply/receipt?ref="+encodeURIComponent(application.id)}>Printable fee receipt</a><span style={{fontSize:12,color:"var(--k-muted)"}}>{feeLabel}</span></li>
       <li style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"baseline"}}><a className="textlink" style={{marginTop:0}} href={"/application-status?ref="+encodeURIComponent(application.id)}>Receipt &amp; status</a><span style={{fontSize:12,color:"var(--k-muted)"}}>Live status</span></li>
-      <li style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"baseline"}}><a className="textlink" style={{marginTop:0}} href="/student/assessment/device-check">Test rules &amp; device check</a><span style={{fontSize:12,color:"var(--k-muted)"}}>Before Day 1</span></li>
+      {deviceCheckEnabled&&<li style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"baseline"}}><a className="textlink" style={{marginTop:0}} href={"/student/assessment/device-check?course="+encodeURIComponent(application.id)}>Test rules &amp; device check</a><span style={{fontSize:12,color:"var(--k-muted)"}}>Before Day 1</span></li>}
       {withdrawEnabled&&(application.payment_state==="paid"||application.payment_state==="test_paid")&&<li style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"baseline"}}><a className="textlink" style={{marginTop:0}} href={"/student/withdraw?course="+encodeURIComponent(application.id)}>Withdraw / request refund</a><span style={{fontSize:12,color:"var(--k-muted)"}}>Refund policy</span></li>}
      </ul>
     </section>
