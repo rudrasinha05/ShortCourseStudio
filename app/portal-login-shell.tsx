@@ -1,3 +1,4 @@
+import "@/app/s3-public-apply.css";
 import type {ReactNode} from "react";
 import {ArrowLeft,KeyRound,type LucideIcon} from "lucide-react";
 import {Frame,type PortalRole} from "./ui";

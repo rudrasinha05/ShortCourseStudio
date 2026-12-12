@@ -1,10 +1,10 @@
 /* Kaksha restyle for admin people/courses + staff. Tokens only; no hardcoded colours. */
-.portal .panel,.portal .formpanel,.portal .portal-section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);color:var(--ink)}
+.portal .panel,.portal .formpanel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);color:var(--ink)}
 .portal .mutedbox{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:var(--radius-ctl);color:var(--muted)}
 .portal .admin-field-hint{color:var(--muted)}
 .portal .admin-kicker{color:var(--accent-dark);font-family:var(--font-body)}
-.portal .admin-hero .admin-kicker,:root[data-theme="dark"] .portal .admin-hero .admin-kicker{color:var(--inv-gold)}
-:root[data-theme="dark"] .portal .admin-kicker,:root[data-theme="dark"] .portal .textlink{color:var(--accent)}
+.portal .admin-hero .admin-kicker{color:var(--accent-dark)}
+:root[data-theme="dark"] .portal .admin-hero .admin-kicker,:root[data-theme="dark"] .portal .admin-kicker,:root[data-theme="dark"] .portal .textlink{color:var(--accent)}
 .portal .admin-hero h1,.portal .admin-hero h2,.portal .panel h2,.portal .panel h3,.portal .formpanel h2,.portal .formpanel h3,.portal .portal-section h2{font-family:var(--font-head);color:var(--ink)}
 .portal .admin-fieldset{border:1px solid var(--line);border-radius:var(--radius-ctl);background:var(--surface-2)}
 .portal .portal-details{border:1px solid var(--line-soft);border-radius:var(--radius-ctl);background:var(--surface)}

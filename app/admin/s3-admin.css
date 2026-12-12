@@ -1,0 +1,1223 @@
+/* === SWARM 3 ADMIN WORKSPACE & SUB-PAGES KAKSHA DESIGN SYSTEM ===
+   Matches docs/kaksha-reference/screens/ (14, 16, 50, 51, 58..72) & app/kaksha-layout.css.
+   Zero hardcoded hex values: uses CSS variables exclusively for light & dark themes. */
+
+/* === 1. LAYOUT SHELLS, HEADERS & EDITORIAL SPLITS === */
+.s3a-page-shell {
+  display: grid;
+  gap: 20px;
+  padding-block: clamp(20px, 3vw, 34px) 56px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.s3a-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.s3a-page-head-copy {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.s3a-page-head h1 {
+  font-family: var(--font-head);
+  font-size: clamp(28px, 3.8vw, 36px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--k-ink);
+  margin: 0;
+}
+
+.s3a-page-head p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--k-muted);
+  max-width: 68ch;
+  line-height: 1.55;
+}
+
+.s3a-back-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 2px;
+  color: var(--k-accent-dark);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  margin: 0;
+}
+
+.s3a-back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.s3a-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.s3a-section-head > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.s3a-section-head h2,
+.s3a-section-head h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--k-ink);
+  margin: 0;
+}
+
+.s3a-section-head p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--k-muted);
+  line-height: 1.5;
+}
+
+.s3a-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 380px);
+  gap: 22px;
+  align-items: start;
+  min-width: 0;
+}
+
+.s3a-split-main,
+.s3a-split-aside {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 920px) {
+  .s3a-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === 2. CRISP KAKSHA CARDS & CALLOUT BANNERS === */
+.s3a-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: clamp(18px, 2.5vw, 24px);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0;
+  color: var(--k-ink);
+}
+
+.s3a-card--subtle {
+  background: var(--k-surface-2);
+  border-color: var(--k-line);
+}
+
+.s3a-card--danger {
+  border-color: var(--k-danger);
+}
+
+.s3a-card--accent {
+  border-color: var(--k-accent-border);
+}
+
+.s3a-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.s3a-card-head h2,
+.s3a-card-head h3,
+.s3a-card-head h4 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  color: var(--k-ink);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.s3a-callout {
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  display: grid;
+  gap: 6px;
+  border: 1px solid transparent;
+}
+
+.s3a-callout p {
+  margin: 0;
+  color: inherit;
+}
+
+.s3a-callout--warn {
+  background: var(--k-marigold-soft);
+  color: var(--k-marigold-ink);
+  border-color: var(--k-marigold);
+}
+
+.s3a-callout--mint {
+  background: var(--k-accent-soft);
+  color: var(--k-accent-dark);
+  border-color: var(--k-accent-border);
+}
+
+.s3a-callout--danger {
+  background: var(--k-danger-soft);
+  color: var(--k-danger-ink);
+  border-color: var(--k-danger);
+}
+
+.s3a-callout--muted {
+  background: var(--k-surface-2);
+  color: var(--k-muted);
+  border-color: var(--k-line);
+}
+
+/* === 3. KPI TILES, PILLS & MONO TOKENS === */
+.s3a-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s3a-kpi-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.s3a-kpi-card.is-warn {
+  border-color: var(--k-marigold);
+  background: var(--k-highlight-row);
+}
+
+.s3a-kpi-card.is-ok {
+  border-color: var(--k-accent-border);
+}
+
+.s3a-kpi-card.is-danger {
+  border-color: var(--k-danger);
+}
+
+.s3a-kpi-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--k-muted);
+}
+
+.s3a-kpi-value {
+  font-family: var(--font-head);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--k-ink);
+  overflow-wrap: anywhere;
+}
+
+.s3a-kpi-note {
+  font-size: 12.5px;
+  color: var(--k-muted);
+  line-height: 1.4;
+}
+
+.s3a-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.s3a-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: var(--k-accent-soft);
+  color: var(--k-accent-dark);
+  border: 1px solid var(--k-accent-border);
+}
+
+.s3a-badge--warn {
+  background: var(--k-marigold-soft);
+  color: var(--k-marigold-ink);
+  border-color: transparent;
+}
+
+.s3a-badge--danger {
+  background: var(--k-danger-soft);
+  color: var(--k-danger-ink);
+  border-color: var(--k-danger);
+}
+
+.s3a-badge--muted {
+  background: var(--k-surface-2);
+  color: var(--k-muted);
+  border-color: var(--k-line);
+}
+
+.s3a-badge--mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  background: var(--k-surface);
+  color: var(--k-ink);
+  border-color: var(--k-line-strong);
+}
+
+/* === 4. FILTER CHIP BARS & TOOLBARS === */
+.s3a-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.s3a-chip-bar > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  color: var(--k-ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  margin: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.s3a-chip-bar > a:hover {
+  background: var(--k-surface);
+  border-color: var(--k-accent);
+  color: var(--k-ink);
+  text-decoration: none;
+}
+
+.s3a-chip-bar > a[aria-current="page"],
+.s3a-chip-bar > a[data-active="true"] {
+  background: var(--k-accent-soft);
+  border-color: var(--k-accent-border);
+  color: var(--k-accent-dark);
+}
+
+.s3a-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 12px 14px;
+  align-items: end;
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin: 0;
+}
+
+.s3a-toolbar .actions {
+  grid-column: 1 / -1;
+}
+
+/* === 5. KEY-VALUE SUMMARY GRIDS & RECORD CARDS === */
+.s3a-kv {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 18px;
+  font-size: 14px;
+}
+
+.s3a-kv dt {
+  color: var(--k-muted);
+  font-weight: 500;
+}
+
+.s3a-kv dd {
+  margin: 0;
+  text-align: right;
+  color: var(--k-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.s3a-record-list {
+  display: grid;
+  gap: 12px;
+}
+
+.s3a-app-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.s3a-app-card:hover {
+  border-color: var(--k-accent);
+  box-shadow: var(--k-shadow);
+}
+
+.s3a-app-card.has-alert {
+  border-left: 4px solid var(--k-danger);
+}
+
+.s3a-app-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.s3a-app-card-title {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--k-accent-dark);
+  text-decoration: none;
+  min-height: var(--tap);
+  margin: 0;
+}
+
+.s3a-app-card-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.s3a-app-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13.5px;
+  color: var(--k-muted);
+  margin: 0;
+}
+
+.s3a-app-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* === 6. UPGRADED SHARED ADMIN WORKSPACE ELEMENTS === */
+.portal .admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+
+.portal .admin-tabs a {
+  min-height: var(--tap);
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  color: var(--k-ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.portal .admin-tabs a:hover {
+  background: var(--k-surface-2);
+  border-color: var(--k-accent);
+  color: var(--k-ink);
+}
+
+.portal .admin-tabs a[aria-current="page"] {
+  background: var(--k-accent-soft);
+  border-color: var(--k-accent-border);
+  color: var(--k-accent-dark);
+}
+
+.portal .admin-course-strip {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 18px 22px;
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.portal .admin-course-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.portal .admin-course-strip-head h3 {
+  font-family: var(--font-head);
+  font-size: clamp(20px, 2.4vw, 24px);
+  font-weight: 600;
+  margin: 4px 0 0;
+  color: var(--k-ink);
+}
+
+.portal .admin-course-facts,
+.portal .batch-course-card,
+.portal .student-profile-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px 16px;
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line-soft);
+  border-radius: 12px;
+}
+
+.portal .admin-course-facts > div,
+.portal .batch-course-card > div,
+.portal .student-profile-facts > div {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-width: 0;
+}
+
+.portal .admin-course-facts dt,
+.portal .batch-course-card dt,
+.portal .student-profile-facts dt {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--k-muted);
+}
+
+.portal .admin-course-facts dd,
+.portal .batch-course-card dd,
+.portal .student-profile-facts dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--k-ink);
+  overflow-wrap: anywhere;
+}
+
+.portal .admin-course-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--k-line-soft);
+}
+
+.portal .admin-course-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.portal .admin-course-counts li {
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 2px;
+}
+
+.portal .admin-course-counts strong {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--k-ink);
+  line-height: 1.1;
+}
+
+.portal .admin-course-counts span {
+  font-size: 13px;
+  color: var(--k-muted);
+  font-weight: 500;
+}
+
+.portal .admin-stats,
+.portal .student-profile-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.portal .admin-stat,
+.portal .student-profile-metrics > div {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.portal .admin-stat.warn {
+  border-color: var(--k-marigold);
+  background: var(--k-highlight-row);
+}
+
+.portal .admin-stat.ok {
+  border-color: var(--k-accent-border);
+}
+
+.portal .admin-stat strong,
+.portal .student-profile-metrics dd {
+  font-family: var(--font-head);
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 600;
+  color: var(--k-ink);
+  line-height: 1.15;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.portal .admin-stat span,
+.portal .student-profile-metrics dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--k-muted);
+}
+
+.portal .admin-stat small,
+.portal .student-profile-metrics small {
+  font-size: 12.5px;
+  color: var(--k-muted);
+  line-height: 1.4;
+}
+
+/* Status pills & visibility chips */
+.portal .admin-pill,
+.portal .student-enrollment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: var(--k-surface-2);
+  color: var(--k-muted);
+  border: 1px solid var(--k-line);
+}
+
+.portal .admin-pill.published,
+.portal .student-enrollment[data-enrolled="true"] {
+  background: var(--k-accent-soft);
+  color: var(--k-accent-dark);
+  border-color: var(--k-accent-border);
+}
+
+.portal .admin-pill.draft {
+  background: var(--k-marigold-soft);
+  color: var(--k-marigold-ink);
+  border-color: transparent;
+}
+
+.portal .admin-pill.archived {
+  background: var(--k-surface-2);
+  color: var(--k-muted);
+  border-color: var(--k-line);
+}
+
+/* Crisp Kaksha Tables across all admin views */
+.portal .student-table-wrap,
+.portal .tablewrap {
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  background: var(--k-surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0;
+}
+
+.portal .student-table-wrap table,
+.portal .tablewrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--k-ink);
+}
+
+.portal .student-table-wrap thead th,
+.portal .tablewrap thead th {
+  background: var(--k-surface-2);
+  color: var(--k-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--k-line);
+  white-space: nowrap;
+}
+
+.portal .student-table-wrap tbody th,
+.portal .student-table-wrap tbody td,
+.portal .tablewrap tbody th,
+.portal .tablewrap tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--k-line-soft);
+  vertical-align: top;
+  color: var(--k-ink);
+  overflow-wrap: anywhere;
+}
+
+.portal .student-table-wrap tbody tr:last-child th,
+.portal .student-table-wrap tbody tr:last-child td,
+.portal .tablewrap tbody tr:last-child th,
+.portal .tablewrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.portal .student-table-wrap tbody tr:hover,
+.portal .tablewrap tbody tr:hover {
+  background: var(--k-surface-2);
+}
+
+.portal .student-table-wrap tbody th,
+.portal .tablewrap tbody th {
+  background: transparent;
+  font-weight: 600;
+}
+
+.portal .student-table-wrap tbody small,
+.portal .tablewrap tbody small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--k-muted);
+}
+
+.portal .admin-row-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.portal .admin-row-links a {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.portal code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line-soft);
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: var(--k-ink);
+}
+
+/* Groups, fieldsets, disclosures & jump nav */
+.portal .admin-group,
+.portal .admin-fieldset {
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.portal .admin-group legend,
+.portal .admin-fieldset legend {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--k-accent-dark);
+  padding: 0 6px;
+}
+
+.portal .admin-group-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--k-muted);
+}
+
+.portal .admin-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.portal .admin-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  color: var(--k-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.portal .admin-jump a:hover {
+  border-color: var(--k-accent);
+  background: var(--k-accent-soft);
+  color: var(--k-accent-dark);
+}
+
+.portal .portal-details,
+.portal .admin-detail {
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+
+.portal .portal-details > summary,
+.portal .admin-detail > summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--k-ink);
+  cursor: pointer;
+}
+
+/* Faculty directory & progress bars */
+.portal .admin-faculty-list {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.portal .admin-faculty-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.portal .admin-faculty-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+
+.portal .admin-faculty-head > div {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.portal .admin-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--k-accent-soft);
+  color: var(--k-accent-dark);
+  border: 1px solid var(--k-accent-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex: none;
+}
+
+.portal .admin-faculty-money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--k-line-soft);
+  font-size: 13.5px;
+  color: var(--k-muted);
+}
+
+.portal .admin-pending {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--k-marigold-soft);
+  color: var(--k-marigold-ink);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.portal .admin-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--k-line-soft);
+  overflow: hidden;
+  width: 100%;
+  max-width: 320px;
+}
+
+.portal .admin-progress > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--k-accent);
+}
+
+/* Destructive button matching Kaksha .btn.d */
+.portal .student-delete-button,
+.s3a-btn-danger {
+  background: var(--k-surface);
+  color: var(--k-danger-ink);
+  border: 1px solid var(--k-danger);
+  min-height: var(--tap);
+  padding: 0 18px;
+  border-radius: var(--radius-ctl);
+  font-weight: 600;
+}
+
+.portal .student-delete-button:hover,
+.s3a-btn-danger:hover {
+  background: var(--k-danger-soft);
+  color: var(--k-danger-ink);
+}
+
+/* Feature flags checklist cards */
+.s3a-flag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 10px;
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--k-surface-2);
+  margin: 0;
+}
+
+.s3a-flag-grid legend {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--k-accent-dark);
+  padding: 0 6px;
+}
+
+.s3a-flag-item {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+
+.s3a-flag-item:hover {
+  border-color: var(--k-accent);
+}
+
+.s3a-flag-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--k-accent);
+}
+
+.s3a-flag-item-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.s3a-flag-item-text small {
+  color: var(--k-muted);
+  font-size: 12px;
+}
+
+/* Sub-page polish for Reports, Academic Desk, Batch Ops, Support Threads, Data Requests */
+.batch-ops .bo-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: clamp(18px, 2.5vw, 24px);
+  display: grid;
+  gap: 14px;
+}
+
+.batch-ops .bo-preview {
+  background: var(--k-accent-soft);
+  border: 1px solid var(--k-accent-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  color: var(--k-ink);
+}
+
+.batch-ops .bo-note {
+  background: var(--k-accent-soft);
+  color: var(--k-accent-dark);
+  border: 1px solid var(--k-accent-border);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.batch-ops .bo-error {
+  background: var(--k-danger-soft);
+  color: var(--k-danger-ink);
+  border: 1px solid var(--k-danger);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.batch-ops .bo-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.batch-ops .bo-stats > div {
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.batch-ops .bo-stats dt {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--k-muted);
+}
+
+.batch-ops .bo-stats dd {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--k-ink);
+}
+
+.batch-ops .bo-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.batch-ops .bo-list li {
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+/* Reports & Academic wrapper polish */
+.s3a-reports-wrap .rp-stack h1,
+.s3a-academic-wrap .ax-stack h1 {
+  font-family: var(--font-head);
+  font-size: clamp(28px, 3.8vw, 36px);
+  font-weight: 600;
+  color: var(--k-ink);
+  letter-spacing: -0.015em;
+}
+
+.s3a-reports-wrap .rp-stats li {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 16px 18px;
+}
+
+.s3a-reports-wrap .rp-stats strong {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.s3a-academic-wrap .ax-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: clamp(18px, 2.5vw, 24px);
+}
+
+.s3a-academic-wrap .ax-card h2 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  color: var(--k-ink);
+}
+
+/* === 7. DARK MODE CONTRAST GUARANTEES (>= 4.5:1) === */
+:root[data-theme="dark"] .s3a-back-link,
+:root[data-theme="dark"] .s3a-callout--mint,
+:root[data-theme="dark"] .s3a-badge:not(.s3a-badge--warn):not(.s3a-badge--danger):not(.s3a-badge--muted):not(.s3a-badge--mono),
+:root[data-theme="dark"] .s3a-chip-bar > a[aria-current="page"],
+:root[data-theme="dark"] .s3a-chip-bar > a[data-active="true"],
+:root[data-theme="dark"] .s3a-app-card-title,
+:root[data-theme="dark"] .portal .admin-tabs a[aria-current="page"],
+:root[data-theme="dark"] .portal .admin-pill.published,
+:root[data-theme="dark"] .portal .student-enrollment[data-enrolled="true"],
+:root[data-theme="dark"] .portal .admin-group legend,
+:root[data-theme="dark"] .portal .admin-fieldset legend,
+:root[data-theme="dark"] .portal .admin-avatar,
+:root[data-theme="dark"] .portal .admin-jump a:hover,
+:root[data-theme="dark"] .s3a-flag-grid legend,
+:root[data-theme="dark"] .batch-ops .bo-note {
+  color: var(--k-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .s3a-back-link,
+  :root:not([data-theme="light"]) .s3a-callout--mint,
+  :root:not([data-theme="light"]) .s3a-badge:not(.s3a-badge--warn):not(.s3a-badge--danger):not(.s3a-badge--muted):not(.s3a-badge--mono),
+  :root:not([data-theme="light"]) .s3a-chip-bar > a[aria-current="page"],
+  :root:not([data-theme="light"]) .s3a-chip-bar > a[data-active="true"],
+  :root:not([data-theme="light"]) .s3a-app-card-title,
+  :root:not([data-theme="light"]) .portal .admin-tabs a[aria-current="page"],
+  :root:not([data-theme="light"]) .portal .admin-pill.published,
+  :root:not([data-theme="light"]) .portal .student-enrollment[data-enrolled="true"],
+  :root:not([data-theme="light"]) .portal .admin-group legend,
+  :root:not([data-theme="light"]) .portal .admin-fieldset legend,
+  :root:not([data-theme="light"]) .portal .admin-avatar,
+  :root:not([data-theme="light"]) .portal .admin-jump a:hover,
+  :root:not([data-theme="light"]) .s3a-flag-grid legend,
+  :root:not([data-theme="light"]) .batch-ops .bo-note {
+    color: var(--k-accent);
+  }
+}
+
+:root[data-theme="dark"] .s3a-chip-bar > a[aria-current="page"],
+:root[data-theme="dark"] .s3a-chip-bar > a[data-active="true"],
+:root[data-theme="dark"] .portal .admin-tabs a[aria-current="page"] {
+  background: var(--k-accent-soft);
+  color: var(--k-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .s3a-chip-bar > a[aria-current="page"],
+  :root:not([data-theme="light"]) .s3a-chip-bar > a[data-active="true"],
+  :root:not([data-theme="light"]) .portal .admin-tabs a[aria-current="page"] {
+    background: var(--k-accent-soft);
+    color: var(--k-accent);
+  }
+}
+
+/* === 8. RESPONSIVE POLISH (390px MOBILE & TABLET) === */
+@media (max-width: 720px) {
+  .portal .admin-course-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .s3a-kv {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .s3a-kv dd {
+    text-align: left;
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 440px) {
+  .s3a-card,
+  .portal .admin-course-strip,
+  .portal .admin-faculty-card,
+  .s3a-app-card {
+    padding: 14px 16px;
+  }
+  .s3a-kpi-grid,
+  .portal .admin-stats,
+  .portal .student-profile-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .s3a-kpi-card,
+  .portal .admin-stat,
+  .portal .student-profile-metrics > div {
+    padding: 12px 14px;
+  }
+  .portal .student-table-wrap thead th,
+  .portal .student-table-wrap tbody th,
+  .portal .student-table-wrap tbody td,
+  .portal .tablewrap thead th,
+  .portal .tablewrap tbody th,
+  .portal .tablewrap tbody td {
+    padding: 10px 10px;
+    font-size: 13px;
+  }
+}
