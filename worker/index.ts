@@ -33,6 +33,9 @@ const worker = {
       if (path!=="/"&&!/^\/(?:apply|application-status|student|faculty|admin|staff|login|forgot-password|reset-password|profile|forms|api|courses|wishlist)(?:\/|$)/.test(path)) return response;
       const headers = new Headers(response.headers);
       headers.set("Cache-Control", "private, no-store");
+      if (/^\/(?:forgot-password|reset-password)(?:\/|$)/.test(path)) {
+        headers.set("Referrer-Policy", "no-referrer");
+      }
       return new Response(response.body, {status:response.status,statusText:response.statusText,headers});
     });
   },

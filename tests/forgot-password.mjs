@@ -215,10 +215,15 @@ test("flag ON with email configured: login links, no enumeration, Google-only ac
   assert.equal(tokenRow.used_at,null);
   assert.equal(tokenRow.expires_at-tokenRow.created_at,30*60*1000,"token TTL must be exactly 30 minutes");
 
-  // Reset page headers & form.
+  // Reset & forgot page HTTP headers & form.
+  const forgotPageRes=await t.get("/forgot-password?role=student");
+  assert.equal(forgotPageRes.status,200);
+  assert.equal(forgotPageRes.headers.get("cache-control"),"private, no-store");
+  assert.equal(forgotPageRes.headers.get("referrer-policy"),"no-referrer");
   const resetPageRes=await t.get("/reset-password?token="+rawToken);
   assert.equal(resetPageRes.status,200);
   assert.equal(resetPageRes.headers.get("cache-control"),"private, no-store");
+  assert.equal(resetPageRes.headers.get("referrer-policy"),"no-referrer");
   const resetPageHtml=await resetPageRes.text();
   assert.match(resetPageHtml,/<meta name="robots" content="noindex, nofollow"/i);
   assert.match(resetPageHtml,/action="\/reset-password\/confirm"/);
@@ -343,6 +348,14 @@ test("faculty (+ staff) and owner admin password resets invalidate all sessions 
   assert.equal(t.loc(adminReq),"/forgot-password?role=admin&status=sent");
   const adminToken=extractToken((await t.sentEmails()).at(-1).text);
   assert.ok(adminToken);
+  // Owner admin reset enforces 14-char minimum (rejects 13 chars without consuming token) and shows minLength="14".
+  const adminResetPage=await t.get("/reset-password?token="+adminToken);
+  assert.equal(adminResetPage.headers.get("referrer-policy"),"no-referrer");
+  const adminResetHtml=await adminResetPage.text();
+  assert.match(adminResetHtml,/minLength="14"|minlength="14"/i);
+  const adminShort=await t.post("/reset-password/confirm",{token:adminToken,password:"admin-13-char",confirm:"admin-13-char"});
+  assert.match(t.loc(adminShort),/error=password-short/);
+  assert.equal((await t.db.prepare("SELECT used_at FROM password_reset_tokens WHERE token_hash=?").bind(sha(adminToken)).first()).used_at,null);
   const adminConfirm=await t.post("/reset-password/confirm",{token:adminToken,password:adminNew,confirm:adminNew});
   assert.equal(t.loc(adminConfirm),"/reset-password?status=done&role=admin");
 

@@ -8,10 +8,15 @@ import {checkRateLimit} from "./rate-limit";
 
 export const RESET_TOKEN_TTL_MS=30*60*1000;
 export const PASSWORD_MIN_LENGTH=12;
+export const ADMIN_PASSWORD_MIN_LENGTH=14;
 export const PASSWORD_MAX_LENGTH=128;
 
 export type ResetRole="student"|"faculty"|"admin";
 export type ForgotRole=ResetRole|"staff";
+
+export function minPasswordLengthForRole(role:ResetRole):number{
+ return role==="admin"?ADMIN_PASSWORD_MIN_LENGTH:PASSWORD_MIN_LENGTH;
+}
 
 type HeaderReader=Pick<Headers,"get">;
 const tokenPattern=/^[a-f0-9]{64}$/;
@@ -195,12 +200,14 @@ export async function confirmPasswordReset(
   return {ok:false,reason:"rate"};
  }
  if(!tokenValidFormat)return {ok:false,reason:"invalid-token"};
- if(typeof password!=="string"||password.length<PASSWORD_MIN_LENGTH||password.length>PASSWORD_MAX_LENGTH){
+ const live=await d.prepare("SELECT role FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?").bind(tokenHash,now).first<{role:string}>();
+ if(!live)return {ok:false,reason:"invalid-token"};
+ const liveRole:ResetRole=live.role==="admin"||live.role==="faculty"?live.role:"student";
+ const minLength=minPasswordLengthForRole(liveRole);
+ if(typeof password!=="string"||password.length<minLength||password.length>PASSWORD_MAX_LENGTH){
   return {ok:false,reason:"password-short"};
  }
  if(password!==confirm)return {ok:false,reason:"mismatch"};
- const live=await d.prepare("SELECT role FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?").bind(tokenHash,now).first<{role:string}>();
- if(!live)return {ok:false,reason:"invalid-token"};
  const encoded=await passwordHash(password);
  const claimed=await d.prepare("UPDATE password_reset_tokens SET used_at=? WHERE token_hash=? AND used_at IS NULL AND expires_at>? RETURNING role,account_id,email")
   .bind(now,tokenHash,now)
