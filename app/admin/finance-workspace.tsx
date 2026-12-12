@@ -20,7 +20,8 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
  const view=financeView(params.financeView),[report,flags]=await Promise.all([financeData(params,view),readFlags(db())]);
  const caseAlert=anyPaymentFlag(flags)?params.financeMessage==="case-saved"?"Payment case updated.":params.financeMessage==="case-invalid"?"That change was not saved. Check the amount, batch and current status.":"":"";
  const {filters,totals,rows,batches,next,page}=report;
- const {financePage:ignored,...base}=filters;
+ // eslint-disable-next-line @typescript-eslint/no-unused-vars -- financePage is dropped so filter links reset to page 1
+ const {financePage:_financePage,...base}=filters;
  const link=(target= view,values:Record<string,string>={})=>admin
   ?adminUrl("finance",{view:target,...base,...values},"finance-workspace")
   :staffFinanceUrl({financeView:target,...base,...values});
