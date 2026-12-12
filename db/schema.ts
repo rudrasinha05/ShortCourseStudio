@@ -368,3 +368,11 @@ export const facultyAgreements=sqliteTable("faculty_agreements",{
  id:text().primaryKey(),facultyId:text("faculty_id").notNull().references(()=>facultyProfiles.id),version:text().notNull(),signedName:text("signed_name").notNull(),
  textHash:text("text_hash").notNull(),signedAt:text("signed_at").notNull(),
 },t=>[uniqueIndex("faculty_agreements_unique").on(t.facultyId,t.version)]);
+export const staffHandoverNotes=sqliteTable("staff_handover_notes",{
+ id:text("id").primaryKey(),
+ shiftLabel:text("shift_label").notNull().default(""),
+ note:text("note").notNull(),
+ authorEmail:text("author_email").notNull(),
+ authorRole:text("author_role").notNull(),
+ createdAt:text("created_at").notNull(),
+});

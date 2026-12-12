@@ -36,6 +36,8 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
   {admin&&<div className="actions am-actions">
    <a className="btn primary" href={adminTarget("permissions-dashboard",{permissionAssign:"staff",permissionRole:"finance"})}><UserRoundPlus size={16} aria-hidden="true"/> Assign Finance role</a>
    <a className="textlink" href={adminTarget("permissions-dashboard",{permissionPortal:"staff",permissionRole:"finance"})}>Review Finance access</a>
+   {flags.refund_flow&&<a className="textlink" href={adminUrl("finance",{view:"refunds"},"finance-workspace")}>Refunds queue</a>}
+   {flags.chargeback_dispute&&<a className="textlink" href={adminUrl("finance",{view:"chargebacks"},"finance-workspace")}>Chargeback cases</a>}
   </div>}
   <section className="panel formpanel am-card" aria-labelledby="finance-filter-heading">
    <h2 id="finance-filter-heading">Filter finance records</h2>

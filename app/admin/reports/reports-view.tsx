@@ -1,5 +1,6 @@
 import "../admin-money-restyle.css";
 import "../reports.css";
+import "@/app/swarm4-ops.css";
 import {headers} from "next/headers";
 import {notFound,redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
@@ -23,7 +24,34 @@ export async function ReportsView({searchParams,base}:{searchParams:Promise<{dat
  if(!await canViewReportsHeaders(h))redirect(base==="/staff/reports"?"/login?return_to=%2Fstaff":"/admin/login");
  const admin=isPortalAdmin(h),p=await searchParams;
  const day=p.date&&validDay(p.date)?p.date:todayIst();
- const [recon,saved,rows,batches]=await Promise.all([reconciliation(d,day),savedReconciliation(d,day),funnel(d),batchesWithApplications(d)]);
+ const [recon,saved,rows,batches,ratingSummary,waiverMix]=await Promise.all([
+  reconciliation(d,day),
+  savedReconciliation(d,day),
+  funnel(d),
+  batchesWithApplications(d),
+  d.prepare("SELECT COUNT(*) AS n, ROUND(AVG(rating),1) AS avg_rating FROM course_feedback").first<{n:number;avg_rating:number|null}>(),
+  d.prepare("SELECT SUM(CASE WHEN payment_state='waived' THEN 1 ELSE 0 END) AS waived_count, SUM(CASE WHEN payment_state IN ('paid','test_paid') THEN 1 ELSE 0 END) AS paid_count FROM applications").first<{waived_count:number|null;paid_count:number|null}>(),
+ ]);
+ const agg=rows.reduce((acc,r)=>({
+  submitted:acc.submitted+r.submitted,
+  accepted:acc.accepted+r.accepted,
+  paid_or_waived:acc.paid_or_waived+r.paid_or_waived,
+  attended:acc.attended+r.attended,
+  passed:acc.passed+r.passed,
+  certified:acc.certified+r.certified,
+ }),{submitted:0,accepted:0,paid_or_waived:0,attended:0,passed:0,certified:0});
+ const stages=[
+  {label:"Applied",count:agg.submitted,prev:null as number|null},
+  {label:"Accepted",count:agg.accepted,prev:agg.submitted},
+  {label:"Paid or waived",count:agg.paid_or_waived,prev:agg.accepted},
+  {label:"Attended",count:agg.attended,prev:agg.paid_or_waived},
+  {label:"Passed",count:agg.passed,prev:agg.attended},
+  {label:"Certified",count:agg.certified,prev:agg.passed},
+ ].map(s=>({...s,drop:s.prev&&s.prev>0?Math.max(0,Math.round(((s.prev-s.count)*100)/s.prev)):null}));
+ const biggestDrop=stages.reduce<{label:string;drop:number}|null>((best,s)=>s.drop!==null&&(!best||s.drop>best.drop)?{label:s.label,drop:s.drop}:best,null);
+ const waivedCount=waiverMix?.waived_count??0;
+ const paidCount=waiverMix?.paid_count??0;
+ const totalEnrolledMix=waivedCount+paidCount;
  const pick=batches.find(b=>b.slug===p.slug&&b.batch===p.batch&&safe.test(b.slug)&&safe.test(b.batch))??batches[0];
  const list=pick?await checklist(d,pick.slug,pick.batch):null;
  const [statements,choices]=admin&&payoutsOn?await Promise.all([adminStatements(d),assignmentChoices(d)]):[[],[]];
@@ -48,6 +76,31 @@ export async function ReportsView({searchParams,base}:{searchParams:Promise<{dat
    <div className="rp-row">
     <a className="btn rp-btn" href={base+"/reconciliation?date="+day}>Download CSV</a>
     {admin&&<form method="post" action={base+"/reconciliation"}><input type="hidden" name="date" value={day}/><button className="btn primary rp-btn">Save snapshot</button></form>}
+   </div>
+  </section>
+
+  <section className="panel formpanel am-card" aria-labelledby="insights-dropoff-h">
+   <h2 id="insights-dropoff-h">Where people drop off</h2>
+   <div className="s4-split">
+    <div className="tablewrap">
+     <table className="rp-table">
+      <caption className="rp-note">Overall funnel across all courses and batches</caption>
+      <thead><tr><th scope="col">Stage</th><th scope="col" className="num">People</th><th scope="col" className="num">Drop-off</th></tr></thead>
+      <tbody>{stages.map(s=><tr key={s.label}><td>{s.label}</td><td className="num">{s.count}</td><td className="num">{s.drop===null?"—":`${s.drop}%`}</td></tr>)}</tbody>
+     </table>
+    </div>
+    <aside className="s4-wrap">
+     <div className="panel formpanel">
+      <h3>Seats and ratings</h3>
+      <dl className="s4-dl">
+       <dt>Waived vs paid</dt><dd>{totalEnrolledMix>0?`${Math.round((waivedCount*100)/totalEnrolledMix)}% : ${Math.round((paidCount*100)/totalEnrolledMix)}%`:"—"}</dd>
+       <dt>Course rating</dt><dd>{ratingSummary?.avg_rating!=null?`${ratingSummary.avg_rating} / 5 (${ratingSummary.n})`:"No ratings yet"}</dd>
+       <dt>Total applied</dt><dd>{agg.submitted}</dd>
+       <dt>Total certified</dt><dd>{agg.certified}</dd>
+      </dl>
+     </div>
+     {biggestDrop&&biggestDrop.drop>0&&<div className="s4-callout">Biggest drop: before {biggestDrop.label.toLowerCase()} ({biggestDrop.drop}%).</div>}
+    </aside>
    </div>
   </section>
 

@@ -12,6 +12,7 @@ export const FLAG_NAMES=[
  "reports_insights","payout_tds_statements",
  "forgot_password",
   "faculty_invites","faculty_agreement",
+ "staff_handover",
 ] as const;
 export type FlagName=typeof FLAG_NAMES[number];
 export type FeatureFlags=Record<FlagName,boolean>&{seat_hold_minutes:number};
@@ -26,6 +27,7 @@ export const FLAG_LABELS:Record<FlagName,string>={
  reports_insights:"Reports and insights",payout_tds_statements:"Payout TDS statements",
  forgot_password:"Forgot password",
  faculty_invites:"Faculty batch invites",faculty_agreement:"Faculty agreement e-sign",
+ staff_handover:"Staff shift handover",
 };
 
 export const DEFAULT_SEAT_HOLD_MINUTES=12;

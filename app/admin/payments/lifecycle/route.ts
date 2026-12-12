@@ -39,6 +39,10 @@ export async function POST(req:Request){
  if(isJson)return Response.json(result,{status:result.ok?200:result.status,headers:common});
  const filters=financeFilters({financeCourse:val("financeCourse"),financeBatch:val("financeBatch"),financeState:val("financeState"),financeChannel:val("financeChannel"),financeCheck:val("financeCheck"),financeQ:val("financeQ"),financePage:val("financePage")});
  const financeMessage=result.ok?"case-saved":"case-invalid";
- const location=adminUrl("finance",{...filters,view:"finance-overview",financeMessage},"finance-workspace");
+ const returnTo=val("returnTo");
+ const allowedReturn=new Set(["/admin/payments/refunds","/admin/payments/chargebacks"]);
+ const location=allowedReturn.has(returnTo)?`${returnTo}?financeMessage=${financeMessage}`
+  :returnTo==="refunds"||returnTo==="chargebacks"?adminUrl("finance",{...filters,view:returnTo,financeMessage},"finance-workspace")
+  :adminUrl("finance",{...filters,view:"finance-overview",financeMessage},"finance-workspace");
  return new Response(null,{status:303,headers:{...common,Location:location}});
 }

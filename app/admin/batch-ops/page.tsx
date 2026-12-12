@@ -1,5 +1,6 @@
 import "./batch-ops.css";
 import "../s3-admin.css";
+import "@/app/swarm4-ops.css";
 import {headers} from "next/headers";
 import {notFound,redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
@@ -43,21 +44,34 @@ export default async function BatchOps({searchParams}:{searchParams:Promise<Q>})
    </section>}
 
    {showLife&&<section className="panel bo-card" aria-labelledby="bo-life"><h2 id="bo-life">Postpone or cancel a batch</h2>
-    {lifePreview&&!lifePreview.ok&&<p role="alert" className="bo-error">{lifePreview.error}</p>}
-    {lifePreview?.ok&&<div className="bo-preview"><h3>Preview</h3>
-     <p><strong>{lifePreview.affected}</strong> students will be notified. {lifePreview.withoutAccount>0&&<>{lifePreview.withoutAccount} enrolled people have no student account and cannot be notified. </>}{action==="cancel"&&<>{lifePreview.paid} paid students will be flagged for refund review. Nothing is deleted.</>}</p>
-     {action==="postpone"&&<p>New schedule: {lifePreview.newSchedule}</p>}
-     <blockquote>{lifePreview.message}</blockquote>
-     <form method="post" action={base+"/lifecycle"}><input type="hidden" name="key" value={key}/><input type="hidden" name="action" value={action}/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/><input type="hidden" name="reason" value={q.reason??""}/><input type="hidden" name="newStart" value={q.newStart??""}/><input type="hidden" name="message" value={lifePreview.message}/>
-      <button className="btn primary" type="submit">Confirm and notify {lifePreview.affected} students</button></form></div>}
-    <form method="get" action={base} className="formpanel"><input type="hidden" name="mode" value="lifecycle"/>
-     <label>Batch<select name="target" required defaultValue={q.target??""}><option value="">Choose a batch</option>{options}</select></label>
-     <label>Action<select name="action" defaultValue={action}><option value="postpone">Postpone</option><option value="cancel">Cancel</option></select></label>
-     <label>New start (postpone only)<input type="datetime-local" name="newStart" defaultValue={q.newStart??""}/></label>
-     <label>Reason<input name="reason" maxLength={300} required defaultValue={q.reason??""}/></label>
-     <label>Message to students (optional)<textarea name="message" maxLength={400} rows={3} defaultValue={q.message??""}/></label>
-     <button className="btn" type="submit">Preview</button></form>
-    {recent.length>0&&<><h3>Recent changes</h3><ul>{recent.map(r=><li key={r.created_at+r.slug}>{r.action} {r.slug} {r.batch}, {r.affected_count} notified</li>)}</ul></>}
+    <div className="s4-split">
+     <div className="s4-wrap">
+      {lifePreview&&!lifePreview.ok&&<p role="alert" className="bo-error">{lifePreview.error}</p>}
+      {lifePreview?.ok&&<div className="bo-preview s4-callout-ok"><h3>Preview</h3>
+       <p><strong>{lifePreview.affected}</strong> students will be notified. {lifePreview.withoutAccount>0&&<>{lifePreview.withoutAccount} enrolled people have no student account and cannot be notified. </>}{action==="cancel"&&<>{lifePreview.paid} paid students will be flagged for refund review. Nothing is deleted.</>}</p>
+       {action==="postpone"&&<p>New schedule: {lifePreview.newSchedule}</p>}
+       <blockquote>{lifePreview.message}</blockquote>
+       <form method="post" action={base+"/lifecycle"}><input type="hidden" name="key" value={key}/><input type="hidden" name="action" value={action}/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/><input type="hidden" name="reason" value={q.reason??""}/><input type="hidden" name="newStart" value={q.newStart??""}/><input type="hidden" name="message" value={lifePreview.message}/>
+        <button className="btn primary" type="submit">Confirm and notify {lifePreview.affected} students</button></form></div>}
+      <form method="get" action={base} className="formpanel"><input type="hidden" name="mode" value="lifecycle"/>
+       <label>Batch<select name="target" required defaultValue={q.target??""}><option value="">Choose a batch</option>{options}</select></label>
+       <label>Action<select name="action" defaultValue={action}><option value="postpone">Postpone</option><option value="cancel">Cancel</option></select></label>
+       <label>New start (postpone only)<input type="datetime-local" name="newStart" defaultValue={q.newStart??""}/></label>
+       <label>Reason<input name="reason" maxLength={300} required defaultValue={q.reason??""}/></label>
+       <label>Message to students (optional)<textarea name="message" maxLength={400} rows={3} defaultValue={q.message??""}/></label>
+       <button className="btn" type="submit">Preview</button></form>
+      {recent.length>0&&<><h3>Recent changes</h3><ul>{recent.map(r=><li key={r.created_at+r.slug}>{r.action} {r.slug} {r.batch}, {r.affected_count} notified</li>)}</ul></>}
+     </div>
+     <aside className="panel formpanel" aria-label="What students can choose">
+      <h3>What students can choose</h3>
+      <ul className="s4-check-list">
+       <li>Keep seat in new dates</li>
+       <li>Move to another batch</li>
+       <li>Full refund (needs your approval)</li>
+      </ul>
+      <p className="s4-sub">Students are notified in-app and paid applications are flagged for refund review on cancellation. Nothing is deleted.</p>
+     </aside>
+    </div>
    </section>}
 
    {showBulk&&<section className="panel bo-card" aria-labelledby="bo-bulk"><h2 id="bo-bulk">Message a batch</h2>
