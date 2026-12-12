@@ -136,7 +136,7 @@ export async function POST(req:Request){
         const refundId=typeof r.id==="string"&&/^rfnd_[A-Za-z0-9]{6,40}$/.test(r.id)?r.id:"";
         if(refundId){
           const claim=await db().prepare(
-            "INSERT INTO faculty_auth_rate(key,window,hits) VALUES(?,0,1) ON CONFLICT(key) DO NOTHING"
+            "INSERT INTO faculty_auth_rate(key,window,hits) VALUES(?,999999999999,1) ON CONFLICT(key) DO NOTHING"
           ).bind("legacy-refund:"+refundId).run();
           if((claim.meta?.changes??0)===0)return reply({received:true});
         }
