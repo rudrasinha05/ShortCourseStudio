@@ -380,7 +380,6 @@ export const staffHandoverNotes=sqliteTable("staff_handover_notes",{
  createdAt:text("created_at").notNull(),
 });
 
-<<<<<<< HEAD
 // Scenario scope B (faculty and staff). Mirrors drizzle/0040_scenarios_staff.sql.
 export const conductReports=sqliteTable("conduct_reports",{
  id:text().primaryKey(),reporterId:text("reporter_id").notNull(),kind:text().notNull(),applicationId:text("application_id"),
@@ -402,10 +401,8 @@ export const finalAssessmentResults=sqliteTable("final_assessment_results",{
 export const supportReplyTemplates=sqliteTable("support_reply_templates",{
  id:text().primaryKey(),title:text().notNull(),body:text().notNull(),active:integer().notNull().default(1),createdBy:text("created_by").notNull(),createdAt:text("created_at").notNull(),
 });
-=======
 export const conductCases=sqliteTable("conduct_cases",{
  id:text().primaryKey(),subjectKind:text("subject_kind").notNull(),subjectRef:text("subject_ref").notNull(),summary:text().notNull(),
  status:text().notNull().default("open"),outcome:text().notNull().default(""),openedBy:text("opened_by").notNull(),
  createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
 },t=>[index("conduct_cases_status_idx").on(t.status,t.createdAt)]);
->>>>>>> scen/admin
