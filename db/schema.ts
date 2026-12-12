@@ -376,3 +376,9 @@ export const staffHandoverNotes=sqliteTable("staff_handover_notes",{
  authorRole:text("author_role").notNull(),
  createdAt:text("created_at").notNull(),
 });
+
+export const conductCases=sqliteTable("conduct_cases",{
+ id:text().primaryKey(),subjectKind:text("subject_kind").notNull(),subjectRef:text("subject_ref").notNull(),summary:text().notNull(),
+ status:text().notNull().default("open"),outcome:text().notNull().default(""),openedBy:text("opened_by").notNull(),
+ createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("conduct_cases_status_idx").on(t.status,t.createdAt)]);

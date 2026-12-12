@@ -15,6 +15,8 @@ export const FLAG_NAMES=[
  "staff_handover",
  // Swarm 4 D1 platform additions (all default OFF).
  "cookie_notice","help_search","calendar_ics","duplicate_review",
+ // Scenarios C (admin/owner) additions, default OFF.
+ "admin_oversight","conduct_cases",
 ] as const;
 export type FlagName=typeof FLAG_NAMES[number];
 export type FeatureFlags=Record<FlagName,boolean>&{seat_hold_minutes:number};
@@ -32,6 +34,7 @@ export const FLAG_LABELS:Record<FlagName,string>={
  staff_handover:"Staff shift handover",
  // Swarm 4 D1 platform additions.
  cookie_notice:"Essential cookie notice",help_search:"Help centre search",calendar_ics:"Calendar (.ics) download links",duplicate_review:"Duplicate student review (request merge)",
+ admin_oversight:"Admin oversight checks (read-only)",conduct_cases:"Confidential conduct cases",
 };
 
 export const DEFAULT_SEAT_HOLD_MINUTES=12;
