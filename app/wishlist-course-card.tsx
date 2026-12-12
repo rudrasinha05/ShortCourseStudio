@@ -1,3 +1,4 @@
+import "@/app/s3-student.css";
 import type {ReactNode} from "react";
 import {ArrowRight} from "lucide-react";
 import {WishlistButton} from "./wishlist-client";
