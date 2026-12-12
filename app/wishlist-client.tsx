@@ -1,5 +1,6 @@
 "use client";
 
+import "@/app/s3-student.css";
 import {useEffect,useSyncExternalStore} from "react";
 import {ArrowRight,Heart} from "lucide-react";
 import {wishlistSignIn} from "@/lib/wishlist-path";
@@ -102,12 +103,22 @@ export function WishlistPanel({courses,selectedSlug}:{courses:WishlistCourse[];s
  const hasBrowserSaves=browser.some(slug=>bySlug.has(slug)&&!saved.includes(slug));
  if(mode==="loading")return <p className="mutedbox" role="status">Loading wishlist…</p>;
  if(mode==="error")return <p className="mutedbox">Your wishlist could not load. Refresh the page to try again.</p>;
- if(mode==="guest")return <div className="panel wishlist-empty"><Heart size={28} aria-hidden="true"/><h2>Sign in to use your wishlist</h2><p>Student sign-in is required to save and view courses in your wishlist.</p><a className="btn primary" href={wishlistSignIn()}>Student sign in <ArrowRight size={16} aria-hidden="true"/></a></div>;
+ if(mode==="guest")return <div className="panel wishlist-empty s3-empty-card"><span className="s3-empty-icon" aria-hidden="true"><Heart size={24}/></span><h2>Sign in to use your wishlist</h2><p>Student sign-in is required to save and view courses in your wishlist.</p><a className="btn primary" href={wishlistSignIn()}>Student sign in <ArrowRight size={16} aria-hidden="true"/></a></div>;
  return <div className="wishlist-list">
-  <div className="wishlist-summary"><p>Saved to your student account.</p>
+  <div className="wishlist-summary s3-wishlist-bar">
+   <div className="s3-chip-row">
+    <span className="k-pill">{available.length} saved</span>
+    <p>Saved to your student account.</p>
+   </div>
    {hasBrowserSaves&&<button className="btn secondary" type="button" disabled={importing||Boolean(pending.size)} onClick={()=>void importBrowser()}>{importing?"Copying…":"Import previous browser saves"}</button>}
   </div>
-  {selected&&!saved.includes(selected.slug)&&<div className="panel wishlist-item"><div><span className="eyebrow">Selected course</span><h3><a href={selected.href}>{selected.title}</a></h3><p>Use Wishlist to save this course to your account.</p></div><WishlistButton student slug={selected.slug} title={selected.title}/></div>}
-  {available.length?<ul className="wishlist-items">{available.map(c=><li className="panel wishlist-item" key={c.slug}><div><span className="eyebrow">{c.track}</span><h3><a href={c.href}>{c.title}</a></h3><p>{c.status}</p></div><WishlistButton student slug={c.slug} title={c.title}/></li>)}</ul>:<div className="panel wishlist-empty"><Heart size={28} aria-hidden="true"/><h2>No saved courses yet</h2><p>Tap Wishlist on a course you want to come back to.</p><a className="btn primary" href="/#courses">Explore courses <ArrowRight size={16} aria-hidden="true"/></a></div>}
+  {selected&&!saved.includes(selected.slug)&&<div className="panel wishlist-item s3-wishlist-card s3-wishlist-highlight">
+   <div><span className="k-pill">Selected course</span><h3><a href={selected.href}>{selected.title}</a></h3><p className="s3-muted">Use Wishlist to save this course to your account.</p></div>
+   <div className="s3-wishlist-card-foot"><a className="textlink" href={selected.href} style={{marginTop:0}}>View course <ArrowRight size={14} aria-hidden="true"/></a><WishlistButton student slug={selected.slug} title={selected.title}/></div>
+  </div>}
+  {available.length?<ul className="wishlist-items s3-wishlist-grid">{available.map(c=><li className="panel wishlist-item s3-wishlist-card" key={c.slug}>
+   <div><span className="k-pill muted">{c.track}</span><h3><a href={c.href}>{c.title}</a></h3><p className="s3-muted">{c.status}</p></div>
+   <div className="s3-wishlist-card-foot"><a className="textlink" href={c.href} style={{marginTop:0}}>View syllabus <ArrowRight size={14} aria-hidden="true"/></a><WishlistButton student slug={c.slug} title={c.title}/></div>
+  </li>)}</ul>:<div className="panel wishlist-empty s3-empty-card"><span className="s3-empty-icon" aria-hidden="true"><Heart size={24}/></span><h2>No saved courses yet</h2><p>Tap Wishlist on a course you want to come back to.</p><a className="btn primary" href="/#courses">Explore courses <ArrowRight size={16} aria-hidden="true"/></a></div>}
  </div>;
 }
