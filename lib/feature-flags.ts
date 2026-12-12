@@ -9,6 +9,8 @@ export const FLAG_NAMES=[
  "marks_dispute","question_void_rescore","makeup_extension","proctoring_review","student_feedback","certificate_lifecycle","device_check",
  "support_threads","student_data_requests",
  "reports_insights","payout_tds_statements",
+ // Swarm 4 D1 platform additions (all default OFF).
+ "cookie_notice","help_search","calendar_ics",
 ] as const;
 export type FlagName=typeof FLAG_NAMES[number];
 export type FeatureFlags=Record<FlagName,boolean>&{seat_hold_minutes:number};
@@ -20,6 +22,8 @@ export const FLAG_LABELS:Record<FlagName,string>={
  student_feedback:"Student feedback",certificate_lifecycle:"Certificate lifecycle",device_check:"Device check",
  support_threads:"Support threads",student_data_requests:"Student data requests",
  reports_insights:"Reports and insights",payout_tds_statements:"Payout TDS statements",
+ // Swarm 4 D1 platform additions.
+ cookie_notice:"Essential cookie notice",help_search:"Help centre search",calendar_ics:"Calendar (.ics) download links",
 };
 
 export const DEFAULT_SEAT_HOLD_MINUTES=12;
