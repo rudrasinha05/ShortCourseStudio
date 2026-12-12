@@ -40,18 +40,27 @@ export async function listHandoverNotes(limit=20):Promise<HandoverNote[]>{
  return (await db().prepare("SELECT id,shift_label,note,author_email,author_role,created_at FROM staff_handover_notes ORDER BY created_at DESC, id DESC LIMIT ?").bind(safeLimit).all<HandoverNote>()).results;
 }
 
-export async function addHandoverNote(actor:HandoverActor,rawNote:string,rawShiftLabel=""):Promise<{ok:true;id:string}|{ok:false;error:string}>{
+export async function addHandoverNote(actor:HandoverActor,rawNote:string,rawShiftLabel=""):Promise<{ok:true;id:string;deduplicated?:boolean}|{ok:false;error:string}>{
  const note=clip(rawNote,1000);
  if(note.length<3)return {ok:false,error:"Handover note must be at least 3 characters."};
  const shiftLabel=clip(rawShiftLabel,80)||defaultShiftLabel();
  const id="ho_"+crypto.randomUUID().replace(/-/g,"").slice(0,20);
  const now=new Date().toISOString();
+ const cutoff=new Date(Date.now()-60_000).toISOString();
  const d=db();
- await d.batch([
-  d.prepare("INSERT INTO staff_handover_notes(id,shift_label,note,author_email,author_role,created_at) VALUES(?,?,?,?,?,?)")
-   .bind(id,shiftLabel,note,actor.email,actor.role,now),
-  d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,next) VALUES(?,?,?,?,?)")
-   .bind(actor.email,"add shift handover note","staff-handover:"+id,now,note.slice(0,160)),
- ]);
+ const inserted=await d.prepare(
+  "INSERT INTO staff_handover_notes(id,shift_label,note,author_email,author_role,created_at) " +
+  "SELECT ?,?,?,?,?,? WHERE NOT EXISTS (" +
+  "SELECT 1 FROM staff_handover_notes WHERE author_email=? AND shift_label=? AND note=? AND created_at>=?" +
+  ")"
+ ).bind(id,shiftLabel,note,actor.email,actor.role,now,actor.email,shiftLabel,note,cutoff).run();
+ if((inserted.meta?.changes??0)===0){
+  const existing=await d.prepare(
+   "SELECT id FROM staff_handover_notes WHERE author_email=? AND shift_label=? AND note=? AND created_at>=? ORDER BY created_at DESC LIMIT 1"
+  ).bind(actor.email,shiftLabel,note,cutoff).first<{id:string}>();
+  return {ok:true,id:existing?.id??id,deduplicated:true};
+ }
+ await d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,next) VALUES(?,?,?,?,?)")
+  .bind(actor.email,"add shift handover note","staff-handover:"+id,now,note.slice(0,160)).run();
  return {ok:true,id};
 }

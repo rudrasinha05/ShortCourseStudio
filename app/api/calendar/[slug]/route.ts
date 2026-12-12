@@ -1,7 +1,8 @@
 import { buildCourseIcs, calendarFilename } from "@/lib/calendar-ics";
 import { getClassSessions } from "@/lib/class-sessions";
 import { cDayNumber, registrationSlug } from "@/lib/courses";
-import { lookup } from "@/lib/enrollment";
+import { db, lookup } from "@/lib/enrollment";
+import { flagEnabled } from "@/lib/feature-flags";
 import { publicCourseTitle } from "@/lib/programme";
 import { getSiteBaseUrl } from "@/lib/seo";
 
@@ -16,6 +17,9 @@ export async function GET(
   _req: Request,
   context: { params: Promise<{ slug: string }> },
 ) {
+  if (!(await flagEnabled(db(), "calendar_ics"))) {
+    return Response.json({ error: "Not found." }, { status: 404, headers: COMMON_HEADERS });
+  }
   const { slug: rawSlug } = await context.params;
   const slug = typeof rawSlug === "string" ? rawSlug.trim().toLowerCase() : "";
   if (!/^[a-z0-9][a-z0-9-]{0,89}$/.test(slug)) {

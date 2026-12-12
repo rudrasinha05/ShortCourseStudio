@@ -1,5 +1,6 @@
 import {db} from "@/lib/enrollment";
 import {flagEnabled} from "@/lib/feature-flags";
+import {checkRateLimit} from "@/lib/rate-limit";
 import {approvedFormOrigin} from "@/lib/same-origin-form";
 import {addHandoverNote,handoverActor} from "@/lib/staff-handover";
 
@@ -20,6 +21,11 @@ export async function POST(req:Request){
  const type=req.headers.get("content-type")?.toLowerCase()??"";
  const isForm=type.startsWith("application/x-www-form-urlencoded"),isJson=type.includes("application/json");
  if(!isForm&&!isJson)return new Response("Unsupported content type.",{status:415,headers:common});
+ if(!await checkRateLimit(req.headers,{action:"staff-handover",subject:actor.email,limit:20,ipLimit:30,unknownIpLimit:120})){
+  return isJson
+   ?Response.json({ok:false,error:"Too many handover updates. Please wait a few minutes."},{status:429,headers:{...common,"Retry-After":"900"}})
+   :new Response("Too many handover updates. Please wait a few minutes.",{status:429,headers:{...common,"Retry-After":"900"}});
+ }
  if(Number(req.headers.get("content-length")??0)>8192)return new Response("Request too large.",{status:413,headers:common});
  const raw=await req.text();
  if(raw.length>8192)return new Response("Request too large.",{status:413,headers:common});

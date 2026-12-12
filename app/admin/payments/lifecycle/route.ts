@@ -3,6 +3,7 @@ import {adminUrl} from "@/lib/admin-navigation";
 import {authorizedAdmin} from "@/lib/enrollment";
 import {financeFilters} from "@/lib/finance";
 import {addDisputeNote,decideRefund,requestRefund,resolveLatePayment} from "@/lib/payment-lifecycle";
+import {approvedFormOrigin} from "@/lib/same-origin-form";
 
 export const dynamic="force-dynamic";
 const common={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
@@ -13,8 +14,7 @@ export async function POST(req:Request){
  const url=new URL(req.url),op=url.searchParams.get("op")??"";
  if(!OPS.has(op))return new Response("Not found.",{status:404,headers:common});
  if(!await authorizedAdmin(req))return new Response("Administrator access is required.",{status:403,headers:common});
- const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
- if(site==="cross-site"||(origin!==url.origin&&((origin!==null&&origin!=="null")||site!=="same-origin"))){
+ if(!approvedFormOrigin(req)){
   return new Response("Invalid request origin.",{status:403,headers:common});
  }
  const type=req.headers.get("content-type")?.toLowerCase()??"";

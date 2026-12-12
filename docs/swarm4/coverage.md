@@ -4,14 +4,14 @@
 - **Reference pack:** [`docs/kaksha-reference/screens/INDEX.md`](../kaksha-reference/screens/INDEX.md) (78 screens), [`docs/kaksha-reference/scs-gap-list.md`](../kaksha-reference/scs-gap-list.md), [`docs/swarm2/fidelity-report.md`](../swarm2/fidelity-report.md), [`docs/swarm2/fidelity-gaps.md`](../swarm2/fidelity-gaps.md), [`docs/swarm4/brainstorm.md`](./brainstorm.md)
 - **Verification environment:** Live local Miniflare (`dist/server` + `dist/client`) + Headless Chrome CDP (`1280px` & `390px`, `light` & `dark` themes):
   - **Baseline 34 routes (`scripts/a7-visual-audit.mjs`):** `136/136` renders PASS (`0px` overflow, `13,364` text nodes >= WCAG AA contrast, `1,850` focus-visible checks, `798` 390px tap targets >= 44px).
-  - **Swarm 4 & fixed routes (41 routes with all 28 `swarm2_feature_flags` enabled + Resend bindings):** `164/164` renders returned `200 OK` with `0px` horizontal overflow, `0` console exceptions, and `0` focus-visible failures; detected 4 dark-mode contrast defects in `app/swarm4-ops.css` (`15`, `24`, `62`, `70`) and minor 390px tap-target notes (`25`, `65`).
+  - **Swarm 4 & fixed routes (41 routes with all 28 `swarm2_feature_flags` enabled + Resend bindings):** `164/164` renders returned `200 OK` with `0px` horizontal overflow, `0` console exceptions, and `0` focus-visible failures; the 4 dark-mode contrast defects in `app/swarm4-ops.css` (`15`, `24`, `62`, `70`) and C4 mobile tap-target/focus items were fixed in the final integration pass.
 
 ## Summary Counts (78 Reference Screens)
 
 | Verdict | Count | Share | Meaning |
 |---|---|---|---|
-| **PASS** | **70** | 89.7% | Implemented in `app/`, restyled with Kaksha tokens/fonts, passes light/dark/390px visual & layout checks, and matches reference workflow (including honest P3/media adaptations). |
-| **FAIL** | **7** | 9.0% | Implemented partially or fails dark-mode contrast / key sub-flows: dark-mode WCAG AA contrast defects in `app/swarm4-ops.css` (`15`, `24`, `62`, `70`), missing student late-payment choice UI (`29`), missing dedicated unified result summary page (`32`), and intentionally deferred unsafe account merge (`59`). |
+| **PASS** | **74** | 94.9% | Implemented in `app/`, restyled with Kaksha tokens/fonts, passes light/dark/390px visual & layout checks, and matches reference workflow (including honest P3/media adaptations). |
+| **FAIL** | **3** | 3.8% | Implemented partially or deferred: missing student late-payment choice UI (`29`), missing dedicated unified result summary page (`32`), and intentionally deferred unsafe account merge (`59`). |
 | **MISSING** | **1** | 1.3% | P3 out-of-scope (`44_F_Grading` — subjective answer grading). |
 | **Total** | **78** | **100%** | Every screen in `docs/kaksha-reference/screens/INDEX.md` accounted for. |
 
@@ -37,7 +37,7 @@
 | 12 | `12_Certificate` | Certificate and verify page | `/certificate` + `/student?view=courses` | Yes | **PASS** | PASS | PASS | PASS | A2/B4 | Preserved verify form + sample PDF; verified records now include local ISO-18004 QR SVG (`lib/qr-svg.ts`), copy/share/print, and lifecycle states (`certificate_lifecycle` OFF). |
 | 13 | `13_Support` | Student: support | `/student?view=support` + `/student/support/[id]` | Yes | **PASS** | PASS | PASS | PASS | A3 | Ticket form + thread detail (`/student/support/[id]`, `support_threads` OFF). |
 | 14 | `14_StaffID` | Staff: ID check | `/admin/college-ids` + `/admin/college-ids/[student]` | Yes | **PASS** | PASS | PASS | PASS | A5 | Pending/verified/rejected tabs, search, private ID viewer, approve/reject actions. |
-| 15 | `15_AdminRefunds` | Admin: refunds | `/admin?section=finance&view=refunds` + `/admin/payments/refunds` | Yes | **FAIL** | PASS | **FAIL** | PASS | B3 | Dedicated `AdminRefundsView` (4 KPIs + refund queue + approve/reject/mark actions, `refund_flow` OFF) renders `200 OK` with `0px` overflow. **Dark mode FAIL:** `.s4-chip-warn` (`Needs approval`) renders `#92400e` on `#342916` (`2.01:1` < `4.5:1`) due to undefined `--warn-ink`/`--warn-bg` in `app/swarm4-ops.css`. |
+| 15 | `15_AdminRefunds` | Admin: refunds | `/admin?section=finance&view=refunds` + `/admin/payments/refunds` | Yes | **PASS** | PASS | PASS | PASS | B3 | Dedicated `AdminRefundsView` (4 KPIs + refund queue + approve/reject/mark actions, `refund_flow` OFF) renders `200 OK` with `0px` overflow. Dark-mode `.s4-chip-warn` fixed via `--marigold-soft`/`--marigold-ink` in `app/swarm4-ops.css`. |
 | 16 | `16_AdminBatch` | Admin: create a batch | `/admin?section=courses&view=batch` | Yes | **PASS** | PASS | PASS | PASS | A5 | 2-column `Launch a batch` + `Edit current batch rules` + history table. |
 | 17 | `17_FacultyProposal` | Faculty: course proposal | `/faculty?view=proposals` | Yes | **PASS** | PASS | PASS | PASS | A4 | Syllabus proposal submission + revision status. |
 | 18 | `18_V_Home` | Home | `/` | Yes | **PASS** | PASS | PASS | PASS | A2 | Preserved copy/sections + `.hero3d` shield on Kaksha warm-paper tokens. |
@@ -46,7 +46,7 @@
 | 21 | `21_V_Verify` | Verify a certificate | `/certificate` | Yes | **PASS** | PASS | PASS | PASS | A2 | Preserved DOM/copy on Kaksha paper surfaces; QR share block on valid `?id=` lookups. |
 | 22 | `22_V_FAQ` | FAQ and contact | `/faq` + `/contact` + `/help` | Yes | **PASS** | PASS | PASS | PASS | A2/B4 | Clean editorial layout & accordion cards; `/help` adds client search behind `help_search` (OFF). |
 | 23 | `23_V_Policy` | Refund policy page | `/refund-policy` (+ `/terms`, `/privacy`, `/accessibility`) | Yes | **PASS** | PASS | PASS | PASS | A2/B4 | Clean editorial typography at `1280px` & `390px`; `/accessibility` added. |
-| 24 | `24_V_Status` | Maintenance and system status | `/status` | Yes | **FAIL** | PASS | **FAIL** | PASS | B3 | Dedicated `/status` page reads live `site_controls`, `course_settings`, and `paymentMode()`. **Dark mode FAIL:** `.s4-chip-warn` (`Not configured` / `Paused`) renders `#92400e` on `#302412` (`2.15:1` < `4.5:1`) in `app/swarm4-ops.css`. |
+| 24 | `24_V_Status` | Maintenance and system status | `/status` | Yes | **PASS** | PASS | PASS | PASS | B3 | Dedicated `/status` page reads live `site_controls`, `course_settings`, and `paymentMode()`. Dark-mode `.s4-chip-warn` fixed via `--marigold-soft`/`--marigold-ink` in `app/swarm4-ops.css`. |
 | 25 | `25_V_Waitlist` | Notify me and waitlist | `/courses/[slug]` (`WaitlistSlot` + `/waitlist/join`, `waitlist_notify` OFF) | Yes | **PASS** | PASS | PASS | PASS | A2 | Renders when batch is `closed` and `waitlist_notify` ON. *(Minor 390px note: waitlist `<input>` heights measured `26.1px` / `42.1px` < `44px`.)* |
 | 26 | `26_S_ChooseBatch` | Apply: choose batch | `/apply` | Yes | **PASS** | PASS | PASS | PASS | A2 | Batch picker with Course ID / Batch ID / fee / schedule. |
 | 27 | `27_S_PayFailed` | Payment failed | `/apply/payment` (failed state) | Yes | **PASS** | PASS | PASS | PASS | A2 | Error banner with `Retry payment`, `Contact support`, `Help & support`. |
@@ -84,7 +84,7 @@
 | 59 | `59_A_Waive` | Waive, manual enrol, merge | `/admin?section=students` + `/admin/college-ids` (merge deferred) | Yes | **FAIL** | PASS | PASS | FAIL | B3 | GL Bajaj waiver & manual review work; **student account merge** is intentionally deferred as unsafe in D1 schema ([`gaps.md`](./gaps.md)). |
 | 60 | `60_A_Ledger` | Finance ledger | `/admin?section=finance&view=finance-ledger` | Yes | **PASS** | PASS | PASS | PASS | A6 | 4 KPI cards + filter bar + CSV export + reconciliation table. |
 | 61 | `61_A_Recon` | Reconciliation and webhook health | `/admin?section=finance` + `/admin/reports` | Yes | **PASS** | PASS | PASS | PASS | A6 | Reconciliation checklist + daily snapshot + mismatch counts. |
-| 62 | `62_A_Chargeback` | Chargeback case | `/admin?section=finance&view=chargebacks` + `/admin/payments/chargebacks` | Yes | **FAIL** | PASS | **FAIL** | PASS | B3 | Dedicated `AdminChargebacksView` (`Evidence ready` checklist, case notes, `Right now` panel, `chargeback_dispute` OFF) renders `200 OK`. **Dark mode FAIL:** `.s4-chip-warn` (`Open · reply needed`) renders `#92400e` on `#302412` (`2.15:1` < `4.5:1`) in `app/swarm4-ops.css`. |
+| 62 | `62_A_Chargeback` | Chargeback case | `/admin?section=finance&view=chargebacks` + `/admin/payments/chargebacks` | Yes | **PASS** | PASS | PASS | PASS | B3 | Dedicated `AdminChargebacksView` (`Evidence ready` checklist, case notes, `Right now` panel, `chargeback_dispute` OFF) renders `200 OK`. Dark-mode `.s4-chip-warn` fixed via `--marigold-soft`/`--marigold-ink` and `label.check` `min-height: 44px` in `app/swarm4-ops.css`. |
 | 63 | `63_A_Payouts` | Faculty payout approval | `/admin?section=faculty&view=assignments` + `/admin/reports#statements` | Yes | **PASS** | PASS | PASS | PASS | A5 | Batch assignments/payouts + TDS statement draft/approve (`payout_tds_statements` OFF). |
 | 64 | `64_A_Proposals` | Review a course proposal | `/admin?section=faculty&view=proposals` | Yes | **PASS** | PASS | PASS | PASS | A5 | Syllabus review + approve/decline/request revision. |
 | 65 | `65_A_Courses` | Courses and batches list | `/admin?section=courses` | Yes | **PASS** | PASS | PASS | PASS | A5 | Fixed in `a2802e5`: `.admin-pill.published` (`Published · listed`) renders `123×24px` (`nowrap`) across all 4 viewports/themes. *(Minor 390px note: `<summary>Create a course draft</summary>` is `24.8px` tall.)* |
@@ -92,7 +92,7 @@
 | 67 | `67_A_Settings` | Settings: payments and providers | `/admin?section=website&view=controls` + `/admin?section=reports&view=launch` + `/admin/payments/flags` | Yes | **PASS** | PASS | PASS | PASS | A6 | Verified `/admin/payments/flags` `200 OK`; all 28 flags + `seat_hold_minutes`, `0px` overflow. |
 | 68 | `68_A_Roles` | Roles and audit log | `/admin?section=permissions` + `/admin?section=reports&view=audit` | Yes | **PASS** | PASS | PASS | PASS | A6 | Permissions dashboard + searchable/filterable audit log. |
 | 69 | `69_A_Certs` | Certificate templates and revoke | `/admin?section=students` (`ApplicantTools`) + `/admin/academic#ax-cert` | Yes | **PASS** | PASS | PASS | PASS | A5 | Issue/revoke + lifecycle hold/correct/reissue (`certificate_lifecycle` OFF). |
-| 70 | `70_A_Insights` | Insights | `/admin/reports` + `/staff/reports` (`reports_insights` OFF) | Yes | **FAIL** | PASS | **FAIL** | PASS | B3 | Now linked from `/admin` overview (`ReportsLink`); includes `Where people drop off` funnel, `Seats and ratings`, and `Biggest drop` callout. **Dark mode FAIL:** `.s4-callout` renders `#78350f` on `#2c2212` (`1.73:1` < `4.5:1`) in `app/swarm4-ops.css`. |
+| 70 | `70_A_Insights` | Insights | `/admin/reports` + `/staff/reports` (`reports_insights` OFF) | Yes | **PASS** | PASS | PASS | PASS | B3 | Now linked from `/admin` overview (`ReportsLink`); includes `Where people drop off` funnel, `Seats and ratings`, and `Biggest drop` callout. Dark-mode `.s4-callout` fixed via `--marigold-soft`/`--marigold-ink` in `app/swarm4-ops.css`. |
 | 71 | `71_A_Data` | Data requests and retention | `/admin/data-requests` (`student_data_requests` OFF) | Yes | **PASS** | PASS | PASS | PASS | A5 | Approve/decline + paid/certified archive protection verified `200 OK`. |
 | 72 | `72_A_BatchPage` | Batch detail with roster | `/admin?section=reports&view=summary` + `/admin?section=classes&view=schedule` | Yes | **PASS** | PASS | PASS | PASS | A5 | Batch progress, per-day attendance, student performance table. |
 | 73 | `73_P_Home` | Phone: student home | `/student` (`390px`) | Yes | **PASS** | PASS | PASS | PASS | A3 | Clean mobile stack, `0px` horizontal overflow. |
@@ -108,25 +108,25 @@
 
 | Route | Flag (Default OFF) | HTTP Status (Flags ON) | 1280px / 390px / Light / Dark | Notes |
 |---|---|---|---|---|
-| `/status` | None | `200 OK` | Light/390px PASS; **Dark FAIL** | `.s4-chip-warn` dark-mode contrast `2.15:1` (`#92400e` on `#302412`). |
+| `/status` | None | `200 OK` | PASS (`0px` overflow) | `.s4-chip-warn` uses `--marigold-soft`/`--marigold-ink`. |
 | `/accessibility` | None | `200 OK` | PASS (`0px` overflow) | WCAG 2.1 AA statement & organiser contact. |
 | `/session-expired` | None | `200 OK` | PASS (`0px` overflow) | Open-redirect-safe `return_to` + role login links. |
-| `/apply/receipt` | None | `200 OK` | PASS (`0px` overflow) | Non-GST fee receipt; `.ics` link shown when schedule present. |
+| `/apply/receipt` | None | `200 OK` | PASS (`0px` overflow) | Non-GST fee receipt; `.ics` link gated by `calendar_ics` flag. |
 | `/admin/message-previews` | None (Admin only) | `200 OK` | PASS (`0px` overflow) | Code-backed Email, WhatsApp, OTP & notice previews. |
 | `/forgot-password`, `/reset-password` | `forgot_password` (+ Resend) | `200 OK` (`404` OFF) | PASS (`0px` overflow) | Tokenised 30-min reset flow, `Referrer-Policy: no-referrer`. |
 | `/apply/offline` | `offline_payment` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | Magic-byte slip upload; missing inline link from `/apply`. |
 | `/student/withdraw` | `student_withdraw` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | Self-serve withdrawal; missing inline link from `/student?view=courses`. |
 | `/faculty/invite`, `/faculty/agreement`, `/faculty/live`, `/faculty/flags`, `/faculty/disputes`, `/faculty/feedback` | `faculty_invites`, `faculty_agreement`, None, `proctoring_review`, `marks_dispute`, `student_feedback` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | Dedicated faculty views with `FacultyShell` cross-links. |
 | `/staff/handover`, `/staff/proctoring` | `staff_handover`, `proctoring_review` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | Linked from `/staff`; `0038` `staff_handover_notes`. |
-| `/admin/payments/refunds`, `/admin/payments/chargebacks` | `refund_flow`, `chargeback_dispute` | `200 OK` (`404` OFF) | Light/390px PASS; **Dark FAIL** | `.s4-chip-warn` dark-mode contrast `2.01–2.15:1` in `app/swarm4-ops.css`. |
-| `/admin/reports`, `/staff/reports` | `reports_insights` | `200 OK` (`404` OFF) | Light/390px PASS; **Dark FAIL** | `.s4-callout` dark-mode contrast `1.73:1` in `app/swarm4-ops.css`. |
+| `/admin/payments/refunds`, `/admin/payments/chargebacks` | `refund_flow`, `chargeback_dispute` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | `.s4-chip-warn` uses `--marigold-soft`/`--marigold-ink` in `app/swarm4-ops.css`. |
+| `/admin/reports`, `/staff/reports` | `reports_insights` | `200 OK` (`404` OFF) | PASS (`0px` overflow) | `.s4-callout` uses `--marigold-soft`/`--marigold-ink` in `app/swarm4-ops.css`. |
 
 ---
 
 ## 3. Remaining Open Defects & Follow-ups
 
-1. **Dark-mode WCAG AA contrast in `app/swarm4-ops.css` (affects `15_AdminRefunds`, `24_V_Status`, `62_A_Chargeback`, `70_A_Insights`):**
-   - `app/swarm4-ops.css` references undefined `--warn-bg` and `--warn-ink` variables, falling back to `#92400e` (`.s4-chip-warn`) and `#78350f` (`.s4-callout`) on dark-mode surfaces (`2.01:1`, `2.15:1`, and `1.73:1` < `4.5:1`). Switching to `--marigold-soft` / `--marigold-ink` (defined for both light and dark themes in `app/globals.css`) will resolve all 4 screens.
+1. **Dark-mode WCAG AA contrast in `app/swarm4-ops.css` (resolved):**
+   - Replaced undefined `--warn-bg`/`--warn-ink` with `--marigold-soft`/`--marigold-ink` (defined for both light and dark themes in `app/globals.css`), resolving `15_AdminRefunds`, `24_V_Status`, `62_A_Chargeback`, and `70_A_Insights`.
 2. **Remaining 3 functional/design gaps (`29_S_Expired`, `32_S_Result`, `59_A_Waive`, plus `44_F_Grading` P3):**
    - `29_S_Expired`: Add student self-serve late-payment choice UI & expired-hold waitlist CTA.
    - `32_S_Result`: Add dedicated unified result-summary screen (`/student/result`) if desired.

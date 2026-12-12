@@ -22,4 +22,5 @@
 .ax-table th,.ax-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink)}
 
 .ax-form select,.ax-form input:not([type=hidden]){min-height:var(--tap)}
+.ax-stack > .textlink,.ax-inline .textlink{min-height:var(--tap);display:inline-flex;align-items:center}
 @media (max-width:480px){.ax-form{gap:14px}}

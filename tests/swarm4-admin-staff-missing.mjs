@@ -133,6 +133,14 @@ test("swarm4 admin & staff missing screens: /status, handover, proctoring, refun
    // Admin can also view and post
    const adminRes = await post("/staff/handover/save", {note: "Admin evening note"}, owner);
    assert.equal(adminRes.status, 303);
+   // Double-submit within 60s deduplicates instead of inserting duplicate row
+   const dupRes = await post("/staff/handover/save", {note: "Admin evening note"}, owner);
+   assert.equal(dupRes.status, 303);
+   const dupCount = await one("SELECT COUNT(*) AS n FROM staff_handover_notes WHERE note='Admin evening note'");
+   assert.equal(dupCount.n, 1);
+   // Lifecycle endpoint rejects Origin: null + Sec-Fetch-Site: same-origin + Sec-Fetch-Mode: cors
+   const nullOriginRes = await post("/admin/payments/lifecycle?op=dispute-note", {dispute: "disp_TEST1", note: "Blocked"}, owner, {origin: "null", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors"});
+   assert.equal(nullOriginRes.status, 403);
   });
 
   await t.test("53_T_Flags /staff/proctoring: role gate, CSRF, open & decide + audit log", async () => {

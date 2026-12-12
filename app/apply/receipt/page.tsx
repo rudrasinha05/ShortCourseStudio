@@ -10,7 +10,8 @@ import { readBatchStart } from "@/lib/batch-schedule";
 import { checkoutApplication, getBillingAddress, paymentAmount } from "@/lib/billing";
 import { getClassSessions, hasClassAccess } from "@/lib/class-sessions";
 import { cDayNumber } from "@/lib/courses";
-import { getCourses } from "@/lib/enrollment";
+import { db, getCourses } from "@/lib/enrollment";
+import { flagEnabled } from "@/lib/feature-flags";
 import { accessCookie, refPattern, reviewLabels } from "@/lib/form-workflows";
 import { batchCode, courseIdFor } from "@/lib/ids";
 import { requestIdentity } from "@/lib/portals";
@@ -97,16 +98,18 @@ export default async function ApplicationReceiptPage({
   const legacyDay = !!cDayNumber(row.slug);
   const enrolled = !legacyDay && hasClassAccess(row);
 
-  const [billing, courseId, batchInfo, sessions] = await Promise.all([
+  const [billing, courseId, batchInfo, sessions, calendarEnabled] = await Promise.all([
     legacyDay ? null : getBillingAddress(row.id),
     courseIdFor(row.slug, course?.title ?? row.slug),
     batchCode(row.slug, row.batch, course?.title ?? row.slug),
     enrolled ? getClassSessions(row.slug, row.batch) : Promise.resolve([]),
+    flagEnabled(db(), "calendar_ics"),
   ]);
 
   const hasCalendar =
-    sessions.some((s) => s.starts_at && s.ends_at) ||
-    !!(course?.schedule && readBatchStart(course.schedule));
+    calendarEnabled &&
+    (sessions.some((s) => s.starts_at && s.ends_at) ||
+      !!(course?.schedule && readBatchStart(course.schedule)));
 
   const feePaise = paymentAmount(row);
   const isWaived = row.payment_state === "waived";

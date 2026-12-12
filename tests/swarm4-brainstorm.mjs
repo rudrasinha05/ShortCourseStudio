@@ -267,7 +267,18 @@ test("D1 brainstorm runtime routes, auth guards, QR SVG, ICS download, receipts,
     assert.match(paidReceiptHtml, /pay_live_98765/);
     assert.match(paidReceiptHtml, /42 Knowledge Park/);
     assert.match(paidReceiptHtml, /not a GST tax invoice/i);
-    assert.match(paidReceiptHtml, /\/api\/calendar\/dbms/);
+    assert.doesNotMatch(paidReceiptHtml, /\/api\/calendar\/dbms/, "calendar link hidden while calendar_ics flag is OFF");
+    assert.equal((await scopedFetch(mf, `${origin}/api/calendar/dbms`)).status, 404, "calendar .ics returns 404 while calendar_ics flag is OFF");
+
+    // Enable calendar_ics flag and verify receipt link + .ics download
+    await db
+      .prepare(
+        "INSERT INTO admin_settings(key,value,updated_at) VALUES('swarm2_feature_flags',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+      )
+      .bind(JSON.stringify({ calendar_ics: true }), "2026-12-10T12:00:00.000Z")
+      .run();
+    const flaggedReceiptHtml = await (await scopedFetch(mf, `${origin}/apply/receipt?ref=${appPaid}`, { headers: stuA })).text();
+    assert.match(flaggedReceiptHtml, /\/api\/calendar\/dbms/);
 
     const cookieReceiptHtml = await (
       await scopedFetch(mf, `${origin}/apply/receipt?ref=${appPaid}`, {
@@ -309,6 +320,12 @@ test("D1 brainstorm runtime routes, auth guards, QR SVG, ICS download, receipts,
     // Invalid slug returns 400
     const badCalRes = await scopedFetch(mf, `${origin}/api/calendar/INVALID..SLUG`);
     assert.equal(badCalRes.status, 400);
+
+    // Restore flags OFF for section 7 baseline checks
+    await db
+      .prepare("INSERT INTO admin_settings(key,value,updated_at) VALUES('swarm2_feature_flags',?,'2026-12-10T12:00:00.000Z') ON CONFLICT(key) DO UPDATE SET value=excluded.value")
+      .bind("{}")
+      .run();
 
     // 5. Certificate QR code SVG + share panel on /certificate
     const emptyCertHtml = await (await scopedFetch(mf, `${origin}/certificate`)).text();
