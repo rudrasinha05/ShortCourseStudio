@@ -11,6 +11,7 @@ import { cDayNumber,CRASH_SLUG,registrationSlug } from "@/lib/courses";
 import {batchCode,courseIdFor,startDateFrom} from "@/lib/ids";
 import {publicCourseTitle} from "@/lib/programme";
 import {studentAccountId,studentProfile} from "@/lib/onboarding";
+import {flagEnabled} from "@/lib/feature-flags";
 import { canApply,db,enrollmentUnavailable,getApplication,getOwnedApplication,getCourses,getSiteControls,intakeStatus,paymentMode,publicCatalogue } from "@/lib/enrollment";
 import { accessCookie,refPattern,reviewLabels } from "@/lib/form-workflows";
 import ApplicationForm from "./application-form";
@@ -45,12 +46,13 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
  const legacyDay=!!row&&!!cDayNumber(row.slug);
  const enrolled=!!row&&!legacyDay&&hasClassAccess(row);
  const mode=legacyDay?null:paymentMode();
- const [notices,billing,checkout,receiptIds]=row?await Promise.all([
+ const [notices,billing,checkout,receiptIds,offlineEnabled]=row?await Promise.all([
   getNoticeTemplates(),
   legacyDay?null:getBillingAddress(row.id),
   legacyDay?null:checkoutStatus(row),
   Promise.all([courseIdFor(row.slug,selected?.title??row.slug),batchCode(row.slug,row.batch,selected?.title??row.slug)]),
- ]):[null,null,null,null];
+  flagEnabled(db(),"offline_payment"),
+ ]):[null,null,null,null,false];
  const notice=row&&(row.review_state==="accepted"?notices?.accepted:row.review_state==="declined"?notices?.declined:notices?.receipt);
  const canContinue=!!row&&!legacyDay&&row.payment_state==="unpaid"&&row.review_state!=="declined";
  const onboarding=user&&studentAccountId(user.id)?await studentProfile(studentAccountId(user.id)):null;
@@ -97,7 +99,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
    </section>}
    {tokenRow&&receiptToken&&<p>Save the reference and keep the tracking code private. You can use them to recover an application that is not linked to your Student Portal.</p>}
    {!enrolled&&<p>Submitting a form alone does not confirm a seat.</p>}
-   <div className="actions">{canContinue&&<a className="btn primary" href={checkoutUrl(billing?"payment":"billing",row.id)}>{billing?"Continue to payment":"Add billing address"}</a>}{enrolled&&<a className="btn primary" href="/student?view=courses">Open my enrolled course</a>}<a className="btn secondary" href={"/apply/receipt?ref="+encodeURIComponent(row.id)}>Printable receipt</a><a className="btn secondary" href={"/apply?ref="+row.id}>Refresh status</a><a className="btn secondary" href="/apply">Apply for another course</a></div>
+   <div className="actions">{canContinue&&<a className="btn primary" href={checkoutUrl(billing?"payment":"billing",row.id)}>{billing?"Continue to payment":"Add billing address"}</a>}{canContinue&&offlineEnabled&&<a className="btn secondary" href={"/apply/offline?ref="+encodeURIComponent(row.id)}>Pay offline (upload slip)</a>}{enrolled&&<a className="btn primary" href="/student?view=courses">Open my enrolled course</a>}<a className="btn secondary" href={"/apply/receipt?ref="+encodeURIComponent(row.id)}>Printable receipt</a><a className="btn secondary" href={"/apply?ref="+row.id}>Refresh status</a><a className="btn secondary" href="/apply">Apply for another course</a></div>
  </div>:<>
  {id&&<p className="mutedbox">To open this application, check your <a className="textlink" href="/student?view=applications">Student Portal</a> or use <a className="textlink" href={"/application-status?ref="+id}>application recovery</a>.</p>}
  {user?<ApplicationForm key={selectedSlug} courses={options} selected={selectedSlug} mode={mode} onboarding={onboarding?{phone:onboarding.phone,programme:onboarding.programme,year:onboarding.academic_year,college:onboarding.college_name,verification:onboarding.college_type==="glbajaj"?onboarding.id_status:"none"}:undefined} profile={account?{name:account.displayName,email:account.email}:undefined}/>:<div className="panel formpanel"><span className="mini"><LogIn size={21}/></span><h2>Student sign in</h2><p>{courses.find(c=>c.slug===selectedSlug)?.title?<>Selected course <strong>{publicCourseTitle(courses.find(c=>c.slug===selectedSlug)!)}</strong></>:"Your application will be linked to your student account."}</p><div className="actions"><a className="btn primary" href={signInHref}>Student sign in</a><a className="btn secondary" href="/#courses">Browse courses</a></div></div>}

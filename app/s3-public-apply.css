@@ -922,8 +922,9 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--k-line);
-  color: var(--k-muted);
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line-strong);
+  color: var(--k-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -934,16 +935,19 @@
 
 .s3-timeline li[data-state="done"] .s3-timeline-dot {
   background: var(--k-accent);
+  border-color: var(--k-accent);
   color: var(--k-on-accent);
 }
 
 .s3-timeline li[data-state="current"] .s3-timeline-dot {
-  background: var(--k-marigold);
-  color: var(--k-on-accent);
+  background: var(--k-marigold-soft);
+  border-color: var(--k-marigold);
+  color: var(--k-marigold-ink);
 }
 
 .s3-timeline li[data-state="danger"] .s3-timeline-dot {
   background: var(--k-danger);
+  border-color: var(--k-danger);
   color: var(--k-on-accent);
 }
 

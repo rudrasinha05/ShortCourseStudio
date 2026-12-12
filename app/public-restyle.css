@@ -626,3 +626,79 @@
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* --- Waitlist card (25_V_Waitlist) --- */
+.k-waitlist-card {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  display: grid;
+  gap: 10px;
+}
+
+.k-waitlist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.k-waitlist-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.k-waitlist-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.k-waitlist-msg {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-ctl);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .k-waitlist-msg {
+  color: var(--accent);
+}
+
+.k-waitlist-form {
+  display: grid;
+  gap: 10px;
+}
+
+.k-waitlist-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.k-waitlist-form input {
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.k-waitlist-form .btn {
+  min-height: var(--tap);
+  width: 100%;
+}

@@ -51,7 +51,7 @@ export default async function AccessibilityPage() {
               support assistive technologies.
             </li>
             <li>
-              <strong>Contrast &amp; themes:</strong> Both light and dark themes use Kaksha colour
+              <strong>Contrast &amp; themes:</strong> Both light and dark themes use high-contrast colour
               tokens checked for WCAG AA readability, including tabular monospace IDs for references
               and certificates.
             </li>

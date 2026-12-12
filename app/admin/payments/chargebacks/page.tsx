@@ -1,3 +1,5 @@
+import "../../s3-admin.css";
+import "../../admin-money-restyle.css";
 import {headers} from "next/headers";
 import {notFound,redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
@@ -14,8 +16,8 @@ export default async function AdminChargebacksPage({searchParams}:{searchParams:
  if(!isPortalAdmin(h))redirect("/admin/login");
  const p=await searchParams;
  return <Frame portalHeader={{role:"Admin",path:"/admin/payments/chargebacks",signedIn:true}}>
-  <div className="wrap portal">
-   <a className="textlink" href="/admin?section=finance#finance-workspace">Back to Finance</a>
+  <div className="wrap portal s3a-page-shell">
+   <a className="textlink s3a-back-link" href="/admin?section=finance#finance-workspace">← Back to Finance</a>
    <AdminChargebacksView returnTo="/admin/payments/chargebacks" financeMessage={p.financeMessage}/>
   </div>
  </Frame>;

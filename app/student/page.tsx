@@ -57,7 +57,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  const selectedSlug=view==="wishlist"&&typeof p.course==="string"&&/^[a-z0-9][a-z0-9-]{0,99}$/.test(p.course)?p.course:undefined;
  if(!user)redirect(portalLoginPath(selectedSlug?wishlistStudentPath(selectedSlug):studentUrl(view)));
  const [courses,rows,content,notices,support,preferences,reminderContact,appMetaRows]=await Promise.all([getCourses(),studentApplications(user),getSiteContent(),view==="courses"?getNoticeTemplates():null,view==="support"?studentSupport(user.id):[],view==="explore"?loadLearningProfile(user.id):null,view==="support"?loadReminderContact(user.id):null,view==="courses"?db().prepare("SELECT id,created_at,amount FROM applications WHERE student_user_id=?").bind(user.id).all<{id:string;created_at:string;amount:number}>().then(r=>r.results):Promise.resolve([])]);
- const sdFlags=view==="support"?await readFlags(db()):null;
+ const sdFlags=view==="support"||(view==="courses"&&p.course)?await readFlags(db()):null;
  const appMeta=new Map(appMetaRows.map(m=>[m.id,m]));
  const publicCourses=publicCatalogue(courses);
  const enrolled=rows.filter(hasClassAccess),taken=new Set(rows.map(row=>row.slug));
@@ -167,6 +167,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
        revokedCert={revokedCert}
        attendance={attendance}
        classReminder={notices?.classReminder}
+       withdrawEnabled={!!sdFlags?.student_withdraw}
       />
       {courseMap.has(r.slug)&&publicCourses.some(c=>c.slug===r.slug)&&<WishlistButton student slug={r.slug} title={title}/>}
      </>:<>

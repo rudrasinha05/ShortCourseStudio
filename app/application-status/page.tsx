@@ -4,7 +4,8 @@ import {Frame} from "@/app/ui";
 import {checkoutStatus,checkoutUrl,getBillingAddress} from "@/lib/billing";
 import {hasClassAccess} from "@/lib/class-sessions";
 import {cDayNumber} from "@/lib/courses";
-import {getApplication,getCourses,getOwnedApplication} from "@/lib/enrollment";
+import {db,getApplication,getCourses,getOwnedApplication} from "@/lib/enrollment";
+import {flagEnabled} from "@/lib/feature-flags";
 import {accessCookie,refPattern,reviewLabels} from "@/lib/form-workflows";
 import {batchCode,courseIdFor} from "@/lib/ids";
 import {requestIdentity,studentApplications} from "@/lib/portals";
@@ -28,7 +29,7 @@ export default async function ApplicationStatus({searchParams}:{searchParams:Pro
  const legacyDay=!!row&&!!cDayNumber(row.slug);
  const enrolled=!!row&&!legacyDay&&hasClassAccess(row);
  const canContinue=!!row&&!legacyDay&&row.payment_state==="unpaid"&&row.review_state!=="declined";
- const [billing,checkout]=canContinue?await Promise.all([getBillingAddress(row.id),checkoutStatus(row)]):[null,null];
+ const [billing,checkout,offlineEnabled]=canContinue?await Promise.all([getBillingAddress(row.id),checkoutStatus(row),flagEnabled(db(),"offline_payment")]):[null,null,false];
  const notices=row&&!legacyDay?await studentPaymentNotices(row):[];
  const expired=row&&!legacyDay&&canContinue?await expiredSeatChoice(row):null;
  const linkedItems=await Promise.all(linked.map(async item=>{
@@ -91,6 +92,7 @@ export default async function ApplicationStatus({searchParams}:{searchParams:Pro
      <div className="actions">
       <a className="btn primary" href={"/apply?ref="+encodeURIComponent(row.id)}>Open application receipt</a>
       {canContinue&&<a className="btn secondary" href={checkoutUrl(billing?"payment":"billing",row.id)}>{billing?"Continue to payment":"Add billing address"}</a>}
+      {canContinue&&offlineEnabled&&<a className="btn secondary" href={"/apply/offline?ref="+encodeURIComponent(row.id)}>Pay offline (upload slip)</a>}
       {enrolled&&<a className="btn secondary" href={"/student?view=courses&course="+encodeURIComponent(row.id)}>Open my enrolled course</a>}
      </div>
     </div>}

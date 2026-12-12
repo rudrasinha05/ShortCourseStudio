@@ -1,4 +1,6 @@
 import "@/app/academic-extras.css";
+import "@/app/s3-faculty-staff.css";
+import "@/app/swarm4-ops.css";
 import {Frame} from "@/app/ui";
 import type {ReactNode} from "react";
 
@@ -14,13 +16,23 @@ export const noticeText=(code?:string)=>{
  return Object.hasOwn(noticeMessages,key)?noticeMessages[key]:"";
 };
 
-export function FacultyShell({title,notice,children}:{title:string;notice?:string;children:ReactNode}){
+export function FacultyShell({title,subtitle,badge,active,notice,children}:{title:string;subtitle?:string;badge?:string;active?:string;notice?:string;children:ReactNode}){
  const message=noticeText(notice);
- return <Frame portalHeader={{role:"Faculty",path:"/faculty",signedIn:true}}><div className="wrap portal admin-shell ax-stack">
-  <a className="textlink" href="/faculty">Back to Faculty</a>
-  <nav aria-label="Faculty tools" className="ax-inline">{links.map(([h,l])=><a key={h} className="textlink" href={h}>{l}</a>)}</nav>
-  <h1>{title}</h1>
-  {message&&<p role="status" className="ax-note">{message}</p>}
+ const isError=!!notice&&(notice.endsWith("invalid")||notice.endsWith("unavailable")||notice.endsWith("name-mismatch"));
+ return <Frame portalHeader={{role:"Faculty",path:active??"/faculty",signedIn:true}}><div className="wrap portal admin-shell k-fs-academic-scope ax-stack">
+  <div className="k-fs-back-row">
+   <a className="textlink" href="/faculty">← Back to Faculty</a>
+  </div>
+  <nav aria-label="Faculty tools" className="admin-tabs">{links.map(([h,l])=><a key={h} href={h} aria-current={active===h?"page":undefined}>{l}</a>)}</nav>
+  <header className="k-fs-page-head">
+   <div>
+    <span className="eyebrow">Faculty workspace</span>
+    <h1>{title}</h1>
+    {subtitle&&<p className="k-fs-sub">{subtitle}</p>}
+   </div>
+   {badge&&<span className="k-fs-chip">{badge}</span>}
+  </header>
+  {message&&<p role="status" className={isError?"error":"ax-note"}>{message}</p>}
   {children}
  </div></Frame>;
 }

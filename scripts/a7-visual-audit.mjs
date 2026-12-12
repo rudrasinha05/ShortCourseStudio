@@ -62,6 +62,50 @@ const ROUTES = [
   { key: "admin:/admin/college-ids", path: "/admin/college-ids", role: "admin" },
 ];
 
+const SWARM4_ROUTES = [
+  { key: "s4:/status", path: "/status", role: "public" },
+  { key: "s4:/accessibility", path: "/accessibility", role: "public" },
+  { key: "s4:/session-expired", path: "/session-expired?role=student&return_to=%2Fstudent", role: "public" },
+  { key: "s4:/forgot-password", path: "/forgot-password", role: "public" },
+  { key: "s4:/courses/waitlist", path: "/courses/machine-learning", role: "public" },
+  { key: "s4:/apply/receipt", path: "/apply/receipt?ref=SCS-BBBBBBBBBBBBBBBBBBBB", role: "student" },
+  { key: "s4:/apply/offline", path: "/apply/offline?ref=SCS-CCCCCCCCCCCCCCCCCCCC", role: "student" },
+  { key: "s4:/student/withdraw", path: "/student/withdraw?course=SCS-DDDDDDDDDDDDDDDDDDDD", role: "student" },
+  { key: "s4:/student/assessment", path: "/student/assessment?course=SCS-BBBBBBBBBBBBBBBBBBBB&day=1", role: "student" },
+  { key: "s4:/student/assessment/device-check", path: "/student/assessment/device-check", role: "student" },
+  { key: "s4:/student/assessment/result", path: "/student/assessment/result", role: "student" },
+  { key: "s4:/student/data", path: "/student/data", role: "student" },
+  { key: "s4:/student/feedback", path: "/student/feedback", role: "student" },
+  { key: "s4:/student/support/id", path: "/student/support/sup-browser-1", role: "student" },
+  { key: "s4:/student/wishlist", path: "/student?view=wishlist", role: "student" },
+  { key: "s4:/faculty/invite", path: "/faculty/invite", role: "faculty" },
+  { key: "s4:/faculty/agreement", path: "/faculty/agreement", role: "faculty" },
+  { key: "s4:/faculty/live", path: "/faculty/live", role: "faculty" },
+  { key: "s4:/faculty/flags", path: "/faculty/flags", role: "faculty" },
+  { key: "s4:/faculty/disputes", path: "/faculty/disputes", role: "faculty" },
+  { key: "s4:/faculty/feedback", path: "/faculty/feedback", role: "faculty" },
+  { key: "s4:/faculty/payout-statement", path: "/faculty/payout-statement", role: "faculty" },
+  { key: "s4:/faculty/academic", path: "/faculty/academic", role: "faculty" },
+  { key: "s4:/staff/handover", path: "/staff/handover", role: "staff" },
+  { key: "s4:/staff/proctoring", path: "/staff/proctoring", role: "staff" },
+  { key: "s4:/staff/reports", path: "/staff/reports", role: "staff" },
+  { key: "s4:/staff/batch-ops", path: "/staff/batch-ops", role: "staff" },
+  { key: "s4:/staff/support-threads", path: "/staff/support-threads", role: "staff" },
+  { key: "s4:/staff/academic", path: "/staff/academic", role: "staff" },
+  { key: "s4:/admin/payments/refunds", path: "/admin/payments/refunds", role: "admin" },
+  { key: "s4:/admin/payments/chargebacks", path: "/admin/payments/chargebacks", role: "admin" },
+  { key: "s4:/admin/reports", path: "/admin/reports", role: "admin" },
+  { key: "s4:/admin/batch-ops", path: "/admin/batch-ops", role: "admin" },
+  { key: "s4:/admin/data-requests", path: "/admin/data-requests", role: "admin" },
+  { key: "s4:/admin/support-threads", path: "/admin/support-threads", role: "admin" },
+  { key: "s4:/admin/students/duplicates", path: "/admin/students/duplicates", role: "admin" },
+  { key: "s4:/admin/message-previews", path: "/admin/message-previews", role: "admin" },
+  { key: "s4:/admin/payments/flags", path: "/admin/payments/flags", role: "admin" },
+  { key: "s4:/admin/academic", path: "/admin/academic", role: "admin" },
+  { key: "s4:/admin/students/delete", path: "/admin/students/delete", role: "admin" },
+  { key: "s4:/admin/students/delete/bulk", path: "/admin/students/delete/bulk", role: "admin" },
+];
+
 const VIEWPORTS = [
   { name: "390px", width: 390, height: 844, mobile: true },
   { name: "1280px", width: 1280, height: 800, mobile: false },
@@ -734,7 +778,8 @@ const PAGE_AUDIT_SOURCE = `(viewportWidth, isMobile, theme) => {
   };
 }`;
 
-async function runAudit() {
+async function runAudit(swarm4 = false) {
+  const activeRoutes = swarm4 ? SWARM4_ROUTES : ROUTES;
   const modules = await loadModules();
   const mf = new Miniflare({
     host: "127.0.0.1",
@@ -746,7 +791,10 @@ async function runAudit() {
     d1Databases: ["DB"],
     r2Buckets: ["BUCKET"],
     assets: { directory: "dist/client", routerConfig: { has_user_worker: true } },
-    bindings: { SITE_ADMIN_EMAIL: OWNER_EMAIL },
+    bindings: {
+      SITE_ADMIN_EMAIL: OWNER_EMAIL,
+      ...(swarm4 ? { RESEND_API_KEY: "re_audit_key", REMINDER_EMAIL_FROM: "noreply@example.invalid" } : {}),
+    },
   });
 
   let browser;
@@ -837,6 +885,32 @@ async function runAudit() {
       .bind("SCS-BBBBBBBBBBBBBBBBBBBB", "hash", "dbms", "dds-2612-01", "Browser Student", stuEmail, "GL Bajaj", FIXED_ISO, 0, "accepted", "waived", 1, `student:${stuAccId}`)
       .run();
 
+    if (swarm4) {
+      const { FLAG_NAMES } = await import("../lib/feature-flags.ts").catch(() => ({ FLAG_NAMES: [] }));
+      const allFlags = Object.fromEntries((FLAG_NAMES.length ? FLAG_NAMES : [
+        "seat_hold","late_payment","refund_flow","chargeback_dispute","waitlist_notify","batch_postpone_cancel",
+        "bulk_messages","marks_dispute","question_void_rescore","makeup_extension","proctoring_review",
+        "student_feedback","certificate_lifecycle","device_check","support_threads","student_data_requests",
+        "student_withdraw","offline_payment","payment_live_status","reports_insights","payout_tds_statements",
+        "forgot_password","faculty_invites","faculty_agreement","staff_handover","cookie_notice","help_search",
+        "calendar_ics","duplicate_review",
+      ]).map((k) => [k, true]));
+      await db.prepare("INSERT INTO admin_settings(key,value,updated_at) VALUES('swarm2_feature_flags',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(allFlags), FIXED_ISO).run();
+      await db.prepare("UPDATE admin_staff SET role='academic' WHERE email='staff.browser@example.invalid'").run();
+      await db.prepare("INSERT INTO course_settings(slug,batch,status,schedule,mode) VALUES(?,?,?,?,?)").bind("machine-learning", "ml-2612-01", "closed", "Starts 20 December 2026 at 6:00 PM IST", "Online").run();
+      await db.prepare(`INSERT INTO applications(id,token_hash,slug,batch,name,email,college,created_at,amount,review_state,payment_state,class_access,student_user_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind("SCS-CCCCCCCCCCCCCCCCCCCC", "hash2", "dbms", "dds-2612-01", "Browser Student", "unpaid@example.invalid", "External College", FIXED_ISO, 250000, "accepted", "unpaid", 0, `student:${stuAccId}`).run();
+      await db.prepare(`INSERT INTO applications(id,token_hash,slug,batch,name,email,college,created_at,amount,review_state,payment_state,payment_id,class_access,student_user_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind("SCS-DDDDDDDDDDDDDDDDDDDD", "hash3", "dbms", "dds-2612-01", "Browser Student", "paid@example.invalid", "External College", FIXED_ISO, 250000, "accepted", "paid", "pay_browser_1", 1, `student:${stuAccId}`).run();
+      await db.prepare("INSERT INTO assessments(slug,batch,day,title,questions,pass_percent,duration_minutes,updated_at) VALUES(?,?,1,?,?,50,20,?)").bind("dbms", "dds-2612-01", "Day 1 Test", JSON.stringify([{ q: "What is ACID?", options: ["Atomicity", "Speed"], answer: 0 }]), FIXED_MS).run();
+      await db.prepare("INSERT INTO assessment_attempts(application_id,slug,batch,day,answers,correct,total,score_percent,submitted_at,status,violations) VALUES(?,?,?,1,'[0]',1,1,100,?,'submitted',2)").bind("SCS-BBBBBBBBBBBBBBBBBBBB", "dbms", "dds-2612-01", FIXED_MS).run();
+      await db.prepare("INSERT INTO applicant_support(id,application_id,type,message,status,response,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").bind("sup-browser-1", "SCS-BBBBBBBBBBBBBBBBBBBB", "general", "Need help with batch timing", "open", "", FIXED_ISO, FIXED_ISO).run();
+      await db.prepare("INSERT INTO faculty_batch_invites(id,faculty_id,slug,batch,status,created_at) VALUES('inv-browser-1',?,?,?,'pending',?)").bind(facId, "dbms", "dds-2612-02", FIXED_ISO).run();
+      await db.prepare("INSERT INTO marks_disputes(id,application_id,slug,batch,day,question_index,student_note,status,created_at,updated_at) VALUES('disp-browser-1','SCS-BBBBBBBBBBBBBBBBBBBB','dbms','dds-2612-01',1,0,'Check question 1','open',?,?)").bind(FIXED_ISO, FIXED_ISO).run();
+      await db.prepare("INSERT INTO course_feedback(id,application_id,slug,batch,rating,pace_rating,comment,created_at) VALUES('fb-browser-1','SCS-BBBBBBBBBBBBBBBBBBBB','dbms','dds-2612-01',5,4,'Great pacing',?)").bind(FIXED_ISO).run();
+      await db.prepare("INSERT INTO payment_refunds(id,application_id,payment_id,amount,kind,status,reason,requested_by,created_at,updated_at) VALUES('rfnd-browser-1','SCS-DDDDDDDDDDDDDDDDDDDD','pay_browser_1',125000,'standard','requested','Schedule clash',?, ?, ?)").bind(stuEmail, FIXED_ISO, FIXED_ISO).run();
+      await db.prepare("INSERT INTO payment_disputes(id,application_id,payment_id,gateway_dispute_id,status,access_paused,notes,opened_at,updated_at) VALUES('cb-browser-1','SCS-DDDDDDDDDDDDDDDDDDDD','pay_browser_1','disp_GW_B1','open',1,'',?,?)").bind(FIXED_ISO, FIXED_ISO).run();
+      await db.prepare("INSERT INTO staff_handover_notes(id,shift_label,note,author_email,author_role,created_at) VALUES('ho-browser-1','Evening shift','Pending slip verification for batch 1','staff.browser@example.invalid','academic',?)").bind(FIXED_ISO).run();
+    }
+
     const baseUrl = (await mf.ready).href.replace(/\/$/, "");
     browser = await launchChrome();
     const { cdp } = browser;
@@ -884,7 +958,7 @@ async function runAudit() {
           sessionId,
         );
 
-        for (const route of ROUTES) {
+        for (const route of activeRoutes) {
           await cdp.send("Network.setExtraHTTPHeaders", { headers: roleHeaders[route.role] ?? {} }, sessionId);
           const loadPromise = cdp.once("Page.loadEventFired", sessionId, 20000);
           await cdp.send("Page.navigate", { url: `${baseUrl}${route.path}` }, sessionId);
@@ -973,7 +1047,7 @@ async function runAudit() {
 
     return {
       summary: {
-        routes: ROUTES.length,
+        routes: activeRoutes.length,
         viewports: VIEWPORTS.map((v) => v.name),
         themes: THEMES,
         combinationsAudited: totalChecks,
@@ -994,10 +1068,11 @@ async function runAudit() {
 }
 
 const args = process.argv.slice(2);
+const swarm4Mode = args.includes("--swarm4");
 const outIdx = args.indexOf("--out");
 const outPath = outIdx >= 0 && args[outIdx + 1] ? args[outIdx + 1] : null;
 
-const report = await runAudit();
+const report = await runAudit(swarm4Mode);
 if (outPath) {
   mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
   writeFileSync(outPath, JSON.stringify(report, null, 2) + "\n", "utf8");

@@ -1,4 +1,5 @@
 import "@/app/swarm4-ops.css";
+import "@/app/s3-faculty-staff.css";
 import {headers} from "next/headers";
 import {notFound,redirect} from "next/navigation";
 import {portalLoginPath} from "@/app/site-auth";
@@ -36,21 +37,32 @@ export default async function StaffProctoringPage({searchParams}:{searchParams:P
  const msg=p.notice&&Object.hasOwn(notices,p.notice)?notices[p.notice]:undefined;
 
  return <Frame portalHeader={{role:desk.kind==="admin"?"Admin":"Staff",path:"/staff/proctoring",signedIn:true}}>
-  <section className="wrap portal s4-wrap">
-   <a className="textlink" href={desk.kind==="admin"?"/admin":"/staff"}>{desk.kind==="admin"?"Back to Admin":"Back to Staff"}</a>
-   <header className="s4-head">
+  <section className="wrap portal k-fs-staff-shell s4-wrap">
+   <div className="k-fs-back-row">
+    <a className="textlink" href={desk.kind==="admin"?"/admin":"/staff"}>← {desk.kind==="admin"?"Back to Admin":"Back to Staff"}</a>
+   </div>
+   <header className="k-fs-page-head">
     <div>
+     <span className="eyebrow">Academic integrity</span>
      <h1>Proctoring flags</h1>
-     <p className="s4-sub">{waiting} waiting</p>
+     <p className="k-fs-sub">{waiting} waiting</p>
     </div>
     <PortalAccount email={user.email} path="/staff/proctoring"/>
    </header>
    <PortalNotice message={msg} ok={p.notice==="saved"}/>
 
-   <section className="panel formpanel" aria-labelledby="proc-open-h">
-    <h2 id="proc-open-h">Active reviews</h2>
+   <ul className="k-fs-stat-grid" aria-label="Proctoring queue summary">
+    <li className="k-fs-stat-card"><span className="k-fs-stat-label">Active reviews</span><strong className="k-fs-stat-value">{reviews.length}</strong></li>
+    <li className="k-fs-stat-card"><span className="k-fs-stat-label">Awaiting review</span><strong className="k-fs-stat-value">{flagged.length}</strong></li>
+   </ul>
+
+   <section className="k-fs-table-card" aria-labelledby="proc-open-h">
+    <div className="k-fs-table-card-head">
+     <h2 id="proc-open-h">Active reviews</h2>
+     <span className="k-fs-chip warn">{reviews.length} open</span>
+    </div>
     {reviews.length?<div className="student-table-wrap" role="region" aria-label="Active proctoring reviews" tabIndex={0}>
-     <table className="student-table">
+     <table className="student-table rp-table">
       <thead><tr><th scope="col">Student</th><th scope="col">Test</th><th scope="col">Flag</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
       <tbody>{reviews.map(r=><tr key={r.id}>
        <td><strong>{r.name??r.application_id}</strong><br/><small>{courseMap.get(r.slug)??r.slug} · {r.batch}</small></td>
@@ -70,13 +82,16 @@ export default async function StaffProctoringPage({searchParams}:{searchParams:P
        </td>
       </tr>)}</tbody>
      </table>
-    </div>:<p className="mutedbox">No active proctoring reviews waiting.</p>}
+    </div>:<div style={{padding:"18px 22px"}}><p className="mutedbox" style={{margin:0}}>No active proctoring reviews waiting.</p></div>}
    </section>
 
-   <section className="panel formpanel" aria-labelledby="proc-flagged-h">
-    <h2 id="proc-flagged-h">Flagged tests awaiting review</h2>
+   <section className="k-fs-table-card" aria-labelledby="proc-flagged-h">
+    <div className="k-fs-table-card-head">
+     <h2 id="proc-flagged-h">Flagged tests awaiting review</h2>
+     <span className="k-fs-chip neutral">{flagged.length} attempts</span>
+    </div>
     {flagged.length?<div className="student-table-wrap" role="region" aria-label="Flagged tests without review" tabIndex={0}>
-     <table className="student-table">
+     <table className="student-table rp-table">
       <thead><tr><th scope="col">Student</th><th scope="col">Test</th><th scope="col">Flag</th><th scope="col">Action</th></tr></thead>
       <tbody>{flagged.map(t=><tr key={t.application_id+":"+t.day}>
        <td><strong>{t.name}</strong><br/><small>{courseMap.get(t.slug)??t.slug} · {t.batch}</small></td>
@@ -92,11 +107,12 @@ export default async function StaffProctoringPage({searchParams}:{searchParams:P
        </td>
       </tr>)}</tbody>
      </table>
-    </div>:<p className="mutedbox">No newly flagged test attempts.</p>}
+    </div>:<div style={{padding:"18px 22px"}}><p className="mutedbox" style={{margin:0}}>No newly flagged test attempts.</p></div>}
    </section>
 
-   <div className="panel">
-    <p className="s4-sub" style={{margin:0}}>Faculty or an admin makes the final call. Staff collect the evidence.</p>
+   <div className="k-fs-mint-callout">
+    <strong>Human decision required</strong>
+    Faculty or an admin makes the final call. Staff collect the evidence.
    </div>
   </section>
  </Frame>;
