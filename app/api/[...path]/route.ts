@@ -131,7 +131,24 @@ export async function POST(req:Request){
      const row=await db().prepare("SELECT * FROM applications WHERE payment_id = ?").bind(r.payment_id).first<Application>();
      if(!row)await audit("razorpay webhook","refund for unknown payment "+r.payment_id,"payments");
      else if(r.amount>=row.amount){if(await markRefunded(row,r.payment_id))await audit("razorpay webhook","full refund recorded; class access removed",row.id);}
-     else await audit("razorpay webhook","partial refund of "+r.amount+" paise; access unchanged",row.id);
+      else{
+        // Partial refunds are logged once per refund id; when they add up to the full fee the seat is refunded.
+        const refundId=typeof r.id==="string"&&/^rfnd_[A-Za-z0-9]{6,40}$/.test(r.id)?r.id:"";
+        if(refundId){
+          const claim=await db().prepare(
+            "INSERT INTO faculty_auth_rate(key,window,hits) VALUES(?,999999999999,1) ON CONFLICT(key) DO NOTHING"
+          ).bind("legacy-refund:"+refundId).run();
+          if((claim.meta?.changes??0)===0)return reply({received:true});
+        }
+        const logged=(await db().prepare("SELECT action FROM admin_audit WHERE target = ? AND action LIKE 'partial refund%'").bind(row.id).all<{action:string}>()).results;
+        const seen=refundId&&logged.some(a=>a.action.includes(" ["+refundId+"] "));
+        if(!seen){
+          const prior=logged.reduce((sum,a)=>sum+(a.action.includes(" [rfnd_")?Number(/of (\d+) paise/.exec(a.action)?.[1]??0):0),0);
+          const total=prior+r.amount;
+          if(refundId&&total>=row.amount){if(await markRefunded(row,r.payment_id))await audit("razorpay webhook","full refund recorded (partials total "+total+" paise); class access removed",row.id);}
+          else await audit("razorpay webhook","partial refund "+(refundId?"["+refundId+"] ":"")+"of "+r.amount+" paise; access unchanged",row.id);
+        }
+      }
      return reply({received:true});
    }
    if(event?.event!=="payment.captured")return reply({received:true});

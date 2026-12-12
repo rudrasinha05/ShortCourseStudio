@@ -20,7 +20,8 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
  const view=financeView(params.financeView),[report,flags]=await Promise.all([financeData(params,view),readFlags(db())]);
  const caseAlert=anyPaymentFlag(flags)?params.financeMessage==="case-saved"?"Payment case updated.":params.financeMessage==="case-invalid"?"That change was not saved. Check the amount, batch and current status.":"":"";
  const {filters,totals,rows,batches,next,page}=report;
- const {financePage:ignored,...base}=filters;
+ // eslint-disable-next-line @typescript-eslint/no-unused-vars -- financePage is dropped so filter links reset to page 1
+ const {financePage:_financePage,...base}=filters;
  const link=(target= view,values:Record<string,string>={})=>admin
   ?adminUrl("finance",{view:target,...base,...values},"finance-workspace")
   :staffFinanceUrl({financeView:target,...base,...values});
@@ -36,6 +37,8 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
   {admin&&<div className="actions am-actions">
    <a className="btn primary" href={adminTarget("permissions-dashboard",{permissionAssign:"staff",permissionRole:"finance"})}><UserRoundPlus size={16} aria-hidden="true"/> Assign Finance role</a>
    <a className="textlink" href={adminTarget("permissions-dashboard",{permissionPortal:"staff",permissionRole:"finance"})}>Review Finance access</a>
+   {flags.refund_flow&&<a className="textlink" href={adminUrl("finance",{view:"refunds"},"finance-workspace")}>Refunds queue</a>}
+   {flags.chargeback_dispute&&<a className="textlink" href={adminUrl("finance",{view:"chargebacks"},"finance-workspace")}>Chargeback cases</a>}
   </div>}
   <section className="panel formpanel am-card" aria-labelledby="finance-filter-heading">
    <h2 id="finance-filter-heading">Filter finance records</h2>

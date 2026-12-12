@@ -331,19 +331,16 @@ html[data-theme="dark"] .nav-sticky {
   font-family: var(--font-body);
 }
 
-.institution-mark .crest3d {
-  width: 32px;
-  height: 30px;
+.institution-mark .crest3d:not(.custom) {
+  width: 48px;
+  height: 36px;
 }
 
-.institution-mark .crest-emblem {
-  width: 28px;
-  height: 28px;
-}
-
-.institution-mark .crest-ribbon {
-  width: 30px;
-  height: 8px;
+@media (max-width: 660px) {
+  .institution-mark .crest3d:not(.custom) {
+    width: 44px;
+    height: 33px;
+  }
 }
 
 .institution-mark span {

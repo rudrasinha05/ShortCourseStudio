@@ -19,7 +19,6 @@ export async function StaffPanel({params}:{params:StaffParams}) {
  const q=textValue(params.staffQ,160),term=q.toLowerCase();
  const role=staffRoles.find(item=>item===params.staffRole)??"";
  const status=params.staffStatus==="enabled"||params.staffStatus==="disabled"?params.staffStatus:"";
- const filters={staffQ:q,staffRole:role,staffStatus:status};
  const enabled=staff.filter(item=>item.active).length;
  const rows=staff.filter(item=>(!term||item.email.toLowerCase().includes(term))&&(!role||item.role===role)&&(!status||Boolean(item.active)===(status==="enabled")));
  return <section className="portal-section" id="staff-access" aria-label="Staff management">
