@@ -26,7 +26,7 @@ export default function GlobalError({
                 <small>From classroom to career-ready skills</small>
               </span>
             </a>
-            <MenuToggle />
+            <MenuToggle/>
             <nav aria-label="Main">
               <a href="/">Home</a>
               <a href="/courses">Courses</a>
