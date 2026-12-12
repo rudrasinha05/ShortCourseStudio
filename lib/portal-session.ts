@@ -153,8 +153,13 @@ export async function nativePortalSession(req:Request,db:D1Database,role:"studen
  return move(target,[cookie(portalCookie,raw,timeToLive),cookie(facultyCookie,"",0),cookie(oauthCookie,"",0)]);
 }
 
+export async function ownerAdminSessionAccounts(email:string):Promise<[string,string]>{
+ return [await ownerRecord(email,"password"),await ownerRecord(email,"google")];
+}
+
 export async function revokeNativeAdminSessions(db:D1Database,email:string){
- await db.prepare("DELETE FROM portal_sessions WHERE role='admin' AND account IN (?,?)").bind(await ownerRecord(email,"password"),await ownerRecord(email,"google")).run();
+ const [pw,google]=await ownerAdminSessionAccounts(email);
+ await db.prepare("DELETE FROM portal_sessions WHERE role='admin' AND account IN (?,?)").bind(pw,google).run();
 }
 
 export async function scopePortalRequest(req:Request,db:D1Database|undefined,configuredOwner?:string){

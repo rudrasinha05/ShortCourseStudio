@@ -7,6 +7,7 @@ import {portalRoleOf,safePortalTarget} from "@/lib/portal-session";
 import {GoogleSignInMark} from "@/app/google-sign-in";
 import {studentGoogleConfigured} from "@/lib/student-google";
 import {facultyView} from "@/lib/faculty-auth";
+import {forgotPasswordAvailable} from "@/lib/password-reset";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Sign in / Sign up",robots:{index:false,follow:false},referrer:"same-origin" as const};
@@ -18,7 +19,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
  const role=portalRoleOf(url.pathname);
  if(role==="admin")redirect("/admin/login");
  if(role==="faculty"){const view=facultyView(url.searchParams.get("view"));redirect("/faculty/login"+(view?"?view="+encodeURIComponent(view):""));}
- const staff=role==="staff",signup=!staff&&p.mode==="signup",google=!staff&&studentGoogleConfigured();
+ const staff=role==="staff",signup=!staff&&p.mode==="signup",google=!staff&&studentGoogleConfigured(),forgotPassword=!signup&&await forgotPasswordAvailable();
  const modePath=(mode:string)=>"/login?"+new URLSearchParams({return_to:path,mode});
  return <PortalLoginShell role={staff?"Staff":"Student"} path={path} backHref={staff?"/#site-portals":"/"} label={staff?"Staff access":"Student access"} intro={staff?staffIntro:studentIntro}>
   <h1>{staff?"Staff sign in":signup?"Create student account":"Student sign in"}</h1>
@@ -32,6 +33,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
    {signup&&<label>Contact email<span><Mail size={17} aria-hidden="true"/><input name="email" type="email" autoComplete="email" maxLength={160} required/></span></label>}
    <label>Password<span><KeyRound size={17} aria-hidden="true"/><input name="password" type="password" autoComplete={signup?"new-password":"current-password"} minLength={signup?12:undefined} maxLength={128} required/></span></label>
    {signup&&<small>Use at least 12 characters. Save your username and password in a password manager.</small>}
+   {forgotPassword&&<p className="forgot-password-row"><a className="textlink" href={"/forgot-password?role="+(staff?"staff":"student")}>Forgot password?</a></p>}
    <button className="btn primary">{signup?"Create account":"Sign in"} <ArrowRight size={17} aria-hidden="true"/></button>
   </form>
   {!staff&&<div className="portal-auth-alternative">
