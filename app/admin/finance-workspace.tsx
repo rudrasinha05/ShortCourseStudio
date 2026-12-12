@@ -1,4 +1,5 @@
 import "./admin-money-restyle.css";
+import "./s3-admin.css";
 import {ArrowRight, Download, Search, UserRoundPlus} from "lucide-react";
 import {priceText} from "@/lib/admin-controls";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
@@ -70,8 +71,14 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
    <div><dt>Refunded / waived</dt><dd>{totals.refunded} / {totals.waived}</dd><small>Application counts</small></div>
    <div><dt>Test payments</dt><dd>{priceText(totals.testAmount)}</dd><small>{totals.testPaid} test records</small></div>
   </dl>}
-  {view==="finance-overview"&&<section className="panel formpanel am-card">
-   <h2>Payment reconciliation</h2>
+  {view==="finance-overview"&&<section className="panel formpanel am-card s3a-card">
+   <div className="s3a-card-head">
+    <h2>Payment reconciliation</h2>
+    <div className="s3a-app-card-chips">
+     <span className={mode==="live"?"s3a-badge":"s3a-badge s3a-badge--warn"}>{mode==="live"?"Live checkout":mode==="test"?"Test mode":"Checkout not configured"}</span>
+     <span className={totalExceptions>0?"s3a-badge s3a-badge--danger":"s3a-badge s3a-badge--muted"}>{totalExceptions} exception{totalExceptions===1?"":"s"}</span>
+    </div>
+   </div>
    <p>Checkout mode <strong>{mode==="live"?"Live":mode==="test"?"Test only":"Not configured"}</strong> · <strong>{totalExceptions}</strong> payment exception{totalExceptions===1?"":"s"} in this filter.</p>
    <ul className="portal-checklist am-checklist">
     <li><strong>Online orders awaiting payment: {totals?.awaiting??0}</strong><span>Compare the order or payment reference in Razorpay before recording offline payment or resetting a stuck order.</span><a className="textlink" href={link("finance-ledger",{financeCheck:"awaiting",financeState:"unpaid",financeChannel:"online"})}>Review awaiting orders</a></li>
@@ -83,11 +90,14 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
     <a className="textlink" href={link("finance-batches")}>View batch reconciliation</a>
     {admin&&<a className="textlink" href={adminTarget("assignments")}>Faculty assignments and recorded payouts</a>}
    </div>
-   <p className="am-note">{refundNote}</p>
+   <p className="am-note s3a-callout s3a-callout--muted">{refundNote}</p>
   </section>}
   {view==="finance-overview"&&anyPaymentFlag(flags)&&<PaymentCases flags={flags} admin={admin} filters={filters}/>}
-   {view==="finance-ledger"&&<section className="panel formpanel am-card">
-   <h2>Payment ledger</h2><p>{totals?.applications??0} matching payment records. Dates show when the application was submitted.</p>
+   {view==="finance-ledger"&&<section className="panel formpanel am-card s3a-card">
+   <div className="s3a-card-head">
+    <div><h2>Payment ledger</h2><p>{totals?.applications??0} matching payment records. Dates show when the application was submitted.</p></div>
+    <span className="s3a-badge s3a-badge--muted">{rows.length} on page {page}</span>
+   </div>
    {rows.length?<><div className="actions am-actions"><a className="btn secondary" href={"/forms/admin/finance-export?"+new URLSearchParams(filters)}><Download size={16} aria-hidden="true"/> Download this page as CSV</a></div>
     <div className="student-table-wrap am-table-wrap" role="region" aria-label="Payment ledger" tabIndex={0}>
      <table className="student-table finance-table am-table"><thead><tr><th scope="col">Application</th><th scope="col">Course and batch</th><th scope="col">Fee and status</th><th scope="col">Payment references</th><th scope="col">Reconciliation</th></tr></thead>
@@ -105,9 +115,9 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
       </tr>;
      })}</tbody></table>
     </div></>:<p className="mutedbox">No payment records match these filters.</p>}
-   <p className="am-note">{refundNote}</p>
+   <p className="am-note s3a-callout s3a-callout--muted">{refundNote}</p>
   </section>}
-  {view==="finance-batches"&&<section className="panel formpanel am-card"><h2>Batch reconciliation</h2>
+  {view==="finance-batches"&&<section className="panel formpanel am-card s3a-card"><div className="s3a-card-head"><h2>Batch reconciliation</h2><span className="s3a-badge s3a-badge--muted">{batches.length} batch{batches.length===1?"":"es"}</span></div>
    {batches.length?<div className="student-table-wrap am-table-wrap" role="region" aria-label="Batch reconciliation" tabIndex={0}>
     <table className="student-table finance-table am-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Verified fees</th><th scope="col">Unpaid fees</th><th scope="col">Refunded / waived</th><th scope="col">Test payments</th></tr></thead>
      <tbody>{batches.map(batch=><tr key={batch.slug+"/"+batch.batch}>

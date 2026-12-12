@@ -78,7 +78,11 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
  {controls.announcement&&<p className="mutedbox">{controls.announcement}</p>}
  {p.error&&errors[p.error]&&<p role="alert" className="error">{errors[p.error]}</p>}
  {row?<div className="panel formpanel">
-   <span className="mini"><CheckCircle2 size={21}/></span><h2>{enrolled?"Enrollment confirmed":"Application received"}</h2>
+   <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+    <span className="k-pill"><CheckCircle2 size={15} aria-hidden="true"/> {enrolled?"Seat confirmed":reviewLabels[row.review_state]??"Submitted"}</span>
+    {receiptIds&&<span className="k-pill mono-outline">{receiptIds[1].code}</span>}
+   </div>
+   <h2>{enrolled?"Enrollment confirmed":"Application received"}</h2>
    <p>{selected?publicCourseTitle(selected):""} · Batch {row.batch}</p>
    {notice&&<p className="mutedbox">{notice}</p>}
    <dl className="receipt-details"><dt>Application reference</dt><dd className="ref">{row.id}</dd>{receiptIds&&<><dt>Course ID</dt><dd className="ref">{receiptIds[0]}</dd><dt>Batch ID</dt><dd className="ref">{receiptIds[1].code}</dd></>}{tokenRow&&receiptToken&&<><dt>Private tracking code</dt><dd className="ref">{receiptToken}</dd></>}<dt>Review status</dt><dd>{reviewLabels[row.review_state]??"Submitted"}</dd>{!legacyDay&&<><dt>Payment</dt><dd>{row.payment_state==="paid"?"Payment verified":row.payment_state==="test_paid"?"Test payment verified — no real fee collected":row.payment_state==="waived"?"Fee waived — ₹0 (verified GL Bajaj student)":"Not paid"}</dd></>}</dl>

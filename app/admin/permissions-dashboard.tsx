@@ -1,4 +1,5 @@
 import "./admin-money-restyle.css";
+import "./s3-admin.css";
 import {ArrowRight, Plus, Search} from "lucide-react";
 import {adminTarget} from "@/lib/admin-navigation";
 import {listPortalPermissions, type PortalPermission} from "@/lib/admin-permissions";
@@ -33,9 +34,15 @@ export async function PermissionsDashboard({params}:{params:PermissionParams}) {
    (!role||person.staffRole===role)&&access.some(value=>value!=="none"&&(!status||value===status));
  });
  return <section id="permissions-dashboard" className="portal-section am-section" aria-label="Staff and Faculty permissions">
-  <div className="actions am-actions">
-   <a className="btn primary" href={adminTarget("permissions-dashboard",{...filters,permissionAssign:"faculty"})}><Plus size={16} aria-hidden="true"/> Add faculty access</a>
-   <a className="btn secondary" href={adminTarget("permissions-dashboard",{...filters,permissionAssign:"staff"})}><Plus size={16} aria-hidden="true"/> Assign staff role</a>
+  <div className="s3a-section-head">
+   <div>
+    <h2>Roles &amp; portal access</h2>
+    <p>Assign faculty teaching profiles, manage staff roles, and verify sign-in accounts.</p>
+   </div>
+   <div className="actions am-actions">
+    <a className="btn primary" href={adminTarget("permissions-dashboard",{...filters,permissionAssign:"faculty"})}><Plus size={16} aria-hidden="true"/> Add faculty access</a>
+    <a className="btn secondary" href={adminTarget("permissions-dashboard",{...filters,permissionAssign:"staff"})}><Plus size={16} aria-hidden="true"/> Assign staff role</a>
+   </div>
   </div>
   {assignment&&<AssignmentForm key={assignment+email+role} initialRole={role} portal={assignment} email={email} candidate={candidate} returnFields={returnFields} cancel={adminTarget("permissions-dashboard",filters)}/>}
   <dl className="student-profile-metrics permission-metrics am-metrics">
@@ -44,9 +51,9 @@ export async function PermissionsDashboard({params}:{params:PermissionParams}) {
    <div><dt>Staff access enabled</dt><dd>{rows.filter(row=>row.staff==="enabled").length}</dd></div>
    <div><dt>Setup required</dt><dd>{rows.filter(row=>row.faculty==="pending"||row.staff==="pending").length}</dd></div>
   </dl>
-  <section className="panel formpanel am-card" aria-labelledby="permissions-heading">
-   <h2 id="permissions-heading">Portal permissions</h2><div id="faculty-accounts"/>
-   <form className="filter-form admin-filters" aria-label="Filter portal permissions" action="/admin#permissions-dashboard" method="get">
+  <section className="panel formpanel am-card s3a-card" aria-labelledby="permissions-heading">
+   <div className="s3a-card-head"><h2 id="permissions-heading">Portal permissions</h2><span className="s3a-badge s3a-badge--muted">{matching.length} of {rows.length} people</span></div><div id="faculty-accounts"/>
+   <form className="filter-form admin-filters s3a-toolbar" aria-label="Filter portal permissions" action="/admin#permissions-dashboard" method="get">
     <input type="hidden" name="section" value="permissions"/>
     <label>Find a person<input name="permissionQ" maxLength={160} defaultValue={q} placeholder="Name, email or department"/></label>
     <label>Portal<select name="permissionPortal" defaultValue={portal}><option value="">Both portals</option><option value="faculty">Faculty</option><option value="staff">Staff</option></select></label>
