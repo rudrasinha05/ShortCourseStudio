@@ -360,3 +360,11 @@ export const passwordResetTokens=sqliteTable("password_reset_tokens",{
  tokenHash:text("token_hash").primaryKey(),role:text().notNull(),accountId:text("account_id").notNull(),email:text().notNull(),
  expiresAt:integer("expires_at").notNull(),usedAt:integer("used_at"),createdAt:integer("created_at").notNull(),
 },t=>[index("password_reset_tokens_account").on(t.role,t.accountId,t.expiresAt),index("password_reset_tokens_expiry").on(t.expiresAt)]);
+export const facultyBatchInvites=sqliteTable("faculty_batch_invites",{
+ id:text().primaryKey(),facultyId:text("faculty_id").notNull().references(()=>facultyProfiles.id),slug:text().notNull(),batch:text().notNull(),
+ status:text().notNull().default("pending"),note:text().notNull().default(""),createdAt:text("created_at").notNull(),decidedAt:text("decided_at"),
+},t=>[uniqueIndex("faculty_batch_invites_unique").on(t.facultyId,t.slug,t.batch)]);
+export const facultyAgreements=sqliteTable("faculty_agreements",{
+ id:text().primaryKey(),facultyId:text("faculty_id").notNull().references(()=>facultyProfiles.id),version:text().notNull(),signedName:text("signed_name").notNull(),
+ textHash:text("text_hash").notNull(),signedAt:text("signed_at").notNull(),
+},t=>[uniqueIndex("faculty_agreements_unique").on(t.facultyId,t.version)]);
