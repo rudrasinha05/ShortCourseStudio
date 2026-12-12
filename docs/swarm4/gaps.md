@@ -1,6 +1,6 @@
 # Swarm 4 Gaps & Deferred High-Risk Flows
 
-## 59_A_Waive — Student Account Merge (Deferred / Not Implemented)
+## 1. `59_A_Waive` — Student Account Merge (Deferred / Not Implemented)
 
 **Decision:** Do **not** implement automated student account merging in SCS.
 
@@ -18,3 +18,28 @@
 - Use existing **Admin → Students → Applications** to manage fee waivers, review states, and applicant notes (`59_A_Waive` waive/manual enrol flow).
 - Keep separate accounts distinct when either account has paid, waived, accepted, or certified records.
 - Only delete duplicate **unpaid / unprotected** accounts via the existing `/admin/students/delete` workflow.
+
+---
+
+## 2. `44_F_Grading` — Subjective Answer Grading (MISSING / P3 Out-of-Scope)
+
+**Decision:** Not implemented in Swarm 4; remains **MISSING** as P3 out-of-scope per [`docs/kaksha-reference/scs-gap-list.md`](../kaksha-reference/scs-gap-list.md).
+
+**Why it cannot be honestly added without a new assessment model:**
+1. **MCQ-Only Schema (`db/schema.ts`):** `assessments.questions` stores JSON multiple-choice questions (`q`, `options[]`, `answer` index), and `assessment_attempts.answers` stores an integer index array auto-scored on submission (`correct`, `total`, `score_percent`).
+2. **No Free-Text / Rubric / Manual-Score Pipeline:** There are no tables or columns for open-ended student text responses, multi-point grading rubrics, anonymous grader queues, or partial-credit overrides, and final course pass/fail is already handled separately in `learning_records` (`score`, `result`).
+
+---
+
+## 3. Unbacked Media, Video, Tax & Third-Party Elements Honestly Omitted
+
+Consistent with [`docs/swarm2/fidelity-gaps.md`](../swarm2/fidelity-gaps.md) and [`docs/swarm4/brainstorm.md`](./brainstorm.md), the following Kaksha reference UI elements were intentionally **not** fabricated because Short Course Studio has no backing data or third-party integration:
+
+1. **Live Video & Meeting Controls (`04_TestScreen`, `43_F_LiveClass`, `52_T_ClassMonitor`):**
+   - SCS does not host video calls, stream webcams during proctored MCQ tests, control meeting recordings, switch backup video streams, track Webex join-duration minutes, or run live in-class polls/Q&A chat. `/faculty/live` and `/staff` honestly reflect saved `class_sessions`, meeting/replay URLs, and recorded attendance.
+2. **GST Tax Invoices & Coupons (`09_Apply`, `/apply/receipt`):**
+   - No institutional GSTIN, SAC/HSN tax rates, sequential tax-invoice counters, or coupon/scholarship engine exist in D1 (P3 in `scs-gap-list.md`). `/apply/receipt` renders an itemized non-GST payment receipt and explicitly states it is not a GST tax invoice.
+3. **Two-Way WhatsApp Inbox (`scs-gap-list.md` P3):**
+   - WhatsApp integration (`lib/class-reminders.ts`) is outbound template delivery only; no inbound webhook or two-way support chat exists.
+4. **Other Unbacked Reference Widgets:**
+   - Passwordless SMS/email OTP login (`20_V_SignIn`), course hero photo galleries (`18_V_Home`, `01_Main`, `74_P_Course`), Mbps speed tests (`30_S_DeviceCheck`), LinkedIn credential deep-linking (`12_Certificate`), and per-question miss-rate analytics (`48_F_Feedback`).
