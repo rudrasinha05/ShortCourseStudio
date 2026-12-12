@@ -22,7 +22,7 @@ export default async function Certificate({searchParams}:{searchParams:Promise<{
    <div className="k-cert-frame-inner">
     <div style={{display:"flex",justifyContent:"center",gap:8,alignItems:"center"}}>
      <span className="k-pill"><span className="k-pill-dot" aria-hidden="true"/>Verified credential</span>
-     {life?.state==="corrected"&&<span className="k-pill warn">Corrected {life.updated_at.slice(0,10)}</span>}
+     {life?.state==="corrected"&&<span className="k-pill warn">This certificate was corrected on {life.updated_at.slice(0,10)}</span>}
     </div>
     <p className="k-cert-kicker">{SITE_NAME} · Certificate of Completion</p>
     <h2 className="k-cert-recipient">{record.issued_name}</h2>
@@ -30,7 +30,7 @@ export default async function Certificate({searchParams}:{searchParams:Promise<{
     {life?.replaces_certificate_id&&<p>This certificate replaces <strong>{life.replaces_certificate_id}</strong>.</p>}
     <p>This certifies that <strong>{record.issued_name}</strong> completed <strong>{record.issued_course}</strong>.</p>
     <p className="mono" style={{fontSize:14,color:"var(--k-muted)"}}>Issued {record.issued_at?.slice(0,10)} · {id}</p>
-    {parts&&<p style={{fontSize:14}}>Course ID <strong className="mono">{parts[1]}</strong> · Batch ID <strong className="mono">{parts[1]}-{parts[2]}</strong></p>}
+    {parts&&<p style={{fontSize:14}}>Course ID <strong>{parts[1]}</strong> · Batch ID <strong>{parts[1]}-{parts[2]}</strong></p>}
     <div className="actions" style={{justifyContent:"center",marginTop:8}}><a className="btn secondary" href="/certificate">Verify another certificate</a></div>
    </div>
   </div>:<>

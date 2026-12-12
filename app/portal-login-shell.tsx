@@ -8,7 +8,7 @@ export function PortalLoginShell({role,path,backHref,intro,label,children}:{role
  const Icon=intro.icon;
  return <Frame portalHeader={{role,path,signedIn:false}}><div className="wrap admin-login-shell s3-auth-shell">
   <a className="textlink admin-login-back s3-auth-back" href={backHref}><ArrowLeft size={16} aria-hidden="true"/> {role} Portal</a>
-  <section className="admin-login-panel s3-auth-panel" id="portal-sign-in">
+  <section className="admin-login-panel" id="portal-sign-in">
    <div className="admin-login-intro s3-auth-intro">
     <div className="admin-login-mark"><Icon size={25} aria-hidden="true"/></div>
     <p className="eyebrow">Short Course Studio</p>

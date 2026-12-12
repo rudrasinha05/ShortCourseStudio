@@ -48,7 +48,7 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
    </div>
    <div className="s3-two-col-aside">
     <CheckoutSummary course={status.course?publicCourseTitle(status.course):"Short course"} batch={row.batch} fee={priceText(status.amount)} id={id}/>
-    <p className="mutedbox">Course ID <strong className="s3-mono-val">{displayCourseId}</strong> · Batch ID <strong className="s3-mono-val">{batchInfo.code}</strong></p>
+    <p className="mutedbox">Course ID <strong>{displayCourseId}</strong> · Batch ID <strong>{batchInfo.code}</strong></p>
    </div>
   </div>
  </section></Frame>;

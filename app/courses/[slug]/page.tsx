@@ -50,7 +50,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
     <div className="k-detail-chips">
      <Badge status={regStatus}/>
      <span className="k-pill mono-outline">{trackTag}{registration?.batch?` · ${registration.batch.toUpperCase()}`:""}</span>
-     <span className="k-pill muted">{day?(registration?publicCourseTitle(registration):CRASH_TITLE)+" · Day "+day:exclusive?"Exclusive · 15 hours":"5 days · 3 hrs/day"}</span>
+     <span className="k-pill muted">{day?(registration?publicCourseTitle(registration):CRASH_TITLE).toUpperCase()+" · DAY "+day:exclusive?"EXCLUSIVE SHORT-TERM COURSE":"REGULAR SHORT-TERM COURSE"}</span>
     </div>
     <h1>{publicCourseTitle(c)}</h1>
     <p className="k-detail-subtitle">{c.blurb}</p>
@@ -68,7 +68,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
   <div className="wrap k-detail-body">
    <div className="k-detail-main">
     <section className="k-detail-section" aria-labelledby="what-you-learn">
-     <h2 id="what-you-learn">What you will be able to do</h2>
+     <h2 id="what-you-learn">Learning objectives</h2>
      <div className="k-objectives-grid">
       {objectives.map((item,idx)=><div className="k-objective-card" key={item}>
        <h3>{idx===objectives.length-1?"Final project":`Outcome ${idx+1}`}</h3>
@@ -80,7 +80,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
     <section className="k-detail-section" aria-labelledby="day-by-day-heading">
      <h2 id="day-by-day-heading">{day?"Day "+day+" plan":exclusive?"Day by day · Intensive plan":"Day by day"}</h2>
      {exclusive&&!day?<p className="plan-time" style={{marginBottom:14}}>One instructor covers one module per three-hour session. The plan condenses the core topics and practicals of all five modules into 15 hours.</p>:!exclusive&&<p className="plan-time" style={{marginBottom:14}}>Each day includes a 45-minute lecture, 90-minute lab, 30-minute review and a short proctored daily test.</p>}
-     <ol className="days k-days-card">{c.days.map(([title,practical],i)=>{const original=python&&title===defaults.days[i][0]&&practical===defaults.days[i][1];const sessionModule=modules[i]?.title===title?modules[i]:null;return <li key={i}><span className="day-no">{day?"TOPIC":"DAY"} {String(i+1).padStart(2,"0")}</span><div style={{minWidth:0,flex:1}}><h3>{title}</h3>{original&&<p><strong>Lecture topics:</strong> {pythonDetails.lecture[i]}</p>}<p><strong>Guided practical:</strong> {original?pythonDetails.practical[i]:practical}</p>{original&&<p><strong>Lab output:</strong> {pythonDetails.evidence[i]}</p>}{c.exclusive&&!day&&<p><strong>Session length:</strong> 3 hours</p>}{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}{cShortCourse&&!day&&<a className="textlink" href={"/courses/"+C_DAY_SLUGS[i]}>View detailed day plan</a>}</div></li>})}</ol>
+     <ol className="days k-days-card">{c.days.map(([title,practical],i)=>{const original=python&&title===defaults.days[i][0]&&practical===defaults.days[i][1];const sessionModule=modules[i]?.title===title?modules[i]:null;return <li key={i}><span className="day-no">{day?"TOPIC":"DAY"} {String(i+1).padStart(2,"0")}</span><div style={{minWidth:0,flex:1}}><h3>{title}</h3>{original&&<p><strong>Lecture topics</strong>: {pythonDetails.lecture[i]}</p>}<p><strong>Guided practical</strong>: {original?pythonDetails.practical[i]:practical}</p>{original&&<p><strong>Lab output</strong>: {pythonDetails.evidence[i]}</p>}{c.exclusive&&!day&&<p><strong>Session length</strong>: 3 hours</p>}{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}{cShortCourse&&!day&&<a className="textlink" href={"/courses/"+C_DAY_SLUGS[i]}>View detailed day plan</a>}</div></li>})}</ol>
     </section>
 
     <section className="k-detail-section" aria-labelledby="earn-cert-heading">
@@ -105,8 +105,8 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <div className="k-teacher-card">
       <div className="k-teacher-avatar" aria-hidden="true">F</div>
       <div>
-       <strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>{c.instructor||"Host department faculty"}</strong>
-       <p style={{margin:"3px 0 0",fontSize:14}}>{c.instructor?`Instructor from ${DEPARTMENT}, GL Bajaj.`:"A faculty member from the host department at GL Bajaj. The assigned instructor is confirmed when the batch opens."}</p>
+       <strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong>
+       <p style={{margin:"3px 0 0",fontSize:14}}>A faculty member from {DEPARTMENT}, GL Bajaj. The assigned instructor is confirmed when the batch opens.</p>
       </div>
      </div>
     </section>
@@ -141,8 +141,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      </div>
      <h2 className="sr-only">Registration details</h2>
      <div className="k-enroll-price-row">
-      <span className="k-enroll-price">{priceText(registration?.feePaise)}</span>
-      <span style={{fontSize:13.5,color:"var(--k-muted)"}}>{exclusive?"for all five days":"per participant"}</span>
+      {exclusive?<span className="k-enroll-price" style={{fontSize:22}}>{priceText(registration?.feePaise)} for all five days</span>:<><span className="k-enroll-price">{priceText(registration?.feePaise)}</span><span style={{fontSize:13.5,color:"var(--k-muted)"}}>per participant</span></>}
      </div>
      <div className="k-enroll-waiver">Free (₹0) for verified students of GL Bajaj. <a href="/faq" style={{textDecoration:"underline"}}>How verification works</a></div>
      <dl>

@@ -17,6 +17,7 @@
   gap: 10px;
 }
 
+.s3-back-row .profile-home-link,
 .s3-back-link {
   display: inline-flex;
   align-items: center;
@@ -29,15 +30,18 @@
   text-decoration: none;
 }
 
+.s3-back-row .profile-home-link:hover,
 .s3-back-link:hover {
   text-decoration: underline;
 }
 
+:root[data-theme="dark"] .s3-back-row .profile-home-link,
 :root[data-theme="dark"] .s3-back-link {
   color: var(--k-accent);
 }
 
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .s3-back-row .profile-home-link,
   :root:not([data-theme="light"]) .s3-back-link {
     color: var(--k-accent);
   }

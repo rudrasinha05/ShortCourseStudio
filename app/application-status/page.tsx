@@ -65,9 +65,9 @@ export default async function ApplicationStatus({searchParams}:{searchParams:Pro
       <li data-state={enrolled?"done":"todo"}><div className="s3-timeline-rail"><span className="s3-timeline-dot" aria-hidden="true">{enrolled?"✓":"•"}</span><span className="s3-timeline-line"/></div><div className="s3-timeline-body"><strong>Class access</strong><span>{enrolled?"Granted":"Not granted yet"}</span></div></li>
      </ol>
      <dl className="receipt-details">
-      <dt>Application reference</dt><dd className="ref s3-mono-val">{row.id}</dd>
-      <dt>Course ID</dt><dd className="ref s3-mono-val">{rowIds[0]}</dd>
-      <dt>Batch ID</dt><dd className="ref s3-mono-val">{rowIds[1].code}</dd>
+      <dt>Application reference</dt><dd className="ref">{row.id}</dd>
+      <dt>Course ID</dt><dd className="ref">{rowIds[0]}</dd>
+      <dt>Batch ID</dt><dd className="ref">{rowIds[1].code}</dd>
       <dt>Review status</dt><dd>{reviewLabels[row.review_state]??row.review_state}</dd>
       {!legacyDay&&<><dt>Payment</dt><dd>{paymentLabel(row.payment_state)}</dd></>}
       <dt>Class access</dt><dd>{enrolled?"Granted":"Not granted yet"}</dd>

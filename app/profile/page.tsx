@@ -34,7 +34,7 @@ export default async function Profile({searchParams}:{searchParams:Promise<{phot
  const googleMessage=p.google&&Object.hasOwn(googleMessages,p.google)?googleMessages[p.google]:"";
  const needsOtp=gaps.some(g=>g.key==="email-otp"||g.key==="mobile-otp");
  return <Frame hideBack><section className="wrap profile-page s3-profile-page">
-  <div className="s3-back-row"><BackLink className="back textlink profile-home-link s3-back-link" href="/"><ArrowLeft size={16} aria-hidden="true"/> Back</BackLink></div>
+  <div className="s3-back-row"><BackLink className="back textlink profile-home-link" href="/"><ArrowLeft size={16} aria-hidden="true"/> Back</BackLink></div>
   <header className="s3-page-head">
    <div className="s3-page-head-copy">
     <div className="s3-chip-row"><span className="eyebrow">MY ACCOUNT</span></div>

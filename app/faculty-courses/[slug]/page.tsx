@@ -56,7 +56,7 @@ export default async function FacultyCourse({params}:{params:Promise<{slug:strin
     <BackLink className="back" href="/courses#exclusive-subjects"><ArrowLeft size={16}/> Back to {c.track}</BackLink>
     <div className="k-detail-chips">
      <Badge status={intakeStatus(c)}/>
-     <span className="k-pill mono-outline">{trackTag} · EXCLUSIVE</span>
+     <span className="k-pill mono-outline">{trackTag} · EXCLUSIVE SHORT-TERM COURSE</span>
      <span className="k-pill muted">5 days · 15 hours</span>
     </div>
     <h1>{title}</h1>
@@ -88,9 +88,9 @@ export default async function FacultyCourse({params}:{params:Promise<{slug:strin
     <section className="k-detail-section" aria-labelledby="fc-teacher">
      <h2 id="fc-teacher">Who teaches</h2>
      <div className="k-teacher-card">
-      <div className="k-teacher-avatar" aria-hidden="true">{(template.instructor||"F")[0]}</div>
+      <div className="k-teacher-avatar" aria-hidden="true">F</div>
       <div>
-       <strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>{template.instructor||"Host department faculty"}</strong>
+       <strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong>
        <p style={{margin:"3px 0 0",fontSize:14}}>Faculty member from {DEPARTMENT}, GL Bajaj.</p>
       </div>
      </div>
