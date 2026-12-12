@@ -23,7 +23,7 @@ export const metadata={title:"Staff Portal",robots:{index:false,follow:false}};
 export default async function Staff({searchParams}:{searchParams:Promise<FinanceParams&{q?:string;message?:string;financeMessage?:string;handover?:string}>}){
  const h=await headers(),user=requestIdentity(h);
  if(!user)redirect(portalLoginPath("/staff"));
- const [role,p,handoverOn,proctoringOn]=await Promise.all([staffRole(h),searchParams,flagEnabled(db(),"staff_handover"),flagEnabled(db(),"proctoring_review")]);
+ const [role,p,handoverOn,proctoringOn,todayOn]=await Promise.all([staffRole(h),searchParams,flagEnabled(db(),"staff_handover"),flagEnabled(db(),"proctoring_review"),flagEnabled(db(),"staff_today")]);
  if(!role){
   const disabledRole=await db().prepare("SELECT role FROM admin_staff WHERE email=? AND active=0").bind(user.email).first<StaffRole>("role");
   return <PortalAccessDenied role="Staff" path="/staff" email={user.email}><p>{disabledRole?`Your staff access (${disabledRole}) is currently disabled. Ask the administrator to re-enable it or open the `:"Ask the administrator for a staff role or open the "}<a className="textlink" href="/admin">Owner Admin Portal</a>.</p></PortalAccessDenied>;
@@ -64,7 +64,8 @@ export default async function Staff({searchParams}:{searchParams:Promise<Finance
  const showReportsLink=role==="reports"&&flags.reports_insights;
  return <Frame portalHeader={{role:"Staff",path:"/staff",signedIn:true}}><section className="wrap portal prose k-fs-staff-shell"><header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Staff Portal</h1><div className="k-fs-staff-role-row"><p>Role: {role}</p><span className="k-fs-chip"><span className="k-fs-dot" aria-hidden="true"/>Today&apos;s desk</span></div></div><PortalAccount email={user.email} path="/staff"/></header>
   <PortalNotice message={notice} ok={p.message==="saved"||p.handover==="saved"}/>
-  {(role==="academic"||showBatchOps||showSupportThreads||showReportsLink||proctoringOn)&&<div className="k-fs-tool-bar">
+  {(role==="academic"||showBatchOps||showSupportThreads||showReportsLink||proctoringOn||todayOn)&&<div className="k-fs-tool-bar">
+   {todayOn&&<a className="btn secondary" href="/staff/today">Today</a>}
    {role==="academic"&&<AcademicLink kind="staff"/>}
    {role==="academic"&&proctoringOn&&<a className="btn secondary" href="/staff/proctoring">Proctoring flags queue</a>}
    {showSupportThreads&&<a className="btn secondary" href="/staff/support-threads">Support threads</a>}

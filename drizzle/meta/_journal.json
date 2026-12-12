@@ -267,6 +267,13 @@
       "when": 1796475660000,
       "tag": "0038_swarm4_admin_staff_missing",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1796475800000,
+      "tag": "0040_scenarios_staff",
+      "breakpoints": true
     }
   ]
 }
