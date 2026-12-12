@@ -30,7 +30,7 @@ const worker = {
       if(isPortalSessionAction(path))return env.DB?portalSessionAction(request,env.DB,env.SITE_ADMIN_EMAIL):new Response("Portal sign-in is temporarily unavailable.",{status:503,headers:{"cache-control":"no-store"}});
       const scoped=await scopePortalRequest(request,env.DB,env.SITE_ADMIN_EMAIL);
       const response = await handler.fetch(scoped, env, ctx);
-      if (path!=="/"&&!/^\/(?:apply|application-status|student|faculty|admin|staff|login|profile|forms|api|courses|wishlist)(?:\/|$)/.test(path)) return response;
+      if (path!=="/"&&!/^\/(?:apply|application-status|student|faculty|admin|staff|login|forgot-password|reset-password|profile|forms|api|courses|wishlist)(?:\/|$)/.test(path)) return response;
       const headers = new Headers(response.headers);
       headers.set("Cache-Control", "private, no-store");
       return new Response(response.body, {status:response.status,statusText:response.statusText,headers});

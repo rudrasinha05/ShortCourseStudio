@@ -5,6 +5,7 @@ import {ArrowRight,BookOpen,CalendarDays,ClipboardCheck,GraduationCap,KeyRound,M
 import {GoogleSignInMark} from "@/app/google-sign-in";
 import {PortalLoginShell} from "@/app/portal-login-shell";
 import {facultyAccess,facultyPath,facultyView,providerAvailable,verificationEmailAvailable} from "@/lib/faculty-auth";
+import {forgotPasswordAvailable} from "@/lib/password-reset";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Faculty Sign in and Sign up",robots:{index:false,follow:false},referrer:"same-origin" as const};
@@ -30,7 +31,7 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
  const google=providerAvailable("google"),github=providerAvailable("github");
  const query=view?"&view="+view:"";
  const token=typeof p.token==="string"&&/^[a-f0-9]{64}$/.test(p.token)?p.token:"";
- const {account,identity}=await facultyAccess(h);
+ const [{account,identity},forgotPassword]=await Promise.all([facultyAccess(h),!verify&&!signup?forgotPasswordAvailable():Promise.resolve(false)]);
  if(!verify&&(account||identity))redirect(facultyPath(view));
  return <PortalLoginShell role="Faculty" path="/faculty/login" backHref="/#site-portals" label="Faculty access" intro={intro}><div className="faculty-auth-scope">
    <h1>{verify?"Verify your email":signup?"Create faculty account":"Faculty sign in"}</h1>
@@ -62,6 +63,7 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
     </>}
     <label>Password<span><KeyRound size={17} aria-hidden="true"/><input name="password" type="password" autoComplete={signup?"new-password":"current-password"} required minLength={signup?12:undefined} maxLength={128} aria-describedby={signup?"faculty-password-help":undefined}/></span></label>
     {signup&&<small id="faculty-password-help">Use at least 12 characters.</small>}
+    {forgotPassword&&<p className="forgot-password-row"><a className="textlink" href="/forgot-password?role=faculty">Forgot password?</a></p>}
     <button className="btn primary">{signup?"Create account":"Sign in"} <ArrowRight size={16} aria-hidden="true"/></button>
    </form>
    {signup&&!verificationEmailAvailable()&&<p className="mutedbox">Verification emails are not available yet. You can create an account, but teaching access stays locked until your email is verified.</p>}

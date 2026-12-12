@@ -354,3 +354,9 @@ export const facultyPayoutStatements=sqliteTable("faculty_payout_statements",{
 export const batchCompletionChecklists=sqliteTable("batch_completion_checklists",{
  slug:text().notNull(),batch:text().notNull(),itemsJson:text("items_json").notNull().default("{}"),updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull(),
 },t=>[primaryKey({columns:[t.slug,t.batch]})]);
+
+// ---- Swarm 3 additive tables (migration 0035) ----
+export const passwordResetTokens=sqliteTable("password_reset_tokens",{
+ tokenHash:text("token_hash").primaryKey(),role:text().notNull(),accountId:text("account_id").notNull(),email:text().notNull(),
+ expiresAt:integer("expires_at").notNull(),usedAt:integer("used_at"),createdAt:integer("created_at").notNull(),
+},t=>[index("password_reset_tokens_account").on(t.role,t.accountId,t.expiresAt),index("password_reset_tokens_expiry").on(t.expiresAt)]);

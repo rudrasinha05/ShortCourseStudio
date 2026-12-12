@@ -608,6 +608,7 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 
 .portal-login-help{margin-top:1rem;font-size:.9rem}
 a.portal-login-help{display:inline-flex}
+.forgot-password-row{margin:-.35rem 0 0;font-size:.88rem;text-align:right}
 
 .portal-auth-alternative{display:grid;gap:.65rem;margin-top:1.25rem}
 .portal-auth-divider{display:flex;align-items:center;gap:.75rem;color:var(--muted);font-size:.78rem}
