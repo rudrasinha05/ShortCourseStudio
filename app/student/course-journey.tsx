@@ -66,17 +66,6 @@ export function CourseJourneyTimeline({
  const paymentSettled=application.payment_state==="paid"||application.payment_state==="test_paid"||application.payment_state==="waived";
  const perf=tests.length>0?performance(tests,attempts):null;
  const feeLabel=application.payment_state==="waived"?"₹0":priceText(paymentAmount(application));
- const attendancePct=timeline.length?Math.round((attendance.length/timeline.length)*100):0;
- const testAvg=perf?.average??0;
-
- const steps=[
-  {label:"Application",sub:reviewLabels[application.review_state]??"Done",state:"done" as const},
-  {label:"Payment",sub:application.payment_state==="waived"?"Waived":paymentSettled?"Verified":"Pending",state:paymentSettled?("done" as const):("current" as const)},
-  {label:"Access",sub:enrolled?"Granted":"Pending",state:enrolled?("done" as const):paymentSettled?("current" as const):("todo" as const)},
-  {label:"Classes and tests",sub:`${progress.finished} of ${timeline.length} days`,state:progress.finished>=timeline.length?("done" as const):enrolled?("current" as const):("todo" as const)},
-  {label:"Final assessment",sub:assessmentRecorded?(record?.result==="passed"?"Passed":"Recorded"):"Opens after Day 5",state:assessmentRecorded?("done" as const):progress.finished>=timeline.length?("current" as const):("todo" as const)},
-  {label:"Certificate",sub:record?.certificate_id?"Issued":"After you pass",state:record?.certificate_id?("done" as const):("todo" as const)},
- ];
 
  return <section className="portal-section" aria-label="Student learning journey">
   <dl className="student-profile-facts" aria-label="Course identifiers">
@@ -84,99 +73,57 @@ export function CourseJourneyTimeline({
    <div><dt>Batch ID</dt><dd className="ref">{batchId}</dd></div>
    <div><dt>Application reference</dt><dd className="ref">{application.id}</dd></div>
   </dl>
-
-  <section className="k-journey-strip" aria-label="Your journey">
-   <h4>Your journey</h4>
-   <ol className="k-journey-steps">
-    {steps.map(step=><li key={step.label} data-step-state={step.state}>
-     <div className="k-journey-bar" aria-hidden="true"/>
-     <strong>{step.label}</strong>
-     <span>{step.sub}</span>
-    </li>)}
-   </ol>
-  </section>
-
-  <div className="k-student-split">
-   <div>
-    <div aria-label={"Learning achievement: "+earned+" of "+total+" stars"} style={{margin:"0 0 16px"}}>
-     <p style={{margin:"0 0 4px",fontWeight:600}}>Learning achievement · {earned}/{total} stars</p>
-     <div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"var(--marigold-ink)":"var(--muted)"}}>{n<earned?"★":"☆"}</span>)}</div>
-     <p style={{margin:"4px 0"}}>{taskPercent}% task progress · {progress.attended}/{timeline.length} attendance stars · {assessmentRecorded?"Final assessment recorded":"Final assessment pending"}</p>
-     <progress max={100} value={taskPercent} aria-label="Student task progress"/>
-     <small>Earn one star for each recorded attendance and one for a recorded final assessment result. Stars update automatically when your records are updated.</small>
-    </div>
-
-    <h3>Your course journey</h3>
-    <ol className="portal-checklist" aria-label="Course journey timeline">
-     <li data-stage="application" data-state="completed">
-      <strong>1. Application · {reviewLabels[application.review_state]??application.review_state}</strong>
-      <span>{application.created_at?"Submitted "+application.created_at.slice(0,10)+" · ":""}Reference {application.id}</span>
-      <div className="actions"><a className="textlink" href={"/apply?ref="+encodeURIComponent(application.id)}>View application receipt</a></div>
-     </li>
-     <li data-stage="payment" data-state={paymentSettled?"completed":"upcoming"}>
-      <strong>2. Payment · {paymentDetail(application.payment_state)}</strong>
-      <span>Course fee: {feeLabel}</span>
-      {application.payment_state==="unpaid"&&application.review_state!=="declined"&&<div className="actions"><a className="textlink" href={"/apply/billing?ref="+encodeURIComponent(application.id)}>Continue to billing &amp; payment</a></div>}
-     </li>
-     <li data-stage="access" data-state={enrolled?"completed":"upcoming"}>
-      <strong>3. Class access · {enrolled?"Granted":"Pending"}</strong>
-      <span>{enrolled?"Your enrollment is active for all five days.":"Class links unlock once your application is accepted and class access is granted."}</span>
-     </li>
-     <li data-stage="classes" data-state={progress.finished===timeline.length?"completed":"live"}>
-      <strong>4. Day 1–5 live/replay classes &amp; daily proctored tests</strong>
-      <span>{progress.finished}/{timeline.length} classes finished · {attendance.length}/{timeline.length} attended</span>
-      <CourseTimeline title={dayTitles} slots={slots} timeline={timeline} materials={materials} tests={tests} attempts={attempts} courseId={application.id}/>
-      {classReminder&&<p className="mutedbox">{classReminder}</p>}
-      {record&&<p>Attendance: {attendance.length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
-      {perf&&<section className="portal-section" aria-label="Performance"><h4>Your performance</h4>
-       <p><strong>{perf.average===null?"No tests taken yet":"Average score "+perf.average+"%"}</strong> · {perf.taken}/{perf.available} tests taken · {perf.passed} passed</p>
-       <progress max={100} value={perf.available?Math.round(perf.taken*100/perf.available):0} aria-label="Tests completed"/>
-       <ul className="portal-checklist">{perf.rows.map(row=><li key={row.day}><strong>Day {row.day} · {row.title}</strong><span>{row.score===null?"Not taken yet":row.score+"% · "+(row.passed?"passed":"below pass mark ("+row.pass+"%)")}</span></li>)}</ul>
-      </section>}
-     </li>
-     <li data-stage="final-assessment" data-state={assessmentRecorded?"completed":progress.finished===timeline.length?"live":"upcoming"}>
-      <strong>5. Final assessment · CodeChef{final?.assignment_title?" — "+final.assignment_title:""}</strong>
-      {progress.finished===timeline.length&&final?.assignment_url?<div className="actions"><a className="btn primary" href={final.assignment_url} target="_blank" rel="noopener noreferrer">Open final assessment</a></div>:<span>{progress.finished===timeline.length?"Final assessment link to be announced.":"Unlocks after all classes are completed."}</span>}
-      {record&&<span>Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</span>}
-     </li>
-     <li data-stage="certificate" data-state={record?.certificate_id?"completed":"upcoming"}>
-      <strong>6. Course completion certificate</strong>
-      {record?.certificate_id?<>
-       <span>Issued {record.issued_at?.slice(0,10)} · {record.certificate_id}</span>
-       <div className="actions"><a className="btn secondary" href={"/certificate?id="+encodeURIComponent(record.certificate_id)}>View / print certificate</a></div>
-      </>:revokedCert?<>
-       <span>Certificate {revokedCert.certificate_id} was revoked on {revokedCert.created_at.slice(0,10)}.</span>
-       <div className="actions"><a className="textlink" href={"/certificate?id="+encodeURIComponent(revokedCert.certificate_id)}>Check verification status</a></div>
-      </>:<span>Available once your certificate is issued.</span>}
-     </li>
-    </ol>
-   </div>
-
-   <aside className="k-stand-aside" aria-label="Course standing and papers">
-    <section className="k-stand-card">
-     <h4>Where you stand</h4>
-     <div className="k-stand-bar-label"><span>Attendance</span><span><strong>{attendance.length} of {timeline.length} days</strong> (need 75%)</span></div>
-     <div className="k-stand-track" role="img" aria-label={`Attendance ${attendance.length} of ${timeline.length} days`}><div className="k-stand-fill" style={{width:`${attendancePct}%`}}/></div>
-     <div className="k-stand-bar-label"><span>Test average</span><span><strong>{perf?.average===null||perf?.average===undefined?"—":`${testAvg}%`}</strong> (need 50%)</span></div>
-     <div className="k-stand-track" role="img" aria-label={`Test average ${testAvg} percent`}><div className="k-stand-fill" style={{width:`${Math.min(100,testAvg)}%`}}/></div>
-     <p style={{margin:"10px 0 0",fontSize:13,color:"var(--k-muted)"}}>Meet 75% attendance, 50% daily test average and pass the CodeChef final to earn your certificate.</p>
-    </section>
-
-    <section className="k-stand-card">
-     <h4>Your papers</h4>
-     <ul style={{margin:0,padding:0,listStyle:"none",display:"grid",gap:10,fontSize:14}}>
-      <li style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"baseline"}}><a className="textlink" style={{marginTop:0}} href={"/apply?ref="+encodeURIComponent(application.id)}>Application confirmation</a><span className="mono" style={{fontSize:12,color:"var(--k-muted)"}}>{application.id.slice(0,12)}</span></li>
-      <li style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"baseline"}}><a className="textlink" style={{marginTop:0}} href={"/application-status?ref="+encodeURIComponent(application.id)}>Receipt &amp; status</a><span style={{fontSize:12,color:"var(--k-muted)"}}>{feeLabel}</span></li>
-      <li style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"baseline"}}><a className="textlink" style={{marginTop:0}} href="/student/assessment/device-check">Test rules &amp; device check</a><span style={{fontSize:12,color:"var(--k-muted)"}}>Before Day 1</span></li>
-     </ul>
-    </section>
-
-    <section className="k-help-mint-card">
-     <h4>Need help?</h4>
-     <p>Pick a topic and we reply here. We will never ask for your OTP or private tracking code.</p>
-     <a className="btn secondary" href="/student?view=support">Open Student Support</a>
-    </section>
-   </aside>
+  <div aria-label={"Learning achievement: "+earned+" of "+total+" stars"} style={{margin:"12px 0"}}>
+   <p style={{margin:"0 0 4px",fontWeight:600}}>Learning achievement · {earned}/{total} stars</p>
+   <div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"var(--marigold-ink)":"var(--muted)"}}>{n<earned?"★":"☆"}</span>)}</div>
+   <p style={{margin:"4px 0"}}>{taskPercent}% task progress · {progress.attended}/{timeline.length} attendance stars · {assessmentRecorded?"Final assessment recorded":"Final assessment pending"}</p>
+   <progress max={100} value={taskPercent} aria-label="Student task progress"/>
+   <small>Earn one star for each recorded attendance and one for a recorded final assessment result. Stars update automatically when your records are updated.</small>
   </div>
+
+  <h3>Your course journey</h3>
+  <ol className="portal-checklist" aria-label="Course journey timeline">
+   <li data-stage="application" data-state="completed">
+    <strong>1. Application · {reviewLabels[application.review_state]??application.review_state}</strong>
+    <span>{application.created_at?"Submitted "+application.created_at.slice(0,10)+" · ":""}Reference {application.id}</span>
+    <div className="actions"><a className="textlink" href={"/apply?ref="+encodeURIComponent(application.id)}>View application receipt</a></div>
+   </li>
+   <li data-stage="payment" data-state={paymentSettled?"completed":"upcoming"}>
+    <strong>2. Payment · {paymentDetail(application.payment_state)}</strong>
+    <span>Course fee: {feeLabel}</span>
+    {application.payment_state==="unpaid"&&application.review_state!=="declined"&&<div className="actions"><a className="textlink" href={"/apply/billing?ref="+encodeURIComponent(application.id)}>Continue to billing &amp; payment</a></div>}
+   </li>
+   <li data-stage="access" data-state={enrolled?"completed":"upcoming"}>
+    <strong>3. Class access · {enrolled?"Granted":"Pending"}</strong>
+    <span>{enrolled?"Your enrollment is active for all five days.":"Class links unlock once your application is accepted and class access is granted."}</span>
+   </li>
+   <li data-stage="classes" data-state={progress.finished===timeline.length?"completed":"live"}>
+    <strong>4. Day 1–5 live/replay classes &amp; daily proctored tests</strong>
+    <span>{progress.finished}/{timeline.length} classes finished · {attendance.length}/{timeline.length} attended</span>
+    <CourseTimeline title={dayTitles} slots={slots} timeline={timeline} materials={materials} tests={tests} attempts={attempts} courseId={application.id}/>
+    {classReminder&&<p className="mutedbox">{classReminder}</p>}
+    {record&&<p>Attendance: {attendance.length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
+    {perf&&<section className="portal-section" aria-label="Performance"><h4>Your performance</h4>
+     <p><strong>{perf.average===null?"No tests taken yet":"Average score "+perf.average+"%"}</strong> · {perf.taken}/{perf.available} tests taken · {perf.passed} passed</p>
+     <progress max={100} value={perf.available?Math.round(perf.taken*100/perf.available):0} aria-label="Tests completed"/>
+     <ul className="portal-checklist">{perf.rows.map(row=><li key={row.day}><strong>Day {row.day} · {row.title}</strong><span>{row.score===null?"Not taken yet":row.score+"% · "+(row.passed?"passed":"below pass mark ("+row.pass+"%)")}</span></li>)}</ul>
+    </section>}
+   </li>
+   <li data-stage="final-assessment" data-state={assessmentRecorded?"completed":progress.finished===timeline.length?"live":"upcoming"}>
+    <strong>5. Final assessment · CodeChef{final?.assignment_title?" — "+final.assignment_title:""}</strong>
+    {progress.finished===timeline.length&&final?.assignment_url?<div className="actions"><a className="btn primary" href={final.assignment_url} target="_blank" rel="noopener noreferrer">Open final assessment</a></div>:<span>{progress.finished===timeline.length?"Final assessment link to be announced.":"Unlocks after all classes are completed."}</span>}
+    {record&&<span>Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</span>}
+   </li>
+   <li data-stage="certificate" data-state={record?.certificate_id?"completed":"upcoming"}>
+    <strong>6. Course completion certificate</strong>
+    {record?.certificate_id?<>
+     <span>Issued {record.issued_at?.slice(0,10)} · {record.certificate_id}</span>
+     <div className="actions"><a className="btn secondary" href={"/certificate?id="+encodeURIComponent(record.certificate_id)}>View / print certificate</a></div>
+    </>:revokedCert?<>
+     <span>Certificate {revokedCert.certificate_id} was revoked on {revokedCert.created_at.slice(0,10)}.</span>
+     <div className="actions"><a className="textlink" href={"/certificate?id="+encodeURIComponent(revokedCert.certificate_id)}>Check verification status</a></div>
+    </>:<span>Available once your certificate is issued.</span>}
+   </li>
+  </ol>
  </section>;
 }

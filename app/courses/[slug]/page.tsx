@@ -5,13 +5,13 @@ import {priceText} from "@/lib/admin-controls";
 import {wishlistStudentIdentity} from "@/lib/wishlist";
 import {headers} from "next/headers";
 import {notFound} from "next/navigation";
-import {ArrowLeft,ArrowRight,ArrowDownToLine,Award,CalendarDays,Clock,Video} from "lucide-react";
+import {ArrowLeft,ArrowRight,ArrowDownToLine} from "lucide-react";
 import {Badge,Facts,Frame} from "@/app/ui";
 import {getCourse,TRACK_DETAILS,CRASH_TITLE,cDayNumber,registrationSlug,isCShortCourse,C_DAY_SLUGS,regularModules} from "@/lib/courses";
 import {canApply,enrollmentUnavailable,intakeStatus,lookup,paymentMode} from "@/lib/enrollment";
 import {scheduleLabel} from "@/lib/batch-schedule";
 import {WaitlistSlot} from "@/app/waitlist-slot";
-import {courseBrief,DEPARTMENT,pythonDetails,publicCourseTitle} from "@/lib/programme";
+import {courseBrief,pythonDetails,publicCourseTitle} from "@/lib/programme";
 import {NOINDEX_ROBOTS,publicPageMetadata} from "@/lib/seo";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
@@ -37,126 +37,9 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
  const exclusive=!!day||!!c.exclusive;
  const modules=c.exclusive&&!cShortCourse?regularModules(c.track):[];
  const backHref=exclusive&&!cShortCourse?"/courses#exclusive-subjects":c.track==="C Programming"&&!cShortCourse?"/courses#regular-c-programming":"/courses#"+anchor;
- const trackTag=TRACK_DETAILS[c.track].tag;
- const regStatus=intakeStatus(registration??c);
- const regSchedule=registration?.schedule?scheduleLabel(registration.schedule,now):"To be announced";
- const regMode=registration?.mode||"Live online";
- const objectives=[...brief.objectives.slice(0,3),c.outcome];
- return <Frame hideBack>
-  <section className="detail-hero k-detail-hero">
-   <div className="wrap">
-    <p className="k-breadcrumb"><a href="/courses">Courses</a> / <a href={backHref}>{c.track}</a> / <span>{publicCourseTitle(c)}</span></p>
-    <BackLink className="back" href={backHref}><ArrowLeft size={16}/> Back to {c.track}</BackLink>
-    <div className="k-detail-chips">
-     <Badge status={regStatus}/>
-     <span className="k-pill mono-outline">{trackTag}{registration?.batch?` · ${registration.batch.toUpperCase()}`:""}</span>
-     <span className="k-pill muted">{day?(registration?publicCourseTitle(registration):CRASH_TITLE).toUpperCase()+" · DAY "+day:exclusive?"EXCLUSIVE SHORT-TERM COURSE":"REGULAR SHORT-TERM COURSE"}</span>
-    </div>
-    <h1>{publicCourseTitle(c)}</h1>
-    <p className="k-detail-subtitle">{c.blurb}</p>
-    <div className="k-detail-meta-row">
-     <span className="k-detail-meta-item"><CalendarDays size={18} aria-hidden="true"/> {exclusive?"5 days · 15 hours total":"5 days · 3 hours/day"}</span>
-     <span className="k-detail-meta-item"><Clock size={18} aria-hidden="true"/> {regSchedule}</span>
-     <span className="k-detail-meta-item"><Video size={18} aria-hidden="true"/> {regMode}, recordings kept</span>
-     <span className="k-detail-meta-item"><Award size={18} aria-hidden="true"/> Certificate anyone can verify</span>
-    </div>
-    {!day&&!exclusive&&<div style={{marginTop:16}}><Facts fee={priceText(c.feePaise)}/></div>}
-    {python&&<a className="textlink" href="/brochure.pdf" target="_blank" rel="noopener">Download the detailed brochure <ArrowDownToLine size={17}/></a>}
-   </div>
-  </section>
-
-  <div className="wrap k-detail-body">
-   <div className="k-detail-main">
-    <section className="k-detail-section" aria-labelledby="what-you-learn">
-     <h2 id="what-you-learn">Learning objectives</h2>
-     <div className="k-objectives-grid">
-      {objectives.map((item,idx)=><div className="k-objective-card" key={item}>
-       <h3>{idx===objectives.length-1?"Final project":`Outcome ${idx+1}`}</h3>
-       <p>{item}</p>
-      </div>)}
-     </div>
-    </section>
-
-    <section className="k-detail-section" aria-labelledby="day-by-day-heading">
-     <h2 id="day-by-day-heading">{day?"Day "+day+" plan":exclusive?"Day by day · Intensive plan":"Day by day"}</h2>
-     {exclusive&&!day?<p className="plan-time" style={{marginBottom:14}}>One instructor covers one module per three-hour session. The plan condenses the core topics and practicals of all five modules into 15 hours.</p>:!exclusive&&<p className="plan-time" style={{marginBottom:14}}>Each day includes a 45-minute lecture, 90-minute lab, 30-minute review and a short proctored daily test.</p>}
-     <ol className="days k-days-card">{c.days.map(([title,practical],i)=>{const original=python&&title===defaults.days[i][0]&&practical===defaults.days[i][1];const sessionModule=modules[i]?.title===title?modules[i]:null;return <li key={i}><span className="day-no">{day?"TOPIC":"DAY"} {String(i+1).padStart(2,"0")}</span><div style={{minWidth:0,flex:1}}><h3>{title}</h3>{original&&<p><strong>Lecture topics</strong>: {pythonDetails.lecture[i]}</p>}<p><strong>Guided practical</strong>: {original?pythonDetails.practical[i]:practical}</p>{original&&<p><strong>Lab output</strong>: {pythonDetails.evidence[i]}</p>}{c.exclusive&&!day&&<p><strong>Session length</strong>: 3 hours</p>}{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}{cShortCourse&&!day&&<a className="textlink" href={"/courses/"+C_DAY_SLUGS[i]}>View detailed day plan</a>}</div></li>})}</ol>
-    </section>
-
-    <section className="k-detail-section" aria-labelledby="earn-cert-heading">
-     <h2 id="earn-cert-heading">How you earn the certificate</h2>
-     <p style={{margin:"0 0 14px"}}>You pass by meeting all three criteria. Your Student Portal shows exactly where you stand.</p>
-     <div className="k-cert-criteria-grid">
-      <div className="k-cert-criteria-card"><div className="k-big">75%</div><p>minimum attendance across the 5 days</p></div>
-      <div className="k-cert-criteria-card"><div className="k-big">50%</div><p>average across the daily proctored tests</p></div>
-      <div className="k-cert-criteria-card"><div className="k-big">Pass</div><p>on the CodeChef final assessment</p></div>
-     </div>
-     <div className="k-cert-sample-bar">
-      <div>
-       <div style={{fontSize:14,color:"var(--k-muted)"}}>Every certificate has a unique ID and a public check page</div>
-       <div className="mono" style={{fontSize:14,marginTop:3}}>SCS-{trackTag}-2612-01-0042</div>
-      </div>
-      <a className="btn secondary" href="/certificate">See a sample certificate</a>
-     </div>
-    </section>
-
-    <section className="k-detail-section" aria-labelledby="who-teaches-heading">
-     <h2 id="who-teaches-heading">Who teaches</h2>
-     <div className="k-teacher-card">
-      <div className="k-teacher-avatar" aria-hidden="true">F</div>
-      <div>
-       <strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong>
-       <p style={{margin:"3px 0 0",fontSize:14}}>A faculty member from {DEPARTMENT}, GL Bajaj. The assigned instructor is confirmed when the batch opens.</p>
-      </div>
-     </div>
-    </section>
-
-    <section className="k-detail-section" aria-labelledby="before-apply-heading">
-     <h2 id="before-apply-heading">Before you apply</h2>
-     <div className="k-objective-card">
-      <ul style={{margin:0,paddingLeft:20,display:"grid",gap:6,fontSize:14.5,color:"var(--k-ink-2)"}}>
-       <li><strong>Who should attend:</strong> {brief.audience}</li>
-       <li><strong>Prerequisites:</strong> {brief.prerequisite}</li>
-       <li><strong>Tools &amp; setup:</strong> {c.tools}. {brief.resources}</li>
-       <li><strong>Proctored tests:</strong> A laptop with a current browser, steady internet connection and working camera.</li>
-      </ul>
-     </div>
-    </section>
-
-    <section className="k-detail-section" aria-labelledby="common-questions-heading">
-     <h2 id="common-questions-heading">Common questions</h2>
-     <div className="k-faq-card">
-      <div><strong>Can I get a refund?</strong><p>Fees follow our published cancellation policy. Any duplicate or wrong deduction is returned. <a className="textlink" style={{marginTop:0}} href="/refund-policy">Read the full policy</a>.</p></div>
-      <div><strong>What if I miss a live class?</strong><p>Recordings and lecture slides are posted in your Student Portal after the session ends so you can review and stay on track.</p></div>
-      <div><strong>Do GL Bajaj students pay a fee?</strong><p>Verified GL Bajaj students receive a 100% fee waiver (₹0) after submitting their college ID for verification. <a className="textlink" style={{marginTop:0}} href="/faq">Read all FAQs</a>.</p></div>
-     </div>
-    </section>
-   </div>
-
-   <aside className="k-enroll-aside" aria-label="Registration details">
-    <div className="enroll">
-     <div className="k-batch-card-top" style={{marginBottom:6}}>
-      <span className="mono" style={{fontSize:12,color:"var(--k-muted)"}}>BATCH {registration?.batch?registration.batch.toUpperCase():trackTag}</span>
-      <Badge status={regStatus}/>
-     </div>
-     <h2 className="sr-only">Registration details</h2>
-     <div className="k-enroll-price-row">
-      {exclusive?<span className="k-enroll-price" style={{fontSize:22}}>{priceText(registration?.feePaise)} for all five days</span>:<><span className="k-enroll-price">{priceText(registration?.feePaise)}</span><span style={{fontSize:13.5,color:"var(--k-muted)"}}>per participant</span></>}
-     </div>
-     <div className="k-enroll-waiver">Free (₹0) for verified students of GL Bajaj. <a href="/faq" style={{textDecoration:"underline"}}>How verification works</a></div>
-     <dl>
-      <dt>Duration</dt><dd>{exclusive?"5 days · 15 hours":"5 days · 3 hrs/day"}</dd>
-      <dt>Batch schedule</dt><dd>{regSchedule}</dd>
-      <dt>Mode / venue</dt><dd>{regMode}</dd>
-     </dl>
-     {canApply(registration)?<a className="btn primary" href={"/apply?course="+registrationSlug(c.slug)}>Start application <ArrowRight size={17}/></a>:<div className="mutedbox">{enrollmentUnavailable(regStatus)}</div>}
-     <div className="course-detail-wishlist"><WishlistButton student={student} slug={c.slug} title={publicCourseTitle(c)}/></div>
-     {canApply(registration)&&paymentMode()==="live"&&<small className="paymethods">Online payment options may include UPI, cards and net banking.</small>}
-     <p style={{margin:"12px 0 0",fontSize:12.5,color:"var(--k-muted)"}}>You will sign in first. Your seat is confirmed after payment or college verification. <a href="/refund-policy" style={{textDecoration:"underline"}}>Cancellation and refunds</a></p>
-     <WaitlistSlot slug={registrationSlug(c.slug)} status={regStatus} result={(await searchParams)?.waitlist}/>
-    </div>
-    <p className="k-enroll-help">Questions before you apply? <a className="textlink" style={{marginTop:0}} href="/help">Ask Student Support</a></p>
-   </aside>
-  </div>
+ return <Frame hideBack><section className="detail-hero"><div className="wrap"><BackLink className="back" href={backHref}><ArrowLeft size={16}/> Back to {c.track}</BackLink><div className="detail-grid"><div><span className="eyebrow">{day?(registration?publicCourseTitle(registration):CRASH_TITLE).toUpperCase()+" · DAY "+day:exclusive?"EXCLUSIVE SHORT-TERM COURSE":"REGULAR SHORT-TERM COURSE"}</span><h1>{publicCourseTitle(c)}</h1><p>{c.blurb}</p><div className="course-detail-wishlist"><WishlistButton student={student} slug={c.slug} title={publicCourseTitle(c)}/></div>{!day&&!exclusive&&<Facts fee={priceText(c.feePaise)}/>}{python&&<a className="textlink" href="/brochure.pdf" target="_blank" rel="noopener">Download the detailed brochure <ArrowDownToLine size={17}/></a>}</div><aside className="enroll"><Badge status={intakeStatus(registration??c)}/><h2>Registration details</h2><dl><dt>Course fee</dt><dd>{priceText(registration?.feePaise)} {exclusive?"for all five days":"per participant"}</dd><dt>Duration</dt><dd>{exclusive?"5 days · 3 hours/day · 15 hours total":"5 days · 3 hours/day"}</dd><dt>Batch schedule</dt><dd>{registration?.schedule?scheduleLabel(registration.schedule,now):"To be announced"}</dd><dt>Mode / venue</dt><dd>{registration?.mode||"To be announced"}</dd></dl>{canApply(registration)?<a className="btn primary" href={"/apply?course="+registrationSlug(c.slug)}>Start application <ArrowRight size={17}/></a>:<div className="mutedbox">{enrollmentUnavailable(intakeStatus(registration??c))}</div>}{canApply(registration)&&paymentMode()==="live"&&<small className="paymethods">Online payment options may include UPI, cards and net banking.</small>}<WaitlistSlot slug={registrationSlug(c.slug)} status={intakeStatus(registration??c)} result={(await searchParams)?.waitlist}/></aside></div></div></section>
+ <section className="wrap syllabus"><div><span className="eyebrow">DAY-WISE COURSE CONTENT</span><h2>{day?"Day "+day+" plan":exclusive?"Five-day intensive plan":"Five-day teaching plan"}</h2>{exclusive&&!day?<p className="plan-time">One instructor covers one module per three-hour session. The plan condenses the core topics and practicals of all five modules into 15 hours.</p>:!exclusive&&<p className="plan-time">Each day includes a 45-minute lecture, 90-minute lab, 30-minute review and 15-minute break.</p>}
+ <ol className="days">{c.days.map(([title,practical],i)=>{const original=python&&title===defaults.days[i][0]&&practical===defaults.days[i][1];const sessionModule=modules[i]?.title===title?modules[i]:null;return <li key={i}><span className="day-no">{day?"TOPIC":"DAY"} {String(i+1).padStart(2,"0")}</span><div><h3>{title}</h3>{original&&<p><strong>Lecture topics</strong> {pythonDetails.lecture[i]}</p>}<p><strong>Guided practical</strong> {original?pythonDetails.practical[i]:practical}</p>{original&&<p><strong>Lab output</strong> {pythonDetails.evidence[i]}</p>}{c.exclusive&&!day&&<p><strong>Session length</strong> 3 hours</p>}{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}{cShortCourse&&!day&&<a className="textlink" href={"/courses/"+C_DAY_SLUGS[i]}>View detailed day plan</a>}</div></li>})}</ol></div>
+ <div className="course-sidebar"><aside className="outcome"><h3>Learning objectives</h3><ul>{brief.objectives.map(item=><li key={item}>{item}</li>)}</ul><h3>Final project</h3><p>{c.outcome}</p></aside><aside className="outcome"><h3>Who should attend</h3><p>{brief.audience}</p><h3>Prerequisites</h3><p>{brief.prerequisite}</p><h3>Tools &amp; resources</h3><p>{c.tools}.</p><p>{brief.resources}</p></aside></div></section>
  </Frame>;
 }

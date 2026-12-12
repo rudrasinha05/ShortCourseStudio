@@ -1,4 +1,3 @@
-import "./s3-admin.css";
 import {adminTarget} from "@/lib/admin-navigation";
 import {adminDashboard,money,proposalSlug} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
@@ -19,14 +18,11 @@ export async function AdminPortalPanel({courses,selected,view}:{courses:Course[]
  const active=faculty.filter(f=>f.active);
  const totals=assignments.reduce((t,a)=>({earned:t.earned+a.earned,paid:t.paid+a.paid,pending:t.pending+Math.max(0,a.earned-a.paid)}),{earned:0,paid:0,pending:0});
  return <>
-  {view==="directory"&&<section className="portal-section" id="faculty-directory">
-   <div className="s3a-section-head">
-    <div><h2>Faculty directory</h2><p>Faculty members with assigned teaching profiles.</p></div>
-    <div className="actions" id="add-faculty"><a className="btn secondary" href={adminTarget("permissions-dashboard",{permissionAssign:"faculty"})}>Add or manage faculty access</a></div>
-   </div>
+  {view==="directory"&&<section className="portal-section" id="faculty-directory"><h2>Faculty directory</h2><p>Faculty members with assigned teaching profiles.</p>
    <div className="admin-stats">
     <Stat label="Faculty" value={faculty.length}/><Stat label="Active" value={active.length}/><Stat label="Inactive" value={faculty.length-active.length}/><Stat label="Assigned batches" value={assignments.length}/><Stat label="Earned" value={money(totals.earned)}/><Stat label="Pending payout" value={money(totals.pending)} tone={totals.pending>0?"warn":undefined}/>
    </div>
+   <div className="actions" id="add-faculty"><a className="btn secondary" href={adminTarget("permissions-dashboard",{permissionAssign:"faculty"})}>Add or manage faculty access</a></div>
    {!faculty.length&&<p className="mutedbox">No faculty profiles have been assigned yet.</p>}
    {faculty.length>0&&<ListFilter target="faculty-list" noun="faculty" statuses={["active","inactive"]}/>}
    {faculty.length>0&&<ul className="panel portal-checklist admin-faculty-list" id="faculty-list">{faculty.map(f=>{
@@ -42,32 +38,20 @@ export async function AdminPortalPanel({courses,selected,view}:{courses:Course[]
     </li>;
    })}</ul>}
   </section>}
-  {view==="proposals"&&<section className="portal-section" id="faculty-proposals">
-   <div className="s3a-section-head">
-    <div><h2>Faculty course proposals</h2><p>Approving adds the course to the catalogue as “Batch announcement soon.” Open applications separately in course management.</p></div>
-    <span className="s3a-badge s3a-badge--muted">{proposals.length} proposal{proposals.length===1?"":"s"}</span>
-   </div>
-   {proposals.length?<div className="grid">{proposals.map(p=>{
-    const statusCls=p.status==="approved"?"s3a-badge":p.status==="declined"?"s3a-badge s3a-badge--danger":"s3a-badge s3a-badge--warn";
-    return <article className="panel portal-panel s3a-card" key={p.id}>
-    <div className="s3a-card-head"><h3>{p.title}</h3><span className={statusCls}>{proposalStatusLabels[p.status]??p.status}</span></div>
-    <p>{byFaculty.get(p.faculty_id)?.name??"Faculty"} · {p.track} · {p.format} · {proposalStatusLabels[p.status]??p.status}</p>
-    {p.revision_note&&<p className="mutedbox s3a-callout s3a-callout--warn"><strong>Revision note:</strong> {p.revision_note}</p>}
+  {view==="proposals"&&<section className="portal-section" id="faculty-proposals"><h2>Faculty course proposals</h2><p>Approving adds the course to the catalogue as “Batch announcement soon.” Open applications separately in course management.</p>
+   {proposals.length?<div className="grid">{proposals.map(p=><article className="panel portal-panel" key={p.id}><h3>{p.title}</h3><p>{byFaculty.get(p.faculty_id)?.name??"Faculty"} · {p.track} · {p.format} · {proposalStatusLabels[p.status]??p.status}</p>
+    {p.revision_note&&<p className="mutedbox"><strong>Revision note:</strong> {p.revision_note}</p>}
     <details className="portal-details"><summary>Review syllabus</summary><p>{p.summary}</p><p><strong>Outcome</strong> {p.outcome}</p><p><strong>Level</strong> {p.level} · <strong>Tools</strong> {p.tools}</p><ol>{(JSON.parse(p.days) as [string,string][]).map(([topic,lab],i)=><li key={i}>{topic} — {lab}</li>)}</ol>
      {p.syllabus_url&&<a className="textlink" href={p.syllabus_url} target="_blank" rel="noopener noreferrer">Open submitted document</a>}
     </details>
     {p.status==="submitted"&&<form className="actions" method="post" action="/forms/admin/proposal"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={p.id}/><button className="btn primary" name="decision" value="approved">Approve course</button><button className="btn secondary" name="decision" value="declined">Decline</button></form>}
     {p.status==="submitted"&&<form className="formpanel" method="post" action="/forms/admin/control/proposal-revision"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={p.id}/><label>Changes requested<textarea name="note" minLength={3} maxLength={1000} required/></label><button className="btn secondary">Request revision</button></form>}
     {p.status==="approved"&&<a className="textlink" href={adminTarget("course-management",{course:proposalSlug(p.id),view:"syllabus"})}>Manage this course</a>}
-   </article>;})}</div>:<p className="mutedbox">No course proposals yet.</p>}
+   </article>)}</div>:<p className="mutedbox">No course proposals yet.</p>}
   </section>}
-  {view==="assignments"&&<section className="portal-section" id="assignments">
-   <div className="s3a-section-head">
-    <div><h2>Batch assignments and faculty income</h2><p>Record the earned and paid amounts in rupees. This does not initiate a payout.</p></div>
-    <span className="s3a-badge s3a-badge--muted">{assignments.length} assigned</span>
-   </div>
+  {view==="assignments"&&<section className="portal-section" id="assignments"><h2>Batch assignments and faculty income</h2><p>Record the earned and paid amounts in rupees. This does not initiate a payout.</p>
 
-   {active.length>0&&!cDayNumber(selected.slug)?<form className="panel formpanel s3a-card" method="post" action="/forms/admin/assignment">
+   {active.length>0&&!cDayNumber(selected.slug)?<form className="panel formpanel" method="post" action="/forms/admin/assignment">
     <h3>{selected.title} · {selected.batch}</h3><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="batch" value={selected.batch}/>
     <label>Assigned faculty<select name="faculty" required defaultValue={current?.faculty_id??""}><option value="" disabled>Choose faculty</option>{active.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select><small className="admin-field-hint">Once income or completed classes are recorded, the batch stays locked to that faculty member.</small></label>
     <div className="portal-fields"><label>Earned (₹)<input type="number" name="earned" min={0} max={99999999.99} step=".01" required defaultValue={(current?.earned??0)/100}/></label><label>Paid (₹)<input type="number" name="paid" min={0} max={99999999.99} step=".01" required defaultValue={(current?.paid??0)/100}/></label></div><button className="btn primary">Save assignment and income</button>

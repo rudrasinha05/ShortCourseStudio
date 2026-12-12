@@ -1,4 +1,3 @@
-import "./s3-admin.css";
 import {Badge} from "@/app/ui";
 import {CourseBulkTools} from "./course-bulk-tools";
 import {adminUrl} from "@/lib/admin-navigation";
@@ -33,8 +32,8 @@ export async function CourseOverview({courses,deleted=[],title="All courses at a
  const resolved=ids??await courseAndBatchIds([...list,...deleted.filter(c=>!cDayNumber(c.slug))]);
  const count=(v:string)=>list.filter(c=>c.visibility===v).length;
  const open=list.filter(c=>c.visibility==="published"&&intakeStatus(c)==="open").length;
- return <section className="panel admin-course-overview s3a-card" aria-labelledby="course-overview-title">
-  <div className="admin-panel-line s3a-card-head"><h3 id="course-overview-title">{title}</h3><span className="s3a-badge s3a-badge--muted">{list.length} courses</span></div>
+ return <section className="panel admin-course-overview" aria-labelledby="course-overview-title">
+  <div className="admin-panel-line"><h3 id="course-overview-title">{title}</h3><span>{list.length} courses</span></div>
   <ul className="admin-course-counts" aria-label="Course counts">
    <li><strong>{count("published")}</strong><span>Published</span></li>
    <li><strong>{open}</strong><span>Taking applications</span></li>

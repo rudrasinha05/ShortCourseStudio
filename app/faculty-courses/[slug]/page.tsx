@@ -5,12 +5,12 @@ import {priceText} from "@/lib/admin-controls";
 import {wishlistStudentIdentity} from "@/lib/wishlist";
 import {headers} from "next/headers";
 import {notFound} from "next/navigation";
-import {ArrowLeft,ArrowRight,Award,CalendarDays,Clock,Video} from "lucide-react";
+import {ArrowLeft,ArrowRight} from "lucide-react";
 import {Badge,Frame} from "@/app/ui";
-import {regularModules,TRACK_DETAILS} from "@/lib/courses";
+import {regularModules} from "@/lib/courses";
 import {canApply,enrollmentUnavailable,intakeStatus,lookup,paymentMode} from "@/lib/enrollment";
 import {scheduleLabel} from "@/lib/batch-schedule";
-import {courseBrief,DEPARTMENT,publicCourseTitle} from "@/lib/programme";
+import {courseBrief,publicCourseTitle} from "@/lib/programme";
 import {facultyTemplates} from "@/lib/faculty-templates";
 import {NOINDEX_ROBOTS,publicPageMetadata} from "@/lib/seo";
 
@@ -45,91 +45,9 @@ export default async function FacultyCourse({params}:{params:Promise<{slug:strin
  const brief=courseBrief(c);
  const modules=regularModules(c.track);
  const title=publicTitle(c,template.instructor);
- const trackTag=TRACK_DETAILS[c.track].tag;
- const regSchedule=c.schedule?scheduleLabel(c.schedule,now):"To be announced";
- const regMode=c.mode||"Live online";
- const objectives=[...brief.objectives.slice(0,3),c.outcome];
- return <Frame hideBack>
-  <section className="detail-hero k-detail-hero">
-   <div className="wrap">
-    <p className="k-breadcrumb"><a href="/courses">Courses</a> / <a href="/courses#exclusive-subjects">{c.track}</a> / <span>{title}</span></p>
-    <BackLink className="back" href="/courses#exclusive-subjects"><ArrowLeft size={16}/> Back to {c.track}</BackLink>
-    <div className="k-detail-chips">
-     <Badge status={intakeStatus(c)}/>
-     <span className="k-pill mono-outline">{trackTag} · EXCLUSIVE SHORT-TERM COURSE</span>
-     <span className="k-pill muted">5 days · 15 hours</span>
-    </div>
-    <h1>{title}</h1>
-    <p className="k-detail-subtitle">{c.blurb}</p>
-    <div className="k-detail-meta-row">
-     <span className="k-detail-meta-item"><CalendarDays size={18} aria-hidden="true"/> 5 days · 15 hours total</span>
-     <span className="k-detail-meta-item"><Clock size={18} aria-hidden="true"/> {regSchedule}</span>
-     <span className="k-detail-meta-item"><Video size={18} aria-hidden="true"/> {regMode}, recordings kept</span>
-     <span className="k-detail-meta-item"><Award size={18} aria-hidden="true"/> Certificate anyone can verify</span>
-    </div>
-   </div>
-  </section>
-
-  <div className="wrap k-detail-body">
-   <div className="k-detail-main">
-    <section className="k-detail-section" aria-labelledby="fc-outcomes">
-     <h2 id="fc-outcomes">What you will be able to do</h2>
-     <div className="k-objectives-grid">
-      {objectives.map((item,idx)=><div className="k-objective-card" key={item}><h3>{idx===objectives.length-1?"Final project":`Outcome ${idx+1}`}</h3><p>{item}</p></div>)}
-     </div>
-    </section>
-
-    <section className="k-detail-section" aria-labelledby="fc-days">
-     <h2 id="fc-days">Five-day intensive plan</h2>
-     <p className="plan-time" style={{marginBottom:14}}>One instructor covers one module per three-hour session. The plan condenses the core topics and practicals of all five modules into 15 hours.</p>
-     <ol className="days k-days-card">{c.days.map(([dayTitle,practical],i)=>{const sessionModule=modules[i]?.title===dayTitle?modules[i]:null;return <li key={i}><span className="day-no">DAY {String(i+1).padStart(2,"0")}</span><div style={{minWidth:0,flex:1}}><h3>{dayTitle}</h3><p><strong>Guided practical:</strong> {practical}</p><p><strong>Session length:</strong> 3 hours</p>{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}</div></li>})}</ol>
-    </section>
-
-    <section className="k-detail-section" aria-labelledby="fc-teacher">
-     <h2 id="fc-teacher">Who teaches</h2>
-     <div className="k-teacher-card">
-      <div className="k-teacher-avatar" aria-hidden="true">F</div>
-      <div>
-       <strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong>
-       <p style={{margin:"3px 0 0",fontSize:14}}>Faculty member from {DEPARTMENT}, GL Bajaj.</p>
-      </div>
-     </div>
-    </section>
-
-    <section className="k-detail-section" aria-labelledby="fc-prereq">
-     <h2 id="fc-prereq">Before you apply</h2>
-     <div className="k-objective-card">
-      <ul style={{margin:0,paddingLeft:20,display:"grid",gap:6,fontSize:14.5,color:"var(--k-ink-2)"}}>
-       <li><strong>Who should attend:</strong> {brief.audience}</li>
-       <li><strong>Prerequisites:</strong> {brief.prerequisite}</li>
-       <li><strong>Tools &amp; resources:</strong> {c.tools}. {brief.resources}</li>
-      </ul>
-     </div>
-    </section>
-   </div>
-
-   <aside className="k-enroll-aside" aria-label="Registration details">
-    <div className="enroll">
-     <div className="k-batch-card-top" style={{marginBottom:6}}>
-      <span className="mono" style={{fontSize:12,color:"var(--k-muted)"}}>EXCLUSIVE · {trackTag}</span>
-      <Badge status={intakeStatus(c)}/>
-     </div>
-     <h2 className="sr-only">Registration details</h2>
-     <div className="k-enroll-price-row">
-      <span className="k-enroll-price">{priceText(c.feePaise)}</span>
-      <span style={{fontSize:13.5,color:"var(--k-muted)"}}>for all five days</span>
-     </div>
-     <div className="k-enroll-waiver">Free (₹0) for verified students of GL Bajaj. <a href="/faq" style={{textDecoration:"underline"}}>How verification works</a></div>
-     <dl>
-      <dt>Duration</dt><dd>5 days · 15 hours total</dd>
-      <dt>Batch schedule</dt><dd>{regSchedule}</dd>
-      <dt>Mode / venue</dt><dd>{regMode}</dd>
-     </dl>
-     {canApply(c)?<a className="btn primary" href={"/apply?course="+c.slug}>Start application <ArrowRight size={17}/></a>:<div className="mutedbox">{enrollmentUnavailable(intakeStatus(c))}</div>}
-     <div className="course-detail-wishlist"><WishlistButton student={student} slug={c.slug} title={title}/></div>
-     {canApply(c)&&paymentMode()==="live"&&<small className="paymethods">Online payment options may include UPI, cards and net banking.</small>}
-    </div>
-   </aside>
-  </div>
+ return <Frame hideBack><section className="detail-hero"><div className="wrap"><BackLink className="back" href="/courses#exclusive-subjects"><ArrowLeft size={16}/> Back to {c.track}</BackLink><div className="detail-grid"><div><span className="eyebrow">EXCLUSIVE SHORT-TERM COURSE</span><h1>{title}</h1><p>{c.blurb}</p><div className="course-detail-wishlist"><WishlistButton student={student} slug={c.slug} title={title}/></div></div><aside className="enroll"><Badge status={intakeStatus(c)}/><h2>Registration details</h2><dl><dt>Course fee</dt><dd>{priceText(c.feePaise)} for all five days</dd><dt>Duration</dt><dd>5 days · 3 hours/day · 15 hours total</dd><dt>Batch schedule</dt><dd>{c.schedule?scheduleLabel(c.schedule,now):"To be announced"}</dd><dt>Mode / venue</dt><dd>{c.mode||"To be announced"}</dd></dl>{canApply(c)?<a className="btn primary" href={"/apply?course="+c.slug}>Start application <ArrowRight size={17}/></a>:<div className="mutedbox">{enrollmentUnavailable(intakeStatus(c))}</div>}{canApply(c)&&paymentMode()==="live"&&<small className="paymethods">Online payment options may include UPI, cards and net banking.</small>}</aside></div></div></section>
+ <section className="wrap syllabus"><div><span className="eyebrow">DAY-WISE COURSE CONTENT</span><h2>Five-day intensive plan</h2><p className="plan-time">One instructor covers one module per three-hour session. The plan condenses the core topics and practicals of all five modules into 15 hours.</p>
+ <ol className="days">{c.days.map(([dayTitle,practical],i)=>{const sessionModule=modules[i]?.title===dayTitle?modules[i]:null;return <li key={i}><span className="day-no">DAY {String(i+1).padStart(2,"0")}</span><div><h3>{dayTitle}</h3><p><strong>Guided practical</strong> {practical}</p><p><strong>Session length</strong> 3 hours</p>{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}</div></li>})}</ol></div>
+ <div className="course-sidebar"><aside className="outcome"><h3>Learning objectives</h3><ul>{brief.objectives.map(item=><li key={item}>{item}</li>)}</ul><h3>Final project</h3><p>{c.outcome}</p></aside><aside className="outcome"><h3>Who should attend</h3><p>{brief.audience}</p><h3>Prerequisites</h3><p>{brief.prerequisite}</p><h3>Tools &amp; resources</h3><p>{c.tools}.</p><p>{brief.resources}</p></aside></div></section>
  </Frame>;
 }

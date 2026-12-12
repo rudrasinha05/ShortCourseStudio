@@ -1,8 +1,6 @@
 import "@/app/public-restyle.css";
-import "@/app/s3-public-apply.css";
 import {Frame} from "@/app/ui";
 import {getSiteContent} from "@/lib/admin-controls";
-import {INSTITUTE} from "@/lib/programme";
 import {publicPageMetadata} from "@/lib/seo";
 
 export const dynamic="force-dynamic";
@@ -30,31 +28,10 @@ const questions=[
  ["What if payment fails or I need support?","Use My applications to inspect payment status or retry checkout when available. For help with an application, use Student Portal → Support or the Help page."]
 ];
 export default async function FAQ(){
- const {faq,contact,phone,address}=await getSiteContent();
- return <Frame><section className="wrap s3-page-wrap prose info-page">
-  <div className="s3-page-head"><div><span className="eyebrow">STUDENT GUIDE</span><h1>Frequently asked questions</h1><p>Answers about applying, payment, and joining a course.</p></div></div>
-  <div className="s3-two-col">
-   <div className="s3-two-col-main">
-    <div className="info-questions">{questions.map(([question,answer])=><details className="panel portal-panel portal-details" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
-    {faq&&<section className="panel portal-panel s3-card"><h2>Programme notes</h2><p className="info-preline">{faq}</p></section>}
-   </div>
-   <aside className="s3-two-col-aside" aria-label="Contact and help">
-    <div className="s3-card">
-     <h2>Contact us</h2>
-     <dl className="s3-kv-dl">
-      <div><dt>Email</dt><dd>{contact?<a className="textlink" href={"mailto:"+contact}>{contact}</a>:<a className="textlink" href="/student?view=support">Student Support</a>}</dd></div>
-      {phone&&<div><dt>Phone</dt><dd><a className="textlink" href={"tel:"+phone.replace(/[^+0-9]/g,"")}>{phone}</a></dd></div>}
-      <div><dt>Address</dt><dd>{address||INSTITUTE+", Greater Noida"}</dd></div>
-     </dl>
-     <div className="portal-links"><a className="btn primary" href="/help">Get help</a><a className="btn secondary" href="/contact">Contact us</a></div>
-     <p className="s3-hint">We will never ask for your password, tracking code, or UPI PIN.</p>
-    </div>
-    <div className="s3-card s3-card-mint">
-     <h3>Course questions</h3>
-     <p>Not sure which course fits best? Browse the full syllabus list with prerequisites and fees.</p>
-     <a className="btn secondary" href="/courses">Explore courses</a>
-    </div>
-   </aside>
-  </div>
+ const {faq}=await getSiteContent();
+ return <Frame><section className="wrap narrow prose info-page"><span className="eyebrow">STUDENT GUIDE</span><h1>Frequently asked questions</h1><p>Answers about applying, payment, and joining a course.</p>
+ <div className="info-questions">{questions.map(([question,answer])=><details className="panel portal-panel portal-details" key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
+ {faq&&<section className="panel portal-panel"><h2>Programme notes</h2><p className="info-preline">{faq}</p></section>}
+ <div className="portal-links"><a className="btn primary" href="/help">Get help</a><a className="btn secondary" href="/contact">Contact us</a><a className="btn secondary" href="/courses">Explore courses</a></div>
  </section></Frame>;
 }

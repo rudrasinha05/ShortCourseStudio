@@ -1,4 +1,3 @@
-import "../s3-admin.css";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {PortalNotice} from "@/app/portal-ui";
@@ -28,48 +27,37 @@ export default async function CollegeIds({searchParams}:{searchParams:Promise<{s
  };
  const filtered=rows.filter(r=>(filter==="all"||r.id_status===filter)&&(!term||`${r.full_name} ${r.email} ${r.programme}`.toLowerCase().includes(term)));
  const notice=p.status==="verified"?"College ID marked as verified. Subsequent applications from this student receive the GL Bajaj fee waiver.":p.status==="rejected"?"College ID rejected. The student will see the rejection in their profile and can upload a replacement ID.":undefined;
- return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><section className="wrap portal prose s3a-page-shell">
- <a href="/admin?section=students&view=roster" className="textlink s3a-back-link">Back to Student directory</a>
- <div className="s3a-page-head">
-  <div className="s3a-page-head-copy">
-   <span className="eyebrow">ADMIN — STUDENT VERIFICATION</span>
-   <h1>GL Bajaj college ID review</h1>
-   <p>Confirm student identity and current GL Bajaj enrollment from a trusted institutional source before approving free course access. The uploaded document alone is not enough.</p>
-  </div>
-  <span className={counts.pending>0?"s3a-badge s3a-badge--warn":"s3a-badge"}>{counts.pending} pending review</span>
- </div>
+ return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><section className="wrap prose">
+ <a href="/admin?section=students&view=roster" className="textlink">Back to Student directory</a>
+ <span className="eyebrow">ADMIN — STUDENT VERIFICATION</span><h1>GL Bajaj college ID review</h1>
+ <p>Confirm student identity and current GL Bajaj enrollment from a trusted institutional source before approving free course access. The uploaded document alone is not enough.</p>
  <PortalNotice message={notice} ok={p.status==="verified"||p.status==="rejected"}/>
  <dl className="student-profile-metrics">
-  <div><dt>Pending review</dt><dd>{counts.pending}</dd><small>Awaiting decision</small></div>
-  <div><dt>Verified</dt><dd>{counts.verified}</dd><small>Fee waiver enabled</small></div>
-  <div><dt>Rejected</dt><dd>{counts.rejected}</dd><small>Can upload replacement</small></div>
+  <div><dt>Pending review</dt><dd>{counts.pending}</dd></div>
+  <div><dt>Verified</dt><dd>{counts.verified}</dd></div>
+  <div><dt>Rejected</dt><dd>{counts.rejected}</dd></div>
  </dl>
- <nav className="admin-tabs s3a-chip-bar" aria-label="College ID status filters">
+ <nav className="admin-tabs" aria-label="College ID status filters">
   {(["all","pending","verified","rejected"] as const).map(f=>{
    const label={all:`All (${counts.all})`,pending:`Pending (${counts.pending})`,verified:`Verified (${counts.verified})`,rejected:`Rejected (${counts.rejected})`}[f];
    return <a key={f} aria-current={filter===f?"page":undefined} href={"/admin/college-ids?"+new URLSearchParams({...(f!=="all"?{filter:f}:{}),...(q?{q}:{})})}>{label}</a>;
   })}
  </nav>
- <form className="panel formpanel admin-filters s3a-toolbar" method="get" action="/admin/college-ids">
+ <form className="panel formpanel admin-filters" method="get" action="/admin/college-ids">
   {filter!=="all"&&<input type="hidden" name="filter" value={filter}/>}
   <label>Search student or programme<input name="q" maxLength={120} defaultValue={q} placeholder="Name, email or programme"/></label>
   <div className="actions"><button className="btn secondary">Filter</button>{(filter!=="all"||q)&&<a className="textlink" href="/admin/college-ids">Clear filters</a>}</div>
  </form>
- <p className="mutedbox s3a-callout s3a-callout--warn">Pending requests: {counts.pending}. Approval applies to subsequent applications and never charges an external student fee to the institution.</p>
- <div className="info-questions s3a-record-list">{filtered.map(r=>{
-  const badgeCls=r.id_status==="verified"?"s3a-badge":r.id_status==="rejected"?"s3a-badge s3a-badge--danger":"s3a-badge s3a-badge--warn";
-  return <section className="panel portal-panel s3a-card" key={r.student_id}>
-   <div className="s3a-card-head">
-    <div><h2>{r.full_name}</h2><p>{r.email} · {r.programme} · Year {r.academic_year}</p></div>
-    <span className={badgeCls}>{r.id_status}</span>
-   </div>
+ <p className="mutedbox">Pending requests: {counts.pending}. Approval applies to subsequent applications and never charges an external student fee to the institution.</p>
+ <div className="info-questions">{filtered.map(r=><section className="panel portal-panel" key={r.student_id}>
+   <h2>{r.full_name}</h2><p>{r.email} · {r.programme} · Year {r.academic_year}</p>
    <p>Status: <strong>{r.id_status}</strong> · Submitted {when(r.completed_at)}{r.reviewed_at?` · Reviewed ${when(r.reviewed_at)}`:""}</p>
    <div className="actions">
     <a className="btn secondary" href={"/admin/college-ids/"+r.student_id} target="_blank" rel="noopener noreferrer">View private college ID</a>
     <a className="textlink" href={adminTarget("applications",{q:r.email})}>View applications</a>
     {r.id_status==="pending"?<>
      <form action={"/admin/college-ids/"+r.student_id} method="post"><button className="btn primary" name="decision" value="verify">Approve verified ID</button></form>
-     <form action={"/admin/college-ids/"+r.student_id} method="post"><button className="btn secondary s3a-btn-danger" name="decision" value="reject">Reject ID</button></form>
+     <form action={"/admin/college-ids/"+r.student_id} method="post"><button className="btn secondary" name="decision" value="reject">Reject ID</button></form>
     </>:<>
      <button type="button" className="btn secondary" disabled>Approve verified ID</button>
      <button type="button" className="btn secondary" disabled>Reject ID</button>
@@ -78,7 +66,7 @@ export default async function CollegeIds({searchParams}:{searchParams:Promise<{s
    <small className="admin-field-hint">{r.id_status==="pending"
     ?"What this changes: Approving waives fees on future applications from this verified account; rejecting keeps fees required until a new ID is uploaded."
     :`Why disabled & where to fix: This ID is already ${r.id_status}. Verification actions stay disabled until the student uploads a replacement ID at /profile/complete.`}</small>
-  </section>;})}</div>
+  </section>)}</div>
   {!filtered.length&&<p className="mutedbox">{rows.length?"No college ID requests match these filters.":"No college IDs have been submitted."}</p>}
  </section></Frame>;
 }

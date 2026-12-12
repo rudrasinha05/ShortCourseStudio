@@ -119,21 +119,8 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     const batchId=ids?formatBatchCode(ids.courseId,a.batch,c?.schedule):a.batch;
     const finalMat=materials[i].find(m=>m.day===6);
     const students=studentLearning[i]??[];
-    return <article className="panel portal-panel faculty-batch-card" key={a.slug+"/"+a.batch}>
-     <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:8,marginBottom:6}}>
-      <span className="k-pill mono-outline">{ids?`${ids.courseId} · ${batchId}`:`Batch ${a.batch}`}</span>
-      <span className="k-pill">{done.size} of 5 days complete · {rosters[i].enrolled} enrolled</span>
-     </div>
-     <h3>{c?.title??a.slug}</h3><p>{ids?<>Course ID <code>{ids.courseId}</code> · Batch ID <code>{batchId}</code> · </>:null}Batch {a.batch} · <strong>{percent}% complete</strong> · {5-done.size} classes remaining · {rosters[i].enrolled} enrolled student{rosters[i].enrolled===1?"":"s"}</p>
+    return <article className="panel portal-panel faculty-batch-card" key={a.slug+"/"+a.batch}><h3>{c?.title??a.slug}</h3><p>{ids?<>Course ID <code>{ids.courseId}</code> · Batch ID <code>{batchId}</code> · </>:null}Batch {a.batch} · <strong>{percent}% complete</strong> · {5-done.size} classes remaining · {rosters[i].enrolled} enrolled student{rosters[i].enrolled===1?"":"s"}</p>
      <progress max={100} value={percent} aria-label={(c?.title??a.slug)+" completion"}/>
-     <div className="panel" style={{padding:"14px 16px",margin:"12px 0",background:"var(--surface-2)"}} aria-label="Before you start checklist">
-      <strong style={{display:"block",fontSize:13.5,marginBottom:8}}>Before you start</strong>
-      <ul className="k-readiness-list" style={{margin:0}}>
-       <li><span className={"k-check-badge"+(sessions[i].some(s=>s.live_url)?"":" alert")} aria-hidden="true">{sessions[i].some(s=>s.live_url)?"✓":"!"}</span><span>{sessions[i].filter(s=>s.live_url).length} of 5 class links scheduled</span></li>
-       <li><span className={"k-check-badge"+(materials[i].some(m=>m.slides_url)?"":" alert")} aria-hidden="true">{materials[i].some(m=>m.slides_url)?"✓":"!"}</span><span>{materials[i].filter(m=>m.slides_url).length} slide decks uploaded</span></li>
-       <li><span className={"k-check-badge"+(tests[i].length>0?"":" alert")} aria-hidden="true">{tests[i].length>0?"✓":"!"}</span><span>{tests[i].length} daily proctored {tests[i].length===1?"test":"tests"} ready</span></li>
-      </ul>
-     </div>
      <ul className="portal-checklist faculty-day-list">{teachingDays.map(day=>{
       const slot=sessions[i][day-1],complete=done.has(day),dayState=sessionState(slot,complete),dayMat=materials[i].find(m=>m.day===day);
       return <li className="faculty-day-card" data-state={dayState} data-complete={complete?"yes":"no"} key={day}><strong>{complete?"✓ ":""}Day {day} · {c?.days[day-1]?.[0]??"Class"}</strong><span>{slot.starts_at?formatClassTime(slot.starts_at)+" IST":"Not scheduled"} · {complete?"Completed":"Remaining"}</span>

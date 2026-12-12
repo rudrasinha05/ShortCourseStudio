@@ -1,5 +1,4 @@
 import "../admin-money-restyle.css";
-import "../s3-admin.css";
 import {GoogleSignInMark} from "@/app/google-sign-in";
 import {PortalLoginShell} from "@/app/portal-login-shell";
 import {AdminOwnerEntry} from "../admin-owner-entry";
@@ -21,7 +20,6 @@ const tasks=[[BookOpen,"Course catalogue","Publish syllabuses and update course 
 export default async function AdminLogin({searchParams}:{searchParams:Promise<{error?:string}>}){
  const {error}=await searchParams,google=adminGoogleConfigured();
  return <PortalLoginShell role="Admin" path="/admin/login" backHref="/#site-portals" label="Restricted access" intro={{heading:"Administrator workspace",description:"Manage the short-course programme from one place.",icon:ShieldCheck,tasks}}>
-    <span className="s3a-badge">Administrator sign in</span>
     <h1>Admin sign in</h1><p>Use the email registered for the site owner.</p>
     {error&&Object.hasOwn(messages,error)&&<p className="error" role="alert">{messages[error]}</p>}
     <form className="admin-credentials am-login-credentials" method="post" action="/admin/auth/password" target="_top">

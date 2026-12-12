@@ -1,6 +1,5 @@
 "use client";
 import {useState} from "react";
-import {Upload} from "lucide-react";
 export function PhotoEditor(){
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
  async function save(file:File){
@@ -16,14 +15,5 @@ export function PhotoEditor(){
   }catch(e){setError(e instanceof Error?e.message:"Could not save photo.");}finally{bitmap?.close();setBusy(false);}
  }
  async function remove(){setBusy(true);setError("");try{const r=await fetch("/profile/photo",{method:"DELETE"});if(!r.ok)throw Error("Could not remove your photo.");window.location.assign("/profile?photo=removed");}catch(e){setError((e as Error).message);setBusy(false);}}
- return <div className="photo-editor s3-photo-editor">
-  <label className="s3-photo-dropzone">
-   <span style={{display:"inline-flex",alignItems:"center",gap:8}}><Upload size={16} aria-hidden="true" style={{color:"var(--k-accent)"}}/> Upload profile photo</span>
-   <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)void save(f);e.target.value="";}}/>
-  </label>
-  <small>JPG, PNG or WebP · up to 8 MB. Saved as a square photo. This photo is private to your account.</small>
-  <button type="button" className="btn secondary" disabled={busy} onClick={remove}>Remove photo</button>
-  {busy&&<p role="status">Updating photo…</p>}
-  {error&&<p className="error" role="alert">{error}</p>}
- </div>;
+ return <div className="photo-editor"><label>Upload profile photo<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)void save(f);e.target.value="";}}/></label><small>JPG, PNG or WebP · up to 8 MB. Saved as a square photo. This photo is private to your account.</small><button type="button" className="btn secondary" disabled={busy} onClick={remove}>Remove photo</button>{busy&&<p role="status">Updating photo…</p>}{error&&<p className="error" role="alert">{error}</p>}</div>;
 }

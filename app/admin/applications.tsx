@@ -1,4 +1,3 @@
-import "./s3-admin.css";
 import {ApplicantTools} from "./control-center";
 import {certificateRevokedForApplication, learningFor, notesFor, priceText} from "@/lib/admin-controls";
 import {adminTarget, adminUrl} from "@/lib/admin-navigation";
@@ -49,22 +48,19 @@ export async function Applications({courses,p}:{courses:Course[];p:ApplicationPa
  const exception=normalizeExceptionKind(p.exception);
  const list={filter,page:page>1?String(page):"",exception,...filters};
  const titles=new Map(courses.map(course=>[course.slug,course.title]));
- return <section id="applications" className="panel formpanel records s3a-card">
+ return <section id="applications" className="panel formpanel records">
   {p.application ? <ApplicationDetail reference={p.application} p={p} list={list} titles={titles} courses={courses}/> :
-   <><div className="s3a-section-head">
-    <div><h2>Student applications</h2><p>Review admissions, verify payments, and resolve exceptions across all batches.</p></div>
-    {exception&&<span className="s3a-badge s3a-badge--warn">{EXCEPTION_LABELS[exception]}</span>}
+   <><h2>Student applications</h2>
+   <div className="actions" aria-label="Quick exception filters">
+    <a className="textlink" href={adminTarget("applications")}>All</a>
+    <a className="textlink" href={adminTarget("applications",{review:"pending"})}>Pending review</a>
+    <a className="textlink" href={adminTarget("applications",{exception:"wrong-mode"})}>Wrong-mode orders</a>
+    <a className="textlink" href={adminTarget("applications",{exception:"awaiting"})}>Awaiting captures</a>
+    <a className="textlink" href={adminTarget("applications",{exception:"refund-due"})}>Declined paid refunds</a>
+    <a className="textlink" href={adminTarget("applications",{exception:"learning"})}>Learning &amp; test exceptions</a>
+    <a className="textlink" href={adminTarget("applications",{exception:"support"})}>Open support</a>
    </div>
-   <div className="actions s3a-chip-bar" aria-label="Quick exception filters">
-    <a className="textlink" aria-current={!exception&&!filters.review?"page":undefined} href={adminTarget("applications")}>All</a>
-    <a className="textlink" aria-current={filters.review==="pending"?"page":undefined} href={adminTarget("applications",{review:"pending"})}>Pending review</a>
-    <a className="textlink" aria-current={exception==="wrong-mode"?"page":undefined} href={adminTarget("applications",{exception:"wrong-mode"})}>Wrong-mode orders</a>
-    <a className="textlink" aria-current={exception==="awaiting"?"page":undefined} href={adminTarget("applications",{exception:"awaiting"})}>Awaiting captures</a>
-    <a className="textlink" aria-current={exception==="refund-due"?"page":undefined} href={adminTarget("applications",{exception:"refund-due"})}>Declined paid refunds</a>
-    <a className="textlink" aria-current={exception==="learning"?"page":undefined} href={adminTarget("applications",{exception:"learning"})}>Learning &amp; test exceptions</a>
-    <a className="textlink" aria-current={exception==="support"?"page":undefined} href={adminTarget("applications",{exception:"support"})}>Open support</a>
-   </div>
-   <form className="filter-form admin-filters s3a-toolbar" aria-label="Filter student applications" action="/admin#applications" method="get">
+   <form className="filter-form admin-filters" aria-label="Filter student applications" action="/admin#applications" method="get">
     <input type="hidden" name="section" value="students"/><input type="hidden" name="view" value="applications"/>
     <label>Application number<input name="reference" maxLength={30} defaultValue={filters.reference} placeholder="SCS-…"/></label>
     <label>Student name or email<input name="applicant" maxLength={160} defaultValue={filters.applicant}/></label>
@@ -93,18 +89,16 @@ async function ApplicationResults({filter,page,filters,exception,list,titles}:{
  const link=(target:number)=>adminTarget("applications",{...list,page:target>1?String(target):""});
  const exportParams=new URLSearchParams(Object.entries(list).filter(([k,v])=>v&&k!=="exception"));
  return <>
-  <div className="s3a-card-head">
-   <p>{rows.length?rows.length+" records on page "+page+(exception?" ("+EXCEPTION_LABELS[exception]+")":""):"No applications match these filters."}</p>
-   {rows.length>0&&<div className="actions">
-    {exception
-     ?<>
-       <button type="button" className="btn secondary" disabled>Download page as CSV</button>
-       <span className="admin-field-hint">CSV export uses standard course, review, and payment filters. Clear the exception queue filter or use Finance → Payment ledger for payment CSV export.</span>
-      </>
-     :<a className="btn secondary" href={"/forms/admin/export?"+exportParams}>Download page as CSV</a>}
-   </div>}
-  </div>
-  <div className="application-list s3a-record-list">{rows.map(row=>{
+  <p>{rows.length?rows.length+" records on page "+page+(exception?" ("+EXCEPTION_LABELS[exception]+")":""):"No applications match these filters."}</p>
+  {rows.length>0&&<div className="actions">
+   {exception
+    ?<>
+      <button type="button" className="btn secondary" disabled>Download page as CSV</button>
+      <span className="admin-field-hint">CSV export uses standard course, review, and payment filters. Clear the exception queue filter or use Finance → Payment ledger for payment CSV export.</span>
+     </>
+    :<a className="btn secondary" href={"/forms/admin/export?"+exportParams}>Download page as CSV</a>}
+  </div>}
+  <div className="application-list">{rows.map(row=>{
    const rowFlags=flags.get(row.id);
    const isDay=!!cDayNumber(row.slug);
    const wrongMode=!isDay&&row.payment_state==="unpaid"&&!!row.order_id&&(!row.payment_id||!row.payment_id.startsWith("offline:"))&&rowFlags?.paymentOrderMode!==mode;
@@ -116,19 +110,9 @@ async function ApplicationResults({filter,page,filters,exception,list,titles}:{
    if(refundDue)alerts.push("Refund review due");
    if(rowFlags?.openSupport)alerts.push(rowFlags.openSupport+" open support");
    if(rowFlags?.learningAlerts)alerts.push("Learning/test alert");
-   const reviewBadge=row.review_state==="accepted"?"s3a-badge":row.review_state==="declined"?"s3a-badge s3a-badge--danger":"s3a-badge s3a-badge--warn";
-   const payBadge=row.payment_state==="paid"||row.payment_state==="waived"?"s3a-badge":row.payment_state==="refunded"?"s3a-badge s3a-badge--muted":"s3a-badge s3a-badge--warn";
-   return <article className={"app-record s3a-app-card"+(alerts.length?" has-alert":"")} key={row.id}>
-    <div className="s3a-app-card-top">
-     <a className="textlink s3a-app-card-title" href={adminTarget("applications",{...list,application:row.id})}><span className="s3a-mono">{row.id}</span> · {row.name}</a>
-     <div className="s3a-app-card-chips">
-      <span className={reviewBadge}>{reviewLabels[row.review_state]??row.review_state}</span>
-      {!isDay&&<span className={payBadge}>{paymentLabel(row.payment_state)}</span>}
-      <span className={hasClassAccess(row)?"s3a-badge":"s3a-badge s3a-badge--muted"}>{hasClassAccess(row)?"Enrolled":"Not granted"}</span>
-     </div>
-    </div>
-    <p className="s3a-app-card-meta"><span>{row.email}</span><span>{row.college}</span></p>
-    <p className="s3a-app-card-meta"><strong>{titles.get(row.slug)??row.slug}</strong><span className="s3a-badge s3a-badge--mono">{row.batch}</span></p>
+   return <article className="app-record" key={row.id}>
+    <a className="textlink" href={adminTarget("applications",{...list,application:row.id})}>{row.id} · {row.name}</a>
+    <p>{row.email} · {row.college}</p><p>{titles.get(row.slug)??row.slug} · {row.batch}</p>
     <small>Review: {reviewLabels[row.review_state]??row.review_state}{!isDay&&" · Payment: "+paymentLabel(row.payment_state)} · Access: {hasClassAccess(row)?"Enrolled":"Not granted"}</small>
     {alerts.length>0&&<small className="error">Exceptions: {alerts.join(" · ")}</small>}
    </article>;
@@ -206,29 +190,18 @@ async function ApplicationDetail({reference,p,list,titles,courses}:{
 
  return <>
   {back}
-  <div className="s3a-section-head">
-   <div>
-    <span className="s3a-badge s3a-badge--mono">{selected.id}</span>
-    <h2>{selected.name}</h2>
-    <p>{selected.email} · {selected.college}</p>
-   </div>
-   <div className="actions">
-    <a className="textlink" href={adminUrl("students",{view:"roster",student:selected.id})}>Open student profile</a>
-    <a className="textlink" href={adminUrl("finance",{view:"finance-ledger",financeQ:selected.id},"finance-workspace")}>Open in Finance ledger</a>
-    {deletionTarget&&deletionTarget.protectedRecords===0
-     ?<a className="textlink" href={"/admin/students/delete?application="+encodeURIComponent(selected.id)}>Delete student…</a>
-     :<span className="admin-field-hint">Student delete blocked ({deletionTarget?.reasons.join(" · ")||"protected records"})</span>}
-   </div>
+  <h2>{selected.name}</h2>
+  <p>{selected.email} · {selected.college}</p>
+  <div className="actions">
+   <a className="textlink" href={adminUrl("students",{view:"roster",student:selected.id})}>Open student profile</a>
+   <a className="textlink" href={adminUrl("finance",{view:"finance-ledger",financeQ:selected.id},"finance-workspace")}>Open in Finance ledger</a>
+   {deletionTarget&&deletionTarget.protectedRecords===0
+    ?<a className="textlink" href={"/admin/students/delete?application="+encodeURIComponent(selected.id)}>Delete student…</a>
+    :<span className="admin-field-hint">Student delete blocked ({deletionTarget?.reasons.join(" · ")||"protected records"})</span>}
   </div>
 
-  <section className="panel formpanel s3a-card" aria-labelledby="selected-application-heading">
-   <div className="s3a-card-head">
-    <h3 id="selected-application-heading">Application {selected.id}</h3>
-    <div className="s3a-app-card-chips">
-     <span className={selected.review_state==="accepted"?"s3a-badge":selected.review_state==="declined"?"s3a-badge s3a-badge--danger":"s3a-badge s3a-badge--warn"}>{reviewLabels[selected.review_state]??selected.review_state}</span>
-     <span className={enrolled?"s3a-badge":"s3a-badge s3a-badge--muted"}>{enrolled?"Enrolled":"Access not granted"}</span>
-    </div>
-   </div>
+  <section className="panel formpanel" aria-labelledby="selected-application-heading">
+   <h3 id="selected-application-heading">Application {selected.id}</h3>
    <p>{titles.get(selected.slug)??selected.slug}{courseId&&<> · Course ID: <code>{courseId}</code></>} · Batch ID: <code>{batchId}</code> ({selected.batch}) · Applied {appliedOn(selected.created_at)}</p>
 
    <dl className="student-profile-facts" aria-label="Unified application status">
@@ -242,8 +215,8 @@ async function ApplicationDetail({reference,p,list,titles,courses}:{
     {selected.payment_id&&<div><dt>Payment reference</dt><dd>{selected.payment_id}</dd></div>}
    </dl>
 
-   {hasException&&<section className="panel formpanel s3a-card s3a-card--danger" aria-labelledby="app-exceptions-heading">
-    <div className="s3a-card-head"><h4 id="app-exceptions-heading">Exceptions &amp; resolution</h4><span className="s3a-badge s3a-badge--danger">Action needed</span></div>
+   {hasException&&<section className="panel formpanel" aria-labelledby="app-exceptions-heading">
+    <h4 id="app-exceptions-heading">Exceptions &amp; resolution</h4>
     {wrongMode&&<div className="formpanel">
      <p className="error"><strong>Wrong-mode payment order:</strong> Order <code>{selected.order_id}</code> was created in <strong>{selected.payment_order_mode??"unknown"}</strong> mode while checkout is <strong>{mode??"disabled"}</strong>. The student cannot pay until this order is reset.</p>
      <form className="formpanel" method="post" action="/admin/payments/reset">

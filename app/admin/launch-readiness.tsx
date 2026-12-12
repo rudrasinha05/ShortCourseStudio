@@ -1,5 +1,4 @@
 import "./admin-money-restyle.css";
-import "./s3-admin.css";
 import {CheckCircle2,XCircle} from "lucide-react";
 import {adminTarget} from "@/lib/admin-navigation";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
@@ -49,21 +48,8 @@ export async function LaunchReadiness({courses}:{courses:Course[]}){
   {title:"Class reminders",ok:remindersReady,state:remindersReady?"Configured":"Not configured",detail:"Email "+(channels.email?"configured":"not connected")+" · WhatsApp "+(channels.whatsapp?"configured":"not connected")+" · Job secret "+(cfg.REMINDER_JOB_SECRET?.trim()?"set":"missing")+". Verify scheduled execution and actual delivery separately."},
  ];
  const readyCount=rows.filter(r=>r.ok).length;
- const attentionCount=rows.length-readyCount;
- return <section className="portal-section am-section" id="launch-readiness">
-  <div className="s3a-section-head">
-   <div>
-    <h2>Launch readiness</h2>
-    <p>{readyCount} of {rows.length} launch checks green ({mode==="live"?"live checkout active":mode==="test"?"test checkout active":"checkout disabled"}). Configuration alone does not verify provider delivery.</p>
-   </div>
-   <span className={attentionCount===0?"s3a-badge":"s3a-badge s3a-badge--warn"}>{readyCount} of {rows.length} ready</span>
-  </div>
-  <dl className="student-profile-metrics am-metrics" aria-label="Launch readiness summary">
-   <div><dt>Checks passing</dt><dd>{readyCount} / {rows.length}</dd><small>{attentionCount===0?"All launch checks green":`${attentionCount} need attention`}</small></div>
-   <div><dt>Checkout mode</dt><dd>{mode==="live"?"Live":mode==="test"?"Test":"Off"}</dd><small>{hasLiveKeyPrefix?"rzp_live_ key set":keyPrefix==="rzp_test_"?"rzp_test_ key set":"Key prefix missing"}</small></div>
-   <div><dt>Open batches</dt><dd>{open.length}</dd><small>{open.length>0?"Accepting applications":"No batches open"}</small></div>
-   <div><dt>Class reminders</dt><dd>{remindersReady?"Ready":"Pending"}</dd><small>Email &amp; WhatsApp jobs</small></div>
-  </dl>
+ return <section className="portal-section am-section" id="launch-readiness"><h2>Launch readiness</h2>
+  <p>{readyCount} of {rows.length} launch checks green ({mode==="live"?"live checkout active":mode==="test"?"test checkout active":"checkout disabled"}). Configuration alone does not verify provider delivery.</p>
   <div className="panel student-table-wrap am-table-wrap" role="region" tabIndex={0} aria-label="Launch checklist">
    <table className="student-table am-table"><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead><tbody>
    {rows.map(r=><tr key={r.title}><th scope="row">{r.title}</th><td><StatusIndicator ok={r.ok} label={r.state}/></td><td>{r.detail}{r.link&&<small><a className="textlink" href={r.link}>Open settings</a></small>}</td></tr>)}

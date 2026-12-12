@@ -95,36 +95,6 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
     {view!=="support"&&<PortalNotice ok={p.message==="linked"||p.message==="preferences-saved"} message={p.message?portalNotices[p.message]:undefined}/>}
     {view==="overview"&&<>
-     {enrolled[0]?<section className="k-next-step" aria-label="Your next step">
-      <div className="k-next-step-copy">
-       <div className="k-next-step-kicker">Your next step</div>
-       <h3>{courseMap.has(enrolled[0].slug)?publicCourseTitle(courseMap.get(enrolled[0].slug)!):enrolled[0].slug}</h3>
-       <p>Open your five-day learning timeline for live class links, lecture slides, daily proctored tests and your certificate progress.</p>
-      </div>
-      <div className="actions">
-       <a className="btn primary" href={studentUrl("courses")+"&course="+encodeURIComponent(enrolled[0].id)}>Open learning timeline <ArrowRight size={16} aria-hidden="true"/></a>
-       <a className="btn secondary" href="/student/assessment/device-check">Check device</a>
-      </div>
-     </section>:activePending[0]?<section className="k-next-step" aria-label="Your next step">
-      <div className="k-next-step-copy">
-       <div className="k-next-step-kicker">Your next step</div>
-       <h3>Finish your application for {courseMap.has(activePending[0].slug)?publicCourseTitle(courseMap.get(activePending[0].slug)!):activePending[0].slug}</h3>
-       <p>Review status: {reviewLabels[activePending[0].review_state]??activePending[0].review_state} · Payment: {paymentLabel(activePending[0].payment_state)}.</p>
-      </div>
-      <div className="actions">
-       <a className="btn primary" href={activePending[0].payment_state==="unpaid"&&activePending[0].review_state!=="declined"?"/apply/billing?ref="+encodeURIComponent(activePending[0].id):"/apply?ref="+encodeURIComponent(activePending[0].id)}>{activePending[0].payment_state==="unpaid"&&activePending[0].review_state!=="declined"?"Continue to payment":"Open application"} <ArrowRight size={16} aria-hidden="true"/></a>
-      </div>
-     </section>:<section className="k-next-step" aria-label="Your next step">
-      <div className="k-next-step-copy">
-       <div className="k-next-step-kicker">Your next step</div>
-       <h3>Pick your first five-day short course</h3>
-       <p>Live evening classes on Cisco Webex, short daily proctored tests, a CodeChef final assessment and a verifiable certificate.</p>
-      </div>
-      <div className="actions">
-       <a className="btn primary" href="/courses">Browse courses <ArrowRight size={16} aria-hidden="true"/></a>
-       <a className="btn secondary" href="/apply">Apply now</a>
-      </div>
-     </section>}
      <div className="admin-metrics" aria-label="Key numbers">{stats.map(s=><a key={s.label} href={studentUrl(s.view)}><span>{s.label}</span><strong>{s.value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">
       <a className="panel admin-quick-card" href="/apply"><span className="admin-icon"><ClipboardList size={19} aria-hidden="true"/></span><span><strong>Apply for a course</strong><small>Choose a batch that is accepting applications.</small></span><ArrowRight size={16} aria-hidden="true"/></a>

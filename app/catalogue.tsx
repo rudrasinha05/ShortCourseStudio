@@ -1,5 +1,4 @@
 import {CourseFormatFilter} from "./course-format-filter";
-import {KakshaCatalogueFilter} from "./courses/kaksha-filter-bar";
 import {WishlistCourseCard} from "./wishlist-course-card";
 import {courseHref} from "@/lib/wishlist";
 import {priceText} from "@/lib/admin-controls";
@@ -41,8 +40,7 @@ export function Catalogue({courses,content,student}:{courses:Course[];content:{c
 
 return <>
   <section className="wrap catalog" id="courses">
-   <div className="section-head"><div><h2>{content.catalogue||"All courses"}</h2></div><p>Search or filter by subject and by status. Applications open individually when a batch is announced.</p></div>
-   <KakshaCatalogueFilter subjects={regularTracks.map(track=>({id:regularAnchor(track),label:TRACK_DETAILS[track].label}))}/>
+   <div className="section-head"><div><h2>{content.catalogue||"Find your course"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
    <CourseFormatFilter regular={<section className="course-format" id="regular-courses" aria-labelledby="regular-heading">
     <h3 id="regular-heading">Regular Short-Term Courses</h3>
     <p>Build practical skills one course at a time. Pick a subject below, then explore focused five-day courses and see what you’ll learn, practise and build.</p>

@@ -1,7 +1,5 @@
-import "@/app/s3-student.css";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
-import {Award,CheckCircle2,Clock,HelpCircle,Lock,XCircle} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {wishlistStudentIdentity} from "@/lib/wishlist";
 import {studentApplications} from "@/lib/portals";
@@ -35,56 +33,13 @@ export default async function Assessment({searchParams}:{searchParams:Promise<{c
  if(!test)redirect(back);
  const title=course?.title??app.slug;
  const [courseId,batchInfo]=await Promise.all([courseIdFor(app.slug,title),batchCode(app.slug,app.batch,title)]);
- const passed=attempt?attempt.score_percent>=test.pass_percent:false;
- return <Frame portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}><div className="wrap portal admin-shell s3-shell">
-  <div className="s3-back-row"><a className="textlink s3-back-link" href={back}>← Back to course</a></div>
-  <header className="admin-hero s3-page-head">
-   <div className="s3-page-head-copy">
-    <div className="s3-chip-row">
-     <span className="k-pill">Day {day} test</span>
-     <span className="k-pill mono-outline">Course ID {courseId}</span>
-     <span className="k-pill mono-outline">Batch ID {batchInfo.code}</span>
-    </div>
-    <p className="admin-kicker">Day {day} test · {course?publicCourseTitle(course):app.slug} · Course ID {courseId} · Batch ID {batchInfo.code}</p>
-    <h1>{test.title}</h1>
-    <div className="s3-meta-row">
-     <span className="s3-meta-item"><HelpCircle size={16} aria-hidden="true"/> {test.questions.length} questions</span>
-     <span className="s3-meta-item"><Clock size={16} aria-hidden="true"/> {test.duration_minutes} minutes</span>
-     <span className="s3-meta-item"><Award size={16} aria-hidden="true"/> pass mark {test.pass_percent}%</span>
-    </div>
-   </div>
-  </header>
-  {attempt?<section className="panel portal-panel s3-card s3-result-hero" aria-label="Your result">
-   <div className="s3-result-top">
-    <div>
-     <h2>Your result: {attempt.correct}/{attempt.total} ({attempt.score_percent}%)</h2>
-     <p>{passed?"Passed":"Below the pass mark"}. You can take each test once.{attempt.status==="terminated"&&" This test ended automatically after proctoring violations."}{attempt.status==="expired"&&" The time limit ended."}</p>
-    </div>
-    <span className={passed?"k-pill":"k-pill danger"}>{passed?<CheckCircle2 size={15} aria-hidden="true"/>:<XCircle size={15} aria-hidden="true"/>} {passed?"Passed":"Below pass mark"}</span>
-   </div>
-   <div className="s3-progress-wrap">
-    <div className="s3-progress-head"><span>Score achieved</span><strong className="s3-mono">{attempt.score_percent}% (pass mark {test.pass_percent}%)</strong></div>
-    <div className="s3-progress-track" aria-hidden="true"><div className="s3-progress-fill" data-tone={passed?"ok":"danger"} style={{width:`${Math.min(100,Math.max(0,attempt.score_percent))}%`}}/></div>
-   </div>
-   <ol className="s3-review-list">{test.questions.map((q,i)=>{
-    const right=attempt.answers[i]===q.answer;
-    return <li key={i} className="s3-review-item" data-correct={right?"true":"false"}>
-     <div className="s3-review-qhead">
-      <strong>{i+1}. {q.q}</strong>
-      <span className={right?"k-pill":"k-pill danger"}>{right?"✓ Correct":"✗ Incorrect"}</span>
-     </div>
-     <div className="s3-review-answers">
-      <span>Your answer: {q.options[attempt.answers[i]]??"—"} {right?"✓":"✗"}</span>
-      {!right&&<span className="s3-review-correct">Correct answer: {q.options[q.answer]}</span>}
-     </div>
-    </li>;
-   })}</ol>
-  </section>
-  :!open?<div className="s3-empty-card mutedbox">
-   <span className="s3-empty-icon" aria-hidden="true"><Lock size={22}/></span>
-   <p>This test opens after the Day {day} class ends.</p>
-  </div>
-  :<ProctoredTest course={app.id} day={day} title={test.title} count={test.questions.length} minutes={test.duration_minutes} pass={test.pass_percent} meta={`${batchInfo.code} · ${test.questions.length} questions · ${test.duration_minutes} minutes`}/>}
-  <AcademicExtras course={app.id} slug={app.slug} batch={app.batch} day={day} hasResult={!!attempt} questionCount={test.questions.length} notice={typeof p.notice==="string"?p.notice:undefined}/>
- </div></Frame>;
+ return <Frame portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}><div className="wrap portal admin-shell">
+  <a className="textlink" href={back}>← Back to course</a>
+  <header className="admin-hero"><div><p className="admin-kicker">Day {day} test · {course?publicCourseTitle(course):app.slug} · Course ID {courseId} · Batch ID {batchInfo.code}</p><h1>{test.title}</h1><p>{test.questions.length} questions · {test.duration_minutes} minutes · pass mark {test.pass_percent}%</p></div></header>
+  {attempt?<section className="panel portal-panel" aria-label="Your result"><h2>Your result: {attempt.correct}/{attempt.total} ({attempt.score_percent}%)</h2>
+   <p>{attempt.score_percent>=test.pass_percent?"Passed":"Below the pass mark"}. You can take each test once.{attempt.status==="terminated"&&" This test ended automatically after proctoring violations."}{attempt.status==="expired"&&" The time limit ended."}</p>
+   <ol>{test.questions.map((q,i)=><li key={i}><strong>{q.q}</strong><br/>Your answer: {q.options[attempt.answers[i]]??"—"} {attempt.answers[i]===q.answer?"✓":"✗"}{attempt.answers[i]!==q.answer&&<><br/>Correct answer: {q.options[q.answer]}</>}</li>)}</ol></section>
+  :!open?<p className="mutedbox">This test opens after the Day {day} class ends.</p>
+  :<ProctoredTest course={app.id} day={day} title={test.title} count={test.questions.length} minutes={test.duration_minutes} pass={test.pass_percent}/>}
+ <AcademicExtras course={app.id} slug={app.slug} batch={app.batch} day={day} hasResult={!!attempt} questionCount={test.questions.length} notice={typeof p.notice==="string"?p.notice:undefined}/></div></Frame>;
 }

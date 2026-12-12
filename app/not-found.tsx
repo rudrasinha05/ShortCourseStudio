@@ -1,5 +1,4 @@
 import "@/app/public-restyle.css";
-import "@/app/s3-public-apply.css";
 import {Frame} from "@/app/ui";
 import {BookOpen,Compass,Home,LifeBuoy} from "lucide-react";
 
@@ -7,10 +6,10 @@ export const metadata={title:"Page not found",robots:{index:false,follow:false}}
 
 export default function NotFound(){
  return <Frame>
-  <section className="wrap s3-status-wrap prose">
-   <div className="panel formpanel s3-status-card">
-    <span className="mini s3-status-icon" aria-hidden="true"><Compass size={24}/></span>
-    <span className="k-pill muted">404 · Page not found</span>
+  <section className="wrap narrow prose">
+   <div className="panel formpanel">
+    <span className="mini" aria-hidden="true"><Compass size={21}/></span>
+    <span className="eyebrow"><i/> 404 · PAGE NOT FOUND</span>
     <h1>We could not find that page</h1>
     <p>The page or course you requested may have moved, closed, or been typed incorrectly. Use the links below to continue exploring Short Course Studio.</p>
     <div className="actions">

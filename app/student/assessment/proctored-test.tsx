@@ -1,18 +1,16 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
-import {AlertTriangle,Camera,CheckCircle2,Clock,Maximize2,Save,ShieldAlert} from "lucide-react";
 
 type Q={q:string;options:string[]};
 type Started={state:"started";deadline:number;now:number;violations:number;maxViolations:number;answers:number[];questions:Q[]};
 const labels:Record<string,string>={"fullscreen-exit":"You left full-screen mode","tab-hidden":"You switched to another tab or window","window-blur":"The test window lost focus","camera-off":"The camera was turned off","no-face":"Your face was not visible to the camera","multiple-faces":"More than one face was visible","second-tab":"The test was opened in another tab"};
 const post=async<T,>(path:string,body:object):Promise<T>=>{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return await r.json() as T;};
 
-export function ProctoredTest({course,day,title,count,minutes,pass,meta}:{course:string;day:number;title:string;count:number;minutes:number;pass:number;meta?:string}){
+export function ProctoredTest({course,day,title,count,minutes,pass}:{course:string;day:number;title:string;count:number;minutes:number;pass:number}){
  const [phase,setPhase]=useState<"intro"|"loading"|"running"|"closing">("intro");
  const [error,setError]=useState(""),[agree,setAgree]=useState(false);
  const [data,setData]=useState<Started|null>(null),[answers,setAnswers]=useState<number[]>([]);
  const [left,setLeft]=useState(0),[violations,setViolations]=useState(0),[warning,setWarning]=useState(""),[needFull,setNeedFull]=useState(false),[notice,setNotice]=useState("");
- const [saveState,setSaveState]=useState<"ready"|"saving"|"saved">("ready");
  const video=useRef<HTMLVideoElement>(null),stream=useRef<MediaStream|null>(null),offset=useRef(0),answersRef=useRef<number[]>([]),lastViolation=useRef(0),saving=useRef<ReturnType<typeof setTimeout>|null>(null),finishing=useRef(false),faceMisses=useRef(0);
  const base={course,day};
  useEffect(()=>{answersRef.current=answers;},[answers]);
@@ -47,7 +45,7 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta}:{course
    if(r.state!=="started"){throw new Error("This test is not available right now.");}
    const s=r as Started;offset.current=s.now-Date.now();setData(s);setViolations(s.violations);
    const initial=Array.from({length:s.questions.length},(_,i)=>s.answers[i]??-1);
-   answersRef.current=initial;setAnswers(initial);setSaveState("saved");setPhase("running");
+   answersRef.current=initial;setAnswers(initial);setPhase("running");
   }catch(e){stop();setPhase("intro");setError(e instanceof Error?e.message:"Could not start the test.");}
  }
 
@@ -86,10 +84,7 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta}:{course
     if(f.length===0){faceMisses.current++;if(faceMisses.current>=3){faceMisses.current=0;void violation("no-face");}}else{faceMisses.current=0;if(f.length>1)void violation("multiple-faces");}
    }catch{/* detector unavailable */}
   },4000);
-  const autosave=setInterval(()=>{
-   setSaveState("saving");
-   void post("/student/assessment/event",{...base,kind:"save",answers:answersRef.current}).then(()=>setSaveState("saved")).catch(()=>{});
-  },20000);
+  const autosave=setInterval(()=>{void post("/student/assessment/event",{...base,kind:"save",answers:answersRef.current}).catch(()=>{});},20000);
   return()=>{
    for(const ev of ["copy","cut","paste","contextmenu","selectstart","dragstart"])document.removeEventListener(ev,block);
    document.removeEventListener("keydown",key);document.removeEventListener("fullscreenchange",full);document.removeEventListener("visibilitychange",hidden);
@@ -100,111 +95,34 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta}:{course
 
  function choose(i:number,k:number){
   setAnswers(a=>{const n=[...a];n[i]=k;return n;});
-  setSaveState("saving");
   if(saving.current)clearTimeout(saving.current);
-  saving.current=setTimeout(()=>{
-   void post("/student/assessment/event",{...base,kind:"save",answers:answersRef.current}).then(()=>setSaveState("saved")).catch(()=>{});
-  },700);
+  saving.current=setTimeout(()=>{void post("/student/assessment/event",{...base,kind:"save",answers:answersRef.current}).catch(()=>{});},700);
  }
  const mmss=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
- const totalQ=data?.questions.length??count;
- const answeredCount=answers.filter(v=>v>=0).length;
- const progressPct=totalQ?Math.round((answeredCount/totalQ)*100):0;
- const maxV=data?.maxViolations??3;
 
- if(phase!=="running"&&phase!=="closing")return <div className="s3-two-col">
-  <section className="panel formpanel proctor-intro s3-card" aria-label="Test instructions">
-   <h2>Before you start</h2>
-   <ul className="s3-rules-list">
-    <li><Clock size={18} className="s3-rule-icon" aria-hidden="true"/><span>{count} questions · {minutes} minutes · pass mark {pass}%. You can take this test <strong>once</strong>.</span></li>
-    <li><Camera size={18} className="s3-rule-icon" aria-hidden="true"/><span>The test opens in <strong>full screen</strong> and your <strong>camera must stay on</strong>. Nothing is recorded or uploaded; the camera is only used to check that you are present.</span></li>
-    <li><Maximize2 size={18} className="s3-rule-icon" aria-hidden="true"/><span>Do not switch tabs or windows, leave full screen, or open another tab with this test. Copy, paste and right-click are disabled.</span></li>
-    <li><ShieldAlert size={18} className="s3-rule-icon" aria-hidden="true"/><span>Each violation is recorded for your faculty. After <strong>3 violations</strong> the test ends and is graded on the answers saved so far.</span></li>
-    <li><Save size={18} className="s3-rule-icon" aria-hidden="true"/><span>Your answers autosave. If your connection drops, reopen this page to resume with the time that is left.</span></li>
-   </ul>
-   {error&&<p role="alert" className="error">{error}</p>}
-   <label className="check s3-agree-box"><input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)}/> I understand and agree to these rules.</label>
-   <button type="button" className="btn primary" disabled={!agree||phase==="loading"} onClick={begin}>{phase==="loading"?"Starting…":"Start test"}</button>
-  </section>
-  <aside className="s3-aside-col">
-   <div className="s3-card s3-card-compact">
-    <h3>Test summary</h3>
-    <dl className="s3-spec-dl">
-     <dt>Questions</dt><dd>{count}</dd>
-     <dt>Duration</dt><dd>{minutes} minutes</dd>
-     <dt>Pass mark</dt><dd>{pass}%</dd>
-     <dt>Attempts</dt><dd>1 attempt</dd>
-     <dt>Autosave</dt><dd>Every few seconds</dd>
-    </dl>
-   </div>
-   <div className="s3-card s3-card-compact s3-card-tinted">
-    <h3>Stay calm if your net drops</h3>
-    <p>Every choice is saved automatically. If you disconnect, reopen this page and continue with the time remaining.</p>
-   </div>
-  </aside>
- </div>;
+ if(phase!=="running"&&phase!=="closing")return <section className="panel formpanel proctor-intro" aria-label="Test instructions">
+  <h2>Before you start</h2>
+  <ul>
+   <li>{count} questions · {minutes} minutes · pass mark {pass}%. You can take this test <strong>once</strong>.</li>
+   <li>The test opens in <strong>full screen</strong> and your <strong>camera must stay on</strong>. Nothing is recorded or uploaded; the camera is only used to check that you are present.</li>
+   <li>Do not switch tabs or windows, leave full screen, or open another tab with this test. Copy, paste and right-click are disabled.</li>
+   <li>Each violation is recorded for your faculty. After <strong>3 violations</strong> the test ends and is graded on the answers saved so far.</li>
+   <li>Your answers autosave. If your connection drops, reopen this page to resume with the time that is left.</li>
+  </ul>
+  {error&&<p role="alert" className="error">{error}</p>}
+  <label className="check"><input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)}/> I understand and agree to these rules.</label>
+  <button type="button" className="btn primary" disabled={!agree||phase==="loading"} onClick={begin}>{phase==="loading"?"Starting…":"Start test"}</button>
+ </section>;
 
- return <section className="proctor-run s3-test-run" aria-label="Proctored test">
-  <div className="proctor-bar" role="status">
-   <div className="s3-test-bar-title">
-    <strong>{title}</strong>
-    <span className="s3-mono s3-muted">{meta??`${count} questions · ${minutes} minutes`}</span>
-   </div>
-   <div className="s3-test-bar-status">
-    <span className="k-pill"><span className="k-pill-dot" aria-hidden="true"/>Camera on</span>
-    <span className="k-pill muted">{saveState==="saving"?"Saving…":"Autosaved"}</span>
-    <span className={violations>0?"k-pill warn":"k-pill muted"}>Violations: {violations}/{maxV}</span>
-    <div className="s3-test-timer" data-urgent={left<=120?"true":"false"}>
-     <small>Time left</small>
-     <span aria-live="off">{mmss}</span>
-    </div>
-    <video ref={video} muted playsInline aria-label="Your camera" className="proctor-cam"/>
-   </div>
-  </div>
-  <div className="s3-progress-wrap">
-   <div className="s3-progress-head">
-    <span>Answered <strong>{answeredCount}</strong> of <strong>{totalQ}</strong> questions</span>
-    <span className="s3-mono">{progressPct}%</span>
-   </div>
-   <div className="s3-progress-track" aria-hidden="true"><div className="s3-progress-fill" style={{width:`${progressPct}%`}}/></div>
-  </div>
-  {warning&&<p role="alert" className="error proctor-warning">⚠ {warning}. Violation {violations} of {maxV} — the test ends at {maxV}.</p>}
+ return <section className="proctor-run" aria-label="Proctored test">
+  <div className="proctor-bar" role="status"><strong>{title}</strong><span aria-live="off">Time left: {mmss}</span><span>Violations: {violations}/{data?.maxViolations??3}</span><video ref={video} muted playsInline aria-label="Your camera" className="proctor-cam"/></div>
+  {warning&&<p role="alert" className="error proctor-warning">⚠ {warning}. Violation {violations} of {data?.maxViolations??3} — the test ends at {data?.maxViolations??3}.</p>}
   {notice&&<p className="mutedbox" role="status">{notice}</p>}
   {needFull&&<div className="proctor-overlay" role="alertdialog" aria-label="Return to full screen"><p>Return to full screen to continue the test.</p><button type="button" className="btn primary" onClick={()=>{void document.documentElement.requestFullscreen().then(()=>setNeedFull(false)).catch(()=>{});}}>Return to full screen</button></div>}
-  <div className="s3-test-layout">
-   <form onSubmit={e=>{e.preventDefault();void finish();}} className="panel formpanel s3-test-form">
-    {data?.questions.map((q,i)=>{
-     const picked=answers[i]>=0;
-     return <fieldset key={i} id={"q-card-"+i} className="s3-q-card">
-      <div className="s3-q-meta">
-       <span>Question {i+1} of {totalQ}</span>
-       <span className={picked?"k-pill":"k-pill muted"}>{picked?<><CheckCircle2 size={13} aria-hidden="true"/> Answered</>:"Unanswered"}</span>
-      </div>
-      <legend>{i+1}. {q.q}</legend>
-      <div className="s3-q-options">
-       {q.options.map((o,k)=><label key={k} className="check"><input type="radio" name={"q"+i} checked={answers[i]===k} onChange={()=>choose(i,k)}/> <span>{o}</span></label>)}
-      </div>
-     </fieldset>;
-    })}
-    <div className="s3-card s3-submit-card">
-     <p className="mutedbox">Unanswered questions are marked wrong. You cannot retake this test.</p>
-     <button className="btn primary" disabled={phase==="closing"}>{phase==="closing"?"Submitting…":"Submit test"}</button>
-    </div>
-   </form>
-   <aside className="s3-test-aside" aria-label="Question list">
-    <div className="s3-card s3-card-compact">
-     <h3>Your answers</h3>
-     <div className="s3-q-palette">
-      {data?.questions.map((_,i)=><a key={i} href={"#q-card-"+i} className="s3-q-jump" data-answered={answers[i]>=0?"true":"false"} aria-label={`Question ${i+1}, ${answers[i]>=0?"answered":"unanswered"}`}>{i+1}</a>)}
-     </div>
-     <div className="s3-palette-legend"><span>Filled: answered</span><span>Outlined: unanswered</span></div>
-    </div>
-    <div className="s3-card s3-card-compact">
-     <h3>Proctoring status</h3>
-     <p>Keep your camera on and stay in full screen on this tab. Your answers save automatically.</p>
-     {violations>0&&<p className="k-pill warn" style={{marginTop:10}}><AlertTriangle size={14} aria-hidden="true"/> {violations} of {maxV} warnings logged</p>}
-    </div>
-   </aside>
-  </div>
+  <form onSubmit={e=>{e.preventDefault();void finish();}} className="panel formpanel">
+   {data?.questions.map((q,i)=><fieldset key={i}><legend>{i+1}. {q.q}</legend>{q.options.map((o,k)=><label key={k} className="check"><input type="radio" name={"q"+i} checked={answers[i]===k} onChange={()=>choose(i,k)}/> {o}</label>)}</fieldset>)}
+   <button className="btn primary" disabled={phase==="closing"}>{phase==="closing"?"Submitting…":"Submit test"}</button>
+   <p className="mutedbox">Unanswered questions are marked wrong. You cannot retake this test.</p>
+  </form>
  </section>;
 }

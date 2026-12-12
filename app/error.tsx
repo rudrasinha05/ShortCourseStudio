@@ -1,7 +1,6 @@
 "use client";
 
 import "@/app/public-restyle.css";
-import "@/app/s3-public-apply.css";
 import {AlertTriangle,Home,LifeBuoy,RefreshCw} from "lucide-react";
 import {MenuToggle} from "./menu-toggle";
 import {ThemeToggle} from "./theme-toggle";
@@ -33,10 +32,10 @@ export default function GlobalError({
    </div>
   </header>
   <main id="main">
-   <section className="wrap s3-status-wrap prose">
-    <div className="panel formpanel s3-status-card" role="alert">
-     <span className="mini s3-status-icon warn" aria-hidden="true"><AlertTriangle size={24}/></span>
-     <span className="k-pill warn">Temporary interruption</span>
+   <section className="wrap narrow prose">
+    <div className="panel formpanel" role="alert">
+     <span className="mini" aria-hidden="true"><AlertTriangle size={21}/></span>
+     <span className="eyebrow"><i/> TEMPORARY INTERRUPTION</span>
      <h1>Something went wrong</h1>
      <p>We could not load this page right now. Your account, applications, and payment records remain safe. Try again, or return to the main portal.</p>
      <div className="actions">

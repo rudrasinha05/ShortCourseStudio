@@ -1,4 +1,3 @@
-import "@/app/s3-student.css";
 import {headers} from "next/headers";
 import {db} from "@/lib/enrollment";
 import {redirect} from "next/navigation";

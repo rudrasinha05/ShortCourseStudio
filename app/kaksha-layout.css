@@ -186,22 +186,6 @@ html[data-theme="dark"] .nav-sticky {
   align-items: center;
 }
 
-.brand .logo3d {
-  width: 30px;
-  height: 30px;
-  flex: none;
-}
-
-.brand .brand-logo {
-  width: 30px;
-  height: 30px;
-  border-radius: 7px;
-}
-
-.brand .logo-scs {
-  display: none;
-}
-
 .brand > span:last-child {
   display: flex;
   flex-direction: column;
@@ -505,8 +489,8 @@ html[data-theme="dark"] body .home-hero .eyebrow {
   color: var(--k-accent-dark);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  text-transform: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 html[data-theme="dark"] body .home-hero .eyebrow {
@@ -1431,8 +1415,8 @@ html body .portal-hero .eyebrow {
   color: var(--k-accent-dark);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   margin-bottom: 4px;
 }
 
