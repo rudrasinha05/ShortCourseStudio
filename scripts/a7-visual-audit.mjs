@@ -17,6 +17,7 @@ const OWNER_EMAIL = "owner@example.invalid";
 const FIXED_ISO = "2026-12-11T12:00:00.000Z";
 const FIXED_MS = Date.parse(FIXED_ISO);
 const FIXED_FAC_TOKEN = "0".repeat(64);
+const FIXED_STU_TOKEN = "1".repeat(64);
 
 // Exact 34 routes from scripts/text-freeze.mjs
 const ROUTES = [
@@ -778,11 +779,50 @@ async function runAudit() {
       .bind("staff.browser@example.invalid", "admissions", FIXED_ISO)
       .run();
 
-    const studentHeaders = { "oai-authenticated-user-id": "browser-stu-1", "oai-authenticated-user-email": "browser.student@example.invalid" };
+    const stuAccId = "33333333-3333-4333-8333-333333333333";
+    const stuEmail = "browser.student@example.invalid";
+    await db
+      .prepare("INSERT INTO student_accounts(id,username,email,full_name,password,created_at) VALUES(?,?,?,?,?,?)")
+      .bind(stuAccId, "browser.student", stuEmail, "Browser Student", "unused-password-hash", FIXED_MS)
+      .run();
+    await db
+      .prepare(
+        "INSERT INTO student_onboarding(student_id,phone,college_type,college_name,programme,academic_year,completed_at) VALUES(?,?,?,?,?,?,?)",
+      )
+      .bind(
+        stuAccId,
+        "+919876543210",
+        "glbajaj",
+        "GL Bajaj Institute of Technology and Management",
+        "",
+        "3",
+        FIXED_ISO,
+      )
+      .run();
+    await db
+      .prepare(
+        "INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at,read_at) VALUES(?,?,?,?,?,?,?,?)",
+      )
+      .bind(
+        "notif-browser-1",
+        stuAccId,
+        "class",
+        "DBMS batch opens soon",
+        "Day 1 schedule and slides are ready in your dashboard.",
+        "/student",
+        FIXED_MS,
+        null,
+      )
+      .run();
+    await db
+      .prepare("INSERT INTO portal_sessions(key,role,account,expires_at) VALUES(?,?,?,?)")
+      .bind(sha256Hex(FIXED_STU_TOKEN), "student", `student-account:${stuAccId}`, Date.now() + 3600_000)
+      .run();
+    const stuCookie = `__Host-scs-active-portal=${FIXED_STU_TOKEN}`;
+
     const adminHeaders = { "oai-authenticated-user-id": "browser-owner", "oai-authenticated-user-email": OWNER_EMAIL };
     const staffHeaders = { "oai-authenticated-user-id": "browser-staff-1", "oai-authenticated-user-email": "staff.browser@example.invalid" };
 
-    const { cookie: stuCookie } = await activatePortal(mf, studentHeaders, "/student");
     const { cookie: admCookie } = await activatePortal(mf, adminHeaders, "/admin");
     const { cookie: staffCookie } = await activatePortal(mf, staffHeaders, "/staff");
     await db
@@ -794,7 +834,7 @@ async function runAudit() {
     await db
       .prepare(`INSERT INTO applications(id,token_hash,slug,batch,name,email,college,created_at,amount,review_state,payment_state,class_access,student_user_id)
         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-      .bind("SCS-BBBBBBBBBBBBBBBBBBBB", "hash", "dbms", "dds-2612-01", "Browser Student", "browser.student@example.invalid", "GL Bajaj", FIXED_ISO, 0, "accepted", "waived", 1, "browser-stu-1")
+      .bind("SCS-BBBBBBBBBBBBBBBBBBBB", "hash", "dbms", "dds-2612-01", "Browser Student", stuEmail, "GL Bajaj", FIXED_ISO, 0, "accepted", "waived", 1, `student:${stuAccId}`)
       .run();
 
     const baseUrl = (await mf.ready).href.replace(/\/$/, "");
@@ -808,7 +848,7 @@ async function runAudit() {
 
     const roleHeaders = {
       public: {},
-      student: { ...studentHeaders, Cookie: stuCookie },
+      student: { Cookie: stuCookie },
       faculty: { Cookie: facCookie },
       staff: { ...staffHeaders, Cookie: staffCookie },
       admin: { ...adminHeaders, Cookie: admCookie },
@@ -880,7 +920,11 @@ async function runAudit() {
           const evalRes = await cdp.send(
             "Runtime.evaluate",
             {
-              expression: `(${PAGE_AUDIT_SOURCE})(${vp.width}, ${vp.mobile}, ${JSON.stringify(theme)})`,
+              expression: `(() => {
+                const audit = (${PAGE_AUDIT_SOURCE})(${vp.width}, ${vp.mobile}, ${JSON.stringify(theme)});
+                audit.finalPathname = location.pathname;
+                return audit;
+              })()`,
               returnByValue: true,
             },
             sessionId,
@@ -894,6 +938,11 @@ async function runAudit() {
           }
 
           const res = evalRes.result.value;
+          if (route.key === "student:/student/notifications" && res.finalPathname !== "/student/notifications") {
+            throw new Error(
+              `Expected ${route.key} to render /student/notifications directly, got redirect to ${res.finalPathname}`,
+            );
+          }
           totalChecks++;
           totalTextNodes += res.textNodesChecked;
           totalFocusNodes += res.focusChecked;

@@ -1,4 +1,5 @@
 import "./batch-ops.css";
+import "../s3-admin.css";
 import {headers} from "next/headers";
 import {notFound,redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
