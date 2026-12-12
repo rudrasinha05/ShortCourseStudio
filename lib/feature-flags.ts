@@ -8,6 +8,7 @@ export const FLAG_NAMES=[
  "waitlist_notify","batch_postpone_cancel","bulk_messages",
  "marks_dispute","question_void_rescore","makeup_extension","proctoring_review","student_feedback","certificate_lifecycle","device_check",
  "support_threads","student_data_requests",
+ "student_withdraw","offline_payment","payment_live_status",
  "reports_insights","payout_tds_statements",
 ] as const;
 export type FlagName=typeof FLAG_NAMES[number];
@@ -19,6 +20,7 @@ export const FLAG_LABELS:Record<FlagName,string>={
  marks_dispute:"Marks disputes",question_void_rescore:"Question void and re-score",makeup_extension:"Make-up and extensions",proctoring_review:"Proctoring flag review",
  student_feedback:"Student feedback",certificate_lifecycle:"Certificate lifecycle",device_check:"Device check",
  support_threads:"Support threads",student_data_requests:"Student data requests",
+ student_withdraw:"Student withdraw and refund request",offline_payment:"Offline payment slip upload",payment_live_status:"Live payment status refresh",
  reports_insights:"Reports and insights",payout_tds_statements:"Payout TDS statements",
 };
 
