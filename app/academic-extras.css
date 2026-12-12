@@ -20,3 +20,6 @@
 .ax-table{overflow-x:auto}
 .ax-table table{width:100%;border-collapse:collapse}
 .ax-table th,.ax-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink)}
+
+.ax-form select,.ax-form input:not([type=hidden]){min-height:var(--tap)}
+@media (max-width:480px){.ax-form{gap:14px}}
