@@ -1,0 +1,1273 @@
+/* === SWARM 3: FACULTY & STAFF PORTALS KAKSHA LAYOUT SYSTEM ===
+   References: 06_StaffToday, 14_StaffID, 38_F_Signup, 39_F_Agreement,
+   45_F_Flags, 46_F_Dispute, 47_F_Payout, 48_F_Feedback, 49_T_App360,
+   52_T_ClassMonitor, 53_T_Flags, 54_T_Support, 55_T_Bulk, 57_T_Reports.
+   Design tokens only (--k-* and --*). Zero hardcoded color literals. */
+
+/* === 1. SHARED KAKSHA FACULTY & STAFF PRIMITIVES === */
+.k-fs-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--k-line);
+  margin-bottom: 4px;
+}
+
+.k-fs-page-head h1 {
+  font-family: var(--font-head);
+  font-size: clamp(28px, 3.6vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  color: var(--k-ink);
+  margin: 4px 0 0;
+}
+
+.k-fs-sub {
+  font-size: 15px;
+  color: var(--k-muted);
+  margin: 4px 0 0;
+}
+
+.k-fs-back-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.k-fs-back-row .textlink {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0;
+  color: var(--k-accent-dark);
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .k-fs-back-row .textlink {
+  color: var(--k-accent);
+}
+
+.k-fs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  background: var(--k-accent-soft);
+  color: var(--k-accent-dark);
+  border: 1px solid var(--k-accent-border);
+}
+
+:root[data-theme="dark"] .k-fs-chip {
+  color: var(--k-accent);
+}
+
+.k-fs-chip.warn {
+  background: var(--k-marigold-soft);
+  color: var(--k-marigold-ink);
+  border-color: var(--k-marigold);
+}
+
+.k-fs-chip.danger {
+  background: var(--k-danger-soft);
+  color: var(--k-danger-ink);
+  border-color: var(--k-danger);
+}
+
+.k-fs-chip.neutral {
+  background: var(--k-surface-2);
+  color: var(--k-muted);
+  border-color: var(--k-line);
+}
+
+.k-fs-chip.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--k-surface-2);
+  color: var(--k-ink);
+  border-color: var(--k-line-strong);
+}
+
+.k-fs-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+/* Kaksha Stat Tiles (06_StaffToday, 47_F_Payout, 48_F_Feedback, 52_T_ClassMonitor) */
+.k-fs-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-fs-stat-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.k-fs-stat-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--k-muted);
+}
+
+.k-fs-stat-value {
+  font-family: var(--font-head);
+  font-size: clamp(28px, 3.4vw, 36px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--k-ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.k-fs-stat-hint {
+  font-size: 12.5px;
+  color: var(--k-muted);
+  margin-top: 2px;
+}
+
+.k-fs-stat-hint.warn {
+  color: var(--k-marigold-ink);
+  font-weight: 600;
+}
+
+.k-fs-stat-hint.ok {
+  color: var(--k-accent-dark);
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .k-fs-stat-hint.ok {
+  color: var(--k-accent);
+}
+
+/* Two-column Main + Aside split (38_F_Signup, 39_F_Agreement, 47_F_Payout, 49_T_App360) */
+.k-fs-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .k-fs-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.k-fs-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: clamp(18px, 2.5vw, 24px);
+  min-width: 0;
+}
+
+.k-fs-aside-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.k-fs-mint-callout {
+  background: var(--k-accent-soft);
+  border: 1px solid var(--k-accent-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--k-accent-dark);
+}
+
+:root[data-theme="dark"] .k-fs-mint-callout {
+  color: var(--k-ink);
+}
+
+.k-fs-mint-callout strong {
+  display: block;
+  color: var(--k-ink);
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+/* Vertical Stepper / Timeline (38_F_Signup, 47_F_Payout, 49_T_App360) */
+.k-fs-timeline {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.k-fs-timeline li {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.k-fs-timeline-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+}
+
+.k-fs-timeline-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line-strong);
+  color: var(--k-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+
+.k-fs-timeline li[data-step="done"] .k-fs-timeline-dot {
+  background: var(--k-accent);
+  border-color: var(--k-accent);
+  color: var(--k-on-accent);
+}
+
+.k-fs-timeline li[data-step="active"] .k-fs-timeline-dot {
+  background: var(--k-marigold-soft);
+  border-color: var(--k-marigold);
+  color: var(--k-marigold-ink);
+}
+
+.k-fs-timeline-line {
+  width: 2px;
+  flex: 1;
+  min-height: 18px;
+  background: var(--k-line);
+  margin-block: 3px;
+}
+
+.k-fs-timeline li:last-child .k-fs-timeline-line {
+  display: none;
+}
+
+.k-fs-timeline-body {
+  padding-bottom: 14px;
+  min-width: 0;
+}
+
+.k-fs-timeline li:last-child .k-fs-timeline-body {
+  padding-bottom: 2px;
+}
+
+.k-fs-timeline-body strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--k-ink);
+  line-height: 1.35;
+}
+
+.k-fs-timeline-body span {
+  display: block;
+  font-size: 13px;
+  color: var(--k-muted);
+  margin-top: 2px;
+}
+
+/* === 2. FACULTY LOGIN & SIGNUP (/faculty/login — 38_F_Signup) === */
+.faculty-auth-scope .k-fs-auth-kicker {
+  margin-bottom: 6px;
+}
+
+.faculty-auth-scope .faculty-login-names,
+.faculty-auth-scope .k-fs-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .faculty-auth-scope .faculty-login-names,
+  .faculty-auth-scope .k-fs-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.faculty-auth-scope .k-fs-next-card {
+  margin-top: 18px;
+  padding: 18px 20px;
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+}
+
+.faculty-auth-scope .k-fs-next-card h2 {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--k-ink);
+  margin: 0 0 8px;
+  letter-spacing: 0;
+}
+
+/* === 3. FACULTY PORTAL ENHANCEMENTS (5-day teaching cards, stat tiles & test builder) === */
+.faculty-shell .admin-metrics a {
+  position: relative;
+  border-radius: 14px;
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  padding: 20px 22px;
+}
+
+.faculty-shell .admin-metrics a:hover {
+  border-color: var(--k-accent);
+  box-shadow: var(--k-shadow);
+}
+
+.faculty-shell .faculty-batch-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: 14px;
+  padding: clamp(20px, 2.8vw, 26px);
+  box-shadow: none;
+}
+
+.faculty-shell .faculty-day-list > li {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-left: 4px solid var(--k-line-strong);
+  border-radius: 14px;
+  padding: 18px 20px;
+  gap: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.faculty-shell .faculty-day-list > li:hover {
+  box-shadow: var(--k-shadow);
+}
+
+.faculty-shell .faculty-day-list > li[data-complete="yes"] {
+  border-left-color: var(--k-accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--k-accent-soft) 45%, var(--k-surface)) 0%, var(--k-surface) 22%);
+}
+
+.faculty-shell .faculty-day-list > li[data-state="live"] {
+  border-left-color: var(--k-marigold);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--k-marigold-soft) 50%, var(--k-surface)) 0%, var(--k-surface) 24%);
+}
+
+.faculty-shell .portal-details {
+  border-radius: 10px;
+  border-color: var(--k-line);
+  background: var(--k-surface-2);
+}
+
+.faculty-shell .portal-details > summary {
+  background: var(--k-surface-2);
+  border-radius: 10px;
+}
+
+.faculty-shell .portal-details[open] {
+  background: var(--k-surface);
+}
+
+.faculty-shell .portal-details[open] > summary {
+  border-radius: 10px 10px 0 0;
+}
+
+.faculty-shell .portal-fields textarea[name="questions"] {
+  min-height: 170px;
+  padding: 12px 14px;
+  border: 1px solid var(--k-line-strong);
+  border-radius: 10px;
+  background: var(--k-surface-2);
+  color: var(--k-ink);
+}
+
+/* === 4. FACULTY GUIDELINES (app/faculty/guidelines.tsx — 39_F_Agreement) === */
+.faculty-guidelines.k-fs-guidelines {
+  display: grid;
+  gap: 20px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.k-fs-commitments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 780px) {
+  .k-fs-commitments {
+    grid-template-columns: 1fr;
+  }
+}
+
+.k-fs-commitment-pill {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--k-muted);
+}
+
+.k-fs-commitment-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--k-accent-soft);
+  color: var(--k-accent-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+  margin-top: 1px;
+}
+
+:root[data-theme="dark"] .k-fs-commitment-check {
+  color: var(--k-accent);
+}
+
+.k-fs-commitment-pill strong {
+  display: block;
+  color: var(--k-ink);
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.k-fs-guideline-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: clamp(20px, 2.8vw, 26px);
+}
+
+.k-fs-guideline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--k-line-soft);
+}
+
+.k-fs-guideline-card h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 21px;
+  color: var(--k-ink);
+}
+
+.k-fs-guideline-card ol {
+  counter-reset: fs-guide;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.k-fs-guideline-card ol > li {
+  counter-increment: fs-guide;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line-soft);
+  color: var(--k-muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+  margin-top: 0;
+}
+
+.k-fs-guideline-card ol > li::before {
+  content: counter(fs-guide);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--k-accent-soft);
+  color: var(--k-accent-dark);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+:root[data-theme="dark"] .k-fs-guideline-card ol > li::before {
+  color: var(--k-accent);
+}
+
+/* === 5. FACULTY PAYOUT BANK PANEL (app/faculty/payout-bank-panel.tsx — 39_F_Agreement) === */
+.payout-bank-panel.k-fs-bank-panel {
+  padding: clamp(20px, 2.8vw, 26px);
+  border-radius: var(--radius-card);
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+}
+
+.k-fs-bank-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.k-fs-bank-head h3 {
+  margin: 0;
+}
+
+.k-fs-bank-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 4px;
+}
+
+@media (max-width: 860px) {
+  .k-fs-bank-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.k-fs-bank-main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.k-fs-bank-aside {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.k-fs-bank-note-card {
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: var(--k-muted);
+  line-height: 1.5;
+}
+
+/* === 6. FACULTY PAYOUT STATEMENTS (/faculty/payout-statement — 47_F_Payout) === */
+.k-fs-payout-page {
+  display: grid;
+  gap: 20px;
+}
+
+.k-fs-table-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 0;
+  overflow: hidden;
+}
+
+.k-fs-table-card-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--k-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.k-fs-table-card-head h2 {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--k-ink);
+  margin: 0;
+}
+
+.k-fs-table-card .tablewrap {
+  max-height: none;
+}
+
+.k-fs-table-card .rp-table caption {
+  padding: 10px 22px 6px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.k-fs-table-card .rp-table th {
+  padding: 11px 18px;
+  background: var(--k-surface-2);
+  color: var(--k-muted);
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.k-fs-table-card .rp-table td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--k-line-soft);
+  font-size: 14px;
+  color: var(--k-ink);
+  vertical-align: middle;
+}
+
+.k-fs-table-card .rp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.k-fs-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* === 7. ACADEMIC DESK SCOPE (/faculty/academic & /staff/academic — 45, 46, 48, 53) === */
+.k-fs-academic-scope .ax-stack {
+  gap: 20px;
+}
+
+.k-fs-academic-scope .ax-stack > .textlink {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 0;
+  color: var(--k-accent-dark);
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .k-fs-academic-scope .ax-stack > .textlink {
+  color: var(--k-accent);
+}
+
+.k-fs-academic-scope .ax-stack > h1 {
+  font-family: var(--font-head);
+  font-size: clamp(30px, 3.8vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--k-ink);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.k-fs-academic-scope .ax-note {
+  background: var(--k-accent-soft);
+  border: 1px solid var(--k-accent-border);
+  color: var(--k-accent-dark);
+  padding: 12px 16px;
+  border-radius: var(--radius-ctl);
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .k-fs-academic-scope .ax-note {
+  color: var(--k-ink);
+}
+
+.k-fs-academic-scope .ax-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: clamp(20px, 2.8vw, 26px);
+  gap: 14px;
+}
+
+.k-fs-academic-scope .ax-card > h2 {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--k-ink);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--k-line-soft);
+}
+
+.k-fs-academic-scope .ax-card > h3 {
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--k-ink);
+  margin-top: 6px;
+}
+
+.k-fs-academic-scope .ax-item {
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  gap: 10px;
+}
+
+.k-fs-academic-scope .ax-form {
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.k-fs-academic-scope .ax-form label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--k-ink);
+  gap: 6px;
+}
+
+.k-fs-academic-scope .ax-form input,
+.k-fs-academic-scope .ax-form select,
+.k-fs-academic-scope .ax-form textarea {
+  border: 1px solid var(--k-line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--k-surface);
+  color: var(--k-ink);
+  min-height: var(--tap);
+  padding: 10px 12px;
+}
+
+.k-fs-academic-scope .ax-inline > * {
+  flex: 0 1 auto;
+}
+
+.k-fs-academic-scope .ax-table {
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  overflow-x: auto;
+  background: var(--k-surface);
+}
+
+.k-fs-academic-scope .ax-table caption {
+  padding: 10px 16px 6px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--k-muted);
+}
+
+.k-fs-academic-scope .ax-table th {
+  background: var(--k-surface-2);
+  color: var(--k-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.k-fs-academic-scope .ax-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--k-line-soft);
+  font-size: 14px;
+}
+
+.k-fs-academic-scope .ax-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* === 8. STAFF PORTAL (/staff — 06_StaffToday, 14_StaffID, 49_T_App360, 52_T_ClassMonitor) === */
+.k-fs-staff-shell {
+  display: grid;
+  gap: 20px;
+}
+
+.k-fs-staff-shell.prose > p {
+  margin: 0;
+}
+
+.k-fs-staff-role-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.k-fs-tool-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.k-fs-tool-bar > p {
+  margin: 0;
+}
+
+.k-fs-search-bar {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  margin-top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+}
+
+@media (max-width: 640px) {
+  .k-fs-search-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.k-fs-search-bar label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--k-ink);
+  gap: 6px;
+}
+
+.k-fs-search-bar input {
+  min-height: var(--tap);
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--k-line-strong);
+  background: var(--k-surface);
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+.k-fs-search-bar .actions {
+  gap: 12px;
+}
+
+.k-fs-search-bar .textlink {
+  margin-top: 0;
+  min-height: var(--tap);
+  align-items: center;
+}
+
+.k-fs-queue-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.k-fs-queue-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--k-line);
+  background: var(--k-surface-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.k-fs-queue-head h2 {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--k-ink);
+  margin: 0;
+}
+
+.k-fs-queue-head p {
+  font-size: 13.5px;
+  color: var(--k-muted);
+  margin: 0;
+}
+
+.k-fs-queue-list.panel,
+.k-fs-report-list.panel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.k-fs-queue-list > li,
+.k-fs-report-list > li {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--k-line-soft);
+  display: grid;
+  gap: 12px;
+  background: var(--k-surface);
+}
+
+.k-fs-queue-list > li:last-child,
+.k-fs-report-list > li:last-child {
+  border-bottom: 0;
+}
+
+.k-fs-record-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.k-fs-record-title {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.k-fs-record-title strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--k-ink);
+}
+
+.k-fs-record-meta {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--k-muted);
+}
+
+.k-fs-record-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.k-fs-inline-review {
+  margin-top: 0;
+  padding: 14px 16px;
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.k-fs-inline-review label {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.k-fs-inline-review select,
+.k-fs-learning-form input:not([type="checkbox"]),
+.k-fs-learning-form select {
+  min-height: var(--tap);
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--k-line-strong);
+  background: var(--k-surface);
+  padding: 8px 12px;
+}
+
+.k-fs-learning-form {
+  margin-top: 0;
+  padding: 16px;
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  gap: 14px;
+}
+
+.k-fs-learning-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .k-fs-learning-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.k-fs-day-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 8px;
+}
+
+.k-fs-day-checks .check {
+  min-height: var(--tap);
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-ctl);
+  background: var(--k-surface);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--k-ink);
+  cursor: pointer;
+}
+
+.k-fs-day-checks .check:has(input:checked) {
+  background: var(--k-accent-soft);
+  border-color: var(--k-accent);
+  font-weight: 600;
+}
+
+.k-fs-day-checks .check input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--k-accent);
+}
+
+/* === 9. STAFF BATCH OPS, REPORTS & SUPPORT THREADS (54_T_Support, 55_T_Bulk, 57_T_Reports) === */
+.portal.batch-ops {
+  display: grid;
+  gap: 18px;
+}
+
+.portal.batch-ops > h1,
+.portal.rp-stack > h1 {
+  font-family: var(--font-head);
+  font-size: clamp(30px, 3.8vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--k-ink);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.portal.batch-ops > .textlink {
+  min-height: var(--tap);
+  align-items: center;
+  width: fit-content;
+  margin-top: 0;
+}
+
+.portal.batch-ops .bo-card {
+  margin-block: 0;
+  padding: clamp(20px, 2.8vw, 26px);
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  display: grid;
+  gap: 14px;
+}
+
+.portal.batch-ops .bo-card h2 {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--k-ink);
+}
+
+.portal.batch-ops .bo-preview {
+  background: var(--k-accent-soft);
+  border: 1px solid var(--k-accent-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.portal.batch-ops .bo-preview blockquote {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-left: 4px solid var(--k-accent);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 0;
+  color: var(--k-ink);
+}
+
+.portal.batch-ops .bo-stats > div {
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-width: 130px;
+}
+
+.portal.batch-ops .bo-stats dt {
+  font-size: 13px;
+  color: var(--k-muted);
+}
+
+.portal.batch-ops .bo-stats dd {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--k-ink);
+}
+
+.portal.batch-ops input:not([type="checkbox"]),
+.portal.batch-ops select,
+.portal.batch-ops textarea {
+  border: 1px solid var(--k-line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--k-surface);
+  color: var(--k-ink);
+  padding: 9px 12px;
+}
+
+/* Staff Reports (57_T_Reports) */
+.portal.rp-stack .am-card {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: clamp(20px, 2.8vw, 26px);
+}
+
+.portal.rp-stack .am-card h2 {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--k-ink);
+}
+
+.portal.rp-stack .rp-stats {
+  gap: 14px;
+}
+
+.portal.rp-stack .rp-stats li {
+  background: var(--k-surface-2);
+  border: 1px solid var(--k-line);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.portal.rp-stack .rp-stats strong {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.12;
+  margin-bottom: 4px;
+}
+
+.portal.rp-stack .rp-stats span {
+  font-size: 13.5px;
+}
+
+/* Staff Support Threads (54_T_Support) */
+.portal:has(.sd-thread),
+.portal:has(.sd-table) {
+  display: grid;
+  gap: 16px;
+}
+
+.portal:has(.sd-thread) > .textlink,
+.portal:has(.sd-table) > .textlink {
+  min-height: var(--tap);
+  align-items: center;
+  width: fit-content;
+  margin-top: 0;
+}
+
+.portal .panel:has(#st-heading) {
+  background: var(--k-surface);
+  border: 1px solid var(--k-line);
+  border-radius: var(--radius-card);
+  padding: clamp(20px, 2.8vw, 26px);
+}
+
+.portal #st-heading {
+  font-family: var(--font-head);
+  font-size: clamp(26px, 3.4vw, 32px);
+  font-weight: 600;
+  color: var(--k-ink);
+}
+
+.sd-msg {
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.sd-msg[data-from="student"] {
+  background: var(--k-surface-2);
+  border-color: var(--k-line);
+}
+
+.sd-msg[data-from="staff"]:not([data-internal="true"]) {
+  background: var(--k-accent-soft);
+  border-color: var(--k-accent-border);
+}
+
+.sd-msg[data-internal="true"] {
+  background: var(--k-marigold-soft);
+  border-color: var(--k-marigold);
+  color: var(--k-marigold-ink);
+}
+
+.sd-late {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12.5px;
+  background: var(--k-danger-soft);
+  color: var(--k-danger-ink);
+  border: 1px solid var(--k-danger);
+}
+
+.sd-form textarea {
+  border: 1px solid var(--k-line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--k-surface);
+  color: var(--k-ink);
+  padding: 10px 12px;
+}
+
+.sd-table li {
+  padding: 16px 18px;
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sd-table li:hover {
+  border-color: var(--k-accent);
+  box-shadow: var(--k-shadow);
+}
+
+.sd-table li > p {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--k-muted);
+}
+
+.sd-table li .textlink {
+  margin-top: 0;
+  min-height: 36px;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faculty-shell *,
+  .k-fs-staff-shell *,
+  .sd-table li {
+    transition: none !important;
+  }
+}

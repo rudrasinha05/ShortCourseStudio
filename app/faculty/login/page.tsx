@@ -1,4 +1,5 @@
 import "../faculty-restyle.css";
+import "@/app/s3-faculty-staff.css";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {ArrowRight,BookOpen,CalendarDays,ClipboardCheck,GraduationCap,KeyRound,Mail,Phone,UserRound} from "lucide-react";
@@ -33,6 +34,7 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
  const {account,identity}=await facultyAccess(h);
  if(!verify&&(account||identity))redirect(facultyPath(view));
  return <PortalLoginShell role="Faculty" path="/faculty/login" backHref="/#site-portals" label="Faculty access" intro={intro}><div className="faculty-auth-scope">
+   <span className="k-fs-chip k-fs-auth-kicker">{verify?"Email verification":signup?"Step 1 · Account setup":"Faculty workspace"}</span>
    <h1>{verify?"Verify your email":signup?"Create faculty account":"Faculty sign in"}</h1>
    <p>{verify?"Confirm the email on your faculty account.":signup?"Use the email registered with your administrator. A new account does not grant teaching access.":"Access your teaching workspace with your faculty account."}</p>
    {p.message&&Object.hasOwn(messages,p.message)&&<p className="error" role="alert">{messages[p.message]}</p>}
@@ -57,8 +59,10 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
     </div>}
     <label>Username<span><UserRound size={17} aria-hidden="true"/><input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={32} pattern={"[A-Za-z0-9][A-Za-z0-9._\\-]{2,31}"} aria-describedby={signup?"faculty-username-help":undefined}/></span></label>
     {signup&&<><small id="faculty-username-help">Use 3–32 characters. Start with a letter or number. Periods, underscores and hyphens are allowed.</small>
-     <label>Phone<span><Phone size={17} aria-hidden="true"/><input name="phone" type="tel" autoComplete="tel" required maxLength={28} placeholder="+91 …"/></span></label>
-     <label>Email<span><Mail size={17} aria-hidden="true"/><input name="email" type="email" autoComplete="email" required maxLength={254}/></span></label>
+     <div className="k-fs-field-row">
+      <label>Phone<span><Phone size={17} aria-hidden="true"/><input name="phone" type="tel" autoComplete="tel" required maxLength={28} placeholder="+91 …"/></span></label>
+      <label>Email<span><Mail size={17} aria-hidden="true"/><input name="email" type="email" autoComplete="email" required maxLength={254}/></span></label>
+     </div>
     </>}
     <label>Password<span><KeyRound size={17} aria-hidden="true"/><input name="password" type="password" autoComplete={signup?"new-password":"current-password"} required minLength={signup?12:undefined} maxLength={128} aria-describedby={signup?"faculty-password-help":undefined}/></span></label>
     {signup&&<small id="faculty-password-help">Use at least 12 characters.</small>}
@@ -73,6 +77,15 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
     </div>
    </div>}
    <p className="faculty-access-note">{signup?"Teaching access requires a verified email and an active faculty profile.":"Use your registered faculty account. If you don’t have one yet, choose Create account."}</p>
+   {signup&&<aside className="k-fs-next-card" aria-label="What happens next">
+    <h2>What happens next</h2>
+    <ol className="k-fs-timeline">
+     <li data-step="active"><div className="k-fs-timeline-rail"><span className="k-fs-timeline-dot">1</span><span className="k-fs-timeline-line"/></div><div className="k-fs-timeline-body"><strong>Create your faculty account</strong><span>Register with the email shared with your organiser.</span></div></li>
+     <li data-step="todo"><div className="k-fs-timeline-rail"><span className="k-fs-timeline-dot">2</span><span className="k-fs-timeline-line"/></div><div className="k-fs-timeline-body"><strong>Verify your email</strong><span>Confirm ownership of your faculty sign-in address.</span></div></li>
+     <li data-step="todo"><div className="k-fs-timeline-rail"><span className="k-fs-timeline-dot">3</span><span className="k-fs-timeline-line"/></div><div className="k-fs-timeline-body"><strong>Complete your academic profile</strong><span>Share your department, designation and qualification.</span></div></li>
+     <li data-step="todo"><div className="k-fs-timeline-rail"><span className="k-fs-timeline-dot">4</span><span className="k-fs-timeline-line"/></div><div className="k-fs-timeline-body"><strong>Workspace activation &amp; payout setup</strong><span>Assigned batches and encrypted bank details unlock once enabled.</span></div></li>
+    </ol>
+   </aside>}
    <a className="textlink" href="/help#sign-in">Need sign-in help?</a>
    </>}
    </div></PortalLoginShell>;
