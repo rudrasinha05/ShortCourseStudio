@@ -10,6 +10,9 @@ import {ArrowRight,BookOpen,CalendarDays,ChartNoAxesColumn,Contact,Globe,Graduat
 import {adminSections,adminTarget,adminUrl,adminViews,resolveSection,type AdminSection} from "@/lib/admin-navigation";
 import {PortalAccessDenied,PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {FinanceWorkspace} from "./finance-workspace";
+import {AdminRefundsView} from "./payments/refunds-view";
+import {AdminChargebacksView} from "./payments/chargebacks-view";
+import {readFlags} from "@/lib/feature-flags";
 import type {FinanceParams} from "@/lib/finance";
 import {PermissionsDashboard,type PermissionParams} from "./permissions-dashboard";
 import {StaffPanel,SupportPanel,type StaffParams} from "./staff-panel";
@@ -61,7 +64,9 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  }
  const section=resolveSection(p.section,applicationFilters);
  const views=section==="overview"?[]:adminViews[section].filter(([id])=>id!=="payouts"||owner);
- const view=views.find(([id])=>id===p.view)?.[0]??(section==="students"&&applicationFilters?"applications":views[0]?.[0]??"");
+ const financeFlags=section==="finance"&&(p.view==="refunds"||p.view==="chargebacks")?await readFlags(db()):null;
+ const financeSpecialView=section==="finance"&&p.view==="refunds"&&financeFlags?.refund_flow?"refunds":section==="finance"&&p.view==="chargebacks"&&financeFlags?.chargeback_dispute?"chargebacks":"";
+ const view=financeSpecialView||views.find(([id])=>id===p.view)?.[0]||(section==="students"&&applicationFilters?"applications":views[0]?.[0]??"");
  const explicitCourse=courses.find(x=>x.slug===p.course);
  const selected=explicitCourse??courses.find(x=>x.slug===CRASH_SLUG)??courses[0];
  const c=cDayNumber(selected.slug)&&view!=="syllabus"?courses.find(x=>x.slug===CRASH_SLUG)??selected:selected;
@@ -104,6 +109,8 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
      section==="faculty"?<AdminPortalPanel courses={courses} selected={c} view={view as "directory"|"proposals"|"assignments"}/>:
      view==="banners"?<CourseBanners c={c}/>:
      view==="controls"?<SiteControlsPanel selected={c}/>:
+     section==="finance"&&view==="refunds"?<AdminRefundsView returnTo="refunds" financeMessage={p.financeMessage}/>:
+     section==="finance"&&view==="chargebacks"?<AdminChargebacksView returnTo="chargebacks" financeMessage={p.financeMessage}/>:
      section==="finance"?<FinanceWorkspace courses={courses} params={{...p,financeView:view}} admin/>:section==="staff"?<StaffPanel params={p}/>:section==="permissions"?<PermissionsDashboard params={p}/>:
      view==="admins"?<AdministratorPanel owner={owner} status={p.adminStatus}/>:
      view==="launch"?<LaunchReadiness courses={courses}/>:

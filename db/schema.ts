@@ -354,3 +354,12 @@ export const facultyPayoutStatements=sqliteTable("faculty_payout_statements",{
 export const batchCompletionChecklists=sqliteTable("batch_completion_checklists",{
  slug:text().notNull(),batch:text().notNull(),itemsJson:text("items_json").notNull().default("{}"),updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull(),
 },t=>[primaryKey({columns:[t.slug,t.batch]})]);
+
+export const staffHandoverNotes=sqliteTable("staff_handover_notes",{
+ id:text("id").primaryKey(),
+ shiftLabel:text("shift_label").notNull().default(""),
+ note:text("note").notNull(),
+ authorEmail:text("author_email").notNull(),
+ authorRole:text("author_role").notNull(),
+ createdAt:text("created_at").notNull(),
+});
