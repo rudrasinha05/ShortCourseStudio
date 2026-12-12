@@ -1,5 +1,6 @@
 import {AcademicLink} from "@/app/academic-link";
 import "./admin-people-restyle.css";
+import "./s3-admin.css";
 import {redirect} from "next/navigation";
 import {LaunchReadiness} from "./launch-readiness";
 import {BatchScheduleFields} from "./batch-schedule-fields";
