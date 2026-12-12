@@ -9,12 +9,13 @@ import {staffRole} from "@/lib/staff";
 import {portalRoleHeader} from "@/lib/portal-session";
 import {staffThread,staffTickets} from "@/lib/support-and-data";
 import {supportTypes} from "@/lib/staff";
+import {listTemplates,templateById} from "@/lib/scenarios-staff";
 export const dynamic="force-dynamic";
 export const metadata={title:"Support threads",robots:{index:false,follow:false},referrer:"same-origin" as const};
-const notes:Record<string,string>={saved:"Saved.",invalid:"Write a message of up to 1000 characters.",duplicate:"That message was already saved."};
+const notes:Record<string,string>={saved:"Saved.",invalid:"Write a message of up to 1000 characters.",duplicate:"That message was already saved.",already:"Nothing changed. That template already exists or was removed."};
 const when=(iso:string)=>new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}).format(new Date(iso));
 
-export default async function SupportThreads({searchParams}:{searchParams:Promise<{id?:string;message?:string}>}){
+export default async function SupportThreads({searchParams}:{searchParams:Promise<{id?:string;message?:string;tpl?:string;tpl_notice?:string}>}){
  if(!await flagEnabled(db(),"support_threads"))notFound();
  const [p,h]=await Promise.all([searchParams,headers()]);
  const role=h.get(portalRoleHeader);
@@ -23,6 +24,8 @@ export default async function SupportThreads({searchParams}:{searchParams:Promis
  const base=role==="staff"?"/staff/support-threads":"/admin/support-threads";
  const detail=p.id?await staffThread(p.id):null;
  const tickets=detail?[]:await staffTickets();
+ const templatesOn=await flagEnabled(db(),"support_templates");
+ const [templates,picked]=templatesOn&&detail?await Promise.all([listTemplates(),p.tpl?templateById(p.tpl):Promise.resolve(null)]):[[],null];
  return <Frame portalHeader={{role:role==="admin"?"Admin":"Staff",path:base,signedIn:true}}><div className="wrap portal s3a-page-shell">
   <a className="textlink s3a-back-link" href={detail?base:role==="staff"?"/staff":"/admin"}>{detail?"Back to all requests":"Back to admin"}</a>
   {detail?<section className="panel formpanel s3a-card" aria-labelledby="st-heading">
@@ -44,13 +47,25 @@ export default async function SupportThreads({searchParams}:{searchParams:Promis
    </ul>
    <form className="sd-form" method="post" action={base+"/reply"}>
     <input type="hidden" name="id" value={detail.ticket.id}/>
-    <label>Message<textarea name="body" required maxLength={1000}/></label>
+    <label>Message<textarea name="body" required maxLength={1000} defaultValue={picked?.body??""}/></label>
     <div className="sd-actions">
      <button className="btn primary" name="mode" value="reply">Reply to student</button>
      <button className="btn secondary" name="mode" value="resolve">Reply and resolve</button>
      <button className="btn secondary" name="mode" value="note">Save internal note</button>
     </div>
    </form>
+   {templatesOn&&<section className="sd-templates" aria-labelledby="tpl-h">
+    <h2 id="tpl-h" style={{fontSize:16,margin:"12px 0 6px"}}>Reply templates</h2>
+    {p.tpl_notice&&Object.hasOwn(notes,p.tpl_notice)&&<p role="status" className="success">{notes[p.tpl_notice]}</p>}
+    {templates.length?<ul className="portal-checklist">{templates.map(t=><li key={t.id}><strong>{t.title}</strong> <a className="textlink" href={base+"?id="+detail.ticket.id+"&tpl="+t.id}>Use in reply</a>
+     <form method="post" action={base+"/templates"} style={{display:"inline"}}><input type="hidden" name="intent" value="archive"/><input type="hidden" name="template" value={t.id}/><input type="hidden" name="id" value={detail.ticket.id}/> <button className="textlink" type="submit">Remove from list</button></form></li>)}</ul>:<p className="mutedbox">No templates saved yet. You can edit the text after you choose one.</p>}
+    <form className="sd-form" method="post" action={base+"/templates"}>
+     <input type="hidden" name="id" value={detail.ticket.id}/>
+     <label>Template name<input name="title" required minLength={3} maxLength={80}/></label>
+     <label>Template text<textarea name="body" required minLength={3} maxLength={1000} rows={3}/></label>
+     <button className="btn secondary" type="submit">Save as template</button>
+    </form>
+   </section>}
   </section>:<section className="panel formpanel s3a-card" aria-labelledby="st-heading">
    <div className="s3a-page-head">
     <div className="s3a-page-head-copy">

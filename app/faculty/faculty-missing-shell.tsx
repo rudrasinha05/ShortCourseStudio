@@ -3,8 +3,12 @@ import "@/app/s3-faculty-staff.css";
 import "@/app/swarm4-ops.css";
 import {Frame} from "@/app/ui";
 import type {ReactNode} from "react";
+import {db} from "@/lib/enrollment";
+import {readFlags,type FlagName} from "@/lib/feature-flags";
 
 const links=[["/faculty/invite","Invites"],["/faculty/agreement","Agreement"],["/faculty/live","Live classes"],["/faculty/flags","Proctoring flags"],["/faculty/disputes","Marks questions"],["/faculty/feedback","Feedback"]] as const;
+
+const extraLinks:readonly (readonly [FlagName,string,string])[]=[["conduct_reports","/faculty/concerns","Concerns"],["backup_class_link","/faculty/backup-links","Backup links"],["test_preview","/faculty/test-preview","Test preview"],["office_hours","/faculty/office-hours","Office hours"],["final_result_link","/faculty/final-results","Final results"]];
 
 export const noticeMessages:Record<string,string>={
  saved:"Saved.",already:"Nothing changed. This was already done.",invalid:"Please check the form and try again.",
@@ -16,14 +20,16 @@ export const noticeText=(code?:string)=>{
  return Object.hasOwn(noticeMessages,key)?noticeMessages[key]:"";
 };
 
-export function FacultyShell({title,subtitle,badge,active,notice,children}:{title:string;subtitle?:string;badge?:string;active?:string;notice?:string;children:ReactNode}){
+export async function FacultyShell({title,subtitle,badge,active,notice,children}:{title:string;subtitle?:string;badge?:string;active?:string;notice?:string;children:ReactNode}){
  const message=noticeText(notice);
+ const flags=await readFlags(db()).catch(()=>null);
+ const nav:readonly (readonly [string,string])[]=[...links,...extraLinks.filter(([f])=>flags?.[f]===true).map(([,h,l])=>[h,l] as const)];
  const isError=!!notice&&(notice.endsWith("invalid")||notice.endsWith("unavailable")||notice.endsWith("name-mismatch"));
  return <Frame portalHeader={{role:"Faculty",path:active??"/faculty",signedIn:true}}><div className="wrap portal admin-shell k-fs-academic-scope ax-stack">
   <div className="k-fs-back-row">
    <a className="textlink" href="/faculty">← Back to Faculty</a>
   </div>
-  <nav aria-label="Faculty tools" className="admin-tabs">{links.map(([h,l])=><a key={h} href={h} aria-current={active===h?"page":undefined}>{l}</a>)}</nav>
+  <nav aria-label="Faculty tools" className="admin-tabs">{nav.map(([h,l])=><a key={h} href={h} aria-current={active===h?"page":undefined}>{l}</a>)}</nav>
   <header className="k-fs-page-head">
    <div>
     <span className="eyebrow">Faculty workspace</span>

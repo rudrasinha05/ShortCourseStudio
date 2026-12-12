@@ -19,3 +19,7 @@ export async function DuplicatesLink(){
  if(!await flagEnabled(db(),"duplicate_review"))return null;
  return <p><a className="btn" href="/admin/students/duplicates">Review duplicate students</a></p>;
 }
+export async function ConductReportsLink(){
+ if(!await flagEnabled(db(),"conduct_reports"))return null;
+ return <p><a className="btn secondary" href="/admin/conduct-reports">Conduct reports from faculty</a></p>;
+}

@@ -273,6 +273,10 @@
       "version": "6",
       "when": 1796475700000,
       "tag": "0039_scenarios_student",
+      "idx": 39,
+      "version": "6",
+      "when": 1796475800000,
+      "tag": "0040_scenarios_staff",
       "breakpoints": true
     }
   ]

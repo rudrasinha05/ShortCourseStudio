@@ -379,3 +379,25 @@ export const staffHandoverNotes=sqliteTable("staff_handover_notes",{
  authorRole:text("author_role").notNull(),
  createdAt:text("created_at").notNull(),
 });
+
+// Scenario scope B (faculty and staff). Mirrors drizzle/0040_scenarios_staff.sql.
+export const conductReports=sqliteTable("conduct_reports",{
+ id:text().primaryKey(),reporterId:text("reporter_id").notNull(),kind:text().notNull(),applicationId:text("application_id"),
+ slug:text().notNull().default(""),batch:text().notNull().default(""),body:text().notNull(),status:text().notNull().default("open"),
+ adminNote:text("admin_note").notNull().default(""),reviewedBy:text("reviewed_by"),createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("conduct_reports_status").on(t.status,t.createdAt)]);
+export const classSessionBackups=sqliteTable("class_session_backups",{
+ slug:text().notNull(),batch:text().notNull(),day:integer().notNull(),backupUrl:text("backup_url").notNull().default(""),dialIn:text("dial_in").notNull().default(""),
+ note:text().notNull().default(""),updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[primaryKey({columns:[t.slug,t.batch,t.day]})]);
+export const officeHourSlots=sqliteTable("office_hour_slots",{
+ id:text().primaryKey(),facultyId:text("faculty_id").notNull(),slug:text().notNull(),batch:text().notNull(),startsAt:text("starts_at").notNull(),endsAt:text("ends_at").notNull(),
+ joinUrl:text("join_url").notNull().default(""),note:text().notNull().default(""),cancelled:integer().notNull().default(0),createdAt:text("created_at").notNull(),
+},t=>[index("office_hour_slots_batch").on(t.slug,t.batch,t.startsAt)]);
+export const finalAssessmentResults=sqliteTable("final_assessment_results",{
+ applicationId:text("application_id").primaryKey(),slug:text().notNull(),batch:text().notNull(),scorePercent:integer("score_percent"),resultUrl:text("result_url").notNull().default(""),
+ note:text().notNull().default(""),enteredBy:text("entered_by").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[index("final_assessment_results_batch").on(t.slug,t.batch)]);
+export const supportReplyTemplates=sqliteTable("support_reply_templates",{
+ id:text().primaryKey(),title:text().notNull(),body:text().notNull(),active:integer().notNull().default(1),createdBy:text("created_by").notNull(),createdAt:text("created_at").notNull(),
+});
