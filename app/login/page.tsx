@@ -1,4 +1,5 @@
 import "@/app/public-restyle.css";
+import "@/app/s3-public-apply.css";
 import {UsernameField} from "@/app/username-field";
 import {ArrowRight,Bookmark,BookOpen,ClipboardList,GraduationCap,KeyRound,LifeBuoy,Mail,ShieldCheck,UserRound} from "lucide-react";
 import {redirect} from "next/navigation";
@@ -42,8 +43,10 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
    </form>
    {!google?<small id="student-google-status">Google sign-in isn’t available yet. You can still use your username and password.</small>:<small>Already have an account? Sign in with your password first, then link Google from My profile to keep your wishlist and applications.</small>}
   </div>}
-  {!staff&&<p className="portal-login-help">Read how Short Course Studio uses your account details in the <a className="textlink" href="/privacy">Student Privacy Notice</a>.</p>}
-  {!staff&&!signup&&<p className="portal-login-help">Already applied before? After creating an account, use your application reference and private tracking code to link it.</p>}
-  <a className="textlink portal-login-help" href="/help#sign-in">Need sign-in help?</a>
+  {!staff&&!signup&&<div className="s3-auth-callout"><p className="portal-login-help">Already applied before? After creating an account, use your application reference and private tracking code to link it.</p></div>}
+  <div className="s3-auth-footer-links">
+   {!staff&&<p className="portal-login-help">Read how Short Course Studio uses your account details in the <a className="textlink" href="/privacy">Student Privacy Notice</a>.</p>}
+   <a className="textlink portal-login-help" href="/help#sign-in">Need sign-in help?</a>
+  </div>
  </PortalLoginShell>;
 }
