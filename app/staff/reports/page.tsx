@@ -1,3 +1,4 @@
+import "@/app/s3-faculty-staff.css";
 import {ReportsView} from "@/app/admin/reports/reports-view";
 
 export const dynamic="force-dynamic";
