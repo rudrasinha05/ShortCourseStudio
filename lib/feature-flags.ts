@@ -19,6 +19,8 @@ export const FLAG_NAMES=[
  "test_next_steps","negative_marking",
  // Scenario scope B (faculty and staff), all default OFF.
  "conduct_reports","backup_class_link","test_preview","office_hours","final_result_link","support_templates","staff_today",
+ // Scenarios C (admin/owner) additions, default OFF.
+ "admin_oversight","conduct_cases",
 ] as const;
 export type FlagName=typeof FLAG_NAMES[number];
 export type FeatureFlags=Record<FlagName,boolean>&{seat_hold_minutes:number};
@@ -38,6 +40,7 @@ export const FLAG_LABELS:Record<FlagName,string>={
  cookie_notice:"Essential cookie notice",help_search:"Help centre search",calendar_ics:"Calendar (.ics) download links",duplicate_review:"Duplicate student review (request merge)",
  test_next_steps:"Test attempt rules and next steps",negative_marking:"Negative marking in day tests",
  conduct_reports:"Faculty conflict and conduct reports",backup_class_link:"Backup class link",test_preview:"Faculty test preview and dry run",office_hours:"Faculty office hours",final_result_link:"External final assessment result entry",support_templates:"Support reply templates",staff_today:"Staff today dashboard",
+ admin_oversight:"Admin oversight checks (read-only)",conduct_cases:"Confidential conduct cases",
 };
 
 export const DEFAULT_SEAT_HOLD_MINUTES=12;

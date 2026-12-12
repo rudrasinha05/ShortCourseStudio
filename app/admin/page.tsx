@@ -145,6 +145,7 @@ function CoursePicker({courses,selected,section,view,label,button,ids}:{courses:
 const when=(s:string)=>new Date(s.length===16?s+":00+05:30":s+"+05:30").toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
 const label=(s:string)=>s.replace(/_/g," ");
 async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:Course;ids:IdMap}){
+ const overviewFlags=await readFlags(db()),oversightLinks={oversight:overviewFlags.admin_oversight,cases:overviewFlags.conduct_cases};
  const d=db(),mode=paymentMode();
  const [o,controls,exceptions,learningExceptions,pendingIds]=await Promise.all([
   overviewData(),
@@ -235,6 +236,12 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
     <li><strong>GL Bajaj college IDs ({pendingIdsCount})</strong><span>Submitted college IDs awaiting administrator verification.</span><a className="textlink" href="/admin/college-ids?filter=pending">Open College ID review</a></li>
    </ul>
   </section>
+  {(oversightLinks.oversight||oversightLinks.cases)&&<section className="portal-section" aria-labelledby="oversight-links-heading"><h2 id="oversight-links-heading">Oversight</h2>
+   <ul className="panel portal-checklist">
+    {oversightLinks.oversight&&<li><strong>Admin oversight</strong><span>Administrator cover, safe-to-publish check, test and live mode check, revenue and webhook health.</span><a className="textlink" href="/admin/oversight">Open oversight</a></li>}
+    {oversightLinks.cases&&<li><strong>Conduct cases</strong><span>Confidential log of complaints against students, staff or faculty.</span><a className="textlink" href="/admin/conduct-cases">Open conduct cases</a></li>}
+   </ul>
+  </section>}
   <section className="portal-section"><h2>Classes</h2>
    <div className="overview-columns">
     <div className="panel"><h3>Live now</h3>{o.live.length?<ul className="portal-checklist">{o.live.map(classLine)}</ul>:<p className="mutedbox">No class is live.</p>}</div>
