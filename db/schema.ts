@@ -354,3 +354,11 @@ export const facultyPayoutStatements=sqliteTable("faculty_payout_statements",{
 export const batchCompletionChecklists=sqliteTable("batch_completion_checklists",{
  slug:text().notNull(),batch:text().notNull(),itemsJson:text("items_json").notNull().default("{}"),updatedBy:text("updated_by").notNull(),updatedAt:text("updated_at").notNull(),
 },t=>[primaryKey({columns:[t.slug,t.batch]})]);
+export const facultyBatchInvites=sqliteTable("faculty_batch_invites",{
+ id:text().primaryKey(),facultyId:text("faculty_id").notNull().references(()=>facultyProfiles.id),slug:text().notNull(),batch:text().notNull(),
+ status:text().notNull().default("pending"),note:text().notNull().default(""),createdAt:text("created_at").notNull(),decidedAt:text("decided_at"),
+},t=>[uniqueIndex("faculty_batch_invites_unique").on(t.facultyId,t.slug,t.batch)]);
+export const facultyAgreements=sqliteTable("faculty_agreements",{
+ id:text().primaryKey(),facultyId:text("faculty_id").notNull().references(()=>facultyProfiles.id),version:text().notNull(),signedName:text("signed_name").notNull(),
+ textHash:text("text_hash").notNull(),signedAt:text("signed_at").notNull(),
+},t=>[uniqueIndex("faculty_agreements_unique").on(t.facultyId,t.version)]);
