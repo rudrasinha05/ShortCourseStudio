@@ -2029,3 +2029,9 @@ html:root .admin-shell:not(.student-shell):not(.faculty-shell) .admin-sidebar :i
     outline-offset: 2px;
   }
 }
+
+/* Admin student directory: keep the Manage column visible while the table scrolls sideways */
+.student-table th,.student-table td{padding:11px 8px}
+.student-table td.admin-row-links,.student-table thead th:last-child{position:sticky;inset-inline-end:0;background:var(--k-surface,#fff);box-shadow:-8px 0 8px -8px rgba(0,0,0,.18);min-width:150px;z-index:1}
+.student-table tbody tr:nth-child(even) td.admin-row-links{background:var(--k-bg,#f7f4ee)}
+.student-table td.admin-row-links{flex-direction:column;flex-wrap:nowrap;display:flex}
