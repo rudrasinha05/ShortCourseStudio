@@ -1,3 +1,4 @@
+import "./s3-admin.css";
 import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
 import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,reviewLines,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
@@ -29,13 +30,16 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
  const deadline=rules?.closes_at?new Date(Date.parse(rules.closes_at)+330*60000).toISOString().slice(0,16):"";
  return <>
   {view==="batch"&&rules&&<section id="batch-rules" className="portal-section">
-   <h2>Launch a batch &amp; batch rules</h2><p>Launch a new or restored batch with schedule, fee, seats, deadline and faculty in one step, or update rules for the active batch.</p>
+   <div className="s3a-section-head">
+    <div><h2>Launch a batch &amp; batch rules</h2><p>Launch a new or restored batch with schedule, fee, seats, deadline and faculty in one step, or update rules for the active batch.</p></div>
+    <span className="s3a-badge s3a-badge--mono">{currentBatchId}</span>
+   </div>
    <div className="admin-grid">
-    <form id="launch-batch-form" action="/forms/admin/control/batch-switch" method="post" className="panel formpanel">
+    <form id="launch-batch-form" action="/forms/admin/control/batch-switch" method="post" className="panel formpanel s3a-card">
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
      <h3>Launch a batch</h3><p>Close the current batch first. Previous applications and student class access stay on their original batch.</p>
      <dl className="batch-course-card" aria-label="Course for this batch"><div><dt>Course</dt><dd>{c.title}</dd></div><div><dt>Course ID</dt><dd><code>{courseId}</code></dd></div><div><dt>Current batch</dt><dd><code>{currentBatchId}</code> · {c.batch} · {c.status}</dd></div><div><dt>Default fee</dt><dd>{priceText(c.feePaise)}</dd></div></dl>
-     {c.status==="open"&&<p className="mutedbox">Batch <code>{currentBatchId}</code> is currently open. <a className="textlink" href={adminTarget("enrollment-controls",{course:c.slug})}>Close applications</a> before launching or restoring another batch.</p>}
+     {c.status==="open"&&<p className="mutedbox s3a-callout s3a-callout--warn">Batch <code>{currentBatchId}</code> is currently open. <a className="textlink" href={adminTarget("enrollment-controls",{course:c.slug})}>Close applications</a> before launching or restoring another batch.</p>}
      <fieldset className="admin-fieldset"><legend>Batch identity</legend>
       <label>Action<select name="batchAction"><option value="new">Create new draft batch</option><option value="restore">Restore a previous batch</option></select></label>
       <label>Batch ID<input name="nextBatch" list="prior-batches" pattern="[a-z0-9][a-z0-9\-]{0,29}" maxLength={30} defaultValue={suggestedBatch}/></label>
@@ -58,7 +62,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <LaunchBatchChecklist formId="launch-batch-form" courseTitle={c.title} courseId={courseId} currentBatch={c.batch} currentBatchId={currentBatchId} visibility={c.visibility} currentStatus={c.status} suggestedBatch={suggestedBatch} defaultFeeText={priceText(c.feePaise)} needsInstructor={c.needsInstructor} activeFacultyCount={activeFaculty.length}/>
      <button className="btn primary">Launch or restore batch</button>
     </form>
-    <form action="/forms/admin/control/batch-rules" method="post" className="panel formpanel">
+    <form action="/forms/admin/control/batch-rules" method="post" className="panel formpanel s3a-card">
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
      <h3>Edit current batch rules</h3><p>Updating rules for active batch <code>{currentBatchId}</code> ({c.batch}).</p>
      <fieldset className="admin-fieldset"><legend>Seats &amp; deadline</legend>
@@ -77,7 +81,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <button className="btn primary">Save batch rules</button>
     </form>
    </div>
-   <div className="panel admin-batch-history"><div className="admin-panel-line"><h3>Batch history</h3><span>{history.filter(b=>b.batch!==c.batch).length+1===1?"1 batch":history.filter(b=>b.batch!==c.batch).length+1+" batches"}</span></div>
+   <div className="panel admin-batch-history s3a-card"><div className="admin-panel-line s3a-card-head"><h3>Batch history</h3><span className="s3a-badge s3a-badge--muted">{history.filter(b=>b.batch!==c.batch).length+1===1?"1 batch":history.filter(b=>b.batch!==c.batch).length+1+" batches"}</span></div>
     <div className="student-table-wrap" role="region" aria-label="Batch history" tabIndex={0}><table><thead><tr><th scope="col">Batch ID</th><th scope="col">Batch</th><th scope="col">Starts</th><th scope="col">Delivery</th><th scope="col">State</th></tr></thead><tbody>
      <tr><th scope="row"><code>{currentBatchId}</code></th><td>{c.batch}</td><td>{c.schedule||"—"}</td><td>{c.mode||"—"}</td><td><strong>Active</strong></td></tr>
      {history.filter(b=>b.batch!==c.batch).map(b=><tr key={b.batch}><th scope="row"><code>{formatBatchCode(courseId,b.batch,b.schedule)}</code></th><td>{b.batch}</td><td>{b.schedule||"—"}</td><td>{b.mode||"—"}</td><td>Previous · {b.status}</td></tr>)}
@@ -168,11 +172,11 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <label>Questions<textarea name="questions" rows={10} spellCheck={false} defaultValue={t?formatQuestions(t.questions):""} placeholder={"Q: Question text\nA) Option one\nB) Option two\nAnswer: B"}/></label>
      <button className="btn primary">Save Day {day} test</button></form></details>;})}
   </section>}
-  {view==="summary"&&<section id="batch-reports" className="portal-section"><h2>Batch and fee reports</h2>
+  {view==="summary"&&<section id="batch-reports" className="portal-section"><div className="s3a-section-head"><div><h2>Batch and fee reports</h2><p>Applications, acceptances, enrollments, and verified fees grouped by batch.</p></div><span className="s3a-badge s3a-badge--muted">{reports.length} batch{reports.length===1?"":"es"}</span></div>
    {reports.length?<div className="panel portal-panel student-table-wrap report-table-wrap" role="region" aria-label="Batch and fee report" tabIndex={0}><table className="report-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Applications</th><th scope="col">Accepted</th><th scope="col">Enrolled</th><th scope="col">Verified fees</th></tr></thead><tbody>{reports.map(row=>{const cid=idMap?.get(row.slug)?.courseId??"";const bid=cid?formatBatchCode(cid,row.batch):row.batch;return <tr key={row.slug+"/"+row.batch}><td><a className="textlink" href={adminTarget("applications",{course:row.slug,filter:row.slug,batch:row.batch})}>{courses.find(x=>x.slug===row.slug)?.title??row.slug} · {cid?cid+" · ":""}{bid}{row.batch!==bid.toLowerCase()?" ("+row.batch+")":""}</a></td><td>{row.applications}</td><td>{row.accepted}</td><td>{row.enrolled}</td><td>{priceText(row.verified)}</td></tr>;})}</tbody></table></div>:<p className="mutedbox">Reports appear after the first application.</p>}
   </section>}
-  {view==="audit"&&log&&<section id="change-history" className="portal-section"><h2>Recent admin changes</h2>
-   <form method="get" action="/admin" className="panel formpanel audit-filters">
+  {view==="audit"&&log&&<section id="change-history" className="portal-section"><div className="s3a-section-head"><div><h2>Recent admin changes</h2><p>Immutable audit trail of configuration, admissions, finance, and role updates.</p></div><span className="s3a-badge s3a-badge--muted">{log.total} {log.total===1?"change":"changes"}</span></div>
+   <form method="get" action="/admin" className="panel formpanel audit-filters s3a-toolbar">
     <input type="hidden" name="section" value="reports"/><input type="hidden" name="view" value="audit"/>
     <label>Search<input name="q" maxLength={80} defaultValue={audit.q??""} placeholder="Email, course or action"/></label>
     <label>Changed by<select name="actor" defaultValue={audit.actor??""}><option value="">Everyone</option>{log.actors.map(a=><option key={a} value={a}>{a}</option>)}</select></label>

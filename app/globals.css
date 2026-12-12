@@ -608,6 +608,7 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 
 .portal-login-help{margin-top:1rem;font-size:.9rem}
 a.portal-login-help{display:inline-flex}
+.forgot-password-row{margin:-.35rem 0 0;font-size:.88rem;text-align:right}
 
 .portal-auth-alternative{display:grid;gap:.65rem;margin-top:1.25rem}
 .portal-auth-divider{display:flex;align-items:center;gap:.75rem;color:var(--muted);font-size:.78rem}
@@ -771,7 +772,7 @@ a.portal-login-help{display:inline-flex}
 .course-timeline>ol>li[data-state="completed"]{border-left-color:var(--accent)}
 .profile-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px;background:var(--marigold-soft);color:var(--marigold-ink);border-bottom:1px solid var(--marigold);font-size:.88rem}
 .profile-banner p{margin:0}.profile-banner a{font-weight:700;margin-left:6px}
-.profile-banner button{background:none;border:0;cursor:pointer;color:inherit;padding:4px;display:grid;place-items:center;border-radius:6px}
+.profile-banner button,.profile-banner-close{background:none;border:0;cursor:pointer;color:inherit;padding:4px;min-width:44px;min-height:44px;flex:none;display:grid;place-items:center;border-radius:6px}
 .profile-banner button:hover{background:var(--marigold-soft)}
 .notify-nav{position:relative;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;color:inherit}
 .notify-nav:hover{background:color-mix(in srgb,var(--accent-dark) 6%,transparent)}
@@ -1304,8 +1305,8 @@ html.home-intro .crest3d .crest-ribbon{animation:hi-bottom .45s cubic-bezier(.2,
 .admin-course-facts dt{color:var(--admin-muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .admin-course-facts dd{margin:3px 0 0;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .admin-course-links{display:flex;flex-wrap:wrap;gap:16px;margin:0;font-size:14px}
-.admin-pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:750;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
-.admin-pill.published{background:var(--accent-soft);color:var(--accent);border-color:var(--line-strong)}
+.admin-pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:750;white-space:nowrap;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.admin-pill.published{white-space:nowrap;background:var(--accent-soft);color:var(--accent);border-color:var(--line-strong)}
 .admin-pill.draft{background:var(--marigold-soft);color:var(--marigold-ink);border-color:var(--marigold)}
 .admin-pill.archived{background:var(--accent-soft);color:var(--muted)}
 .admin-course-overview{margin:12px 0}

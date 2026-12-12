@@ -3,7 +3,7 @@
 // Existing applications.payment_state values are never given new meanings; new states live in new tables.
 import {audit,certificateAction} from "./admin-controls";
 import {db,heldSeatCountSql,markPaid,markRefunded,paymentMode,type Application} from "./enrollment";
-import {readFlags,type FeatureFlags} from "./feature-flags";
+import {flagEnabled,readFlags,type FeatureFlags} from "./feature-flags";
 
 export const refundPattern=/^rfnd_[A-Za-z0-9]{5,40}$/;
 export const disputePattern=/^disp_[A-Za-z0-9]{5,40}$/;
@@ -396,6 +396,21 @@ export async function webhookSeen(key:string){
 }
 export async function rememberWebhook(key:string,type:string,outcome:string){
  await db().prepare("INSERT INTO payment_webhook_events(event_key,event_type,payment_mode,received_at,outcome) VALUES(?,?,?,?,?) ON CONFLICT(event_key) DO NOTHING").bind(key,type,paymentMode()??"",Date.now(),outcome).run();
+}
+
+// ---------------------------------------------------------------- expired seat choice (Screen 29)
+export type ExpiredSeatChoice={minutes:number;seatFree:boolean;waitlist:boolean};
+// Real data only: null unless late_payment and seat_hold are ON, the application is unpaid, its hold really ended
+// and no late payment is already waiting on an admin. seatFree is checked now, not remembered.
+export async function expiredSeatChoice(row:Pick<Application,"id"|"slug"|"batch"|"payment_state">):Promise<ExpiredSeatChoice|null>{
+  const flags=await lifecycleFlags();
+  if(!flags.late_payment||!flags.seat_hold||row.payment_state!=="unpaid")return null;
+  const hold=await getSeatHold(row.id);
+  if(!hold||holdIsLive(hold))return null;
+  const late=await latePaymentFor(row.id);
+  if(late&&late.status==="pending_admin")return null;
+  const full=await db().prepare(`SELECT 1 AS full FROM batch_rules r WHERE r.slug=? AND r.batch=? AND r.application_limit>0 AND ${heldSeatCountSql("r",true)}>=r.application_limit`).bind(row.slug,row.batch,row.id).first();
+  return {minutes:flags.seat_hold_minutes,seatFree:!full,waitlist:await flagEnabled(db(),"waitlist_notify")};
 }
 
 // ---------------------------------------------------------------- student messages

@@ -78,7 +78,11 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
  {controls.announcement&&<p className="mutedbox">{controls.announcement}</p>}
  {p.error&&errors[p.error]&&<p role="alert" className="error">{errors[p.error]}</p>}
  {row?<div className="panel formpanel">
-   <span className="mini"><CheckCircle2 size={21}/></span><h2>{enrolled?"Enrollment confirmed":"Application received"}</h2>
+   <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+    <span className="k-pill"><CheckCircle2 size={15} aria-hidden="true"/> {enrolled?"Seat confirmed":reviewLabels[row.review_state]??"Submitted"}</span>
+    {receiptIds&&<span className="k-pill mono-outline">{receiptIds[1].code}</span>}
+   </div>
+   <h2>{enrolled?"Enrollment confirmed":"Application received"}</h2>
    <p>{selected?publicCourseTitle(selected):""} · Batch {row.batch}</p>
    {notice&&<p className="mutedbox">{notice}</p>}
    <dl className="receipt-details"><dt>Application reference</dt><dd className="ref">{row.id}</dd>{receiptIds&&<><dt>Course ID</dt><dd className="ref">{receiptIds[0]}</dd><dt>Batch ID</dt><dd className="ref">{receiptIds[1].code}</dd></>}{tokenRow&&receiptToken&&<><dt>Private tracking code</dt><dd className="ref">{receiptToken}</dd></>}<dt>Review status</dt><dd>{reviewLabels[row.review_state]??"Submitted"}</dd>{!legacyDay&&<><dt>Payment</dt><dd>{row.payment_state==="paid"?"Payment verified":row.payment_state==="test_paid"?"Test payment verified — no real fee collected":row.payment_state==="waived"?"Fee waived — ₹0 (verified GL Bajaj student)":"Not paid"}</dd></>}</dl>
@@ -93,7 +97,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
    </section>}
    {tokenRow&&receiptToken&&<p>Save the reference and keep the tracking code private. You can use them to recover an application that is not linked to your Student Portal.</p>}
    {!enrolled&&<p>Submitting a form alone does not confirm a seat.</p>}
-   <div className="actions">{canContinue&&<a className="btn primary" href={checkoutUrl(billing?"payment":"billing",row.id)}>{billing?"Continue to payment":"Add billing address"}</a>}{enrolled&&<a className="btn primary" href="/student?view=courses">Open my enrolled course</a>}<a className="btn secondary" href={"/apply?ref="+row.id}>Refresh status</a><a className="btn secondary" href="/apply">Apply for another course</a></div>
+   <div className="actions">{canContinue&&<a className="btn primary" href={checkoutUrl(billing?"payment":"billing",row.id)}>{billing?"Continue to payment":"Add billing address"}</a>}{enrolled&&<a className="btn primary" href="/student?view=courses">Open my enrolled course</a>}<a className="btn secondary" href={"/apply/receipt?ref="+encodeURIComponent(row.id)}>Printable receipt</a><a className="btn secondary" href={"/apply?ref="+row.id}>Refresh status</a><a className="btn secondary" href="/apply">Apply for another course</a></div>
  </div>:<>
  {id&&<p className="mutedbox">To open this application, check your <a className="textlink" href="/student?view=applications">Student Portal</a> or use <a className="textlink" href={"/application-status?ref="+id}>application recovery</a>.</p>}
  {user?<ApplicationForm key={selectedSlug} courses={options} selected={selectedSlug} mode={mode} onboarding={onboarding?{phone:onboarding.phone,programme:onboarding.programme,year:onboarding.academic_year,college:onboarding.college_name,verification:onboarding.college_type==="glbajaj"?onboarding.id_status:"none"}:undefined} profile={account?{name:account.displayName,email:account.email}:undefined}/>:<div className="panel formpanel"><span className="mini"><LogIn size={21}/></span><h2>Student sign in</h2><p>{courses.find(c=>c.slug===selectedSlug)?.title?<>Selected course <strong>{publicCourseTitle(courses.find(c=>c.slug===selectedSlug)!)}</strong></>:"Your application will be linked to your student account."}</p><div className="actions"><a className="btn primary" href={signInHref}>Student sign in</a><a className="btn secondary" href="/#courses">Browse courses</a></div></div>}

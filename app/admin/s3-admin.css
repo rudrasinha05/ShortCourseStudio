@@ -533,13 +533,16 @@
   min-width: 0;
 }
 
+.portal .admin-course-facts dt {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .portal .admin-course-facts dt,
 .portal .batch-course-card dt,
 .portal .student-profile-facts dt {
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--k-muted);
 }
 
@@ -692,12 +695,15 @@
   background: var(--k-surface);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  min-width: 0;
+  max-width: 100%;
   padding: 0;
 }
 
 .portal .student-table-wrap table,
 .portal .tablewrap table {
   width: 100%;
+  min-width: 680px;
   border-collapse: collapse;
   font-size: 14px;
   color: var(--k-ink);
@@ -723,7 +729,12 @@
   border-bottom: 1px solid var(--k-line-soft);
   vertical-align: top;
   color: var(--k-ink);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.portal .student-table-wrap code,
+.portal .tablewrap code {
+  white-space: nowrap;
 }
 
 .portal .student-table-wrap tbody tr:last-child th,

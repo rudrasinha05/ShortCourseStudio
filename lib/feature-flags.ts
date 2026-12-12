@@ -8,7 +8,13 @@ export const FLAG_NAMES=[
  "waitlist_notify","batch_postpone_cancel","bulk_messages",
  "marks_dispute","question_void_rescore","makeup_extension","proctoring_review","student_feedback","certificate_lifecycle","device_check",
  "support_threads","student_data_requests",
+ "student_withdraw","offline_payment","payment_live_status",
  "reports_insights","payout_tds_statements",
+ "forgot_password",
+  "faculty_invites","faculty_agreement",
+ "staff_handover",
+ // Swarm 4 D1 platform additions (all default OFF).
+ "cookie_notice","help_search","calendar_ics","duplicate_review",
 ] as const;
 export type FlagName=typeof FLAG_NAMES[number];
 export type FeatureFlags=Record<FlagName,boolean>&{seat_hold_minutes:number};
@@ -19,7 +25,13 @@ export const FLAG_LABELS:Record<FlagName,string>={
  marks_dispute:"Marks disputes",question_void_rescore:"Question void and re-score",makeup_extension:"Make-up and extensions",proctoring_review:"Proctoring flag review",
  student_feedback:"Student feedback",certificate_lifecycle:"Certificate lifecycle",device_check:"Device check",
  support_threads:"Support threads",student_data_requests:"Student data requests",
+ student_withdraw:"Student withdraw and refund request",offline_payment:"Offline payment slip upload",payment_live_status:"Live payment status refresh",
  reports_insights:"Reports and insights",payout_tds_statements:"Payout TDS statements",
+ forgot_password:"Forgot password",
+ faculty_invites:"Faculty batch invites",faculty_agreement:"Faculty agreement e-sign",
+ staff_handover:"Staff shift handover",
+ // Swarm 4 D1 platform additions.
+ cookie_notice:"Essential cookie notice",help_search:"Help centre search",calendar_ics:"Calendar (.ics) download links",duplicate_review:"Duplicate student review (request merge)",
 };
 
 export const DEFAULT_SEAT_HOLD_MINUTES=12;

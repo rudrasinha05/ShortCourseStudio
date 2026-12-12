@@ -12,6 +12,6 @@ export function ProfileBanner({missing,href}:{missing:string;href:string}){
  if(dismissed||storedHidden)return null;
  return <div className="profile-banner" role="region" aria-label="Profile reminder">
   <p>Your profile is incomplete. Please finish: {missing}. <a href={href}>Complete your profile</a></p>
-  <button type="button" aria-label="Close profile reminder" onClick={()=>{setDismissed(true);try{sessionStorage.setItem(key,"1");}catch{/* ignore */}listeners.forEach(cb=>cb());}}><X size={16} aria-hidden="true"/></button>
+  <button type="button" className="profile-banner-close" aria-label="Close profile reminder" onClick={()=>{setDismissed(true);try{sessionStorage.setItem(key,"1");}catch{/* ignore */}listeners.forEach(cb=>cb());}}><X size={16} aria-hidden="true"/></button>
  </div>;
 }

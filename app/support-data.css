@@ -12,3 +12,6 @@
 .sd-actions{display:flex;flex-wrap:wrap;gap:8px}
 .sd-table{display:grid;gap:10px;list-style:none;margin:0;padding:0}
 .sd-table li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px 14px;overflow-wrap:anywhere}
+
+.live-payment-status{margin:12px 0}.live-payment-status .actions .btn,.live-payment-status .actions .textlink{min-height:var(--tap);display:inline-flex;align-items:center}
+.ax-form input:not([type=hidden]),.ax-form textarea{min-height:var(--tap)}

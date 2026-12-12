@@ -1,3 +1,4 @@
+import "./s3-admin.css";
 import {ArrowLeft,ArrowRight,Search} from "lucide-react";
 import {BulkTools} from "./bulk-tools";
 import {getSiteContent} from "@/lib/admin-controls";
@@ -32,10 +33,16 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
  const accounts=await listRegisteredStudentAccounts(registeredPage);
  const names=new Map(courses.map(c=>[c.slug,c.title]));
  return <section className="portal-section student-directory" aria-labelledby="student-directory-heading">
-  <h2 id="student-directory-heading">Student directory</h2>
-  <p>One row per application email. Open a student’s profile for their contact details and complete course history.</p>
-  <p><a className="btn secondary" href="/admin/college-ids">Review GL Bajaj college ID requests</a></p>
-  <form className="panel formpanel student-directory-filters" action="/admin" method="get">
+  <div className="s3a-section-head">
+   <div>
+    <h2 id="student-directory-heading">Student directory</h2>
+    <p>One row per application email. Open a student’s profile for their contact details and complete course history.</p>
+   </div>
+   <div className="actions">
+    <a className="btn secondary" href="/admin/college-ids">Review GL Bajaj college ID requests</a>
+   </div>
+  </div>
+  <form className="panel formpanel student-directory-filters s3a-toolbar" action="/admin" method="get">
    <input type="hidden" name="section" value="students"/><input type="hidden" name="view" value="roster"/>
    <label>Search students<input name="studentQ" maxLength={120} defaultValue={query} placeholder="Name, email, college or mobile"/></label>
    <label>Applied for course<select name="studentCourse" defaultValue={course}><option value="">All courses</option>{courses.map(c=><option key={c.slug} value={c.slug}>{c.title}</option>)}</select></label>
@@ -105,9 +112,11 @@ async function StudentProfile({courses,reference,back}:{courses:Course[];referen
     <small className="admin-field-hint">Why disabled &amp; where to review: {deletionTarget.reasons.join(" · ")}. See Course history below or Finance ledger for these protected records.</small>
    </div>
    :<p><a className="btn secondary" href={"/admin/students/delete?application="+encodeURIComponent(reference)}>Delete student{deletionTarget?` (${deletionTarget.applications} unpaid application${deletionTarget.applications===1?"":"s"}${deletionTarget.accounts?`, ${deletionTarget.accounts} account`:""})`:""}</a></p>}
- <div className="panel student-profile-card">
-   <span className="eyebrow">STUDENT PROFILE</span><h2 id="student-profile-heading">{student.name}</h2>
-   <p>{student.college}{programme?" · "+programme:""}</p>
+ <div className="panel student-profile-card s3a-card">
+   <div className="s3a-card-head">
+    <div><span className="eyebrow">STUDENT PROFILE</span><h2 id="student-profile-heading">{student.name}</h2><p>{student.college}{programme?" · "+programme:""}</p></div>
+    <span className={enrolled.length>0?"s3a-badge":"s3a-badge s3a-badge--muted"}>{enrolled.length>0?`${enrolled.length} enrolled`:"Not enrolled yet"}</span>
+   </div>
    <dl className="student-profile-facts">
     <div><dt>Email</dt><dd>{student.email}</dd></div><div><dt>Mobile</dt><dd>{phone||"Not provided"}</dd></div>
     <div><dt>Year or status</dt><dd>{yearLabel(year)}</dd></div><div><dt>Interests</dt><dd>{preferences?.interests.join(", ")||"Not provided"}</dd></div>

@@ -10,3 +10,7 @@ export async function PayoutStatementLink(){
  if(!await flagEnabled(db(),"payout_tds_statements"))return null;
  return <p><a className="btn" href="/faculty/payout-statement">View payout statements</a></p>;
 }
+export async function DuplicatesLink(){
+ if(!await flagEnabled(db(),"duplicate_review"))return null;
+ return <p><a className="btn" href="/admin/students/duplicates">Review duplicate students</a></p>;
+}

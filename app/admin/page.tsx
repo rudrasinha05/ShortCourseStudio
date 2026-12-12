@@ -1,5 +1,6 @@
 import {AcademicLink} from "@/app/academic-link";
 import "./admin-people-restyle.css";
+import "./s3-admin.css";
 import {redirect} from "next/navigation";
 import {LaunchReadiness} from "./launch-readiness";
 import {BatchScheduleFields} from "./batch-schedule-fields";
@@ -10,6 +11,9 @@ import {ArrowRight,BookOpen,CalendarDays,ChartNoAxesColumn,Contact,Globe,Graduat
 import {adminSections,adminTarget,adminUrl,adminViews,resolveSection,type AdminSection} from "@/lib/admin-navigation";
 import {PortalAccessDenied,PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {FinanceWorkspace} from "./finance-workspace";
+import {AdminRefundsView} from "./payments/refunds-view";
+import {AdminChargebacksView} from "./payments/chargebacks-view";
+import {readFlags} from "@/lib/feature-flags";
 import type {FinanceParams} from "@/lib/finance";
 import {PermissionsDashboard,type PermissionParams} from "./permissions-dashboard";
 import {StaffPanel,SupportPanel,type StaffParams} from "./staff-panel";
@@ -61,7 +65,9 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  }
  const section=resolveSection(p.section,applicationFilters);
  const views=section==="overview"?[]:adminViews[section].filter(([id])=>id!=="payouts"||owner);
- const view=views.find(([id])=>id===p.view)?.[0]??(section==="students"&&applicationFilters?"applications":views[0]?.[0]??"");
+ const financeFlags=section==="finance"&&(p.view==="refunds"||p.view==="chargebacks")?await readFlags(db()):null;
+ const financeSpecialView=section==="finance"&&p.view==="refunds"&&financeFlags?.refund_flow?"refunds":section==="finance"&&p.view==="chargebacks"&&financeFlags?.chargeback_dispute?"chargebacks":"";
+ const view=financeSpecialView||views.find(([id])=>id===p.view)?.[0]||(section==="students"&&applicationFilters?"applications":views[0]?.[0]??"");
  const explicitCourse=courses.find(x=>x.slug===p.course);
  const selected=explicitCourse??courses.find(x=>x.slug===CRASH_SLUG)??courses[0];
  const c=cDayNumber(selected.slug)&&view!=="syllabus"?courses.find(x=>x.slug===CRASH_SLUG)??selected:selected;
@@ -86,12 +92,16 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
   <div className="admin-layout">
    <nav className="admin-sidebar" aria-label="Admin sections"><p className="admin-nav-label">Workspace</p>{adminSections.map(item=>{const Icon=icons[item.id];return <a key={item.id} aria-current={item.id===section?"page":undefined} href={adminUrl(item.id,navCourse)}><Icon size={17} aria-hidden="true"/><span>{item.label}</span></a>;})}</nav>
    <div className="admin-workspace" id="admin-workspace">
-    <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
+    <div className="admin-section-head" style={{display:"flex",flexWrap:"wrap",alignItems:"flex-end",justifyContent:"space-between",gap:12}}>
+     <div><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
+     {section==="overview"&&<a className="btn primary" href={adminTarget("batch-rules",{course:c.slug})}>Launch a batch</a>}
+    </div>
     {views.length>0&&<nav aria-label={group.label+" tools"} className="admin-tabs">{views.map(([id,label])=><a key={id} aria-current={id===view?"page":undefined} href={adminUrl(section,{view:id,...navCourse})}>{label}</a>)}</nav>}
     <PortalNotice message={notice} ok={ok}/>
     {picker&&<CoursePicker courses={courses} selected={c} section={section} view={view} ids={idMap} {...picker}/>}
     {section==="courses"&&view!=="admissions"?<CourseStrip c={c} ids={idMap}/>:section!=="overview"?<SelectedContextBar c={c} ids={idMap}/>:null}
     {section==="overview"&&await (await import("./reports-link")).ReportsLink()}
+    {section==="students"&&view==="roster"&&await (await import("./reports-link")).DuplicatesLink()}
     {section==="courses"&&view==="catalogue"&&<CourseOverview courses={courses} deleted={deletedCourses} ids={idMap}/>}
     {section==="overview"?<Overview courses={courses} selected={c} ids={idMap}/>:
      view==="roster"?<StudentDirectory courses={courses} params={p}/>:
@@ -104,7 +114,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
      section==="faculty"?<AdminPortalPanel courses={courses} selected={c} view={view as "directory"|"proposals"|"assignments"}/>:
      view==="banners"?<CourseBanners c={c}/>:
      view==="controls"?<SiteControlsPanel selected={c}/>:
-     section==="finance"?<FinanceWorkspace courses={courses} params={{...p,financeView:view}} admin/>:section==="staff"?<StaffPanel params={p}/>:section==="permissions"?<PermissionsDashboard params={p}/>:
+     section==="finance"?(view==="refunds"?<AdminRefundsView/>:view==="chargebacks"?<AdminChargebacksView/>:<FinanceWorkspace courses={courses} params={{...p,financeView:view}} admin/>):section==="staff"?<StaffPanel params={p}/>:section==="permissions"?<PermissionsDashboard params={p}/>:
      view==="admins"?<AdministratorPanel owner={owner} status={p.adminStatus}/>:
      view==="launch"?<LaunchReadiness courses={courses}/>:
      <ControlCenter courses={courses} selected={c} view={view} audit={{q:p.q,actor:p.actor,action:p.action,from:p.from,to:p.to,page:p.page}}/>}
@@ -185,7 +195,27 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   mode!=="live"?{text:mode==="test"?"Online checkout is in test mode":"Online checkout is not configured",href:adminTarget("launch-readiness",{})}:null,
  ].filter((x):x is {text:string;href:string}=>!!x);
  const classLine=(s:{slug:string;batch:string;day:number;starts_at:string;live_url:string})=><li key={s.slug+s.batch+s.day}><a className="textlink" href={adminTarget("class-schedule",{course:s.slug})}><strong>{title(s.slug)} · Day {s.day}</strong></a><span>{when(s.starts_at)} IST · {idMap.get(s.slug)?.courseId??""} · Batch {s.batch}{s.live_url?"":" · No meeting link"}</span></li>;
+ const readinessItems=[
+  {ok:mode==="live",text:mode==="live"?"Payments are in live mode":mode==="test"?"Payments are in test mode":"Online payments not configured",href:adminTarget("launch-readiness",{}),cta:"Check readiness"},
+  {ok:!controls.intake_paused,text:controls.intake_paused?"New applications are paused site-wide":"New applications open for active batches",href:adminTarget("site-controls",{}),cta:"Site controls"},
+  {ok:open>0,text:open>0?`${open} batch${open===1?" is":"es are"} accepting applications`:"No batches currently open for applications",href:adminTarget("enrollment-controls",{}),cta:"Open a batch"},
+  {ok:paymentExceptions===0&&wrongMode===0,text:paymentExceptions===0&&wrongMode===0?"No unresolved payment exceptions":`${paymentExceptions+wrongMode} payment exception${paymentExceptions+wrongMode===1?"":"s"} need review`,href:paymentExceptionUrl,cta:"Review finance"},
+  {ok:pendingIdsCount===0,text:pendingIdsCount===0?"All submitted GL Bajaj IDs reviewed":`${pendingIdsCount} GL Bajaj college ID${pendingIdsCount===1?"":"s"} awaiting verification`,href:"/admin/college-ids?filter=pending",cta:"Verify IDs"},
+ ];
+ const readyCount=readinessItems.filter(r=>r.ok).length;
  return <div className="admin-overview">
+  <section className="panel" aria-label="Launch readiness" style={{padding:"20px 24px"}}>
+   <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:8}}>
+    <h2 style={{margin:0,fontSize:18}}>Launch readiness</h2>
+    <span className={"k-pill"+(readyCount===readinessItems.length?"":" warn")}>{readyCount} of {readinessItems.length} ready</span>
+   </div>
+   <ul className="k-readiness-list">
+    {readinessItems.map(item=><li key={item.text}>
+     <span className={"k-check-badge"+(item.ok?"":" alert")} aria-hidden="true">{item.ok?"✓":"!"}</span>
+     <span>{item.ok?item.text:<><strong>{item.text}</strong> <a className="textlink" style={{marginTop:0}} href={item.href}>{item.cta}</a></>}</span>
+    </li>)}
+   </ul>
+  </section>
   <section className="portal-section"><h2>Actionable queues</h2>
    <div className="admin-metrics" aria-label="Actionable queues">{queues.map(q=><a key={q.name} href={q.href}><span>{q.name}</span><strong>{q.value}</strong><small>{q.detail}</small><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
   </section>

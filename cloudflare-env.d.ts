@@ -11,6 +11,7 @@ declare namespace Cloudflare {
     RAZORPAY_WEBHOOK_SECRET?: string;
     PAYMENTS_MODE?: string;
     RESEND_API_KEY?: string;
+    OTP_EMAIL_FROM?: string;
     REMINDER_EMAIL_FROM?: string;
     WHATSAPP_ACCESS_TOKEN?: string;
     WHATSAPP_PHONE_NUMBER_ID?: string;

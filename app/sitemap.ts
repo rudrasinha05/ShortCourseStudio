@@ -19,6 +19,7 @@ const PUBLIC_STATIC_ROUTES: Array<{
   { path: "/terms", changeFrequency: "monthly", priority: 0.4 },
   { path: "/privacy", changeFrequency: "monthly", priority: 0.4 },
   { path: "/refund-policy", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/accessibility", changeFrequency: "monthly", priority: 0.5 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
