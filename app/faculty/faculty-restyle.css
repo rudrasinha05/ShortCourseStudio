@@ -33,44 +33,52 @@ html[data-theme="dark"] .faculty-shell {
   color: var(--ink);
 }
 
-/* === 2. FACULTY HERO HEADER === */
+/* === 2. FACULTY HERO HEADER (Kaksha warm-paper editorial bar) === */
 .faculty-shell .admin-hero {
-  border-radius: var(--radius-card);
-  border: 1px solid var(--inv-b);
-  border-bottom: 3px solid var(--marigold);
-  background: linear-gradient(125deg, var(--inv-a) 0%, var(--inv-b) 100%);
-  box-shadow: var(--shadow);
-  padding: clamp(22px, 3.2vw, 34px);
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+  padding: 6px 0 20px;
 }
 
 .faculty-shell .admin-hero .admin-kicker {
-  color: var(--inv-gold);
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  padding: 2px 10px;
+  border-radius: 999px;
+  display: inline-flex;
   font-family: var(--font-body);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.11em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+html[data-theme="dark"] .faculty-shell .admin-hero .admin-kicker {
+  color: var(--accent);
 }
 
 .faculty-shell .admin-hero h1 {
-  font-size: clamp(28px, 4.2vw, 40px);
-  letter-spacing: -0.018em;
-  margin: 6px 0;
-  color: var(--inv-ink);
+  font-size: clamp(28px, 3.8vw, 38px);
+  letter-spacing: -0.015em;
+  margin: 4px 0;
+  color: var(--ink);
 }
 
 .faculty-shell .admin-hero p:last-child {
-  color: var(--inv-muted);
+  color: var(--muted);
   font-size: 15px;
 }
 
 .faculty-shell .admin-hero .portal-account {
-  color: var(--inv-muted);
+  color: var(--muted);
   font-size: 13.5px;
   gap: 10px 14px;
 }
 
 .faculty-shell .admin-hero .portal-account strong {
-  color: var(--inv-ink);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -78,21 +86,21 @@ html[data-theme="dark"] .faculty-shell {
   min-height: var(--tap);
   padding: 8px 16px;
   border-radius: var(--radius-ctl);
-  border: 1px solid color-mix(in srgb, var(--inv-ink) 32%, transparent);
-  background: color-mix(in srgb, var(--inv-ink) 10%, transparent);
-  color: var(--inv-ink);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
   font-weight: 600;
   font-size: 14px;
   transition: background 0.16s ease, border-color 0.16s ease;
 }
 
 .faculty-shell .admin-hero .admin-site-link:hover {
-  background: color-mix(in srgb, var(--inv-ink) 20%, transparent);
-  border-color: var(--inv-gold);
+  background: var(--surface-2);
+  border-color: var(--accent);
 }
 
 .faculty-shell .admin-hero .admin-site-link:focus-visible {
-  outline: 3px solid var(--inv-gold);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -992,23 +1000,27 @@ html[data-theme="dark"] .admin-login-shell:has(.faculty-auth-scope) .admin-login
 }
 
 .admin-login-shell:has(.faculty-auth-scope) .admin-login-intro {
-  background: linear-gradient(145deg, var(--inv-a) 0%, var(--inv-b) 100%);
-  border-right: 1px solid var(--inv-b);
+  background: var(--surface-2);
+  border-right: 1px solid var(--line);
 }
 
 .admin-login-shell:has(.faculty-auth-scope) .admin-login-intro .eyebrow {
-  color: var(--inv-gold);
+  color: var(--accent-dark);
+}
+
+html[data-theme="dark"] .admin-login-shell:has(.faculty-auth-scope) .admin-login-intro .eyebrow {
+  color: var(--accent);
 }
 
 .admin-login-shell:has(.faculty-auth-scope) .admin-login-intro h2 {
   font-family: var(--font-head);
   letter-spacing: -0.015em;
-  color: var(--inv-ink);
+  color: var(--ink);
 }
 
 .admin-login-shell:has(.faculty-auth-scope) .admin-login-intro p,
 .admin-login-shell:has(.faculty-auth-scope) .admin-login-intro small {
-  color: var(--inv-muted);
+  color: var(--muted);
 }
 
 .admin-login-shell:has(.faculty-auth-scope) .admin-login-lock,

@@ -3,6 +3,7 @@ import {Fraunces,Inter,JetBrains_Mono} from "next/font/google";
 import {SITE_NAME} from "@/lib/programme";
 import {getSiteBaseUrl} from "@/lib/seo";
 import "./globals.css";
+import "./kaksha-layout.css";
 import {WishlistStatus} from "./wishlist-client";
 import {PageEffects} from "./effects";
 const fraunces=Fraunces({subsets:["latin"],variable:"--font-fraunces",display:"swap"});
