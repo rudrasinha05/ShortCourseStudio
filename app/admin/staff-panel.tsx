@@ -1,3 +1,4 @@
+import "./s3-admin.css";
 import {ArrowRight, Plus, Search} from "lucide-react";
 import {adminTarget} from "@/lib/admin-navigation";
 import {adminSupport, listStaff, staffRoles, supportTypes} from "@/lib/staff";
@@ -23,16 +24,19 @@ export async function StaffPanel({params}:{params:StaffParams}) {
  const enabled=staff.filter(item=>item.active).length;
  const rows=staff.filter(item=>(!term||item.email.toLowerCase().includes(term))&&(!role||item.role===role)&&(!status||Boolean(item.active)===(status==="enabled")));
  return <section className="portal-section" id="staff-access" aria-label="Staff management">
-  <div className="actions staff-management-actions">
-   <a className="btn primary" href={adminTarget("permissions-dashboard",{permissionAssign:"staff"})}><Plus size={16} aria-hidden="true"/> Add staff access</a>
-   <a className="textlink" href="/staff">Open Staff Portal <ArrowRight size={15} aria-hidden="true"/></a>
+  <div className="s3a-section-head">
+   <div><h2>Staff roles &amp; access</h2><p>Manage team members across Admissions, Academic, Finance, and Reports portals.</p></div>
+   <div className="actions staff-management-actions">
+    <a className="btn primary" href={adminTarget("permissions-dashboard",{permissionAssign:"staff"})}><Plus size={16} aria-hidden="true"/> Add staff access</a>
+    <a className="textlink" href="/staff">Open Staff Portal <ArrowRight size={15} aria-hidden="true"/></a>
+   </div>
   </div>
   <dl className="student-profile-metrics">
    <div><dt>Total staff</dt><dd>{staff.length}</dd></div><div><dt>Enabled</dt><dd>{enabled}</dd></div><div><dt>Disabled</dt><dd>{staff.length-enabled}</dd></div>
   </dl>
-  <section className="panel formpanel" aria-labelledby="staff-directory-heading">
-   <h2 id="staff-directory-heading">Staff directory</h2>
-   <form className="filter-form admin-filters" aria-label="Filter staff directory" action="/admin#staff-access" method="get">
+  <section className="panel formpanel s3a-card" aria-labelledby="staff-directory-heading">
+   <div className="s3a-card-head"><h2 id="staff-directory-heading">Staff directory</h2><span className="s3a-badge s3a-badge--muted">{rows.length} of {staff.length}</span></div>
+   <form className="filter-form admin-filters s3a-toolbar" aria-label="Filter staff directory" action="/admin#staff-access" method="get">
     <input type="hidden" name="section" value="staff"/>
     <label>Search by email<input name="staffQ" defaultValue={q} maxLength={160}/></label>
     <label>Role<select name="staffRole" defaultValue={role}><option value="">All roles</option>{staffRoles.map(item=><option value={item} key={item}>{roleInfo[item].label}</option>)}</select></label>
@@ -60,8 +64,18 @@ export async function StaffPanel({params}:{params:StaffParams}) {
 
 export async function SupportPanel({staff=false}:{staff?:boolean}){
  const requests=await adminSupport();
- return <section className="portal-section" id="support-requests"><h2>Student support requests</h2>
-  {requests.length?<ul className="panel portal-checklist">{requests.map(s=><li key={s.id}><strong>{supportTypes[s.type]??s.type} · {s.status==="resolved"?"Resolved":"Open"}</strong><span>{s.application_id} · {s.created_at.slice(0,10)}</span><p>{s.message}</p>
+ const openCount=requests.filter(s=>s.status!=="resolved").length;
+ return <section className="portal-section" id="support-requests">
+  <div className="s3a-section-head">
+   <div><h2>Student support requests</h2><p>Reply directly to enrolled and applying students in their portal.</p></div>
+   <span className={openCount>0?"s3a-badge s3a-badge--warn":"s3a-badge s3a-badge--muted"}>{openCount} open · {requests.length} total</span>
+  </div>
+  {requests.length?<ul className="panel portal-checklist s3a-record-list">{requests.map(s=><li key={s.id} className="s3a-app-card">
+   <div className="s3a-app-card-top">
+    <strong>{supportTypes[s.type]??s.type} · {s.status==="resolved"?"Resolved":"Open"}</strong>
+    <div className="s3a-app-card-chips"><span className="s3a-badge s3a-badge--mono">{s.application_id}</span><span className={s.status==="resolved"?"s3a-badge":"s3a-badge s3a-badge--warn"}>{s.status==="resolved"?"Resolved":"Open"}</span></div>
+   </div>
+   <span>{s.application_id} · {s.created_at.slice(0,10)}</span><p>{s.message}</p>
    <form className="formpanel" method="post" action="/forms/admin/control/support">
     <input type="hidden" name="id" value={s.id}/>{staff&&<input type="hidden" name="staff" value="yes"/>}
     <label>Reply in Student Portal<textarea name="response" minLength={3} maxLength={1000} required defaultValue={s.response}/></label>
