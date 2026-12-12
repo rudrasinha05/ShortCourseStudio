@@ -119,7 +119,7 @@ export default async function AssessmentResultPage({
       )}
 
       <div className="res-table-card">
-       <div className="res-table-scroll">
+       <div className="res-table-scroll tablewrap">
         <table className="res-table" aria-label="Course day results">
          <thead>
           <tr>
