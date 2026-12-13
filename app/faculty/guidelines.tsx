@@ -3,7 +3,7 @@ import "@/app/s3-faculty-staff.css";
 export function FacultyGuidelines() {
  return <section className="panel portal-panel guidelines faculty-guidelines k-fs-guidelines" aria-label="Faculty guidelines">
   <div className="k-fs-commitments" aria-label="Core commitments">
-   <div className="k-fs-commitment-pill"><span className="k-fs-commitment-check" aria-hidden="true">✓</span><div><strong>Practical, structured format</strong>Clear sessions with defined outcomes and tested labs.</div></div>
+   <div className="k-fs-commitment-pill"><span className="k-fs-commitment-check" aria-hidden="true">✓</span><div><strong>Practical 5-day format</strong>Five three-hour sessions with clear outcomes and tested labs.</div></div>
    <div className="k-fs-commitment-pill"><span className="k-fs-commitment-check" aria-hidden="true">✓</span><div><strong>Transparent assessment</strong>Clear submission rules, attendance tracking and timely feedback.</div></div>
    <div className="k-fs-commitment-pill"><span className="k-fs-commitment-check" aria-hidden="true">✓</span><div><strong>Participant privacy</strong>Approved channels for records and strict protection of student data.</div></div>
   </div>
@@ -26,7 +26,7 @@ export function FacultyGuidelines() {
     <span className="k-fs-chip">6 responsibilities</span>
    </div>
    <ol>
-    <li><div><strong>Share expectations before the batch begins.</strong> Publish the learning outcomes, session plan, prerequisites, lab setup, assignment schedule and final-project deliverables. If submitting a course proposal, include total hours, number of days, required tools and the learning outcome or final project. Submit the proposal for administrator review before it appears in the catalogue.</div></li>
+    <li><div><strong>Share expectations before the batch begins.</strong> Publish the learning outcomes, session plan, prerequisites, lab setup, assignment schedule and final-project deliverables. If submitting a course proposal, include five three-hour sessions, required tools and the learning outcome or final project. Submit the proposal for administrator review before it appears in the catalogue.</div></li>
     <li><div><strong>Check materials and assignment links.</strong> Test lab instructions, sample files and exercises. Make sure each assignment is listed under the correct day and batch and that enrolled participants can open it.</div></li>
     <li><div><strong>Specify assignment and final-project requirements.</strong> State what participants must submit, the format, where and when to submit it, and how it will be assessed. Share the applicable rules on late work, collaboration and AI tools. Specify any required demonstration, walkthrough or supporting evidence.</div></li>
     <li><div><strong>Track attendance, progress and submissions.</strong> Apply the approved criteria consistently. Document authorised extensions, make-up work and exceptions with the coordinator.</div></li>

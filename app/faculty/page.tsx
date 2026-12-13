@@ -188,16 +188,11 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    }):<p className="mutedbox">No batches assigned yet. Approved courses and batches assigned by the administrator will appear here.</p>}
   </section>}
   {view==="proposals"&&<section className="portal-section" id="proposals">
-   <section className="panel formpanel" aria-labelledby="submission-form-title">
-    <h3 id="submission-form-title">Faculty Course Submission Form</h3>
-    <p>Download the fillable form to prepare your proposal. Submit your assignment list as a separate PDF.</p>
-    <a className="btn secondary" href="/faculty/course-submission-form">Download fillable PDF</a>
-   </section>
    {proposals.length>0?<div className="grid">{proposals.map(p=>{const liveCourse=courses.find(c=>c.slug===proposalSlug(p.id));return <article className="panel portal-panel faculty-proposal-card" key={p.id}><h3>{p.title}</h3><p>{p.track} · {p.format==="exclusive"?"Exclusive":"Regular"} · {proposalStatuses[p.status]??p.status}</p>{p.revision_note&&<p className="mutedbox faculty-revision-note"><strong>Revision note:</strong> {p.revision_note}</p>}{p.status==="approved"&&(liveCourse?.visibility==="published"?<a className="textlink" href={"/courses/"+proposalSlug(p.id)}>View course</a>:<small>Approved (currently {liveCourse?.visibility??"draft"} in catalogue)</small>)}<details className="portal-details"><summary>Submitted syllabus</summary><p>{p.summary}</p><ol>{(JSON.parse(p.days) as [string,string][]).map(([topic,lab],i)=><li key={i}>{topic} — {lab}</li>)}</ol>{p.syllabus_url&&<a className="textlink" href={p.syllabus_url} target="_blank" rel="noopener noreferrer">Open syllabus document</a>}</details></article>;})}</div>:<p className="mutedbox">No course proposals submitted yet. Use the form below to submit a five-session syllabus for administrator review.</p>}
    <form className="panel formpanel faculty-proposal-form" action="/forms/faculty/proposal" method="post" encType="multipart/form-data">
     <header className="faculty-proposal-heading">
      <div><h3>Submit a new or revised course</h3><p>An administrator reviews your proposal before it appears in the catalogue.</p></div>
-     <span className="faculty-course-duration">Duration as submitted</span>
+     <span className="faculty-course-duration">5 sessions · 15 hours</span>
     </header>
     <section className="faculty-proposal-part" aria-labelledby="faculty-course-details">
      <h4 id="faculty-course-details">Course details</h4>
@@ -213,7 +208,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     </section>
     <section className="faculty-proposal-part" aria-labelledby="faculty-session-plan">
      <h4 id="faculty-session-plan">Session plan</h4>
-     <p>Plan a lecture and a practical activity for each session.</p>
+     <p>Plan a lecture and a practical activity for each three-hour session.</p>
      <div className="faculty-session-plan">{teachingDays.map(day=><fieldset key={day}>
       <legend>Day {day}</legend>
       <div className="portal-fields">
