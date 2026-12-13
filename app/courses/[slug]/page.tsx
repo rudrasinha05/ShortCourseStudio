@@ -14,7 +14,6 @@ import {flagEnabled} from "@/lib/feature-flags";
 import {WaitlistSlot} from "@/app/waitlist-slot";
 import {courseBrief,DEPARTMENT,pythonDetails,publicCourseTitle} from "@/lib/programme";
 import {NOINDEX_ROBOTS,publicPageMetadata} from "@/lib/seo";
-import {durationText} from "@/lib/duration";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const course=await lookup((await params).slug);
@@ -58,7 +57,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
     <h1>{publicCourseTitle(c)}</h1>
     <p className="k-detail-subtitle">{c.blurb}</p>
     <div className="k-detail-meta-row">
-     <span className="k-detail-meta-item"><CalendarDays size={18} aria-hidden="true"/> {durationText(c)}</span>
+     <span className="k-detail-meta-item"><CalendarDays size={18} aria-hidden="true"/> {exclusive?"5 days · 15 hours total":"5 days · 3 hours/day"}</span>
      <span className="k-detail-meta-item"><Clock size={18} aria-hidden="true"/> {regSchedule}</span>
      <span className="k-detail-meta-item"><Video size={18} aria-hidden="true"/> {regMode}, recordings kept</span>
      <span className="k-detail-meta-item"><Award size={18} aria-hidden="true"/> Certificate anyone can verify</span>
@@ -82,15 +81,15 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
 
     <section className="k-detail-section" aria-labelledby="day-by-day-heading">
      <h2 id="day-by-day-heading">{day?"Day "+day+" plan":exclusive?"Day by day · Intensive plan":"Day by day"}</h2>
-     {exclusive&&!day?<p className="plan-time" style={{marginBottom:14}}>One instructor covers one module per session. The plan condenses the core topics and practicals of all five modules.</p>:!exclusive&&<p className="plan-time" style={{marginBottom:14}}>Each session combines a lecture, a guided lab, a short review and a proctored test. The schedule and total length are set by the instructor.</p>}
-     <ol className="days k-days-card">{c.days.map(([title,practical],i)=>{const original=python&&title===defaults.days[i][0]&&practical===defaults.days[i][1];const sessionModule=modules[i]?.title===title?modules[i]:null;return <li key={i}><span className="day-no">{day?"TOPIC":"DAY"} {String(i+1).padStart(2,"0")}</span><div style={{minWidth:0,flex:1}}><h3>{title}</h3>{original&&<p><strong>Lecture topics</strong>: {pythonDetails.lecture[i]}</p>}<p><strong>Guided practical</strong>: {original?pythonDetails.practical[i]:practical}</p>{original&&<p><strong>Lab output</strong>: {pythonDetails.evidence[i]}</p>}{c.exclusive&&!day&&<p><strong>Session length</strong>: as per the course plan</p>}{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}{cShortCourse&&!day&&<a className="textlink" href={"/courses/"+C_DAY_SLUGS[i]}>View detailed day plan</a>}</div></li>})}</ol>
+     {exclusive&&!day?<p className="plan-time" style={{marginBottom:14}}>One instructor covers one module per three-hour session. The plan condenses the core topics and practicals of all five modules into 15 hours.</p>:!exclusive&&<p className="plan-time" style={{marginBottom:14}}>Each day includes a 45-minute lecture, 90-minute lab, 30-minute review and a short proctored daily test.</p>}
+     <ol className="days k-days-card">{c.days.map(([title,practical],i)=>{const original=python&&title===defaults.days[i][0]&&practical===defaults.days[i][1];const sessionModule=modules[i]?.title===title?modules[i]:null;return <li key={i}><span className="day-no">{day?"TOPIC":"DAY"} {String(i+1).padStart(2,"0")}</span><div style={{minWidth:0,flex:1}}><h3>{title}</h3>{original&&<p><strong>Lecture topics</strong>: {pythonDetails.lecture[i]}</p>}<p><strong>Guided practical</strong>: {original?pythonDetails.practical[i]:practical}</p>{original&&<p><strong>Lab output</strong>: {pythonDetails.evidence[i]}</p>}{c.exclusive&&!day&&<p><strong>Session length</strong>: 3 hours</p>}{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}{cShortCourse&&!day&&<a className="textlink" href={"/courses/"+C_DAY_SLUGS[i]}>View detailed day plan</a>}</div></li>})}</ol>
     </section>
 
     <section className="k-detail-section" aria-labelledby="earn-cert-heading">
      <h2 id="earn-cert-heading">How you earn the certificate</h2>
      <p style={{margin:"0 0 14px"}}>You pass by meeting all three criteria. Your Student Portal shows exactly where you stand.</p>
      <div className="k-cert-criteria-grid">
-      <div className="k-cert-criteria-card"><div className="k-big">75%</div><p>minimum attendance across the course</p></div>
+      <div className="k-cert-criteria-card"><div className="k-big">75%</div><p>minimum attendance across the 5 days</p></div>
       <div className="k-cert-criteria-card"><div className="k-big">50%</div><p>average across the daily proctored tests</p></div>
       <div className="k-cert-criteria-card"><div className="k-big">Pass</div><p>on the CodeChef final assessment</p></div>
      </div>
@@ -144,11 +143,11 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      </div>
      <h2 className="sr-only">Registration details</h2>
      <div className="k-enroll-price-row">
-      {exclusive?<span className="k-enroll-price" style={{fontSize:22}}>{priceText(registration?.feePaise)} course fee</span>:<><span className="k-enroll-price">{priceText(registration?.feePaise)}</span><span style={{fontSize:13.5,color:"var(--k-muted)"}}>per participant</span></>}
+      {exclusive?<span className="k-enroll-price" style={{fontSize:22}}>{priceText(registration?.feePaise)} for all five days</span>:<><span className="k-enroll-price">{priceText(registration?.feePaise)}</span><span style={{fontSize:13.5,color:"var(--k-muted)"}}>per participant</span></>}
      </div>
      <div className="k-enroll-waiver">Free (₹0) for verified students of GL Bajaj. <a href="/faq" style={{textDecoration:"underline"}}>How verification works</a></div>
      <dl>
-      <dt>Duration</dt><dd>{durationText(c)}</dd>
+      <dt>Duration</dt><dd>{exclusive?"5 days · 15 hours":"5 days · 3 hrs/day"}</dd>
       <dt>Batch schedule</dt><dd>{regSchedule}</dd>
       <dt>Mode / venue</dt><dd>{regMode}</dd>
      </dl>

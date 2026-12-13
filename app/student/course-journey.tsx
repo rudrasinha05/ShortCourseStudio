@@ -124,7 +124,7 @@ export function CourseJourneyTimeline({
      </li>
      <li data-stage="access" data-state={enrolled?"completed":"upcoming"}>
       <strong>3. Class access · {enrolled?"Granted":"Pending"}</strong>
-      <span>{enrolled?"Your enrollment is active for the full course.":"Class links unlock once your application is accepted and class access is granted."}</span>
+      <span>{enrolled?"Your enrollment is active for all five days.":"Class links unlock once your application is accepted and class access is granted."}</span>
      </li>
      <li data-stage="classes" data-state={progress.finished===timeline.length?"completed":"live"}>
       <strong>4. Day 1–5 live/replay classes &amp; daily proctored tests</strong>

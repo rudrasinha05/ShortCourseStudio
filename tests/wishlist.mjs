@@ -101,7 +101,7 @@ try{
  assert.doesNotMatch(studentWishlist,/<h4>[^<]* by Horesh Sir<\/h4>/);
  const day=await(await req("/courses/c-programming-foundations")).text();
  assert.match(day,/C PROGRAMMING · DAY/);
- assert.match(homepage,/id="c-programming"[\s\S]*?<h4>C Programming<\/h4><p>Duration set by instructor/);
+ assert.match(homepage,/id="c-programming"[\s\S]*?<h4>C Programming<\/h4><p>5 days · 15 hours total/);
  assert.match(homepage,/data-course-wishlist="c-by-horesh-sir"/);
  const oldPage=await req("/wishlist");
  assert.equal(oldPage.status,307);

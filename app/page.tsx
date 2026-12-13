@@ -17,12 +17,11 @@ import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {courseHref} from "@/lib/wishlist";
 import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_ABOUT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME,publicCourseTitle} from "@/lib/programme";
 import {publicPageMetadata} from "@/lib/seo";
-import {durationText} from "@/lib/duration";
 
 export const dynamic="force-dynamic";
 export const metadata=publicPageMetadata({
  absoluteTitle:SITE_NAME,
- description:"Practical short courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj.",
+ description:"Five-day practical courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj.",
  path:"/",
 });
 
@@ -53,7 +52,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const spotlight=[...picked,...spread,...listed].filter((c,i,a)=>a.indexOf(c)===i).slice(0,9);
  const notices=[...(content.notices??[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
  const partners=content.partners?.length?content.partners:DEFAULT_PARTNERS;
- const stats=[[String(listed.length),"Courses"],["Instructor-led","Short courses"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
+ const stats=[[String(listed.length),"Courses"],["5 days","Per course"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
 
  return <Frame homeNavigation headerSearch={<HomeCourseDiscovery courses={discoveryList(courses)}/>}>
   <RevealOnScroll/><HomeIntro/>
@@ -62,12 +61,12 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   <section className="home-hero"><div className="wrap home-hero-grid">
    <div className="home-hero-copy">
     <span className="eyebrow">GL Bajaj · CSE (AI) · Career Development Centre</span>
-    <h1>{content.headline||"One skill. Proof you can show."}</h1>
+    <h1>{content.headline||"Five days. One skill. Proof you can show."}</h1>
     <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Built by GL Bajaj for students who learn by doing."}</p>
     <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
-    <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> Instructor-led format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
+    <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> 5-day format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
    </div>
-   <Hero3D chips={["Instructor-led courses","Live on Cisco Webex","Final assessment on CodeChef"]}/>
+   <Hero3D chips={["5-day courses","Live on Cisco Webex","Final assessment on CodeChef"]}/>
   </div></section>
 
   <section className="home-stats" aria-label="At a glance"><div className="wrap"><ul>{stats.map(([v,l])=><li key={l}><strong>{v}</strong><span>{l}</span></li>)}</ul></div></section>
@@ -76,7 +75,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    <div className="home-notices" id="notices"><div className="section-head"><div><span className="eyebrow">NOTICES</span><h2>Latest updates</h2></div></div>
     {notices.length?<ul className="notice-board">{notices.map(n=><li key={n.title+n.date}><span className="notice-date">{dateText(n.date)}</span><div><strong>{n.link?<a href={n.link}>{n.title}</a>:n.title}</strong></div></li>)}</ul>:<p className="mutedbox"><Megaphone size={16} aria-hidden="true"/> No new notices right now. New batches and announcements will appear here.</p>}
    </div>
-   <div className="home-notices"><div className="section-head"><div><span className="eyebrow">HOW IT WORKS</span><h2>Your learning journey</h2></div></div>
+   <div className="home-notices"><div className="section-head"><div><span className="eyebrow">HOW IT WORKS</span><h2>Your five-day journey</h2></div></div>
     <ol className="journey">{JOURNEY.map(({icon:Icon,title,text},i)=><li key={title}><span className="journey-icon"><Icon size={18} aria-hidden="true"/></span><div><strong>{i+1}. {title}</strong><p>{text}</p></div></li>)}</ol>
    </div>
   </section>
@@ -90,7 +89,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    <CourseRail label="Popular courses">{spotlight.map(c=><a className="card home-course-card" href={courseHref(c.slug)} key={c.slug}>
     <div className="cardtop"><span className="course-code">{c.exclusive?"EXCLUSIVE":TRACK_DETAILS[c.track].tag}</span><Badge status={intakeStatus(c)}/></div>
     <h3>{publicCourseTitle(c)}</h3><p>{c.blurb}</p>
-    <ul className="course-meta" aria-label="Popular course summary"><li>{c.level}</li><li>{priceText(c.feePaise)}</li><li>{durationText(c)}</li></ul>
+    <ul className="course-meta" aria-label="Popular course summary"><li>{c.level}</li><li>{priceText(c.feePaise)}</li><li>{c.exclusive?"15 hours":"5 days"}</li></ul>
     <span className="textlink">View syllabus <ArrowRight size={15} aria-hidden="true"/></span>
    </a>)}</CourseRail>
   </section>

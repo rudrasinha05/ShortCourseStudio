@@ -2,7 +2,7 @@ import {ArrowDownToLine,ArrowRight,CalendarDays,Clock3,GraduationCap,ClipboardCh
 
 const facts=[
  {icon:GraduationCap,kicker:"WHO CAN JOIN",title:"Open to all disciplines",body:"For students and professionals looking to build practical skills."},
- {icon:Clock3,kicker:"COURSE DURATION",title:"Set by instructor",body:"Each course page shows its own length and daily schedule."},
+ {icon:Clock3,kicker:"COURSE DURATION",title:"5 days · 15 hours",body:"3 hours daily of teaching, guided practice and review."},
  {icon:CalendarDays,kicker:"LEARNING SCHEDULE",title:"Batch-wise dates & venue",body:"Check the course plan for dates and delivery mode."},
  {icon:ClipboardCheck,kicker:"REGISTRATION",title:"Apply when batches open",body:"Choose your course and apply once its batch is announced and open."},
 ];

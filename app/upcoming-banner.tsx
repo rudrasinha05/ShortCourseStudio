@@ -35,10 +35,10 @@ function CoursePoster({item,featured,now}:{item:Item;featured:boolean;now:number
     <BatchTime item={item}/>
     {canApply(item)&&item.start&&!item.started&&<BatchCountdown target={item.when} initialNow={now}/>}
     <ul className="poster-benefits" aria-label="Course highlights">
-     <li><Clock3 size={18} aria-hidden="true"/><span><strong>Live classes</strong><small>Hands-on labs</small></span></li>
+     <li><Clock3 size={18} aria-hidden="true"/><span><strong>15 hours</strong><small>5 days · Hands-on labs</small></span></li>
      <li><Award size={18} aria-hidden="true"/><strong>Certificate included</strong></li>
     </ul>
-    {canApply(item)?<div className="actions poster-enrollment"><a className="btn poster-cta" href={"/apply?course="+item.slug}>Apply now <ArrowRight size={17} aria-hidden="true"/></a><a className="poster-plan" href="/courses#c-programming">View the course plan</a></div>:<><p className="poster-intake-status">{applicationsStatus(intakeStatus(item))}</p><div className="actions"><a className="btn poster-cta" href="/courses#c-programming">View the course plan <ArrowRight size={17} aria-hidden="true"/></a></div></>}
+    {canApply(item)?<div className="actions poster-enrollment"><a className="btn poster-cta" href={"/apply?course="+item.slug}>Apply now <ArrowRight size={17} aria-hidden="true"/></a><a className="poster-plan" href="/courses#c-programming">View the five-day plan</a></div>:<><p className="poster-intake-status">{applicationsStatus(intakeStatus(item))}</p><div className="actions"><a className="btn poster-cta" href="/courses#c-programming">View the five-day plan <ArrowRight size={17} aria-hidden="true"/></a></div></>}
    </div>
   </div>
   <div className="upcoming-faculty">
@@ -67,7 +67,7 @@ function Banner({item,featured=false,now}:{item:Item;featured?:boolean;now:numbe
    <div className="upcoming-content">
     <span className="poster-kicker"><Terminal size={15} aria-hidden="true"/> {item.exclusive?"Exclusive Short-Term Course":item.trackLabel}</span>
     <h2>{publicCourseTitle(item)}</h2><p>{item.blurb}</p>
-    <div className="subject-poster-facts"><span><Clock3 size={16} aria-hidden="true"/> Instructor-led</span><span><Code2 size={16} aria-hidden="true"/> Guided labs</span></div>
+    <div className="subject-poster-facts"><span><Clock3 size={16} aria-hidden="true"/> 5 days · 15 hours</span><span><Code2 size={16} aria-hidden="true"/> Guided labs</span></div>
     {item.start||item.timing||item.mode?<BatchTime item={item}/>:<p className="poster-intake-status">{applicationsStatus(status)}</p>}
     {canApply(item)&&item.start&&<BatchCountdown target={item.when} initialNow={now}/>}
     <div className="actions">

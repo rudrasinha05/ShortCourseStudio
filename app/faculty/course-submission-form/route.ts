@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 
 import form from "@/docs/Faculty_Course_Submission_Form_Blank.pdf?inline";
-import {facultyFor, requestIdentity} from "@/lib/portals";
+import {facultyIdentity} from "@/lib/faculty-auth";
+import {facultyFor} from "@/lib/portals";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ const headers = {
 };
 
 export async function GET(request: Request) {
- const identity = requestIdentity(request.headers);
+ const identity = await facultyIdentity(request.headers);
  if (!identity || !(await facultyFor(identity))) {
   return new Response(null, {status: 403, headers});
  }

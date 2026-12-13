@@ -2,7 +2,6 @@
 
 import {useEffect,useMemo,useRef,useState} from "react";
 import {ArrowRight,Search,SlidersHorizontal,X} from "lucide-react";
-import {durationText} from "@/lib/duration";
 
 export type DiscoveryCourse={
  slug:string;title:string;track:string;format:"Regular"|"Exclusive";
@@ -48,7 +47,7 @@ export function HomeCourseDiscovery({courses}:{courses:DiscoveryCourse[]}){
    {shown.length?<div className="finder-results">{shown.map(course=><article className="finder-result" key={course.slug}>
     <div className="finder-result-meta"><span>{course.track}</span><span>{course.format}</span></div>
     <h3><a href={course.href}>{course.title}</a></h3>
-    <p>{course.level} · {durationText(course)}</p>
+    <p>{course.level} · 5 days / 15 hours</p>
     <a className="finder-link" href={course.href}>View course plan <ArrowRight size={15} aria-hidden="true"/></a>
    </article>)}</div>:<div className="finder-empty">No courses match these filters. Try another subject or search term.</div>}
    <a className="finder-browse" href="/courses" onClick={()=>setOpen(false)}>Browse full course catalogue <ArrowRight size={16} aria-hidden="true"/></a>

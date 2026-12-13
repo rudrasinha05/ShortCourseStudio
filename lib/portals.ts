@@ -24,7 +24,7 @@ const safeLink=z.string().trim().max(700).refine(s=>{
  try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}
 });
 const facultySchema=z.object({name:field(100),email:z.string().trim().email().max(160).transform(s=>s.toLowerCase()),department:field(100),designation:field(100),qualification:z.string().trim().max(150),bio:z.string().trim().max(300)});
-const proposalSchema=z.object({title:field(100),track:z.enum(TRACKS),format:z.enum(["regular","exclusive"]),summary:field(450),outcome:field(300),level:field(80),tools:field(250),syllabusUrl:safeLink,days:z.array(z.tuple([field(140),field(320)])).length(5)});
+const proposalSchema=z.object({title:field(100),track:z.enum(TRACKS),format:z.enum(["regular","exclusive"]),summary:field(800),outcome:field(300),level:field(80),tools:field(250),syllabusUrl:safeLink,days:z.array(z.tuple([field(140),field(320)])).length(5)});
 const uuid=z.string().uuid();
 
 export async function facultyFor(user:Identity){
@@ -62,41 +62,101 @@ export async function studentApplications(user:Identity){
 
 export const maxSyllabusBytes=2*1024*1024;
 export const syllabusKey=(id:string)=>"faculty-syllabi/"+id+".pdf";
-export async function submitProposal(faculty:Faculty,val:(name:string)=>string,syllabus?:File){
- const p=proposalSchema.safeParse({title:val("title"),track:val("track"),format:val("format"),summary:val("summary"),outcome:val("outcome"),level:val("level"),tools:val("tools"),syllabusUrl:val("syllabusUrl"),days:teachingDays.map(d=>[val("topic"+d),val("practical"+d)])});
- if(!p.success)return false;
- const id=crypto.randomUUID(),x=p.data,key=syllabusKey(id);
+export const proposalDetailFields = [
+ ["facultyName","Faculty name"], ["email","Email ID"], ["phone","Phone number"],
+ ["employer","Currently working at"], ["qualification","Highest qualification"],
+ ["hours","Total hours"], ["daysCount","Number of days"], ["delivery","Mode of delivery"],
+ ...teachingDays.map(day=>["co"+day,"CO"+day]),
+ ...teachingDays.flatMap(day=>[["theory"+day,"Unit "+day+" theory hours"],["lab"+day,"Unit "+day+" practical hours"]]),
+ ["hardware","Hardware / lab requirements"], ["activities","Hands-on activities"], ["project","Mini-project / case study"],
+ ["resources","Learning resources"], ["work","Relevant project or previous work"], ["portfolio","GitHub / portfolio / demonstration"],
+ ["credential","Relevant publication or certification"], ["signedBy","Submitted by"], ["signedOn","Submission date"],
+] as const;
+const submissionMetadata=z.object({title:field(100),track:z.enum(TRACKS),format:z.enum(["regular","exclusive"])});
+function proposalFields(val:(name:string)=>string){
+ return proposalSchema.safeParse({title:val("title"),track:val("track"),format:val("format"),summary:val("summary"),outcome:val("outcome"),level:val("level"),tools:val("tools"),syllabusUrl:val("syllabusUrl"),days:teachingDays.map(d=>[val("topic"+d),val("practical"+d)])});
+}
+export const proposalAttachmentUrl=(id:string,kind:"form"|"assignments"|"details")=>"/api/faculty-syllabus?id="+id+"&kind="+kind;
+const documentKey=(id:string,kind:string)=>kind==="syllabus"?syllabusKey(id):"faculty-syllabi/"+id+"/"+kind+(kind==="details"?".txt":".pdf");
+export async function proposalAttachmentNames(id:string){
+ const kinds=["form","assignments","details"] as const;
  const bucket=cfg.BUCKET;
- if(syllabus){
-  if(!bucket||syllabus.size<5||syllabus.size>maxSyllabusBytes||syllabus.type!=="application/pdf")return false;
-  if(await syllabus.slice(0,5).text()!=="%PDF-")return false;
-  await bucket.put(key,await syllabus.arrayBuffer(),{httpMetadata:{contentType:"application/pdf"}});
+ if(!bucket||!uuid.safeParse(id).success)return [];
+ const stored=await Promise.all(kinds.map(kind=>bucket.head(documentKey(id,kind))));
+ return kinds.filter((_,index)=>stored[index]);
+}
+export const pdfProposal=(p:Pick<Proposal,"days">)=>p.days==="[]";
+
+export async function submitProposal(faculty:Faculty,val:(name:string)=>string,syllabus?:File,form?:File,assignments?:File){
+ const mode=val("submissionMode"),upload=mode==="pdf";
+ if(mode&&mode!=="online"&&!upload)return false;
+ if((upload&&(!form||!syllabus||!assignments))||(mode==="online"&&!assignments))return false;
+ const metadata=submissionMetadata.safeParse({title:val("title"),track:val("track"),format:val("format")});
+ const online=proposalFields(val);
+ if(!metadata.success||(!upload&&!online.success))return false;
+ const x=!upload&&online.success?online.data:null;
+ const files=[["syllabus",syllabus],["form",form],["assignments",assignments]] as const;
+ for(const [,file] of files){
+  if(file&&(file.size<5||file.size>maxSyllabusBytes||file.type!=="application/pdf"||await file.slice(0,5).text()!=="%PDF-"))return false;
  }
+ if(mode==="online"){
+  const counts=teachingDays.flatMap(day=>[val("theory"+day),val("lab"+day)]);
+  const hours=Number(val("hours")), days=Number(val("daysCount"));
+  if(counts.some(v=>!/^\d+(?:\.\d{1,2})?$/.test(v)||Number(v)>500||!Number.isInteger(Number(v)*4))||
+   !Number.isInteger(hours*4)||hours<=0||hours>500||counts.reduce((sum,value)=>sum+Number(value),0)!==hours||
+   !Number.isInteger(days)||days<1||days>365||!["Online","Offline","Hybrid"].includes(val("delivery"))||
+   !val("facultyName").trim()||!z.string().email().safeParse(val("email")).success||
+   !teachingDays.every(day=>val("co"+day).trim())||!val("signedBy").trim()||!/^\d{4}-\d{2}-\d{2}$/.test(val("signedOn")))return false;
+ }
+ const details=mode==="online"?proposalDetailFields.map(([key,label])=>[label,val(key).trim()] as const).filter(([,value])=>value):[];
+ if(details.some(([,value])=>value.length>800))return false;
+ const id=crypto.randomUUID(),bucket=cfg.BUCKET,keys:string[]=[];
+ if(!bucket&&(files.some(([,file])=>file)||details.length))return false;
  try{
- const r=await db().prepare("INSERT INTO faculty_proposals (id,faculty_id,title,track,format,summary,outcome,level,tools,syllabus_url,days,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1)").bind(id,faculty.id,x.title,x.track,x.format,x.summary,x.outcome,x.level,x.tools,syllabus?"/api/faculty-syllabus?id="+id:x.syllabusUrl,JSON.stringify(x.days),new Date().toISOString(),faculty.id).run();
- if(!r.meta.changes&&syllabus&&bucket)await bucket.delete(key);
- return !!r.meta.changes;
+  for(const [kind,file] of files){
+   if(!file||!bucket)continue;
+   const key=documentKey(id,kind);
+   keys.push(key);
+   await bucket.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:"application/pdf"}});
+  }
+  if(details.length&&bucket){
+   const key=documentKey(id,"details");
+   keys.push(key);
+   await bucket.put(key,details.map(([label,value])=>label+": "+value).join("\n\n"),{httpMetadata:{contentType:"text/plain; charset=utf-8"}});
+  }
+  const {title,track,format}=metadata.data;
+  const url=syllabus?"/api/faculty-syllabus?id="+id:x?.syllabusUrl??"";
+  const r=await db().prepare("INSERT INTO faculty_proposals (id,faculty_id,title,track,format,summary,outcome,level,tools,syllabus_url,days,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1)").bind(id,faculty.id,title,track,format,x?.summary??"",x?.outcome??"",x?.level??"",x?.tools??"",url,JSON.stringify(x?.days??[]),new Date().toISOString(),faculty.id).run();
+  if(r.meta.changes)return true;
  }catch(error){
-  if(syllabus&&bucket)await bucket.delete(key);
+  if(keys.length&&bucket)await bucket.delete(keys);
   throw error;
  }
+ if(keys.length&&bucket)await bucket.delete(keys);
+ return false;
 }
 
-export async function proposalDocument(id:string,user:Identity|null,admin:boolean){
- if(!uuid.safeParse(id).success||(!user&&!admin)||!cfg.BUCKET)return null;
+export async function proposalDocument(id:string,user:Identity|null,admin:boolean,kind="syllabus"){
+ if(!["syllabus","form","assignments","details"].includes(kind)||!uuid.safeParse(id).success||(!user&&!admin)||!cfg.BUCKET)return null;
  const row=await db().prepare("SELECT p.syllabus_url,f.email,f.active FROM faculty_proposals p JOIN faculty_profiles f ON f.id=p.faculty_id WHERE p.id=?").bind(id).first<{syllabus_url:string;email:string;active:number}>();
- if(!row||row.syllabus_url!=="/api/faculty-syllabus?id="+id||(!admin&&(!row.active||row.email!==user?.email)))return null;
- return cfg.BUCKET.get(syllabusKey(id));
+ if(!row||(kind==="syllabus"&&row.syllabus_url!=="/api/faculty-syllabus?id="+id)||(!admin&&(!row.active||row.email!==user?.email)))return null;
+ return cfg.BUCKET.get(documentKey(id,kind));
 }
 
-export async function reviewProposal(id:string,decision:string){
+export async function reviewProposal(id:string,decision:string,val?:(name:string)=>string){
  if(!uuid.safeParse(id).success||!["approved","declined"].includes(decision))return false;
  const d=db(), slug=proposalSlug(id);
  const guard="status='submitted' AND EXISTS (SELECT 1 FROM faculty_profiles f WHERE f.id=faculty_proposals.faculty_id AND f.active=1)";
  if(decision==="declined")return !!(await d.prepare("UPDATE faculty_proposals SET status='declined' WHERE id=? AND status='submitted'").bind(id).run()).meta.changes;
+ const pending=await d.prepare("SELECT title,track,format,days FROM faculty_proposals WHERE id=? AND "+guard).bind(id).first<Pick<Proposal,"title"|"track"|"format"|"days">>();
+ if(!pending)return false;
+ const catalogue=pdfProposal(pending)&&val?proposalFields(key=>key==="title"||key==="track"||key==="format"?pending[key]:val(key)):null;
+ if(pdfProposal(pending)&&!catalogue?.success)return false;
+ const x=catalogue?.success?catalogue.data:null;
+ const update=x?d.prepare("UPDATE faculty_proposals SET status='approved',summary=?,outcome=?,level=?,tools=?,days=? WHERE id=? AND "+guard).bind(x.summary,x.outcome,x.level,x.tools,JSON.stringify(x.days),id):d.prepare("UPDATE faculty_proposals SET status='approved' WHERE id=? AND "+guard).bind(id);
  const results=await d.batch([
   d.prepare("INSERT INTO faculty_assignments (slug,batch,faculty_id) SELECT ?,'batch-1',faculty_id FROM faculty_proposals WHERE id=? AND "+guard).bind(slug,id),
-  d.prepare("UPDATE faculty_proposals SET status='approved' WHERE id=? AND "+guard).bind(id)
+  update
  ]);
  return !!results[1].meta.changes;
 }

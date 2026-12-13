@@ -99,7 +99,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
       <div className="k-next-step-copy">
        <div className="k-next-step-kicker">Your next step</div>
        <h3>{courseMap.has(enrolled[0].slug)?publicCourseTitle(courseMap.get(enrolled[0].slug)!):enrolled[0].slug}</h3>
-       <p>Open your learning timeline for live class links, lecture slides, daily proctored tests and your certificate progress.</p>
+       <p>Open your five-day learning timeline for live class links, lecture slides, daily proctored tests and your certificate progress.</p>
       </div>
       <div className="actions">
        <a className="btn primary" href={studentUrl("courses")+"&course="+encodeURIComponent(enrolled[0].id)}>Open learning timeline <ArrowRight size={16} aria-hidden="true"/></a>
@@ -117,7 +117,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
      </section>:<section className="k-next-step" aria-label="Your next step">
       <div className="k-next-step-copy">
        <div className="k-next-step-kicker">Your next step</div>
-       <h3>Pick your first short course</h3>
+       <h3>Pick your first five-day short course</h3>
        <p>Live evening classes on Cisco Webex, short daily proctored tests, a CodeChef final assessment and a verifiable certificate.</p>
       </div>
       <div className="actions">

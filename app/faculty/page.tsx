@@ -1,3 +1,5 @@
+import {CourseSubmission} from "./course-submission";
+import {ProposalAttachments} from "./proposal-attachments";
 import {AcademicLink} from "@/app/academic-link";
 import "./faculty-restyle.css";
 import {FacultyGuidelines} from "./guidelines";
@@ -188,45 +190,8 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    }):<p className="mutedbox">No batches assigned yet. Approved courses and batches assigned by the administrator will appear here.</p>}
   </section>}
   {view==="proposals"&&<section className="portal-section" id="proposals">
-   {proposals.length>0?<div className="grid">{proposals.map(p=>{const liveCourse=courses.find(c=>c.slug===proposalSlug(p.id));return <article className="panel portal-panel faculty-proposal-card" key={p.id}><h3>{p.title}</h3><p>{p.track} · {p.format==="exclusive"?"Exclusive":"Regular"} · {proposalStatuses[p.status]??p.status}</p>{p.revision_note&&<p className="mutedbox faculty-revision-note"><strong>Revision note:</strong> {p.revision_note}</p>}{p.status==="approved"&&(liveCourse?.visibility==="published"?<a className="textlink" href={"/courses/"+proposalSlug(p.id)}>View course</a>:<small>Approved (currently {liveCourse?.visibility??"draft"} in catalogue)</small>)}<details className="portal-details"><summary>Submitted syllabus</summary><p>{p.summary}</p><ol>{(JSON.parse(p.days) as [string,string][]).map(([topic,lab],i)=><li key={i}>{topic} — {lab}</li>)}</ol>{p.syllabus_url&&<a className="textlink" href={p.syllabus_url} target="_blank" rel="noopener noreferrer">Open syllabus document</a>}</details></article>;})}</div>:<p className="mutedbox">No course proposals submitted yet. Use the form below to submit a five-session syllabus for administrator review.</p>}
-   <form className="panel formpanel faculty-proposal-form" action="/forms/faculty/proposal" method="post" encType="multipart/form-data">
-    <header className="faculty-proposal-heading">
-     <div><h3>Submit a new or revised course</h3><p>An administrator reviews your proposal before it appears in the catalogue.</p></div>
-     <span className="faculty-course-duration">5 sessions · 15 hours</span>
-    </header>
-    <section className="faculty-proposal-part" aria-labelledby="faculty-course-details">
-     <h4 id="faculty-course-details">Course details</h4>
-     <div className="portal-fields">
-      <label>Course title<input name="title" required minLength={2} maxLength={100}/></label>
-      <label>Subject track<select name="track">{TRACKS.map(t=><option key={t}>{t}</option>)}</select></label>
-      <label>Course format<select name="format"><option value="regular">Regular</option><option value="exclusive">Exclusive</option></select></label>
-      <label>Level or prerequisites<input name="level" required minLength={2} maxLength={80}/></label>
-     </div>
-     <label>Course summary<textarea name="summary" required minLength={2} maxLength={450} rows={3}/></label>
-     <label>Learning outcome or final project<textarea name="outcome" required minLength={2} maxLength={300} rows={3}/></label>
-     <label>Tools and resources<input name="tools" required minLength={2} maxLength={250}/></label>
-    </section>
-    <section className="faculty-proposal-part" aria-labelledby="faculty-session-plan">
-     <h4 id="faculty-session-plan">Session plan</h4>
-     <p>Plan a lecture and a practical activity for each three-hour session.</p>
-     <div className="faculty-session-plan">{teachingDays.map(day=><fieldset key={day}>
-      <legend>Day {day}</legend>
-      <div className="portal-fields">
-       <label>Lecture topics<input name={"topic"+day} required minLength={2} maxLength={140}/></label>
-       <label>Practical or class activity<textarea name={"practical"+day} required minLength={2} maxLength={320} rows={2}/></label>
-      </div>
-     </fieldset>)}</div>
-    </section>
-    <section className="faculty-proposal-part" aria-labelledby="faculty-proposal-syllabus">
-     <h4 id="faculty-proposal-syllabus">Supporting syllabus (optional)</h4>
-     <p>Upload a PDF up to 2 MB or share an HTTPS link.</p>
-     <div className="portal-fields">
-      <label>Syllabus PDF<input name="syllabus" type="file" accept="application/pdf,.pdf"/></label>
-      <label>Syllabus link<input name="syllabusUrl" type="url" placeholder="https://…" maxLength={700}/></label>
-     </div>
-    </section>
-    <div className="faculty-proposal-actions"><button className="btn primary"><ClipboardPlus size={17} aria-hidden="true"/> Submit for review</button></div>
-   </form>
+   {proposals.length>0?<div className="grid">{proposals.map(p=>{const liveCourse=courses.find(c=>c.slug===proposalSlug(p.id));return <article className="panel portal-panel faculty-proposal-card" key={p.id}><h3>{p.title}</h3><p>{p.track} · {p.format==="exclusive"?"Exclusive":"Regular"} · {proposalStatuses[p.status]??p.status}</p>{p.revision_note&&<p className="mutedbox faculty-revision-note"><strong>Revision note:</strong> {p.revision_note}</p>}{p.status==="approved"&&(liveCourse?.visibility==="published"?<a className="textlink" href={"/courses/"+proposalSlug(p.id)}>View course</a>:<small>Approved (currently {liveCourse?.visibility??"draft"} in catalogue)</small>)}<details className="portal-details"><summary>Submitted syllabus</summary><p>{p.summary}</p><ol>{(JSON.parse(p.days) as [string,string][]).map(([topic,lab],i)=><li key={i}>{topic} — {lab}</li>)}</ol>{p.syllabus_url&&<a className="textlink" href={p.syllabus_url} target="_blank" rel="noopener noreferrer">Open syllabus document</a>}<ProposalAttachments id={p.id}/></details></article>;})}</div>:<p className="mutedbox">No course proposals submitted yet.</p>}
+   <CourseSubmission faculty={faculty}/>
   </section>}
   {view==="income"&&<section className="portal-section" id="income"><h2>Faculty income</h2><p>Amounts recorded by the administrator. This dashboard does not send payments.</p>
    <Stats items={[["Earned",money(income)],["Paid",money(paid)],["Outstanding",money(income-paid)]]}/>

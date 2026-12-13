@@ -55,7 +55,7 @@ export default async function Feedback({searchParams}:{searchParams:Promise<{cou
      <label>How was the pace? (1 slow, 5 fast)
       <select name="pace" defaultValue=""><option value="">Skip</option>{scale.map(n=><option key={n} value={n}>{paceLabels[n]}</option>)}</select>
      </label>
-     <span className="s3-muted">Optional — helps us calibrate future batches.</span>
+     <span className="s3-muted">Optional — helps us calibrate future 5-day batches.</span>
     </div>
     <div className="s3-feedback-row">
      <label>Comments (optional)

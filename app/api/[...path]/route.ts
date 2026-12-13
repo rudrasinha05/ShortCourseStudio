@@ -95,9 +95,10 @@ export async function GET(req:Request){
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
  if(site==="cross-site"||site==="same-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return fail("Invalid request origin.",403);
  if(path==="/api/faculty-syllabus"){
-  const file=await proposalDocument(url.searchParams.get("id")??"",await facultyIdentity(req.headers),await authorizedAdmin(req));
+  const kind=url.searchParams.get("kind")??"syllabus";
+  const file=await proposalDocument(url.searchParams.get("id")??"",await facultyIdentity(req.headers),await authorizedAdmin(req),kind);
   if(!file)return fail("Syllabus not found.",404);
-  return new Response(file.body,{headers:{"Content-Type":"application/pdf","Content-Disposition":"attachment; filename=syllabus.pdf","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  return new Response(file.body,{headers:{"Content-Type":kind==="details"?"text/plain; charset=utf-8":"application/pdf","Content-Disposition":'attachment; filename="'+(kind==="details"?"online-submission.txt":kind+".pdf")+'"',"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
  }
  if(path!=="/api/admin")return fail("Not found.",404);
  if(!await authorizedAdmin(req))return fail("Admin access denied.",401);
@@ -192,7 +193,7 @@ export async function POST(req:Request){
     // With every payment flag OFF this is exactly the original markPaid call.
     const settle=async(paymentId:string)=>anyPaymentFlag(lifecycle)?applyCapture(row,paymentId,row.amount,lifecycle):(await markPaid(row,paymentId)?"applied":"failed");
    if(path==="/api/applications/status")return reply({id:row.id,paymentState:day?"not_required":row.payment_state,paymentMode:mode,slug:row.slug,enrolled:!day&&hasClassAccess(row)});
-   if(day)return fail("Use the application for the complete course.",409);
+   if(day)return fail("Use the application for the complete five-day course.",409);
    if(!mode)return fail("Online payment is not enabled.",503);
    if(row.payment_state==="paid"||row.payment_state==="test_paid")return reply({paymentState:row.payment_state});
    if(row.order_id&&row.payment_order_mode!==mode)return fail(`This checkout order was created in ${row.payment_order_mode??"another"} mode while checkout is in ${mode} mode. Contact the organiser to reset this pending order before paying.`,409);

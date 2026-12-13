@@ -42,7 +42,7 @@ async function readForm(req:Request,allowFile:boolean){
   for(;;){
    const part=await reader.read();if(part.done)break;
    length+=part.value.length;
-   if(length>(multipart?maxSyllabusBytes+24000:18000)){await reader.cancel();return null;}
+   if(length>(multipart?3*maxSyllabusBytes+32000:18000)){await reader.cancel();return null;}
    chunks.push(part.value);
   }
   const bytes=new Uint8Array(length);let offset=0;
@@ -128,7 +128,7 @@ export async function POST(req:Request){
   }
   if(faculty){
    const proposal=path.endsWith("/proposal");
-   const file=f.get("syllabus");
+   const file=(name:string)=>{const value=f.get(name);return typeof value==="object"&&value?.size?value:undefined;};
    if(path.endsWith("/assessment")){
     const ok=await saveFacultyAssessment(faculty,slug,val("batch"),val("day"),val("title"),val("questions"),val("pass"),val("minutes"),val("penalty"));
     return move("/faculty?view=teaching&message="+(ok?"test-saved":"test-invalid")+"#assigned");
@@ -141,7 +141,7 @@ export async function POST(req:Request){
     const ok=await saveFacultySlides(faculty,slug,val("batch"),val("day"),val("slidesTitle"),val("slidesUrl"));
     return move("/faculty?view=teaching&message="+(ok?"slides-saved":"slides-invalid")+"#assigned");
    }
-   const ok=proposal?await submitProposal(faculty,val,typeof file==="object"&&file?.size?file:undefined):await setProgress(faculty,slug,val("batch"),val("day"),val("done"));
+   const ok=proposal?await submitProposal(faculty,val,file("syllabus"),file("submissionPdf"),file("assignmentsPdf")):await setProgress(faculty,slug,val("batch"),val("day"),val("done"));
    return move("/faculty?message="+(ok?(proposal?"submitted":"progress-saved"):"invalid")+(proposal?"&view=proposals#proposals":"&view=teaching#assigned"));
   }
   if(path.startsWith("/forms/admin/control/")){
@@ -205,7 +205,7 @@ export async function POST(req:Request){
    const message=path.endsWith("/faculty")?await addFaculty(val):
     path.endsWith("/faculty-active")?(await setFacultyActive(val("id"),val("active"))?"faculty-updated":"invalid"):
     path.endsWith("/assignment")?(await recordAssignment(val,actorFor(req))?"assignment-saved":"assignment-invalid"):
-    (await reviewProposal(val("id"),val("decision"))?"proposal-reviewed":"invalid");
+    (await reviewProposal(val("id"),val("decision"),val)?"proposal-reviewed":"invalid");
    if(["faculty-added","faculty-updated","assignment-saved","proposal-reviewed"].includes(message))await audit(actorFor(req),path.split("/").at(-1)??"faculty",val("id")||slug);
    if(message==="faculty-added")await confirmAssignedIdentity(actorFor(req));
    if(val("returnPermissions")==="yes"&&(path.endsWith("/faculty-active")||path.endsWith("/faculty"))){

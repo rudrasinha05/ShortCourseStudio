@@ -53,7 +53,7 @@ try{
  assert.match(crashBanner,/pointers, memory and data structures/);
   assert.match(crashBanner,/<strong>Hands-on learning<\/strong>/);
   assert.match(crashBanner,/Practical coding exercises and guided projects/);
- assert.doesNotMatch(crashBanner,/15 hours|5 days/);
+ assert.match(crashBanner,/15 hours/);
  assert.match(crashBanner,/Certificate included/);
  assert.match(crashBanner,/href="\/courses#c-programming"/);
  assert.doesNotMatch(crashBanner,/href="\/apply/);
@@ -75,7 +75,7 @@ try{
   assert.equal((detail.match(/class="day-no"/g)||[]).length,5);
   assert.match(detail,/Batch announcement soon/);
   assert.match(detail,/₹2,500/);
-  assert.match(detail,/Duration set by instructor/);
+  assert.match(detail,/15 hours total/);
   assert.match(detail,/EXCLUSIVE SHORT-TERM COURSE/);
   assert.equal((detail.match(/<details class="intensive-topics">/g)||[]).length,5);
   assert.doesNotMatch(detail,/Start application/);
@@ -121,7 +121,7 @@ try{
  assert.match(catalog,/Next featured course/);
  assert.doesNotMatch(catalog,/founders-heading|class="wrap founders"/i);
  assert.equal((catalog.match(/aria-label="Course summary"/g)||[]).length,30);
- assert.equal((catalog.match(/<li>Duration set by instructor<\/li><li>₹2,500<\/li>/g)||[]).length,30);
+ assert.equal((catalog.match(/<li>5 days<\/li><li>₹2,500<\/li>/g)||[]).length,25);
   assert.match(catalog,/<li>Department of Computer Science and Engineering \(Artificial Intelligence\)<\/li><li>Career Development Centre<\/li><\/ul>/);
  assert.match(catalog,/GL Bajaj Institute of Technology/);
  for(const track of ["Data Analytics","Database Management Systems","Computer Networks","Computer Organisation & Architecture","Theory of Computation","C Programming"]){
@@ -131,7 +131,7 @@ try{
  const subjectNav=catalog.match(/<nav class="subject-nav" aria-label="Jump to regular subject">(.*?)<\/nav>/s)?.[1]??"";
  const expectedOrder=["data-analytics","dbms","networks","coa","toc"];
  assert.deepEqual([...subjectNav.matchAll(/href="#([^"]+)"/g)].map(([,id])=>id),expectedOrder);
- assert.match(catalog,/Pick a subject below, then explore focused short courses/);
+ assert.match(catalog,/Pick a subject below, then explore focused five-day courses/);
  assert.doesNotMatch(catalog,/Each subject has five separate course cards/);
  const exclusiveNav=catalog.match(/<nav class="subject-nav" aria-label="Jump to exclusive subject">(.*?)<\/nav>/s)?.[1]??"";
  const exclusiveAnchors=[...exclusiveNav.matchAll(/href="#([^"]+)"/g)].map(([,id])=>id);
@@ -145,9 +145,9 @@ try{
  assert.equal((exclusiveCards.match(/<article class="course wishlist-course-card"[^>]*>/g)||[]).length,5);
  const cSection=catalog.match(/<section class="track exclusive-c-track" id="c-programming">(.*?)<\/section>/s)?.[1]??"";
  assert.deepEqual([...cSection.matchAll(/class="course-code">Day (?:<!-- -->)?([1-5])</g)].map(([,day])=>day),["1","2","3","4","5"]);
- assert.match(cSection,/₹2,500(?:<!-- -->)? (?:<!-- -->)?course fee/);
+ assert.match(cSection,/₹2,500(?:<!-- -->)? (?:<!-- -->)?for all five days/);
  assert.equal((cSection.match(/₹2,500/g)||[]).length,1);
- assert.doesNotMatch(cSection,/C-0[1-5]|<li>Duration set by instructor<\/li>/);
+ assert.doesNotMatch(cSection,/C-0[1-5]|<li>5 days<\/li>/);
  assert.doesNotMatch(cSection,/href="\/apply\?course=c-by-horesh-sir"/);
  for(const c of state.courses){
   const crash=c.slug==="c-by-horesh-sir",free=c.track==="C Programming";
@@ -163,7 +163,7 @@ try{
     assert.match(html,/Registration details/);
     assert.doesNotMatch(html,/<dt>Instructor<\/dt>/);
   if(free){
-   assert.match(html,/₹2,500(?:<!-- -->)? (?:<!-- -->)?course fee/);
+   assert.match(html,/₹2,500(?:<!-- -->)? (?:<!-- -->)?for all five days/);
    assert.doesNotMatch(html,/Fee per course|Five-day teaching plan/);
    assert.match(html,/href="\/courses#c-programming"/);
    assert.doesNotMatch(html,/href="\/apply\?course=c-by-horesh-sir"/);
