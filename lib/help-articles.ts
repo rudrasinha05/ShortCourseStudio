@@ -13,8 +13,8 @@ export const FAQ_ITEMS: readonly (readonly [question: string, answer: string, ca
     "Account & sign-in",
   ],
   [
-    "Are Short Course Studio courses 15 or 30 hours?",
-    "The courses listed on this website are 15 hours, usually five sessions of three hours each. Any separate institutional programme may have a different schedule.",
+    "How long are Short Course Studio courses?",
+    "Course length depends on the course and is set by its instructor. The total hours and number of days are shown on each course page. Any separate institutional programme may have a different schedule.",
     "Courses & classes",
   ],
   [
@@ -69,7 +69,7 @@ export const FAQ_ITEMS: readonly (readonly [question: string, answer: string, ca
   ],
   [
     "What is the difference between Regular and Exclusive courses?",
-    "Regular courses focus on one subject module across five days. Exclusive courses offer intensive guided learning across five related modules over the same 15-hour format.",
+    "Regular courses focus on one subject module in sessions planned by the instructor. Exclusive courses offer intensive guided learning across five related modules in one course.",
     "Courses & classes",
   ],
   [

@@ -27,7 +27,7 @@ export {paymentAmount};
 export async function checkoutStatus(row:Application){
  const course=await lookup(row.slug);
  const amount=paymentAmount(row),mode=paymentMode();
- if(cDayNumber(row.slug))return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"Use the application for the complete five-day course."};
+ if(cDayNumber(row.slug))return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"Use the application for the complete course."};
  if(row.payment_state!=="unpaid")return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"This application already has a payment record."};
  if(!course||!applicationsOpen(course)||course.batch!==row.batch||row.review_state==="declined"||(await getBatchRules(row.slug,row.batch)).payment_paused)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"This batch is not accepting online payments right now."};
  if(!Number.isSafeInteger(amount)||amount<=0)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"The fee for this application could not be confirmed."};

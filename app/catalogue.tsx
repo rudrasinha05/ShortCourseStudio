@@ -10,6 +10,7 @@ import {publicCourseTitle} from "@/lib/programme";
 import {enrollmentUnavailable} from "@/lib/enrollment";
 import {WishlistButton} from "./wishlist-client";
 import type {getCourses} from "@/lib/enrollment";
+import {durationText} from "@/lib/duration";
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 
 // The full course catalogue, shown on the /courses page.
@@ -43,7 +44,7 @@ return <>
    <div className="section-head"><div><h2>{content.catalogue||"Find your course"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
    <CourseFormatFilter regular={<section className="course-format" id="regular-courses" aria-labelledby="regular-heading">
     <h3 id="regular-heading">Regular Short-Term Courses</h3>
-    <p>Build practical skills one course at a time. Pick a subject below, then explore focused five-day courses and see what you’ll learn, practise and build.</p>
+    <p>Build practical skills one course at a time. Pick a subject below, then explore focused short courses and see what you’ll learn, practise and build.</p>
     <SubjectNav format="regular" links={regularTracks.map(track=>[track,regularAnchor(track)])}/>
     {regularTracks.map((track,i)=>{
      const items=regular.filter(c=>c.track===track);
@@ -53,7 +54,7 @@ return <>
       <div className="grid">{items.map((c,j)=><WishlistCourseCard student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus" key={c.slug}>
        <div className="cardtop"><span className="course-code">{details.tag}-{String(j+1).padStart(2,"0")}</span><Badge status={intakeStatus(c)}/></div>
        <h4>{publicCourseTitle(c)}</h4><p>{c.blurb}</p>
-       <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>5 days</li><li>{priceText(c.feePaise)}</li></ul>
+       <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>{durationText(c)}</li><li>{priceText(c.feePaise)}</li></ul>
       </WishlistCourseCard>)}</div>
      </section>;
     })}
@@ -61,8 +62,8 @@ return <>
     <h3 id="exclusive-heading">Exclusive Short-Term Courses</h3>
     <SubjectNav format="exclusive" links={exclusiveLinks}/>
     {cCourse&&<section className="track exclusive-c-track" id="c-programming">
-     <div className="track-heading"><div><h4>{publicCourseTitle(cCourse)}</h4><p>5 days · 15 hours total</p></div><Badge status={intakeStatus(cCourse)}/></div>
-     <div className="actions exclusive-actions"><strong>{priceText(cCourse.feePaise)} for all five days</strong><a className="btn secondary" href={"/courses/"+cCourse.slug}>View full course <ArrowRight size={15}/></a>{canApply(cCourse)?<a className="btn primary" href={"/apply?course="+cCourse.slug}>{content.cta||"Start application"} <ArrowRight size={15}/></a>:<p>{enrollmentUnavailable(intakeStatus(cCourse))}</p>}<WishlistButton student={student} title={cCourse.title} slug={cCourse.slug}/></div>
+     <div className="track-heading"><div><h4>{publicCourseTitle(cCourse)}</h4><p>{durationText(cCourse)}</p></div><Badge status={intakeStatus(cCourse)}/></div>
+     <div className="actions exclusive-actions"><strong>{priceText(cCourse.feePaise)} course fee</strong><a className="btn secondary" href={"/courses/"+cCourse.slug}>View full course <ArrowRight size={15}/></a>{canApply(cCourse)?<a className="btn primary" href={"/apply?course="+cCourse.slug}>{content.cta||"Start application"} <ArrowRight size={15}/></a>:<p>{enrollmentUnavailable(intakeStatus(cCourse))}</p>}<WishlistButton student={student} title={cCourse.title} slug={cCourse.slug}/></div>
      <div className="grid">{courses.filter(c=>cDayNumber(c.slug)).map(c=><WishlistCourseCard student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View day plan" key={c.slug}>
       <div className="cardtop"><span className="course-code">Day {cDayNumber(c.slug)}</span></div><h4>{c.title}</h4><p>{c.blurb}</p>
       <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>3 hours</li></ul>
@@ -71,7 +72,7 @@ return <>
     <div className="grid exclusive-course-grid" id="exclusive-subjects">{exclusive.map(c=><WishlistCourseCard id={c.track!==cCourse?.track&&firstExclusiveBySubject.get(c.track)===c.slug?exclusiveAnchor(c.track):undefined} student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus" key={c.slug}>
       <div className="cardtop"><span className="course-code">{TRACK_DETAILS[c.track].tag} · EXCLUSIVE</span><Badge status={intakeStatus(c)}/></div>
       <h4>{publicCourseTitle(c)}</h4><p>{c.blurb}</p>
-      <ul className="course-meta" aria-label="Exclusive course summary"><li>5 sessions</li><li>15 hours total</li><li>{priceText(c.feePaise)}</li></ul>
+      <ul className="course-meta" aria-label="Exclusive course summary"><li>{durationText(c)}</li><li>{priceText(c.feePaise)}</li></ul>
     </WishlistCourseCard>)}</div>
    </section>}/>
   </section>

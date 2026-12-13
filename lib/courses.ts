@@ -11,7 +11,7 @@ export const TRACK_DETAILS: Record<Track,{id:string;tag:string;label:string;desc
  "Theory of Computation":{id:"toc",tag:"TC",label:"TOC",description:"Build automata, design grammars and examine what machines can compute."},
  "C Programming":{id:"c-programming",tag:"C",label:"C Programming",description:"Build tested C programs, from control flow and strings to memory management, file handling and data structures."}
 };
-export type Course = { slug: string; track: Track; title: string; blurb: string; outcome: string; level: string; tools: string; days: Day[]; objectives?:string[]; instructor?:string; exclusive?:true };
+export type Course = { slug: string; track: Track; title: string; blurb: string; outcome: string; level: string; tools: string; days: Day[]; objectives?:string[]; instructor?:string; exclusive?:true; duration?:string };
 export const FEE = 2500;
 export const PAISE = FEE * 100;
 const [,a,d,n,c,t]=TRACKS;
@@ -221,7 +221,7 @@ export const registrationSlug=(slug:string)=>cDayNumber(slug)?CRASH_SLUG:slug;
 export const isCShortCourse=(slug:string)=>registrationSlug(slug)===CRASH_SLUG;
 const crash:Course={
  slug:CRASH_SLUG,track:"C Programming",title:CRASH_TITLE,instructor:"Horesh Sir",exclusive:true,
- blurb:"One five-day C programming short-term course, from your first compile to implementing core data structures.",
+ blurb:"One C programming short-term course, from your first compile to implementing core data structures.",
  outcome:"Five practical exercises and projects covering control flow, text processing, memory, files and data structures.",
  level:"Beginner to intermediate",tools:cTools,
  days:cProgramming.map(c=>[c.title,c.outcome]),
@@ -234,7 +234,7 @@ const facultyCourses:Course[]=facultyTemplates.map((item)=>{
  return {
   slug:item.slug,track:item.track,title:item.track+(item.instructor?" by "+item.instructor:""),exclusive:true,
   instructor:item.instructor??undefined,
-  blurb:"One instructor covers the five regular modules in a single 15-hour course.",
+  blurb:"One instructor covers the five regular modules in a single intensive course.",
   outcome:"Complete an integrated practical exercise drawing on all five modules.",
   level:"Intensive",tools:[...new Set(modules.map(course=>course.tools))].join("; "),
   days:modules.map(course=>[course.title,course.outcome]),

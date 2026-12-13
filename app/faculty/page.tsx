@@ -192,7 +192,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    <form className="panel formpanel faculty-proposal-form" action="/forms/faculty/proposal" method="post" encType="multipart/form-data">
     <header className="faculty-proposal-heading">
      <div><h3>Submit a new or revised course</h3><p>An administrator reviews your proposal before it appears in the catalogue.</p></div>
-     <span className="faculty-course-duration">5 sessions · 15 hours</span>
+     <span className="faculty-course-duration">Duration as submitted</span>
     </header>
     <section className="faculty-proposal-part" aria-labelledby="faculty-course-details">
      <h4 id="faculty-course-details">Course details</h4>
@@ -208,7 +208,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     </section>
     <section className="faculty-proposal-part" aria-labelledby="faculty-session-plan">
      <h4 id="faculty-session-plan">Session plan</h4>
-     <p>Plan a lecture and a practical activity for each three-hour session.</p>
+     <p>Plan a lecture and a practical activity for each session.</p>
      <div className="faculty-session-plan">{teachingDays.map(day=><fieldset key={day}>
       <legend>Day {day}</legend>
       <div className="portal-fields">

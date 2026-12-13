@@ -14,7 +14,7 @@ export const metadata=publicPageMetadata({
 const questions=[
  ["How do I sign up as a student?","Choose Student Login, then Create account or Continue with Google if configured. A Complete Profile popup opens for new accounts. You can update your profile later."],
  ["How do faculty members sign up?","Open Faculty Login and register with an account or the available social sign-in method. Complete the private faculty profile popup. Teaching access still needs verified email and an active matching faculty record approved by the administrator."],
- ["Are Short Course Studio courses 15 or 30 hours?","The courses listed on this website are 15 hours, usually five sessions of three hours each. Any separate institutional programme may have a different schedule."],
+ ["How long are Short Course Studio courses?","Course length depends on the course and is set by its instructor. The total hours and number of days are shown on each course page. Any separate institutional programme may have a different schedule."],
  ["When can I apply?","Only after the organiser announces and opens the batch. A published course listing alone does not mean its application window is open."],
  ["Are courses free for GL Bajaj students?","Yes, eligible GL Bajaj students can receive a ₹0 course fee after their college ID is reviewed and verified by an administrator. Simply choosing GL Bajaj or uploading an ID does not activate the waiver."],
  ["How do I upload my GL Bajaj college ID?","After student sign-up, select GL Bajaj in the Complete Profile popup and upload your current institutional ID (JPG, PNG, WebP or PDF, up to 4 MB). You can return to Edit your complete profile later."],
@@ -25,7 +25,7 @@ const questions=[
  ["Where can I check my application status?","Sign in to Student Portal → My applications. Keep the application reference and private tracking code to recover older records."],
  ["Can I join a course with Google sign-in?","Yes, when Google sign-in is configured for the Student Portal. Google sign-in does not automatically verify your college or exempt course fees."],
  ["How do I join live classes and access recordings?","Open Student Portal → My courses after your enrollment is confirmed. Class timings, online meeting links, recordings, and resources appear when provided."],
- ["What is the difference between Regular and Exclusive courses?","Regular courses focus on one subject module across five days. Exclusive courses offer intensive guided learning across five related modules over the same 15-hour format."],
+ ["What is the difference between Regular and Exclusive courses?","Regular courses focus on one subject module in sessions planned by the instructor. Exclusive courses offer intensive guided learning across five related modules in one course."],
  ["Can I update my mobile number or academic details?","Yes. Open My profile → Edit your complete profile. Replacing a GL Bajaj ID starts a fresh administrator review."],
  ["What if payment fails or I need support?","Use My applications to inspect payment status or retry checkout when available. For help with an application, use Student Portal → Support or the Help page."]
 ];
