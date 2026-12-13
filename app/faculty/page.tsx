@@ -84,6 +84,11 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    }):<p className="mutedbox">No batches assigned yet. Approved courses and batches assigned by the administrator will appear here.</p>}
   </section>}
   {view==="proposals"&&<section className="portal-section" id="proposals"><h2>Course submissions</h2>
+   <section className="panel formpanel" aria-labelledby="submission-form-title">
+    <h3 id="submission-form-title">Faculty Course Submission Form</h3>
+    <p>Download the fillable form to prepare your proposal. Submit your assignment list as a separate PDF.</p>
+    <a className="btn secondary" href="/faculty/course-submission-form">Download fillable PDF</a>
+   </section>
    {proposals.length>0&&<div className="grid">{proposals.map(p=><article className="panel portal-panel" key={p.id}><h3>{p.title}</h3><p>{p.track} · {p.format==="exclusive"?"Exclusive":"Regular"} · {p.status}</p>{p.revision_note&&<p className="mutedbox">{p.revision_note}</p>}{p.status==="approved"&&<a className="textlink" href={"/courses/"+proposalSlug(p.id)}>View course</a>}<details className="portal-details"><summary>Submitted syllabus</summary><p>{p.summary}</p><ol>{(JSON.parse(p.days) as [string,string][]).map(([topic,lab],i)=><li key={i}>{topic} — {lab}</li>)}</ol>{p.syllabus_url&&<a className="textlink" href={p.syllabus_url} target="_blank" rel="noopener noreferrer">Open syllabus document</a>}</details></article>)}</div>}
    <form className="panel formpanel" action="/forms/faculty/proposal" method="post" encType="multipart/form-data"><h3>Submit a new or revised course</h3><p>Enter five three-hour sessions. Upload a PDF syllabus up to 2 MB or provide an HTTPS link. An administrator reviews your submission before it appears in the catalogue.</p>
     <div className="portal-fields"><label>Course title<input name="title" required minLength={2} maxLength={100}/></label><label>Subject track<select name="track">{TRACKS.map(t=><option key={t}>{t}</option>)}</select></label><label>Course format<select name="format"><option value="regular">Regular</option><option value="exclusive">Exclusive</option></select></label><label>Level or prerequisites<input name="level" required minLength={2} maxLength={80}/></label></div>
