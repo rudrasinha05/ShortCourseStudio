@@ -12,7 +12,7 @@ import {CookieNoticeGate} from "@/components/platform/cookie-notice-gate";
 const fraunces=Fraunces({subsets:["latin"],variable:"--font-fraunces",display:"swap"});
 const inter=Inter({subsets:["latin"],variable:"--font-inter",display:"swap"});
 const jetbrains=JetBrains_Mono({subsets:["latin"],variable:"--font-jetbrains",display:"swap"});
-const DEFAULT_DESCRIPTION="Five-day practical courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj.";
+const DEFAULT_DESCRIPTION="Practical short courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj.";
 export async function generateMetadata(): Promise<Metadata> {
  const metadataBase=await getSiteBaseUrl();
  return {

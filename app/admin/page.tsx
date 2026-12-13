@@ -277,7 +277,7 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
 function CourseEditor({c}:{c:Course}){
  return <section className="portal-section" id="course-management"><h2>Course details &amp; syllabus</h2><p>Edit what students see on the course page.</p>
  <form key={c.slug+"/"+c.batch} className="panel formpanel" action="/forms/admin/course" method="post">
- <h2>Edit course</h2><p>{cDayNumber(c.slug)?"Exclusive day plan · Applications are managed on the full course.":c.exclusive?"Exclusive Short-Term Course · One instructor · 15 hours total":"Regular Short-Term Course · One module · 15 hours"}</p><input type="hidden" name="slug" value={c.slug}/>
+ <h2>Edit course</h2><p>{cDayNumber(c.slug)?"Exclusive day plan · Applications are managed on the full course.":c.exclusive?"Exclusive Short-Term Course · One instructor":"Regular Short-Term Course · One module"}</p><input type="hidden" name="slug" value={c.slug}/>
  <fieldset className="admin-fieldset"><legend>Course details</legend>
  <label>Title<input name="title" required minLength={3} maxLength={100} defaultValue={c.title}/><small className="admin-field-hint">3–100 characters</small></label>
  <label>Introduction<textarea name="blurb" required minLength={4} maxLength={450} defaultValue={c.blurb}/><small className="admin-field-hint">Up to 450 characters. Shown on the course card and page.</small></label>

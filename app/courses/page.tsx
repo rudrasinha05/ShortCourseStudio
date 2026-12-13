@@ -17,7 +17,7 @@ import {publicPageMetadata} from "@/lib/seo";
 export const dynamic="force-dynamic";
 export const metadata=publicPageMetadata({
  title:"Courses",
- description:"Browse every five-day practical course and exclusive 15-hour course with syllabus, level and fees.",
+ description:"Browse every practical and exclusive course with syllabus, level and fees.",
  path:"/courses",
 });
 export default async function Courses(){
@@ -40,7 +40,7 @@ export default async function Courses(){
    <div className="s3-cat-pills" aria-label="Catalogue summary">
     <span className="k-pill muted">{listedCourses.length} courses</span>
     {openCount>0&&<span className="k-pill"><span className="k-pill-dot" aria-hidden="true"/>{openCount} open now</span>}
-    <span className="k-pill muted">5-day · 15-hour format</span>
+    <span className="k-pill muted">Instructor-led</span>
    </div>
   </div></section>
   {slides.length>0&&<section className="wrap home-section featured-batches s3-cat-featured" aria-label="Featured batches"><div className="section-head"><div><span className="eyebrow">FEATURED BATCHES</span><h2>Now opening</h2></div></div>

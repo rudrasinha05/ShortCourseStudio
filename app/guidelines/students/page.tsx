@@ -5,7 +5,7 @@ import {publicPageMetadata} from "@/lib/seo";
 
 export const metadata=publicPageMetadata({
  title:"Student Guidelines",
- description:"Guidelines for students before enrolling, during five-day live classes and labs, and for project completion and support.",
+ description:"Guidelines for students before enrolling, during live classes and labs, and for project completion and support.",
  path:"/guidelines/students",
 });
 

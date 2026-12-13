@@ -13,6 +13,7 @@ import {scheduleLabel} from "@/lib/batch-schedule";
 import {courseBrief,DEPARTMENT,publicCourseTitle} from "@/lib/programme";
 import {facultyTemplates} from "@/lib/faculty-templates";
 import {NOINDEX_ROBOTS,publicPageMetadata} from "@/lib/seo";
+import {durationText} from "@/lib/duration";
 
 export const dynamic="force-dynamic";
 const publicTitle=(course:{title:string;instructor?:string|null;track?:string},templateInstructor:string|null)=>{
@@ -57,12 +58,12 @@ export default async function FacultyCourse({params}:{params:Promise<{slug:strin
     <div className="k-detail-chips">
      <Badge status={intakeStatus(c)}/>
      <span className="k-pill mono-outline">{trackTag} · EXCLUSIVE SHORT-TERM COURSE</span>
-     <span className="k-pill muted">5 days · 15 hours</span>
+     <span className="k-pill muted">{durationText(c)}</span>
     </div>
     <h1>{title}</h1>
     <p className="k-detail-subtitle">{c.blurb}</p>
     <div className="k-detail-meta-row">
-     <span className="k-detail-meta-item"><CalendarDays size={18} aria-hidden="true"/> 5 days · 15 hours total</span>
+     <span className="k-detail-meta-item"><CalendarDays size={18} aria-hidden="true"/> {durationText(c)}</span>
      <span className="k-detail-meta-item"><Clock size={18} aria-hidden="true"/> {regSchedule}</span>
      <span className="k-detail-meta-item"><Video size={18} aria-hidden="true"/> {regMode}, recordings kept</span>
      <span className="k-detail-meta-item"><Award size={18} aria-hidden="true"/> Certificate anyone can verify</span>
@@ -80,9 +81,9 @@ export default async function FacultyCourse({params}:{params:Promise<{slug:strin
     </section>
 
     <section className="k-detail-section" aria-labelledby="fc-days">
-     <h2 id="fc-days">Five-day intensive plan</h2>
-     <p className="plan-time" style={{marginBottom:14}}>One instructor covers one module per three-hour session. The plan condenses the core topics and practicals of all five modules into 15 hours.</p>
-     <ol className="days k-days-card">{c.days.map(([dayTitle,practical],i)=>{const sessionModule=modules[i]?.title===dayTitle?modules[i]:null;return <li key={i}><span className="day-no">DAY {String(i+1).padStart(2,"0")}</span><div style={{minWidth:0,flex:1}}><h3>{dayTitle}</h3><p><strong>Guided practical:</strong> {practical}</p><p><strong>Session length:</strong> 3 hours</p>{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}</div></li>})}</ol>
+     <h2 id="fc-days">Intensive plan</h2>
+     <p className="plan-time" style={{marginBottom:14}}>One instructor covers one module per session. The plan condenses the core topics and practicals of all five modules together.</p>
+     <ol className="days k-days-card">{c.days.map(([dayTitle,practical],i)=>{const sessionModule=modules[i]?.title===dayTitle?modules[i]:null;return <li key={i}><span className="day-no">DAY {String(i+1).padStart(2,"0")}</span><div style={{minWidth:0,flex:1}}><h3>{dayTitle}</h3><p><strong>Guided practical:</strong> {practical}</p><p><strong>Session length:</strong> as per the course plan</p>{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}</div></li>})}</ol>
     </section>
 
     <section className="k-detail-section" aria-labelledby="fc-teacher">
@@ -117,11 +118,11 @@ export default async function FacultyCourse({params}:{params:Promise<{slug:strin
      <h2 className="sr-only">Registration details</h2>
      <div className="k-enroll-price-row">
       <span className="k-enroll-price">{priceText(c.feePaise)}</span>
-      <span style={{fontSize:13.5,color:"var(--k-muted)"}}>for all five days</span>
+      <span style={{fontSize:13.5,color:"var(--k-muted)"}}>course fee</span>
      </div>
      <div className="k-enroll-waiver">Free (₹0) for verified students of GL Bajaj. <a href="/faq" style={{textDecoration:"underline"}}>How verification works</a></div>
      <dl>
-      <dt>Duration</dt><dd>5 days · 15 hours total</dd>
+      <dt>Duration</dt><dd>{durationText(c)}</dd>
       <dt>Batch schedule</dt><dd>{regSchedule}</dd>
       <dt>Mode / venue</dt><dd>{regMode}</dd>
      </dl>
