@@ -21,7 +21,7 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta,penalty=
  const finish=useCallback(async()=>{
   if(finishing.current)return;finishing.current=true;setPhase("closing");
   if(saving.current){clearTimeout(saving.current);saving.current=null;}
-  try{await post("/student/assessment/submit",{...base,answers:answersRef.current});}catch{/* the server grades the last autosave */}
+  for(let i=0;i<5;i++){try{await post("/student/assessment/submit",{...base,answers:answersRef.current});break;}catch{/* busy server: retry with backoff + jitter; otherwise the server grades the last autosave */await new Promise(r=>setTimeout(r,(1000*2**i)+Math.random()*1500));}}
   stop();window.onbeforeunload=null;location.reload();
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[stop,course,day]);
@@ -86,14 +86,17 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta,penalty=
     if(f.length===0){faceMisses.current++;if(faceMisses.current>=3){faceMisses.current=0;void violation("no-face");}}else{faceMisses.current=0;if(f.length>1)void violation("multiple-faces");}
    }catch{/* detector unavailable */}
   },4000);
-  const autosave=setInterval(()=>{
+  // Autosave only when answers changed, and spread start times so thousands of students do not write in the same second.
+  let lastSaved=JSON.stringify(answersRef.current);let autosave:ReturnType<typeof setInterval>|undefined;
+  const autosaveStart=setTimeout(()=>{autosave=setInterval(()=>{
+   const cur=JSON.stringify(answersRef.current);if(cur===lastSaved)return;
    setSaveState("saving");
-   void post("/student/assessment/event",{...base,kind:"save",answers:answersRef.current}).then(()=>setSaveState("saved")).catch(()=>{});
-  },20000);
+   void post("/student/assessment/event",{...base,kind:"save",answers:answersRef.current}).then(()=>{lastSaved=cur;setSaveState("saved");}).catch(()=>{});
+  },20000);},Math.random()*20000);
   return()=>{
    for(const ev of ["copy","cut","paste","contextmenu","selectstart","dragstart"])document.removeEventListener(ev,block);
    document.removeEventListener("keydown",key);document.removeEventListener("fullscreenchange",full);document.removeEventListener("visibilitychange",hidden);
-   window.removeEventListener("blur",blur);window.onbeforeunload=null;track?.removeEventListener("ended",ended);channel?.close();clearInterval(faces);clearInterval(autosave);
+   window.removeEventListener("blur",blur);window.onbeforeunload=null;track?.removeEventListener("ended",ended);channel?.close();clearInterval(faces);clearTimeout(autosaveStart);if(autosave)clearInterval(autosave);
   };
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[phase,violation,course,day]);
