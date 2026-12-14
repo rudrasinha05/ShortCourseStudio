@@ -65,10 +65,10 @@ export async function POST(req:Request){
   const rollNo=value(f,"roll_no"),city=value(f,"city"),state=value(f,"state"),linkedin=value(f,"linkedin_url"),whatsapp=value(f,"whatsapp_reminders")==="yes"?1:0;
   if(!rollNoOk(rollNo)||!cityOk(city)||!stateOk(state))return back(role,next,"location");
   if(!linkedinOk(linkedin))return back(role,next,"links");
-  const address=value(f,"address"),pincode=value(f,"pincode"),father=value(f,"father_name"),mother=value(f,"mother_name"),alt=indianMobile(value(f,"alt_phone")),leet=value(f,"leetcode_id"),chef=value(f,"codechef_id");
+  const address=value(f,"address"),pincode=value(f,"pincode"),father=value(f,"father_name"),mother=value(f,"mother_name"),altRaw=value(f,"alt_phone"),alt=altRaw?indianMobile(altRaw):"",leet=value(f,"leetcode_id"),chef=value(f,"codechef_id");
   if(!addressOk(address)||!pincodeOk(pincode))return back(role,next,"location");
   if(!fullNameOk(father)||!fullNameOk(mother))return back(role,next,"family");
-  if(!alt||alt===phone)return back(role,next,"alt");
+  if(altRaw&&(!alt||alt===phone))return back(role,next,"alt");
   if(!leetcodeOk(leet)||!codechefOk(chef))return back(role,next,"coding");
   const dob=value(f,"dob"),gender=value(f,"gender"),gradYear=value(f,"graduation_year"),cgpa=value(f,"cgpa"),github=value(f,"github_url"),goal=value(f,"career_goal");
   if(!dobOk(dob)||!oneOf(gender,GENDERS)||!graduationYearOk(gradYear)||!cgpaOk(cgpa)||!githubOk(github)||!oneOf(goal,CAREER_GOALS))return back(role,next,"personal");

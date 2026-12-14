@@ -41,6 +41,11 @@ try{
  assert.match(await html(await send(loc(bad),{cookie})),/<p class="error" role="alert">Enter a valid mobile number\. It is required\.<\/p>/);
  const incomplete=await multipart("/profile/complete/save",{role:"student",...EXTRA,consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"+91 9876501234",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"",academic_year:"3"},cookie);
  assert.match(loc(incomplete),/error=academic$/);
+ // Alternate mobile is optional, but if given it must be valid and different from the main number.
+ const altBad=await multipart("/profile/complete/save",{role:"student",...EXTRA,alt_phone:"+91 9876501234",consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"+91 9876501234",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"B.Tech CSE",academic_year:"3"},cookie);
+ assert.match(loc(altBad),/error=alt$/);
+ const altNone=await multipart("/profile/complete/save",{role:"student",...EXTRA,alt_phone:"",consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"+91 9876501234",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"B.Tech CSE",academic_year:"3"},cookie);
+ assert.doesNotMatch(loc(altNone),/error=/);
  // The GL Bajaj college ID is optional: the profile saves without it.
  const glForm=await html(await send("/profile/complete?role=student&next=%2Fstudent",{cookie}));
  assert.doesNotMatch(glForm,/Upload your GL Bajaj college ID/);
