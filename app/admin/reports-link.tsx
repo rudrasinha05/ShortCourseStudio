@@ -23,3 +23,14 @@ export async function ConductReportsLink(){
  if(!await flagEnabled(db(),"conduct_reports"))return null;
  return <p><a className="btn secondary" href="/admin/conduct-reports">Conduct reports from faculty</a></p>;
 }
+// Admin tools that were reachable only by typing the address. Feature flags is always shown; the others follow their flags.
+export async function AdminToolLinks(){
+ const flags=await readFlags(db());
+ return <div className="k-fs-tool-bar" aria-label="Admin tools">
+  <a className="btn secondary" href="/admin/payments/flags">Feature flags</a>
+  <a className="btn secondary" href="/admin/message-previews">Message previews</a>
+  {flags.mail_center&&<a className="btn secondary" href="/admin/mail">Mail students</a>}
+  {flags.support_threads&&<a className="btn secondary" href="/admin/support-threads">Support threads</a>}
+  {flags.student_data_requests&&<a className="btn secondary" href="/admin/data-requests">Student data requests</a>}
+ </div>;
+}

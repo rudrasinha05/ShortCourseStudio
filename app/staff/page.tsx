@@ -61,14 +61,16 @@ export default async function Staff({searchParams}:{searchParams:Promise<Finance
   :[["Matching records",rows.length,q?"Filtered results":"Up to 50 shown",""],["Awaiting review",awaitingCount,"Needs admissions decision",awaitingCount>0?"warn":""],["Accepted",acceptedCount,"Approved applications","ok"],["Class access active",accessCount,"Ready to join sessions",""]];
  const showBatchOps=(role==="admissions"&&(flags.bulk_messages||flags.waitlist_notify))||(role==="academic"&&flags.bulk_messages);
  const showSupportThreads=role==="admissions"&&flags.support_threads;
+ const showMail=role==="admissions"&&flags.mail_center;
  const showReportsLink=role==="reports"&&flags.reports_insights;
  return <Frame portalHeader={{role:"Staff",path:"/staff",signedIn:true}}><section className="wrap portal prose k-fs-staff-shell"><header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Staff Portal</h1><div className="k-fs-staff-role-row"><p>Role: {role}</p><span className="k-fs-chip"><span className="k-fs-dot" aria-hidden="true"/>Today&apos;s desk</span></div></div><PortalAccount email={user.email} path="/staff"/></header>
   <PortalNotice message={notice} ok={p.message==="saved"||p.handover==="saved"}/>
-  {(role==="academic"||showBatchOps||showSupportThreads||showReportsLink||proctoringOn||todayOn)&&<div className="k-fs-tool-bar">
+  {(role==="academic"||showBatchOps||showSupportThreads||showMail||showReportsLink||proctoringOn||todayOn)&&<div className="k-fs-tool-bar">
    {todayOn&&<a className="btn secondary" href="/staff/today">Today</a>}
    {role==="academic"&&<AcademicLink kind="staff"/>}
    {role==="academic"&&proctoringOn&&<a className="btn secondary" href="/staff/proctoring">Proctoring flags queue</a>}
    {showSupportThreads&&<a className="btn secondary" href="/staff/support-threads">Support threads</a>}
+   {showMail&&<a className="btn secondary" href="/staff/mail">Mail students</a>}
    {showBatchOps&&<a className="btn secondary" href="/staff/batch-ops">Batch operations</a>}
    {showReportsLink&&<a className="btn secondary" href="/staff/reports">Reports and insights</a>}
   </div>}
