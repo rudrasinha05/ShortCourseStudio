@@ -55,6 +55,6 @@ export default async function Verify({searchParams}:{searchParams:Promise<{next?
    <div className="s3-progress-track" aria-hidden="true"><div className="s3-progress-fill" style={{width:`${(verifiedCount/2)*100}%`}}/></div>
   </div>
   <div className="grid s3-verify-grid">{card("email","Email",user?.email??"",emailDone,channels.email)}{card("phone","Mobile number",phone||profile.phone,phoneDone,channels.phone)}</div>
-  <div className="actions"><a className="btn primary" href={next}>Continue</a><a className="btn secondary" href={studentProfilePath(next)}>Edit profile details</a></div>
+  <div className="actions"><a className="btn primary" href={next}>Continue</a><a className="btn secondary" href={studentProfilePath(next)}>Edit profile details</a>{next.startsWith("/apply")&&verifiedCount<2?<a className="btn secondary" href="/student">Finish later</a>:null}</div>
  </section></Frame>;
 }

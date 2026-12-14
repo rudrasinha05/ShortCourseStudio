@@ -85,7 +85,7 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
     <p className="mutedbox">Completing this profile does not automatically grant Faculty Portal access. Email verification and an active Admin Faculty Directory entry are still required.</p>
    </>}
    {role==="student"&&<StudentPrivacyConsent>I consent to Short Course Studio using my account and profile details to manage my student account and, if I upload a college ID, review my fee-waiver eligibility.</StudentPrivacyConsent>}
-   <div className="actions"><button className="btn primary" type="submit">Save &amp; continue</button><a className="btn secondary" href={next}>Finish later</a></div>
+   <div className="actions"><button className="btn primary" type="submit">Save &amp; continue</button><a className="btn secondary" href={next.startsWith("/apply")?"/student":next}>Finish later</a></div>
   </form>
  </dialog></section>;
 }
