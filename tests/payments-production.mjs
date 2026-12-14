@@ -323,7 +323,6 @@ test("launch readiness shows real green/red indicators in test/incomplete vs liv
   assert.match(html, /Razorpay key secret.*?data-status="green"/);
   assert.match(html, /Razorpay webhook secret.*?data-status="red"/);
   assert.match(html, /Support contact.*?data-status="red"/);
-  assert.match(html, /Refund policy.*?data-status="red"/);
   assert.match(html, /Class reminders.*?data-status="red"/);
  } finally {
   await mfRed.dispose();
@@ -375,7 +374,6 @@ test("launch readiness shows real green/red indicators in test/incomplete vs liv
   assert.match(html, /Razorpay key secret.*?data-status="green"/);
   assert.match(html, /Razorpay webhook secret.*?data-status="green"/);
   assert.match(html, /Support contact.*?data-status="green"/);
-  assert.match(html, /Refund policy.*?data-status="green"/);
   assert.match(html, /Class reminders.*?data-status="green"/);
  } finally {
   await mfGreen.dispose();

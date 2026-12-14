@@ -88,13 +88,15 @@ try{
  // Policy pages exist, are linked from the footer and use admin-written text.
  const page=async(path)=>{const r=await mf.dispatchFetch(O+path);assert.equal(r.status,200,path);return r.text();};
  const footer=await page("/about");
- for(const link of ["/terms","/refund-policy","/contact","/privacy"])assert.match(footer,new RegExp('href="'+link+'"'));
- assert.match(await page("/refund-policy"),/Fees are non-refundable/);
+ for(const link of ["/terms","/fee-policy","/contact","/privacy"])assert.match(footer,new RegExp('href="'+link+'"'));
+ assert.match(await page("/fee-policy"),/Course fees are non-refundable/);
  assert.match(await page("/terms"),/processed by Razorpay/);
  const content={headline:"",intro:"",catalogue:"",brochure:"",faq:"",contact:"support@example.invalid",slides:"",recommendations:"",tagline:"",studioLogo:"",instituteLogo:"",cta:"",
-  phone:"+91 98765 43210",address:"Plot 2, Knowledge Park III\nGreater Noida",terms:"Custom term one.\n\nCustom term two.",refund:"Full refund before Day 1."};
+  phone:"+91 98765 43210",address:"Plot 2, Knowledge Park III\nGreater Noida",terms:"Custom term one.\n\nCustom term two."};
  assert.match((await op("content",content)).headers.get("location"),/controlMessage=saved/);
- assert.match(await page("/refund-policy"),/Full refund before Day 1\./);
+ // The fee policy page is fixed text: admin edits no longer change it.
+ assert.match(await page("/fee-policy"),/alternate courses on the coordinator/);
+ assert.equal((await mf.dispatchFetch(O+"/refund-policy",{redirect:"manual"})).headers.get("location"),"/fee-policy");
  const terms=await page("/terms");
  assert.match(terms,/<p class="policy-paragraph">Custom term one\.<\/p><p class="policy-paragraph">Custom term two\.<\/p>/);
  const contact=await page("/contact");

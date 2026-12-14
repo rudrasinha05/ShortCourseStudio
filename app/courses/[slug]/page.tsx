@@ -129,7 +129,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
     <section className="k-detail-section" aria-labelledby="common-questions-heading">
      <h2 id="common-questions-heading">Common questions</h2>
      <div className="k-faq-card">
-      <div><strong>Can I get a refund?</strong><p>Fees follow our published cancellation policy. Any duplicate or wrong deduction is returned. <a className="textlink" style={{marginTop:0}} href="/refund-policy">Read the full policy</a>.</p></div>
+      <div><strong>Can I change my course after paying?</strong><p>Fees are non-refundable. We can consider the application for alternate courses on the coordinator’s approval. <a className="textlink" style={{marginTop:0}} href="/fee-policy">Read the fee policy</a>.</p></div>
       <div><strong>What if I miss a live class?</strong><p>Recordings and lecture slides are posted in your Student Portal after the session ends so you can review and stay on track.</p></div>
       <div><strong>Do GL Bajaj students pay a fee?</strong><p>Verified GL Bajaj students receive a 100% fee waiver (₹0) after submitting their college ID for verification. <a className="textlink" style={{marginTop:0}} href="/faq">Read all FAQs</a>.</p></div>
      </div>
@@ -156,7 +156,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      {showCalendarIcs&&<a className="btn secondary" href={"/api/calendar/"+registrationSlug(c.slug)}>Add batch to calendar (.ics) <ArrowDownToLine size={16} aria-hidden="true"/></a>}
      <div className="course-detail-wishlist"><WishlistButton student={student} slug={c.slug} title={publicCourseTitle(c)}/></div>
      {canApply(registration)&&paymentMode()==="live"&&<small className="paymethods">Online payment options may include UPI, cards and net banking.</small>}
-     <p style={{margin:"12px 0 0",fontSize:12.5,color:"var(--k-muted)"}}>You will sign in first. Your seat is confirmed after payment or college verification. <a href="/refund-policy" style={{textDecoration:"underline"}}>Cancellation and refunds</a></p>
+     <p style={{margin:"12px 0 0",fontSize:12.5,color:"var(--k-muted)"}}>You will sign in first. Your seat is confirmed after payment or college verification. <a href="/fee-policy" style={{textDecoration:"underline"}}>Fee policy</a></p>
      <WaitlistSlot slug={registrationSlug(c.slug)} status={regStatus} result={(await searchParams)?.waitlist}/>
     </div>
     <p className="k-enroll-help">Questions before you apply? <a className="textlink" style={{marginTop:0}} href="/help">Ask Student Support</a></p>

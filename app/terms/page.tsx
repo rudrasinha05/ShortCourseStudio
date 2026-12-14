@@ -25,7 +25,7 @@ export default async function Terms(){
     <div className="s3-policy-block"><h2>Certificates</h2><p>Certificates are issued according to each course&rsquo;s attendance and assessment records. Anyone with a certificate number can check its validity on the certificate verification page.</p></div>
     <div className="s3-policy-block"><h2>Conduct</h2><p>Treat instructors and other students with respect. The organiser may remove class access for misuse of class links, recordings or the portal.</p></div>
    </>}
-   <div className="s3-policy-block"><h2>Cancellations and refunds</h2><p>See the <a className="textlink" href="/refund-policy">Cancellation &amp; refund policy</a> and <a className="textlink" href="/privacy">Student Privacy Notice</a>.</p></div>
+   <div className="s3-policy-block"><h2>Fees</h2><p>See the <a className="textlink" href="/fee-policy">Fee policy</a> and <a className="textlink" href="/privacy">Student Privacy Notice</a>.</p></div>
    <div className="s3-policy-block"><h2>Contact</h2><p>Questions about these terms can be sent to the organiser through the <a className="textlink" href="/contact">Contact us</a> page or <a className="textlink" href="/student?view=support">Student Support</a>.</p></div>
   </div>
  </section></Frame>;

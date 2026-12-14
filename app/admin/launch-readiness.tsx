@@ -32,7 +32,6 @@ export async function LaunchReadiness({courses}:{courses:Course[]}){
  const hasKeySecret=Boolean(keys.keySecret);
  const hasWebhookSecret=Boolean(keys.webhookSecret);
  const hasContact=Boolean((content.contact??"").trim());
- const hasRefundPolicy=Boolean((content.refund??"").trim());
  const hasTermsAndContact=Boolean((content.terms??"").trim()&&hasContact&&((content.phone??"").trim()||(content.address??"").trim()));
  const remindersReady=Boolean(channels.email&&channels.whatsapp&&cfg.REMINDER_JOB_SECRET?.trim());
  const open=courses.filter(c=>!cDayNumber(c.slug)&&canApply(c));
@@ -44,7 +43,6 @@ export async function LaunchReadiness({courses}:{courses:Course[]}){
   {title:"Razorpay webhook secret",ok:hasWebhookSecret,state:hasWebhookSecret?"Set":"Missing",detail:"Subscribe /api/payments/webhook to payment.captured and refund.processed with RAZORPAY_WEBHOOK_SECRET set."},
   {title:"Open admissions",ok:open.length>0,state:open.length+" open",detail:"The launch batch table below shows saved schedule, fee and joining-link availability. Confirm these with the instructor before launch.",link:adminTarget("enrollment-controls")},
   {title:"Support contact",ok:hasContact,state:hasContact?"Present":"Missing",detail:"Use a monitored organiser email for payment questions and corrections.",link:adminTarget("website-content")},
-  {title:"Refund policy",ok:hasRefundPolicy,state:hasRefundPolicy?"Present":"Missing",detail:"Write the approved refund and cancellation terms. They appear at /refund-policy and are linked from checkout.",link:adminTarget("website-content")},
   {title:"Terms and contact page",ok:hasTermsAndContact,state:hasTermsAndContact?"Published":"Incomplete",detail:"Razorpay reviews the Terms, Contact us and Refund pages before activating live payments. Add terms, a support email and a phone number or address.",link:adminTarget("website-content")},
   {title:"Class reminders",ok:remindersReady,state:remindersReady?"Configured":"Not configured",detail:"Email "+(channels.email?"configured":"not connected")+" · WhatsApp "+(channels.whatsapp?"configured":"not connected")+" · Job secret "+(cfg.REMINDER_JOB_SECRET?.trim()?"set":"missing")+". Verify scheduled execution and actual delivery separately."},
  ];

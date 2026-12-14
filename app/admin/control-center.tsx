@@ -138,7 +138,6 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <div className="portal-fields"><Field name="contact" label="Support email" value={content.contact} max={150}/><Field name="phone" label="Support phone (shown on Contact us)" value={content.phone} max={30}/></div>
      <label>Organiser postal address (shown on Contact us)<textarea name="address" maxLength={300} defaultValue={content.address}/></label>
      <label>Terms &amp; conditions <span className="admin-field-hint">Shown at /terms. Blank lines start new paragraphs.</span><textarea name="terms" maxLength={5000} defaultValue={content.terms}/></label>
-     <label>Cancellation &amp; refund policy <span className="admin-field-hint">Shown at /refund-policy. Required before accepting fees.</span><textarea name="refund" maxLength={5000} defaultValue={content.refund}/></label>
     </Group></div>
     <SaveBar formId="content-form" label="Save website content"/>
    </form>

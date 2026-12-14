@@ -35,7 +35,7 @@ const ROUTES = [
   { key: "public:/guidelines/students", path: "/guidelines/students", role: "public" },
   { key: "public:/terms", path: "/terms", role: "public" },
   { key: "public:/privacy", path: "/privacy", role: "public" },
-  { key: "public:/refund-policy", path: "/refund-policy", role: "public" },
+  { key: "public:/fee-policy", path: "/fee-policy", role: "public" },
   { key: "public:/404", path: "/does-not-exist-404", role: "public" },
   // Student
   { key: "student:/apply", path: "/apply?course=dbms", role: "student" },

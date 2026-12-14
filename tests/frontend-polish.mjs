@@ -118,7 +118,7 @@ test("rendered pages pass SSR image-dimension, table-wrapper, and error-free inv
       "/guidelines/students",
       "/terms",
       "/privacy",
-      "/refund-policy",
+      "/fee-policy",
     ];
 
     for (const path of publicRoutes) {

@@ -6,7 +6,7 @@ const copy:Record<string,string>={
  open:"Waiting for your payment. This page refreshes automatically.",
  pending:"Your seat is held while we wait for your payment. This page refreshes automatically.",
  hold_expired:"Your seat hold has expired. Refresh this page to hold a seat again, or contact support if you already paid.",
- late:"We received your payment after your seat hold ended. Our team will move you to another batch or refund you. Please do not pay again.",
+ late:"We received your payment after your seat hold ended. Our team will move you to another batch. Please do not pay again.",
  paid:"Payment received. Taking you to your receipt.",
 };
 

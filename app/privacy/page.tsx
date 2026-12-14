@@ -45,6 +45,6 @@ export default async function Privacy() {
     <p>{contact?<a className="textlink" href={"mailto:"+contact}>Email the organiser</a>:<>Use the <a className="textlink" href="/contact">Contact us</a> page or visit <a className="textlink" href="/help">Help &amp; support</a>.</>}</p>
    </section>
   </div>
-  <div className="portal-links s3-policy-footer"><a className="btn secondary" href="/terms">Terms &amp; conditions</a><a className="btn secondary" href="/refund-policy">Cancellation &amp; refunds</a><a className="btn secondary" href="/contact">Contact us</a></div>
+  <div className="portal-links s3-policy-footer"><a className="btn secondary" href="/terms">Terms &amp; conditions</a><a className="btn secondary" href="/fee-policy">Fee policy</a><a className="btn secondary" href="/contact">Contact us</a></div>
  </section></Frame>;
 }

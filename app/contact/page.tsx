@@ -25,7 +25,7 @@ export default async function Contact(){
      </dl>
     </section>
     <section className="panel formpanel s3-card" aria-labelledby="contact-applications"><h2 id="contact-applications">Applications and payments</h2>
-     <p>For a correction, a payment question or a refund request, open Student Support and pick the application. Replies appear in your portal.</p>
+     <p>For a correction, or a payment question, open Student Support and pick the application. Replies appear in your portal.</p>
      <p className="s3-hint">Share your application reference when you contact us. Never send your tracking code, card details, bank password or UPI PIN.</p>
      <div className="actions"><a className="btn primary" href="/student?view=support">Open Student Support</a><a className="btn secondary" href="/application-status">Check an application</a></div>
     </section>
@@ -33,8 +33,8 @@ export default async function Contact(){
    <aside className="s3-two-col-aside" aria-label="Policies and guides">
     <div className="s3-card s3-card-mint">
      <h3>Policies &amp; guides</h3>
-     <p>Review our support guide, refund policy, terms and privacy notice.</p>
-     <div className="portal-links"><a className="btn secondary" href="/help">Help &amp; support</a><a className="btn secondary" href="/refund-policy">Cancellation &amp; refunds</a><a className="btn secondary" href="/terms">Terms &amp; conditions</a><a className="btn secondary" href="/privacy">Privacy notice</a></div>
+     <p>Review our support guide, fee policy, terms and privacy notice.</p>
+     <div className="portal-links"><a className="btn secondary" href="/help">Help &amp; support</a><a className="btn secondary" href="/fee-policy">Fee policy</a><a className="btn secondary" href="/terms">Terms &amp; conditions</a><a className="btn secondary" href="/privacy">Privacy notice</a></div>
     </div>
    </aside>
   </div>

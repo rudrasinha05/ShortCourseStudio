@@ -18,7 +18,7 @@ export default function StudentGuidelines() {
     <li><span className="s3-guide-num" aria-hidden="true">01</span><div><strong>Choose a suitable course.</strong> Review the syllabus, level, prerequisites, schedule, delivery mode, tools and final-project expectations.</div></li>
     <li><span className="s3-guide-num" aria-hidden="true">02</span><div><strong>Apply with accurate details.</strong> Use your correct name and contact information. Keep your application reference and private tracking code for status checks and support.</div></li>
     <li><span className="s3-guide-num" aria-hidden="true">03</span><div><strong>Check your batch confirmation.</strong> Use the application tracker to check your status. Once class access is enabled, follow the schedule and joining instructions for your batch.</div></li>
-    <li><span className="s3-guide-num" aria-hidden="true">04</span><div><strong>Follow official payment instructions.</strong> Where a fee applies, check the amount and deadline, keep your receipt, and review any cancellation, refund or batch-transfer terms before paying.</div></li>
+    <li><span className="s3-guide-num" aria-hidden="true">04</span><div><strong>Follow official payment instructions.</strong> Where a fee applies, check the amount and deadline, keep your receipt, and review the fee policy and batch-transfer terms before paying.</div></li>
     <li><span className="s3-guide-num" aria-hidden="true">05</span><div><strong>Prepare for the first session.</strong> Set up your laptop, internet connection, required accounts and software. Contact the coordinator in advance for technical or accessibility support.</div></li>
    </ol>
   </section>

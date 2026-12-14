@@ -127,7 +127,7 @@ test("CSS, footer/nav invariants, private route noindex, and legal copy checks",
   const infoPages = [
     "app/terms/page.tsx",
     "app/privacy/page.tsx",
-    "app/refund-policy/page.tsx",
+    "app/fee-policy/page.tsx",
     "app/faq/page.tsx",
     "app/contact/page.tsx",
     "app/about/page.tsx",
@@ -240,7 +240,7 @@ test("SSR SEO metadata, sitemap.xml, robots.txt, noindex, and accessibility acro
       "/guidelines/students",
       "/terms",
       "/privacy",
-      "/refund-policy",
+      "/fee-policy",
     ];
 
     for (const path of publicRoutes) {

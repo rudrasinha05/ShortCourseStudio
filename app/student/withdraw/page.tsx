@@ -51,7 +51,7 @@ export default async function Withdraw({searchParams}:{searchParams:Promise<{cou
      :<form method="post" action="/student/withdraw/request" className="ax-form">
       <input type="hidden" name="course" value={row.id}/>
       <div className="s3-card s3-card-mint" style={{padding:"12px 16px"}}>
-       <p>Withdrawing asks the team to cancel your seat and refund your fee under the <a className="textlink" style={{marginTop:0}} href="/refund-policy">refund policy</a>. An administrator approves every refund.</p>
+       <p>Withdrawing asks the team to cancel your seat and refund your fee under the <a className="textlink" style={{marginTop:0}} href="/fee-policy">refund policy</a>. An administrator approves every refund.</p>
       </div>
       <label>Reason (optional)<textarea name="reason" maxLength={250} placeholder="Share a short reason for your withdrawal"/></label>
       <label>Type WITHDRAW to confirm<input name="confirm" required autoComplete="off" placeholder="WITHDRAW"/></label>
@@ -70,7 +70,7 @@ export default async function Withdraw({searchParams}:{searchParams:Promise<{cou
       <li><strong>Certificate rule</strong><span>If a certificate was issued, a full refund withdraws it.</span></li>
       <li><strong>Re-applying later</strong><span>You can apply for a future batch whenever you are ready.</span></li>
      </ul>
-     <a className="textlink" href="/refund-policy">Read cancellation &amp; refund policy</a>
+     <a className="textlink" href="/fee-policy">Read cancellation &amp; refund policy</a>
     </div>
    </aside>
   </div>

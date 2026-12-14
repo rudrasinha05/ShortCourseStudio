@@ -18,7 +18,7 @@ const PUBLIC_STATIC_ROUTES: Array<{
   { path: "/guidelines/students", changeFrequency: "monthly", priority: 0.6 },
   { path: "/terms", changeFrequency: "monthly", priority: 0.4 },
   { path: "/privacy", changeFrequency: "monthly", priority: 0.4 },
-  { path: "/refund-policy", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/fee-policy", changeFrequency: "monthly", priority: 0.4 },
   { path: "/accessibility", changeFrequency: "monthly", priority: 0.5 },
 ];
 
