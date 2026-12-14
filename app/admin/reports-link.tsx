@@ -1,5 +1,6 @@
 import {db} from "@/lib/enrollment";
 import {flagEnabled,readFlags} from "@/lib/feature-flags";
+import {attentionTotal} from "@/lib/admin-notifications";
 
 // Links to the G5 pages. All return null while their flags are OFF, so the screens stay unchanged.
 export async function ReportsLink(){
@@ -25,8 +26,9 @@ export async function ConductReportsLink(){
 }
 // Admin tools that were reachable only by typing the address. Feature flags is always shown; the others follow their flags.
 export async function AdminToolLinks(){
- const flags=await readFlags(db());
+ const [flags,waiting]=await Promise.all([readFlags(db()),attentionTotal()]);
  return <div className="k-fs-tool-bar" aria-label="Admin tools">
+  <a className="btn primary" href="/admin/notifications">Notifications{waiting>0?" ("+waiting+")":""}</a>
   <a className="btn secondary" href="/admin/payments/flags">Feature flags</a>
   <a className="btn secondary" href="/admin/message-previews">Message previews</a>
   {flags.mail_center&&<a className="btn secondary" href="/admin/mail">Mail students</a>}
