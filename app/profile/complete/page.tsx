@@ -8,6 +8,7 @@ import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
 import {studentAccountId,studentProfile,facultyProfile,profileErrorMessage} from "@/lib/onboarding";
 import {CompleteProfileModal} from "./profile-modal";
+import {StudentProfileWizard} from "./profile-wizard";
 export const dynamic="force-dynamic";
 export const metadata={title:"Complete your profile",robots:{index:false,follow:false}};
 export default async function CompleteProfile({searchParams}:{searchParams:Promise<{role?:string;next?:string;error?:string}>}){
@@ -21,5 +22,5 @@ export default async function CompleteProfile({searchParams}:{searchParams:Promi
  if(h.get(portalRoleHeader)!=="student"||!id)redirect("/login?return_to=%2Fstudent");
  const [profile,account]=await Promise.all([studentProfile(id),db().prepare("SELECT username FROM student_accounts WHERE id=?").bind(id).first<{username:string}>()]);
  const username=account?.username??"";
- return <Frame portalHeader={{role:"Student",path:"/student",signedIn:true}}><CompleteProfileModal username={username} needsUsername={username.startsWith("g-")} problem={problem} role="student" next={next.startsWith("/apply")||next.startsWith("/student")?next:"/student"} name={user?.displayName??""} email={user?.email??""} student={profile}/></Frame>;
+ return <Frame portalHeader={{role:"Student",path:"/student",signedIn:true}}><StudentProfileWizard username={username} needsUsername={username.startsWith("g-")} problem={problem} next={next.startsWith("/apply")||next.startsWith("/student")?next:"/student"} name={user?.displayName??""} email={user?.email??""} student={profile??undefined}/></Frame>;
 }

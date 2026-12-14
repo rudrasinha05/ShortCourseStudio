@@ -5,7 +5,7 @@ import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
 import {studentAccountId,studentProfile,profileGaps,type ProfileError} from "@/lib/onboarding";
 import {normalizePhone} from "@/lib/contact-otp";
-import {indianMobile,rollNoOk,cityOk,stateOk,linkedinOk,addressOk,pincodeOk,fullNameOk,leetcodeOk,codechefOk,dobOk,graduationYearOk,cgpaOk,githubOk,oneOf,GENDERS,CAREER_GOALS,HEARD_FROM} from "@/lib/profile-rules";
+import {indianMobile,rollNoOk,cityOk,stateOk,linkedinOk,addressOk,pincodeOk,fullNameOk,leetcodeOk,codechefOk,dobOk,graduationYearOk,cgpaOk,githubOk,oneOf,GENDERS,CAREER_GOALS} from "@/lib/profile-rules";
 import {preferencesFromForm} from "@/lib/learning-preferences";
 import {writeLearningProfile} from "@/lib/student-learning-profile";
 import {GLBAJAJ,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
@@ -70,8 +70,8 @@ export async function POST(req:Request){
   if(!fullNameOk(father)||!fullNameOk(mother))return back(role,next,"family");
   if(!alt||alt===phone)return back(role,next,"alt");
   if(!leetcodeOk(leet)||!codechefOk(chef))return back(role,next,"coding");
-  const dob=value(f,"dob"),gender=value(f,"gender"),gradYear=value(f,"graduation_year"),cgpa=value(f,"cgpa"),github=value(f,"github_url"),goal=value(f,"career_goal"),heard=value(f,"heard_from");
-  if(!dobOk(dob)||!oneOf(gender,GENDERS)||!graduationYearOk(gradYear)||!cgpaOk(cgpa)||!githubOk(github)||!oneOf(goal,CAREER_GOALS)||!oneOf(heard,HEARD_FROM))return back(role,next,"personal");
+  const dob=value(f,"dob"),gender=value(f,"gender"),gradYear=value(f,"graduation_year"),cgpa=value(f,"cgpa"),github=value(f,"github_url"),goal=value(f,"career_goal");
+  if(!dobOk(dob)||!oneOf(gender,GENDERS)||!graduationYearOk(gradYear)||!cgpaOk(cgpa)||!githubOk(github)||!oneOf(goal,CAREER_GOALS))return back(role,next,"personal");
   const account=await db().prepare("SELECT username FROM student_accounts WHERE id=?").bind(student).first<{username:string}>();
   const wanted=value(f,"username").toLowerCase();
   if(account?.username.startsWith("g-")){
@@ -100,7 +100,7 @@ export async function POST(req:Request){
     ON CONFLICT(student_id) DO UPDATE SET phone=excluded.phone,college_type=excluded.college_type,college_name=excluded.college_name,
     programme=excluded.programme,academic_year=excluded.academic_year,college_id_key=excluded.college_id_key,
     id_status=excluded.id_status,completed_at=excluded.completed_at,privacy_version=excluded.privacy_version,roll_no=excluded.roll_no,city=excluded.city,state=excluded.state,linkedin_url=excluded.linkedin_url,whatsapp_reminders=excluded.whatsapp_reminders,address=excluded.address,pincode=excluded.pincode,father_name=excluded.father_name,mother_name=excluded.mother_name,alt_phone=excluded.alt_phone,leetcode_id=excluded.leetcode_id,codechef_id=excluded.codechef_id,dob=excluded.dob,gender=excluded.gender,graduation_year=excluded.graduation_year,cgpa=excluded.cgpa,github_url=excluded.github_url,career_goal=excluded.career_goal,heard_from=excluded.heard_from,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
-   .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString(),STUDENT_PRIVACY_VERSION,rollNo,city,state,linkedin,whatsapp,address,pincode,father,mother,alt,leet,chef,dob,gender,gradYear,cgpa,github,goal,heard).run();
+   .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString(),STUDENT_PRIVACY_VERSION,rollNo,city,state,linkedin,whatsapp,address,pincode,father,mother,alt,leet,chef,dob,gender,gradYear,cgpa,github,goal,"").run();
   }catch{if(file&&key)await cfg.BUCKET?.delete(key);return fail("Could not save profile. Try again.",503);}
   if(f.has("skillLevel")||f.has("skills")||f.getAll("interests").length)await writeLearningProfile("student:"+student,preferencesFromForm(f));
   if(file&&existing?.college_id_key&&existing.college_id_key!==key)await cfg.BUCKET?.delete(existing.college_id_key);

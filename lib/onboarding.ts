@@ -22,7 +22,7 @@ export async function eligibleForCollegeWaiver(identity:string,email:string){
 export const studentProfilePath=(next="/student")=>"/profile/complete?"+new URLSearchParams({role:"student",next});
 export const facultyProfilePath=(next="/faculty")=>"/profile/complete?"+new URLSearchParams({role:"faculty",next});
 export async function completeStudentProfile(id:string){
- return !!await db().prepare("SELECT 1 FROM student_onboarding WHERE student_id=? AND college_name<>'' AND programme<>'' AND academic_year<>'' AND phone<>'' AND roll_no<>'' AND city<>'' AND state<>'' AND address<>'' AND pincode<>'' AND father_name<>'' AND mother_name<>'' AND alt_phone<>'' AND leetcode_id<>'' AND codechef_id<>'' AND dob<>'' AND gender<>'' AND graduation_year<>'' AND career_goal<>'' AND heard_from<>''").bind(id).first();
+ return !!await db().prepare("SELECT 1 FROM student_onboarding WHERE student_id=? AND college_name<>'' AND programme<>'' AND academic_year<>'' AND phone<>'' AND roll_no<>'' AND city<>'' AND state<>'' AND address<>'' AND pincode<>'' AND father_name<>'' AND mother_name<>'' AND alt_phone<>'' AND leetcode_id<>'' AND codechef_id<>'' AND dob<>'' AND gender<>'' AND graduation_year<>'' AND career_goal<>''").bind(id).first();
 }
 export async function completeFacultyProfile(id:string){
  return !!await db().prepare("SELECT 1 FROM faculty_onboarding WHERE account_id=? AND department<>'' AND designation<>'' AND qualification<>''").bind(id).first();
@@ -42,7 +42,7 @@ export async function profileGaps(id:string):Promise<ProfileGap[]>{
   d.prepare("SELECT username FROM student_accounts WHERE id=?").bind(id).first<{username:string}>(),
  ]);
  const gaps:ProfileGap[]=[],channels=otpChannels(),edit="/profile/complete?role=student&next=%2Fstudent";
- if(!row||!row.college_name||!row.programme||!row.academic_year||!row.roll_no||!row.city||!row.state||!row.address||!row.pincode||!row.father_name||!row.mother_name||!row.alt_phone||!row.leetcode_id||!row.codechef_id||!row.dob||!row.gender||!row.graduation_year||!row.career_goal||!row.heard_from||account?.username.startsWith("g-"))gaps.push({key:"details",label:"profile details",href:edit});
+ if(!row||!row.college_name||!row.programme||!row.academic_year||!row.roll_no||!row.city||!row.state||!row.address||!row.pincode||!row.father_name||!row.mother_name||!row.alt_phone||!row.leetcode_id||!row.codechef_id||!row.dob||!row.gender||!row.graduation_year||!row.career_goal||account?.username.startsWith("g-"))gaps.push({key:"details",label:"profile details",href:edit});
  if(!row?.phone||!normalizePhone(row.phone))gaps.push({key:"mobile",label:"mobile number",href:edit});
  if(row&&!google&&channels.email&&!row.email_verified_at)gaps.push({key:"email-otp",label:"email verification",href:"/profile/verify"});
  if(row?.phone&&normalizePhone(row.phone)&&channels.phone&&row.verified_phone!==normalizePhone(row.phone))gaps.push({key:"mobile-otp",label:"mobile verification",href:"/profile/verify"});
