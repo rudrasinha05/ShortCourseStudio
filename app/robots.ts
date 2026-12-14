@@ -3,7 +3,7 @@ import { getSiteBaseUrl } from "@/lib/seo";
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const base = await getSiteBaseUrl();
-  const origin = base?.origin ?? "https://shortcoursestudio.org";
+  const origin = base?.origin ?? "https://www.shortcoursestudio.in";
 
   return {
     rules: [

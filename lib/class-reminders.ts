@@ -69,7 +69,7 @@ export async function reminderPreview(slug:string,batch:string){
  const rows=await db().prepare("SELECT status,COUNT(*) AS total FROM class_reminder_dispatch WHERE slug=? AND batch=? GROUP BY status").bind(slug,batch).all<{status:string;total:number}>();
  return {channels:reminderChannels(),totals:Object.fromEntries(rows.results.map(r=>[r.status,r.total]))};
 }
-const SITE="https://short-course-studio-rs.rudrasinha05.chatgpt.site";
+const SITE="https://www.shortcoursestudio.in";
 async function send(channel:Channel,recipient:Recipient,session:Session,key:string){
  const time=formatClassTime(session.start)+" IST",site=SITE+(recipient.role==="faculty"?"/faculty?view=teaching":"/student?view=courses");
  if(channel==="email"){

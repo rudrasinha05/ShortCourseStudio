@@ -24,7 +24,7 @@ const PUBLIC_STATIC_ROUTES: Array<{
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = await getSiteBaseUrl();
-  const origin = base?.origin ?? "https://shortcoursestudio.org";
+  const origin = base?.origin ?? "https://www.shortcoursestudio.in";
 
   let courses: Array<{ slug: string; visibility?: string }>;
   try {

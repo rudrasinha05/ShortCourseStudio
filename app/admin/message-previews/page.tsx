@@ -56,7 +56,7 @@ export default async function AdminMessagePreviewsPage({
     (selectedCourse?.schedule ? readBatchStart(selectedCourse.schedule) : "") ||
     "";
 
-  const origin = baseUrl?.origin ?? "https://short-course-studio-rs.rudrasinha05.chatgpt.site";
+  const origin = baseUrl?.origin ?? "https://www.shortcoursestudio.in";
   const courseTitle = selectedCourse ? publicCourseTitle(selectedCourse) : "Short Course";
   const channels = reminderChannels();
   const otp = otpChannels();

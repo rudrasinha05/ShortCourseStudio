@@ -18,10 +18,11 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta,penalty=
  useEffect(()=>{answersRef.current=answers;},[answers]);
 
  const stop=useCallback(()=>{stream.current?.getTracks().forEach(t=>t.stop());if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});},[]);
- const finish=useCallback(async()=>{
-  if(finishing.current)return;finishing.current=true;setPhase("closing");
+ const finish=useCallback(async(auto=false)=>{
+  if(finishing.current)return;finishing.current=true;setPhase("closing");const snapshot=answersRef.current;
   if(saving.current){clearTimeout(saving.current);saving.current=null;}
-  for(let i=0;i<5;i++){try{await post("/student/assessment/submit",{...base,answers:answersRef.current});break;}catch{/* busy server: retry with backoff + jitter; otherwise the server grades the last autosave */await new Promise(r=>setTimeout(r,(1000*2**i)+Math.random()*1500));}}
+  if(auto)await new Promise(r=>setTimeout(r,Math.random()*15000)); // time is up: answers are frozen, spread the submit spike inside the 45s server grace
+  for(let i=0;i<5;i++){try{await post("/student/assessment/submit",{...base,answers:snapshot});break;}catch{/* busy server: retry with backoff + jitter; otherwise the server grades the last autosave */await new Promise(r=>setTimeout(r,(1000*2**i)+Math.random()*1500));}}
   stop();window.onbeforeunload=null;location.reload();
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[stop,course,day]);
@@ -56,7 +57,7 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta,penalty=
  // Timer.
  useEffect(()=>{
   if(phase!=="running"||!data)return;
-  const tick=()=>{const ms=data.deadline-(Date.now()+offset.current);setLeft(Math.max(0,Math.ceil(ms/1000)));if(ms<=0)void finish();};
+  const tick=()=>{const ms=data.deadline-(Date.now()+offset.current);setLeft(Math.max(0,Math.ceil(ms/1000)));if(ms<=0)void finish(true);};
   tick();const t=setInterval(tick,1000);return()=>clearInterval(t);
  },[phase,data,finish]);
  // Proctoring listeners.

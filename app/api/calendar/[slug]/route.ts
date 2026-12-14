@@ -36,7 +36,7 @@ export async function GET(
   const sessions = await getClassSessions(course.slug, course.batch);
   const publicSlots = sessions.map(({ day, starts_at, ends_at }) => ({ day, starts_at, ends_at }));
   const baseUrl = await getSiteBaseUrl();
-  const origin = baseUrl?.origin ?? "https://shortcoursestudio.org";
+  const origin = baseUrl?.origin ?? "https://www.shortcoursestudio.in";
 
   const ics = buildCourseIcs({
     slug: course.slug,
