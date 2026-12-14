@@ -9,14 +9,14 @@ const labels={upcoming:"Upcoming",live:"Live now",completed:"Completed"} as cons
 export function CourseTimeline({title,slots,timeline,materials,tests=[],attempts=[],courseId=""}:{title?:string[];slots:Slot[];timeline:Timeline[];materials:Material[];tests?:Assessment[];attempts?:Attempt[];courseId?:string}){
  const progress=courseProgress(timeline);
  return <section aria-label="Course timeline" className="course-timeline">
-  <p><strong>{progress.percent}% complete</strong> · {progress.finished}/5 classes finished · attended {progress.attended}/5{progress.next?" · Next: Day "+progress.next:" · All classes finished"}</p>
-  <progress max={100} value={progress.percent} aria-label="Course progress"/>
-  <ol className="portal-checklist">{slots.map((s,i)=>{
+  <p className="sd-progress-line"><strong>{progress.percent}% complete</strong> · {progress.finished}/5 classes finished · attended {progress.attended}/5{progress.next?" · Next: Day "+progress.next:" · All classes finished"}</p>
+  <div className="sd-bar" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}><i style={{width:progress.percent+"%"}}/></div>
+  <ol className="sd-days">{slots.map((s,i)=>{
    const t=timeline[i],m=materials.find(x=>x.day===s.day);
    // Slides stay hidden until the day's class has ended.
    const slides=t.state==="completed"&&m?.slides_url?{title:m.slides_title||"Lecture slides",url:m.slides_url}:null;
    const test=tests.find(x=>x.day===s.day),attempt=attempts.find(x=>x.day===s.day);
-   return <li key={s.day} data-state={t.state}>
+   return <li key={s.day} data-state={t.state} className="sd-day">
     <strong>Day {s.day}{title?.[i]?" · "+title[i]:""} — {labels[t.state]}{t.attended?" ✓ attended":""}</strong>
     <span>{s.starts_at?formatClassTime(s.starts_at)+" IST":"Time to be announced"}</span>
     <div className="actions">

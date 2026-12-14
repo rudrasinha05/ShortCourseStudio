@@ -262,7 +262,8 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
   const extCoursesList = await html("/student?view=courses", {cookie: extSession});
   assert.match(extCoursesList, /No enrolled courses yet/);
   assert.match(extCoursesList, /Active course journeys \(pending enrollment\)/);
-  assert.match(extCoursesList, /Course ID PDA · Batch ID PDA-2612-B1/);
+  assert.match(extCoursesList, /Course ID PDA/);
+  assert.match(extCoursesList, /Batch ID PDA-2612-B1/);
 
   // 4. Unified student timeline on /student for enrolled course:
   // Configure Day 1 (ended/completed), Day 2 (future with live URL), Days 3-5 (future), Day 1 & Day 2 tests, and CodeChef final link.
@@ -314,7 +315,8 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
   // Student overview has journey summary without live meeting URLs.
   const overviewHtml = await html("/student", {cookie: session});
   assert.match(overviewHtml, /Your course journeys/);
-  assert.match(overviewHtml, /Course ID DDS · Batch ID DDS-2612-01/);
+  assert.match(overviewHtml, /Course ID DDS/);
+  assert.match(overviewHtml, /Batch ID DDS-2612-01/);
   assert.doesNotMatch(overviewHtml, /webex\.example\.invalid/);
 
   // Student unified course journey view renders all 6 stages.

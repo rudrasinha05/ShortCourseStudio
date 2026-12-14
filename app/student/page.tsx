@@ -18,6 +18,8 @@ import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList,Heart
 import {Badge,Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {CourseSlideshow} from "./course-slideshow";
+import {CourseGroup,JourneyCard} from "./course-cards";
+import "./student-dash.css";
 import {canApply,db,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/lib/enrollment";
 import {getClassSessions,hasClassAccess} from "@/lib/class-sessions";
 import {buildTimeline,completedDays,courseProgress} from "@/lib/class-slides";
@@ -86,6 +88,26 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  })));
  const selectedRecord=selectedEnrollment?learning.find(item=>item.application_id===selectedEnrollment.id):undefined;
  const revokedCert=selectedEnrollment&&!selectedRecord?.certificate_id?await certificateRevokedForApplication(selectedEnrollment.id):null;
+
+ const overviewLearning=view==="overview"&&enrolled.length?await learningFor(enrolled.map(r=>r.id)):[];
+ const learnRows=view==="courses"?learning:overviewLearning;
+ const titleOf=(slug:string)=>courseMap.has(slug)?publicCourseTitle(courseMap.get(slug)!):slug;
+ const chipsOf=(id:string,batch:string)=>{const ids=courseBatchIds.get(id);return ids?["Course ID "+ids.courseId,"Batch ID "+ids.batchId]:[/^batch[- ]/i.test(batch)?batch.replace(/^batch[- ]/i,"Batch "):"Batch "+batch];};
+ const recordOf=(id:string)=>learnRows.find(item=>item.application_id===id);
+ const isPast=(id:string)=>{const rec=recordOf(id);return rec?.result==="passed"||rec?.result==="not_passed"||!!rec?.certificate_id;};
+ const timelineHref=(id:string)=>studentUrl("courses")+"&course="+encodeURIComponent(id);
+ const currentCard=(r:typeof rows[number],extra?:{percent:number;line:string})=><JourneyCard key={r.id} tone="current" title={titleOf(r.slug)} chips={chipsOf(r.id,r.batch)} pill="In progress" pillState="live" line={extra?.line??"Enrolled · "+paymentLabel(r.payment_state)} percent={extra?.percent??null} stages={["done","done","done","live"]} actions={[{href:timelineHref(r.id),label:"Open learning timeline",primary:true}]}/>;
+ const pastCard=(r:typeof rows[number])=>{const rec=recordOf(r.id);return <JourneyCard key={r.id} tone="past" title={titleOf(r.slug)} chips={chipsOf(r.id,r.batch)} pill="Completed" pillState="done" line={rec?.certificate_id?"Certificate issued · "+rec.certificate_id:"Result: "+(rec?.result??"").replaceAll("_"," ")} stages={["done","done","done","done"]} actions={[{href:timelineHref(r.id),label:"View timeline"},...(rec?.certificate_id?[{href:"/certificate?id="+encodeURIComponent(rec.certificate_id),label:"Certificate"}]:[])]}/>;};
+ const pendingCard=(r:typeof rows[number])=>{
+  const payDone=isPaidState(r.payment_state)||r.payment_state==="waived",pay=r.payment_state==="unpaid"&&r.review_state!=="declined";
+  return <JourneyCard key={r.id} tone="upcoming" title={titleOf(r.slug)} chips={chipsOf(r.id,r.batch)} pill={pay?"Payment due":"Awaiting access"} pillState="live" line={(reviewLabels[r.review_state]??r.review_state)+" · "+paymentLabel(r.payment_state)} stages={["done",payDone?"done":"live","wait","wait"]} actions={[...(pay?[{href:"/apply/billing?ref="+encodeURIComponent(r.id),label:"Complete payment",primary:true}]:[]),{href:"/apply?ref="+encodeURIComponent(r.id),label:"Open application"}]}/>;
+ };
+ const enrollCards=!selectedEnrollment&&view==="courses"?visibleEnrollments.map((r,i)=>{
+  const rec=learning.find(item=>item.application_id===r.id);
+  let attendance:number[]=[];try{const parsed=JSON.parse(rec?.attendance??"[]");if(Array.isArray(parsed))attendance=parsed.filter((d:unknown)=>typeof d==="number");}catch{}
+  const tl=buildTimeline(sessions[i],doneDays[i],attendance),prog=courseProgress(tl),past=isPast(r.id);
+  return {past,node:past?pastCard(r):currentCard(r,{percent:prog.percent,line:prog.finished+" of "+tl.length+" classes finished · attended "+prog.attended+"/"+tl.length})};
+ }):[];
  const stats=[{label:"Enrolled courses",value:enrolled.length,view:"courses"},{label:"Applications",value:rows.length,view:"applications"},{label:"Paid or waived",value:rows.filter(r=>isPaidState(r.payment_state)||r.payment_state==="waived").length,view:"applications"}] as const;
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Student Portal</h1><p>My learning dashboard</p></div><PortalAccount email={user.email} path={studentUrl(view)}/></header>
@@ -130,25 +152,23 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
       <a className="panel admin-quick-card" href="/apply"><span className="admin-icon"><ClipboardList size={19} aria-hidden="true"/></span><span><strong>Apply for a course</strong><small>Choose a batch that is accepting applications.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
       <a className="panel admin-quick-card" href={studentUrl("courses")}><span className="admin-icon"><BookOpen size={19} aria-hidden="true"/></span><span><strong>Open my courses</strong><small>Find class links, recordings and learning materials.</small></span><ArrowRight size={16} aria-hidden="true"/></a>
      </div></section>
-     {(enrolled.length>0||activePending.length>0)&&<section className="portal-section" aria-label="Active course journeys"><h2>Your course journeys</h2><ul className="portal-checklist panel">
-      {enrolled.map(r=>{const ids=courseBatchIds.get(r.id);const title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;return <li key={r.id}><strong>{title}</strong><span>{ids?`Course ID ${ids.courseId} · Batch ID ${ids.batchId} · `:""}Enrolled · {paymentLabel(r.payment_state)}</span><a className="textlink" href={studentUrl("courses")+"&course="+encodeURIComponent(r.id)}>Open learning timeline</a></li>;})}
-      {activePending.map(r=>{const ids=courseBatchIds.get(r.id);const title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;return <li key={r.id}><strong>{title}</strong><span>{ids?`Course ID ${ids.courseId} · Batch ID ${ids.batchId} · `:""}{reviewLabels[r.review_state]??r.review_state} · {paymentLabel(r.payment_state)}</span><a className="textlink" href={r.payment_state==="unpaid"&&r.review_state!=="declined"?"/apply/billing?ref="+encodeURIComponent(r.id):"/apply?ref="+encodeURIComponent(r.id)}>{r.payment_state==="unpaid"&&r.review_state!=="declined"?"Complete payment":"Open application"}</a></li>;})}
-     </ul></section>}
+     {(enrolled.length>0||activePending.length>0)&&<section className="portal-section" aria-label="Active course journeys"><h2>Your course journeys</h2><div className="sd-groups">
+      <CourseGroup title="Current courses" count={enrolled.filter(r=>!isPast(r.id)).length} empty="No course is running right now.">{enrolled.filter(r=>!isPast(r.id)).map(r=>currentCard(r))}</CourseGroup>
+      <CourseGroup title="Upcoming courses" count={activePending.length} note="Applied, waiting for payment or class access." empty="No pending applications.">{activePending.map(r=>pendingCard(r))}</CourseGroup>
+      <CourseGroup title="Past courses" count={enrolled.filter(r=>isPast(r.id)).length} empty="Finished courses and certificates will appear here.">{enrolled.filter(r=>isPast(r.id)).map(r=>pastCard(r))}</CourseGroup>
+     </div></section>}
      <a className="textlink" href="/guidelines/students">Read the student guidelines <ArrowRight size={15} aria-hidden="true"/></a>
      <CourseSlideshow slides={slides.map(c=>({...c,title:publicCourseTitle(c)}))}/>
     </>}
   {view==="courses"&&<section className="portal-section" id="enrolled">
    {selectedEnrollment?<a className="textlink" href={studentUrl("courses")}>← Back to My courses</a>:<h2>Enrolled courses</h2>}
-   {visibleEnrollments.length?<div className={selectedEnrollment?"portal-section":"grid"}>{visibleEnrollments.map((r,i)=>{
+   {selectedEnrollment&&visibleEnrollments.length?<div className="portal-section">{visibleEnrollments.map((r,i)=>{
     const record=learning.find(item=>item.application_id===r.id);
     let attendance:number[]=[];try{const parsed=JSON.parse(record?.attendance??"[]");if(Array.isArray(parsed))attendance=parsed.filter((d:unknown)=>typeof d==="number");}catch{}
     const timeline=buildTimeline(sessions[i],doneDays[i],attendance),progress=courseProgress(timeline);
     const title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;
     const href=studentUrl("courses")+"&course="+encodeURIComponent(r.id);
     const ids=courseBatchIds.get(r.id);
-    const assessmentRecorded=record?.result==="passed"||record?.result==="not_passed";
-    const earned=progress.attended+Number(assessmentRecorded),total=timeline.length+1;
-    const taskPercent=Math.round(100*earned/total);
     return <article className="panel portal-panel" key={r.id}>
      <h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>{/^batch[- ]/i.test(r.batch)?r.batch.replace(/^batch[- ]/i,"Batch "):"Batch "+r.batch}{ids?` · Course ID ${ids.courseId} · Batch ID ${ids.batchId}`:""} · {paymentLabel(r.payment_state)}</p>
      {selectedEnrollment?<>
@@ -171,34 +191,13 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
        deviceCheckEnabled={!!sdFlags?.device_check}
       />
       {courseMap.has(r.slug)&&publicCourses.some(c=>c.slug===r.slug)&&<WishlistButton student slug={r.slug} title={title}/>}
-     </>:<>
-      <div aria-label={"Learning achievement: "+earned+" of "+total+" stars"} style={{margin:"12px 0"}}><p style={{margin:"0 0 4px",fontWeight:600}}>Learning achievement · {earned}/{total} stars</p><div aria-hidden="true" style={{display:"flex",gap:5,flexWrap:"wrap",fontSize:25,lineHeight:1.4}}>{Array.from({length:total},(_,n)=><span key={n} style={{color:n<earned?"var(--marigold-ink)":"var(--muted)"}}>{n<earned?"★":"☆"}</span>)}</div><p style={{margin:"4px 0"}}>{taskPercent}% task progress · {progress.attended}/{timeline.length} attendance stars · {assessmentRecorded?"Final assessment recorded":"Final assessment pending"}</p><progress max={100} value={taskPercent} aria-label="Student task progress"/></div>
-      <p><strong>{progress.percent}% complete</strong> · {progress.finished}/{timeline.length} classes finished · attended {progress.attended}/{timeline.length} · {record?.certificate_id?"Certificate issued":assessmentRecorded?"Final assessment recorded":"Certificate pending"}</p><progress max={100} value={progress.percent} aria-label="Course progress"/><div className="actions"><a className="btn primary" href={href}>Continue learning</a></div>
-     </>}
-    </article>;})}</div>:<p className="mutedbox">No enrolled courses yet. An accepted application with class access will appear here.</p>}
-   {activePending.length>0&&<section className="portal-section" aria-label="Active applications journey">
-    <h3>Active course journeys (pending enrollment)</h3>
-    {activePending.map(r=>{
-     const ids=courseBatchIds.get(r.id),title=courseMap.has(r.slug)?publicCourseTitle(courseMap.get(r.slug)!):r.slug;
-     const payDone=isPaidState(r.payment_state)||r.payment_state==="waived";
-     return <article className="panel portal-panel" key={r.id}>
-      <h4>{title}</h4>
-      <p>{ids?`Course ID ${ids.courseId} · Batch ID ${ids.batchId} · `:""}Reference {r.id}</p>
-      <ol className="portal-checklist" aria-label={"Journey for "+title}>
-       <li data-state="completed"><strong>1. Application · {reviewLabels[r.review_state]??r.review_state}</strong><span>{appMeta.get(r.id)?.created_at?"Submitted "+appMeta.get(r.id)!.created_at.slice(0,10):"Submitted"}</span></li>
-       <li data-state={payDone?"completed":"live"}><strong>2. Payment · {paymentLabel(r.payment_state)}</strong><span>{payDone?"Fee settled.":"Complete billing and payment to continue."}</span></li>
-       <li data-state="upcoming"><strong>3. Class access</strong><span>Granted once review and fee requirements are complete.</span></li>
-       <li data-state="upcoming"><strong>4. Day 1–5 live/replay classes &amp; daily proctored tests</strong><span>Unlocks after enrollment.</span></li>
-       <li data-state="upcoming"><strong>5. Final assessment · CodeChef</strong><span>Unlocks after all 5 classes are completed.</span></li>
-       <li data-state="upcoming"><strong>6. Course completion certificate</strong><span>Available once issued after the final assessment.</span></li>
-      </ol>
-      <div className="actions">
-       <a className="btn secondary" href={"/apply?ref="+encodeURIComponent(r.id)}>Open application receipt</a>
-       {r.payment_state==="unpaid"&&r.review_state!=="declined"&&<a className="btn primary" href={"/apply/billing?ref="+encodeURIComponent(r.id)}>Complete payment</a>}
-      </div>
-     </article>;
-    })}
-   </section>}
+     </>:null}
+    </article>;})}</div>:null}
+   {!selectedEnrollment&&<div className="sd-groups">
+    <CourseGroup title="Current courses" count={enrollCards.filter(c=>!c.past).length} empty="No enrolled courses yet. An accepted application with class access will appear here.">{enrollCards.filter(c=>!c.past).map(c=>c.node)}</CourseGroup>
+    <CourseGroup title="Active course journeys (pending enrollment)" count={activePending.length} note="Applied, waiting for payment or class access." empty="No pending applications.">{activePending.map(r=>pendingCard(r))}</CourseGroup>
+    <CourseGroup title="Past courses" count={enrollCards.filter(c=>c.past).length} empty="Finished courses and certificates will appear here.">{enrollCards.filter(c=>c.past).map(c=>c.node)}</CourseGroup>
+   </div>}
   </section>}
   {view==="explore"&&<>
    <form className="panel formpanel" method="post" action="/forms/student/learning-profile">
