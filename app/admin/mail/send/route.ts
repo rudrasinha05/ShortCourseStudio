@@ -26,7 +26,9 @@ export async function POST(req:Request){
  const extra=(f.get("emails")??"").split(/[\s,;]+/).filter(Boolean).slice(0,500);
  const recipients=await findRecipients(slug,batch,audience,extra);
  if(!recipients.length)return back("none");
- if(f.get("confirm")!=="yes"||String(recipients.length)!==(f.get("count")??""))return back("confirm");
+ // The page shows the count of matching students; pasted extra emails are added on top of that.
+ const matched=extra.length?(await findRecipients(slug,batch,audience,[])).length:recipients.length;
+ if(f.get("confirm")!=="yes"||String(matched)!==(f.get("count")??""))return back("confirm");
  const replyTo=(f.get("reply_to")??"").trim().slice(0,120)||(who.actor.includes("@")?who.actor:"");
  const r=await sendMail({sender:who.actor,fromName:(f.get("from_name")??"").trim(),replyTo,template:tpl,subject,message,slug,batch,audience:audience+(extra.length?"+list":""),recipients});
  if(r.error)return back(r.error);

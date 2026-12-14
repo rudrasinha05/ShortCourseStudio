@@ -43,6 +43,18 @@ test("mail centre sends templated mail to chosen students",async()=>{
   assert.match(m.text,/Hello Student 1/);assert.match(m.text,/Class moves to 8 pm\./);
   const log=await db.prepare("SELECT sender,sent,recipients FROM mail_log").first();
   assert.deepEqual([log.sender,log.sent,log.recipients],["admin@example.invalid",1,1]);
+  // Extra pasted emails on top of a filter: count still refers to the matching students.
+  bodies.length=0;
+  const extraRun=await req("/admin/mail/send",{...form,template:"notice",audience:"paid",emails:"me@example.invalid, bad-address",count:"1"},admin);
+  assert.match(extraRun.headers.get("location"),/notice=sent/);
+  await Promise.all(pending);
+  assert.deepEqual(bodies[0].map(x=>x.to[0]).sort(),["me@example.invalid","stu1@example.invalid"]);
+  // Only pasted emails, no course.
+  bodies.length=0;
+  const only=await req("/admin/mail/send",{template:"notice",message:"Test mail.",emails:"me@example.invalid",count:"0",confirm:"yes"},admin);
+  assert.match(only.headers.get("location"),/notice=sent/);
+  await Promise.all(pending);
+  assert.deepEqual(bodies[0].map(x=>x.to[0]),["me@example.invalid"]);
   assert.equal((await req("/admin/mail",null,admin)).status,200);
  }finally{await mf.dispose();}
 });
