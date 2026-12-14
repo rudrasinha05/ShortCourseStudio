@@ -1,5 +1,5 @@
 import {db} from "./enrollment";
-import {notifyBatch,notify} from "./student-notifications";
+import {notifyBatch} from "./student-notifications";
 import {readFlags} from "./feature-flags";
 
 export type Question={q:string;options:string[];answer:number;void?:boolean};
@@ -97,12 +97,16 @@ export async function finalizeSession(studentId:string,applicationId:string,day:
  if(!test)return "none" as const;
  const answers=test.questions.map((_,i)=>session.answers[i]??-1);
  const {correct,total,percent}=scoreAnswers(test.questions,answers,await activePenalty(app.slug,app.batch,day));
- const r=await d.prepare("INSERT OR IGNORE INTO assessment_attempts(application_id,slug,batch,day,answers,correct,total,score_percent,submitted_at,status,violations) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
-  .bind(applicationId,app.slug,app.batch,day,JSON.stringify(answers),correct,total,percent,Date.now(),status,session.violations).run();
- await d.prepare("DELETE FROM assessment_sessions WHERE application_id=? AND day=?").bind(applicationId,day).run();
- if(!r.meta.changes)return "already" as const;
  const why=status==="terminated"?" The test ended automatically after too many proctoring violations.":status==="expired"?" The time limit ended.":"";
- await notify(studentId,"assessment","Day "+day+" test submitted","You scored "+correct+"/"+total+" ("+percent+"%)."+why,"/student?view=courses&course="+applicationId);
+ // One D1 batch (a single round trip/transaction): grade row, notification (only if the grade row was newly written), then drop the session.
+ const [r]=await d.batch([
+  d.prepare("INSERT OR IGNORE INTO assessment_attempts(application_id,slug,batch,day,answers,correct,total,score_percent,submitted_at,status,violations) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
+   .bind(applicationId,app.slug,app.batch,day,JSON.stringify(answers),correct,total,percent,Date.now(),status,session.violations),
+  d.prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) SELECT ?,?,?,?,?,?,? WHERE changes()>0 AND ?<>''")
+   .bind(crypto.randomUUID(),studentId,"assessment","Day "+day+" test submitted","You scored "+correct+"/"+total+" ("+percent+"%)."+why,"/student?view=courses&course="+applicationId,Date.now(),studentId),
+  d.prepare("DELETE FROM assessment_sessions WHERE application_id=? AND day=?").bind(applicationId,day),
+ ]);
+ if(!r.meta.changes)return "already" as const;
  return "submitted" as const;
 }
 // Starts the timed session (or resumes the running one). Expired sessions are graded from their last saved answers.
