@@ -20,7 +20,7 @@ export const mailTemplates:MailTemplate[]=[
   body:"Hello {name},\n\nA reminder about your enrolment in {course} (batch {batch}).\n\n{message}\n\nYou can complete this in your student dashboard:\n"+SITE_FALLBACK+"/student\n\nReply to this email if something is unclear."},
 ];
 export const templateById=(id:string)=>mailTemplates.find(t=>t.id===id);
-export const fill=(s:string,v:Record<string,string>)=>s.replace(/\{(name|course|batch|message)\}/g,(_,k)=>v[k]??"");
+export const fill=(s:string,v:Record<string,string>)=>(v.course?s:s.replace(/Course: \{course\}\n\n/,"")).replace(/\{(name|course|batch|message)\}/g,(_,k)=>v[k]??"");
 
 export type Audience="all"|"accepted"|"paid"|"unpaid";
 export type Recipient={email:string;name:string;course:string;batch:string};
