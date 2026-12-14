@@ -98,6 +98,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
     </div>
     {views.length>0&&<nav aria-label={group.label+" tools"} className="admin-tabs">{views.map(([id,label])=><a key={id} aria-current={id===view?"page":undefined} href={adminUrl(section,{view:id,...navCourse})}>{label}</a>)}</nav>}
     <PortalNotice message={notice} ok={ok}/>
+    {section!=="overview"&&await (await import("./reports-link")).AttentionBar()}
     {picker&&<CoursePicker courses={courses} selected={c} section={section} view={view} ids={idMap} {...picker}/>}
     {section==="courses"&&view!=="admissions"?<CourseStrip c={c} ids={idMap}/>:section!=="overview"?<SelectedContextBar c={c} ids={idMap}/>:null}
     {section==="overview"&&await (await import("./reports-link")).ReportsLink()}

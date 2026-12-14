@@ -59,3 +59,6 @@ export async function recentActivity(limit=40):Promise<Activity[]>{
  ];
  return out.filter(x=>x.at).sort((a,b)=>b.at<a.at?-1:b.at>a.at?1:0).slice(0,limit);
 }
+
+export type PendingApp={id:string;name:string;email:string;slug:string;batch:string;payment_state:string;review_state:string;created_at:string};
+export const pendingApplications=()=>rows<PendingApp>("SELECT id,name,email,slug,batch,payment_state,review_state,created_at FROM applications WHERE review_state IN ('submitted','under_review') ORDER BY (payment_state IN ('paid','test_paid')) DESC, created_at DESC LIMIT 25");

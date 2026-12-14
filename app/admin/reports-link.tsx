@@ -36,3 +36,9 @@ export async function AdminToolLinks(){
   {flags.student_data_requests&&<a className="btn secondary" href="/admin/data-requests">Student data requests</a>}
  </div>;
 }
+// A thin in-site alert on every admin section while something is waiting.
+export async function AttentionBar(){
+ const waiting=await attentionTotal();
+ if(!waiting)return null;
+ return <p role="status" className="s3a-callout"><strong>{waiting}</strong> item{waiting===1?"":"s"} need your attention. <a className="textlink" href="/admin/notifications">Open notifications</a></p>;
+}

@@ -275,6 +275,7 @@ export async function POST(req:Request){
   // Declining an application whose fee was collected leaves money to return; say so instead of failing silently.
   const refundDue=done&&!isAccess&&val("review")==="declined"&&await paidApplication(val("id"));
   if(refundDue)await audit(actorFor(req),"declined after payment: issue the refund in Razorpay",val("id"));
+  if(!isAccess&&val("return")==="notifications")return move("/admin/notifications?result="+(done?(refundDue?"refund":"ok"):"invalid")+"&who="+encodeURIComponent(val("id")));
   if(!isAccess&&val("staff")==="yes")return move("/staff?message="+(done?"saved":"invalid"));
   return move(adminTarget("applications",{course:slug,...applicantReturn,message:done?(isAccess?"access-saved":refundDue?"reviewed-refund":"reviewed"):(isAccess?"access-invalid":"invalid")}));
  }catch(e){

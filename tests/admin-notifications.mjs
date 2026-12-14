@@ -20,8 +20,8 @@ test("admin notifications page",async()=>{
   const empty=await (await get("/admin/notifications",admin)).text();
   assert.match(empty,/Nothing is waiting/);
   const now=new Date().toISOString();
-  await db.prepare("INSERT INTO applications (id,token_hash,slug,batch,name,email,college,created_at,amount,payment_state) VALUES ('SCS-N1','h','c-by-horesh-sir','batch-1','Nina Test','n@example.invalid','C',?,100,'paid')").bind(now).run();
-  await db.prepare("INSERT INTO applicant_support (id,application_id,type,message,status,response,created_at,updated_at) VALUES ('sp1','SCS-N1','payment','help','open','',?,?)").bind(now,now).run();
+  await db.prepare("INSERT INTO applications (id,token_hash,slug,batch,name,email,college,created_at,amount,payment_state) VALUES ('SCS-AAAAAAAAAAAAAAAAAAA1','h','c-by-horesh-sir','batch-1','Nina Test','n@example.invalid','C',?,100,'paid')").bind(now).run();
+  await db.prepare("INSERT INTO applicant_support (id,application_id,type,message,status,response,created_at,updated_at) VALUES ('sp1','SCS-AAAAAAAAAAAAAAAAAAA1','payment','help','open','',?,?)").bind(now,now).run();
   const res=await get("/admin/notifications",admin);assert.equal(res.status,200);
   const html=await res.text();
   assert.match(html,/3 items need your attention/);
@@ -29,5 +29,13 @@ test("admin notifications page",async()=>{
   assert.match(html,/Open student support requests/);
   assert.match(html,/Nina Test applied for c-by-horesh-sir \(paid\)/);
   const ot=await (await get("/admin",admin)).text();assert.match(ot,/Notifications(<!-- -->)? ?(<!-- -->)?\(3\)/);
+ const post=(p,data,h)=>scopedFetch(mf,O+p,{method:"POST",headers:{...h,"Content-Type":"application/x-www-form-urlencoded",Origin:O},body:new URLSearchParams(data).toString(),redirect:"manual"});
+  assert.match(html,/Applications to review/);assert.match(html,/Nina Test/);
+  const rv=await post("/forms/admin/review",{id:"SCS-AAAAAAAAAAAAAAAAAAA1",slug:"c-by-horesh-sir",review:"accepted",return:"notifications"},admin);
+  assert.match(rv.headers.get("location"),/^\/admin\/notifications\?result=ok/);
+  assert.equal((await db.prepare("SELECT review_state FROM applications WHERE id='SCS-AAAAAAAAAAAAAAAAAAA1'").first()).review_state,"accepted");
+  const after=await (await get("/admin/notifications?result=ok",admin)).text();
+  assert.match(after,/Review saved/);assert.match(after,/No applications are waiting/);
+  assert.match(await (await get("/admin?section=students",admin)).text(),/need your attention|item need/);
  }finally{await mf.dispose();}
 });
