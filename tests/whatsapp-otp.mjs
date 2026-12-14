@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
+const EXTRA={roll_no:"21CS1001",city:"Greater Noida",state:"Uttar Pradesh",pincode:"201310",address:"B-12, Sector Alpha, Greater Noida",father_name:"Ramesh Kumar",mother_name:"Sunita Devi",alt_phone:"9123456780",leetcode_id:"leet_user",codechef_id:"chef_user",dob:"2004-05-17",gender:"male",graduation_year:"2028",career_goal:"Software developer",heard_from:"Friend or senior"};
 const seen=[];let fail=true;
 const origin="https://site.test",root="dist/server";
 const modules=["index.js",...(await readdir(root,{recursive:true})).filter(p=>/\.m?js$/.test(p)&&p!=="index.js")].map(p=>({type:"ESModule",path:root+"/"+p}));
@@ -13,13 +14,13 @@ const get=(path,cookie="")=>request(path,cookie?{cookie}:{});
 const loc=r=>r.headers.get("location");
 const cookie=r=>r.headers.getSetCookie().find(v=>v.startsWith("__Host-scs-active-portal="))?.split(";")[0];
 const sha=t=>createHash("sha256").update(t).digest("hex");
-const acct={full_name:"Wa Student",email:"wa@example.invalid",username:"wa.student",password:"wa-student-long-password"};
+const acct={full_name:"Wa Student",email:"wa@example.invalid",username:"wa.student",password:"Wa6$ngLongPw!x58"};
 try{
  const db=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const stmt of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(stmt.trim())await db.prepare(stmt.trim()).run();
  const session=cookie(await form("/student/auth/signup",acct));assert.ok(session);
- const base={consent:"yes",privacy_version:"2026-12-02",role:"student",next:"/student",college_type:"other",college_pick:"Galgotias University",programme:"B.Tech CSE",academic_year:"2"};
+ const base={...EXTRA,consent:"yes",privacy_version:"2026-12-02",role:"student",next:"/student",college_type:"other",college_pick:"Galgotias University",programme:"B.Tech CSE",academic_year:"2"};
  await multipart("/profile/complete/save",{...base,phone:"98765 43210"},session);
  const id=(await db.prepare("SELECT id FROM student_accounts WHERE username=?").bind(acct.username).first()).id;
  assert.match(loc(await form("/profile/otp/send",{channel:"phone",next:"/student"},session)),/result=sent/);

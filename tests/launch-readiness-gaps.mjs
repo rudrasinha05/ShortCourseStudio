@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
+const EXTRA={roll_no:"21CS1001",city:"Greater Noida",state:"Uttar Pradesh",pincode:"201310",address:"B-12, Sector Alpha, Greater Noida",father_name:"Ramesh Kumar",mother_name:"Sunita Devi",alt_phone:"9123456780",leetcode_id:"leet_user",codechef_id:"chef_user",dob:"2004-05-17",gender:"male",graduation_year:"2028",career_goal:"Software developer",heard_from:"Friend or senior"};
 
 const O = "https://site.test";
 const root = "dist/server";
@@ -51,6 +52,7 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
    body: new URLSearchParams(fields),
   });
  const uploadProfile = async (sessionCookie, fields) => {
+  for(const [k,v] of Object.entries(EXTRA))if(!fields.has(k))fields.set(k,v);
   const native = new Request(O + "/profile/complete/save", {
    method: "POST",
    headers: {origin: O, cookie: sessionCookie},
@@ -92,7 +94,7 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
     full_name: "Waived C Student",
     email: "waived@glbajaj.invalid",
     username: "waived.c.student",
-    password: "test-password-long-29",
+    password: "Tq8$wLp3!zN7x",
     return_to: "/student",
    });
    assert.equal(signup.status, 303);
@@ -266,7 +268,7 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
 
    const loginRes = await form("/student/auth/signin", {
     username: "waived.c.student",
-    password: "test-password-long-29",
+    password: "Tq8$wLp3!zN7x",
     return_to: "/student",
    });
    const session = cookie(loginRes);
@@ -347,7 +349,7 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
     full_name: "Reject Reupload Student",
     email: "reject@glbajaj.invalid",
     username: "reject.reupload",
-    password: "test-password-long-29",
+    password: "Tq8$wLp3!zN7x",
     return_to: "/student",
    });
    assert.equal(signup.status, 303);
@@ -519,7 +521,7 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
     full_name: "Switcher Student",
     email: "switcher@example.invalid",
     username: "switcher.student",
-    password: "test-password-long-29",
+    password: "Tq8$wLp3!zN7x",
     return_to: "/student",
    });
    const session = cookie(signup);

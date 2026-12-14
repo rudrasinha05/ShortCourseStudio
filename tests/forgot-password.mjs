@@ -75,7 +75,7 @@ test("flag OFF or missing email config hides Forgot password? link and blocks al
   assert.equal((await t.get("/forgot-password")).status,404);
   assert.equal((await t.get("/reset-password?token="+"a".repeat(64))).status,404);
   assert.equal((await t.post("/forgot-password/request",{role:"student",email:"a@example.invalid"})).status,404);
-  assert.equal((await t.post("/reset-password/confirm",{token:"a".repeat(64),password:"new-password-123",confirm:"new-password-123"})).status,404);
+  assert.equal((await t.post("/reset-password/confirm",{token:"a".repeat(64),password:"Nw2!qZxVbn#123",confirm:"Nw2!qZxVbn#123"})).status,404);
   assert.equal((await t.sentEmails()).length,0);
  }finally{
   await t.mf.dispose();
@@ -92,7 +92,7 @@ test("flag OFF or missing email config hides Forgot password? link and blocks al
   }
   assert.equal((await noFrom.get("/forgot-password")).status,404);
   assert.equal((await noFrom.post("/forgot-password/request",{role:"student",email:"a@example.invalid"})).status,404);
-  assert.equal((await noFrom.post("/reset-password/confirm",{token:"a".repeat(64),password:"new-password-123",confirm:"new-password-123"})).status,404);
+  assert.equal((await noFrom.post("/reset-password/confirm",{token:"a".repeat(64),password:"Nw2!qZxVbn#123",confirm:"Nw2!qZxVbn#123"})).status,404);
  }finally{
   await noFrom.mf.dispose();
   await noFrom.fetchMock.close();
@@ -130,12 +130,12 @@ test("flag ON with email configured: login links, no enumeration, Google-only ac
 
   // Cross-origin CSRF protection.
   assert.equal((await t.post("/forgot-password/request",{role:"student",email:"nobody@example.invalid"},"",{origin:"https://evil.invalid","sec-fetch-site":"cross-site"})).status,403);
-  assert.equal((await t.post("/reset-password/confirm",{token:"a".repeat(64),password:"new-password-123",confirm:"new-password-123"},"",{origin:"https://evil.invalid","sec-fetch-site":"cross-site"})).status,403);
+  assert.equal((await t.post("/reset-password/confirm",{token:"a".repeat(64),password:"Nw2!qZxVbn#123",confirm:"Nw2!qZxVbn#123"},"",{origin:"https://evil.invalid","sec-fetch-site":"cross-site"})).status,403);
 
   // Create a native password student and sign in twice (2 concurrent sessions).
   const studentEmail="student.reset@example.invalid";
-  const oldPassword="original-student-password";
-  const newPassword="updated-student-password-99";
+  const oldPassword="Or1g!nalPw#9xQz";
+  const newPassword="Up7!datedStudentPw#99";
   const signupRes=await t.post("/student/auth/signup",{full_name:"Reset Student",username:"reset.student",email:studentEmail,password:oldPassword});
   const session1=t.cookieOf(signupRes);
   assert.ok(session1);
@@ -250,7 +250,7 @@ test("flag ON with email configured: login links, no enumeration, Google-only ac
   // Single-use: token is marked used, cannot be reused.
   const usedRow=await t.db.prepare("SELECT used_at FROM password_reset_tokens WHERE token_hash=?").bind(sha(rawToken)).first();
   assert.ok(usedRow.used_at!==null);
-  const reuseRes=await t.post("/reset-password/confirm",{token:rawToken,password:"another-valid-password-123",confirm:"another-valid-password-123"});
+  const reuseRes=await t.post("/reset-password/confirm",{token:rawToken,password:"An7!otherValidZ#123",confirm:"An7!otherValidZ#123"});
   assert.equal(reuseRes.status,303);
   assert.match(t.loc(reuseRes),/error=invalid-token/);
   assert.match(await (await t.get("/reset-password?token="+rawToken)).text(),/already been used/);
@@ -282,7 +282,7 @@ test("flag ON with email configured: login links, no enumeration, Google-only ac
   const expiredPage=await (await t.get("/reset-password?token="+expiringToken)).text();
   assert.match(expiredPage,/expired/i);
   assert.doesNotMatch(expiredPage,/action="\/reset-password\/confirm"/);
-  const expiredPost=await t.post("/reset-password/confirm",{token:expiringToken,password:"after-expiry-password-123",confirm:"after-expiry-password-123"});
+  const expiredPost=await t.post("/reset-password/confirm",{token:expiringToken,password:"Af4#terExpiryZ!123",confirm:"Af4#terExpiryZ!123"});
   assert.match(t.loc(expiredPost),/error=invalid-token/);
   // Password remained `newPassword`.
   assert.equal(t.loc(await t.post("/student/auth/signin",{username:"reset.student",password:newPassword})),"/student");
@@ -378,7 +378,7 @@ test("D1 rate limits enforce caps on both forgot-password request and reset-pass
  try{
   await t.setForgotFlag(true);
   const email="ratelimit.student@example.invalid";
-  await t.post("/student/auth/signup",{full_name:"Rate Limit Student",username:"rate.student",email,password:"initial-rate-password-12"});
+  await t.post("/student/auth/signup",{full_name:"Rate Limit Student",username:"rate.student",email,password:"Kw8!mnbVcx#q12"});
 
   // Subject limit on request endpoint is 5 per 15 min window.
   for(let i=1;i<=5;i++){
@@ -397,7 +397,7 @@ test("D1 rate limits enforce caps on both forgot-password request and reset-pass
    const res=await t.post("/reset-password/confirm",{token,password:"short",confirm:"short"},"",{"cf-connecting-ip":"198.51.100.20"});
    assert.match(t.loc(res),/error=password-short/,`confirm attempt ${i} should validate password`);
   }
-  const blockedConfirm=await t.post("/reset-password/confirm",{token,password:"valid-new-password-1234",confirm:"valid-new-password-1234"},"",{"cf-connecting-ip":"198.51.100.20"});
+  const blockedConfirm=await t.post("/reset-password/confirm",{token,password:"Vn3#wPassXyz!1234",confirm:"Vn3#wPassXyz!1234"},"",{"cf-connecting-ip":"198.51.100.20"});
   assert.match(t.loc(blockedConfirm),/error=rate/);
   // Token still not used because 9th attempt was rate-limited.
   assert.equal((await t.db.prepare("SELECT used_at FROM password_reset_tokens WHERE token_hash=?").bind(sha(token)).first()).used_at,null);

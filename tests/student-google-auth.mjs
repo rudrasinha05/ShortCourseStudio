@@ -76,7 +76,7 @@ try{
  const generated=await db.prepare("SELECT username,password FROM student_accounts WHERE email=?").bind("google-student@example.invalid").first();
  assert.equal(generated.password,"google-only");
  assert.match(loc(await post("/student/auth/signin",{username:generated.username,password:"google-only"})),/invalid-login/);
- const password="synthetic-local-student-password",email="existing@example.invalid",username="scs.existing";
+ const password="Sy7$ntheticZ!q4Lm",email="existing@example.invalid",username="scs.existing";
  const native=await post("/student/auth/signup",{full_name:"Existing Student",username,email,password});
  assert.equal(loc(native),"/profile/complete?role=student&next=%2Fstudent");
  const session=cookie(native);

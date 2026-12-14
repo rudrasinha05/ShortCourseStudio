@@ -23,11 +23,12 @@ type CourseOption={
  fields?:{key:string;label:string;required:boolean}[];
 };
 
-export default function ApplicationForm({courses,selected,mode,profile,onboarding}:{profile?:{name:string;email:string};onboarding?:{phone:string;programme:string;year:string;college:string;verification:string};courses:CourseOption[];selected:string;mode:"test"|"live"|null}){
+export default function ApplicationForm({courses,selected,mode,profile,onboarding}:{profile?:{name:string;email:string};onboarding?:{phone:string;programme:string;year:string;college:string;verification:string;rollNo?:string};courses:CourseOption[];selected:string;mode:"test"|"live"|null}){
  const [slug,setSlug]=useState(selected||courses.find(c=>c.open)?.slug||"");
  const active=courses.find(c=>c.slug===slug);
+ const filled=!!onboarding&&!!profile;
  return <form className="panel formpanel" action={active?.open?"/forms/apply":undefined} method="post" aria-label="Course application">
-  <div className="apply-form-intro"><span className="eyebrow">ADMISSIONS</span><h2>Course application</h2><p>Fields marked * are required.</p></div>
+  <div className="apply-form-intro"><span className="eyebrow">ADMISSIONS</span><h2>Course application</h2><p>{filled?"Choose your course and continue. Your saved profile fills in the rest.":"Fields marked * are required."}</p></div>
   <div className="application-profile"><ProfileAvatar name={profile?.name??"Guest"} signedIn={!!profile}/><div><strong>{profile?.name??"Your profile"}</strong><p>{profile?profile.email:"Sign in to add a profile photo and track your applications."}</p><a className="textlink" href={profile?"/profile":"/login?return_to=%2Fapply"}>{profile?"Manage profile photo":"Sign in / Sign up"}</a></div></div>
   <label>Course *<select name="slug" required value={slug} onChange={e=>setSlug(e.target.value)}>
    <option value="">Choose a course</option>
@@ -38,6 +39,10 @@ export default function ApplicationForm({courses,selected,mode,profile,onboardin
    <input type="hidden" name="detailed" value="yes"/>
    <dl className="apply-batch-facts"><div><dt>Course ID</dt><dd className="ref">{active.courseId}</dd></div><div><dt>Batch ID</dt><dd className="ref">{active.batchId}</dd></div><div><dt>Schedule</dt><dd>{active.schedule}</dd></div><div><dt>Mode / venue</dt><dd>{active.venue}</dd></div></dl>
    <div className="mutedbox">Course fee <strong>{onboarding?.verification==="verified"?"₹0 — Verified GL Bajaj student":active.fee}</strong>{onboarding?.verification==="verified"?" · Payment is waived; submit to enroll directly.":onboarding?.verification==="pending"?" · College ID review is pending. A fee waiver is not active yet.":onboarding?.verification==="rejected"?" · Previous college ID was not approved. Replace it in your profile or continue with fee payment.":mode==="live"&&!active.checkoutPaused?" · Payment methods are shown in Razorpay checkout.":mode==="test"&&!active.checkoutPaused?" · Test checkout only.":" · Online payments are not enabled."} No payment is collected at submission. Billing address and payment are the next steps.</div>
+   {filled&&<section className="apply-fieldset" aria-label="Your saved details"><h3>Your saved details</h3><p className="admin-field-hint">These come from your profile, so you do not need to type them again.</p>
+    <dl className="receipt-details"><dt>Name</dt><dd>{profile?.name}</dd><dt>Email</dt><dd>{profile?.email}</dd><dt>Mobile</dt><dd>{onboarding?.phone}</dd><dt>College</dt><dd>{onboarding?.college}</dd><dt>Programme</dt><dd>{onboarding?.programme}</dd></dl>
+    <a className="textlink" href={"/profile/complete?"+new URLSearchParams({role:"student",next:"/apply"+(slug?"?course="+encodeURIComponent(slug):"")})}>Edit my profile</a></section>}
+   {!filled&&<>
    <fieldset className="apply-fieldset"><legend>1. Contact details</legend>
     <div className="portal-fields">
      <label>Full name *<input name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={profile?.name}/></label>
@@ -56,12 +61,13 @@ export default function ApplicationForm({courses,selected,mode,profile,onboardin
    <fieldset className="apply-fieldset"><legend>3. Interests and skills</legend>
     <LearningPreferenceFields/>
    </fieldset>
+   </>}
    {!!active.version&&<input type="hidden" name="formVersion" value={active.version}/>}
    {!!active.fields?.length&&<fieldset className="apply-fieldset"><legend>4. Batch-specific questions</legend>
     {active.fields.map(field=><label key={active.slug+":"+field.key}>{field.label}{field.required?" *":""}<input name={field.key} required={field.required} maxLength={500}/></label>)}
    </fieldset>}
-   <StudentPrivacyConsent>I consent to the organiser using the details I submit to review my course application, manage enrollment and contact me about this batch.</StudentPrivacyConsent>
-   <button className="btn primary">Submit application <ArrowRight size={17}/></button>
+   {filled?<p className="admin-field-hint">Your privacy consent from your profile applies to this application.</p>:<StudentPrivacyConsent>I consent to the organiser using the details I submit to review my course application, manage enrollment and contact me about this batch.</StudentPrivacyConsent>}
+   <button className="btn primary">{filled?"Continue":"Submit application"} <ArrowRight size={17}/></button>
   </>}
  </form>;
 }

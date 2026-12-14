@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
+const EXTRA={roll_no:"21CS1001",city:"Greater Noida",state:"Uttar Pradesh",pincode:"201310",address:"B-12, Sector Alpha, Greater Noida",father_name:"Ramesh Kumar",mother_name:"Sunita Devi",alt_phone:"9123456780",leetcode_id:"leet_user",codechef_id:"chef_user",dob:"2004-05-17",gender:"male",graduation_year:"2028",career_goal:"Software developer",heard_from:"Friend or senior"};
 
 const O="https://site.test",root="dist/server";
 const modules=["index.js",...(await readdir(root,{recursive:true})).filter(p=>/\.m?js$/.test(p)&&p!=="index.js")].map(p=>({type:"ESModule",path:root+"/"+p}));
@@ -24,7 +25,7 @@ try{
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
 
  // ---- Student ----
- const account={full_name:"Prompt Student",email:"prompt@example.invalid",username:"prompt.student",password:"native-student-long-password"};
+ const account={full_name:"Prompt Student",email:"prompt@example.invalid",username:"prompt.student",password:"Nv5#tiveStrongP!w8"};
  const signedUp=await urlForm("/student/auth/signup",{...account,return_to:"/student"});
  let cookie=studentCookie(signedUp);
  const form=await html(await send(loc(signedUp),{cookie}));
@@ -34,11 +35,11 @@ try{
  assert.match(form,/<input readOnly="" tabindex="-1"|<input readonly="" tabindex="-1"|tabindex="-1"/i);
 
  // Problems come back to the form with a message.
- const bad=await multipart("/profile/complete/save",{role:"student",consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"call me",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"B.Tech CSE",academic_year:"3"},cookie);
+ const bad=await multipart("/profile/complete/save",{role:"student",...EXTRA,consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"call me",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"B.Tech CSE",academic_year:"3"},cookie);
  assert.equal(bad.status,303);
  assert.equal(loc(bad),"/profile/complete?role=student&next=%2Fstudent&error=phone");
  assert.match(await html(await send(loc(bad),{cookie})),/<p class="error" role="alert">Enter a valid mobile number\. It is required\.<\/p>/);
- const incomplete=await multipart("/profile/complete/save",{role:"student",consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"+91 9999999999",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"",academic_year:"3"},cookie);
+ const incomplete=await multipart("/profile/complete/save",{role:"student",...EXTRA,consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"+91 9876501234",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"",academic_year:"3"},cookie);
  assert.match(loc(incomplete),/error=academic$/);
  // The GL Bajaj college ID is optional: the profile saves without it.
  const glForm=await html(await send("/profile/complete?role=student&next=%2Fstudent",{cookie}));
@@ -52,7 +53,7 @@ try{
  const again=await urlForm("/student/auth/signin",{username:account.username,password:account.password,return_to:target});
  assert.equal(loc(again),target);
  // GL Bajaj without an ID saves fine.
- const saved=await multipart("/profile/complete/save",{role:"student",consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"+91 9999999999",college_type:"glbajaj",programme:"B.Tech CSE",academic_year:"3"},studentCookie(again));
+ const saved=await multipart("/profile/complete/save",{role:"student",...EXTRA,consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"+91 9876501234",college_type:"glbajaj",programme:"B.Tech CSE",academic_year:"3"},studentCookie(again));
  assert.equal(loc(saved),"/student");
  const row=await db.prepare("SELECT college_type,id_status,college_id_key FROM student_onboarding").first();
  assert.deepEqual({...row},{college_type:"glbajaj",id_status:"none",college_id_key:""});

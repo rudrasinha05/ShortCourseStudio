@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
+const EXTRA={roll_no:"21CS1001",city:"Greater Noida",state:"Uttar Pradesh",pincode:"201310",address:"B-12, Sector Alpha, Greater Noida",father_name:"Ramesh Kumar",mother_name:"Sunita Devi",alt_phone:"9123456780",leetcode_id:"leet_user",codechef_id:"chef_user",dob:"2004-05-17",gender:"male",graduation_year:"2028",career_goal:"Software developer",heard_from:"Friend or senior"};
 
 const O = "https://site.test";
 const root = "dist/server";
@@ -58,6 +59,7 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
    body: new URLSearchParams(fields),
   });
  const uploadProfile = async (sessionCookie, fields) => {
+  for(const [k,v] of Object.entries(EXTRA))if(!fields.has(k))fields.set(k,v);
   const native = new Request(O + "/profile/complete/save", {
    method: "POST",
    headers: {origin: O, cookie: sessionCookie},
@@ -97,7 +99,7 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
    full_name: "Journey Student",
    email: "journey@glbajaj.invalid",
    username: "journey.student",
-   password: "test-password-long-29",
+   password: "Tq8$wLp3!zN7x",
    return_to: "/student",
   });
   assert.equal(signupRes.status, 303);
@@ -108,7 +110,7 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
   // Returning sign-in skips /profile/complete even before onboarding is saved.
   const returningRes = await form("/student/auth/signin", {
    username: "journey.student",
-   password: "test-password-long-29",
+   password: "Tq8$wLp3!zN7x",
    return_to: "/student?view=courses",
   });
   assert.equal(returningRes.status, 303);
@@ -224,10 +226,16 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
    full_name: "External Student",
    email: "ext@example.invalid",
    username: "ext.student",
-   password: "test-password-long-29",
+   password: "Tq8$wLp3!zN7x",
    return_to: "/student",
   });
   const extSession = portalCookie(paidSignup);
+  {
+   const extProfile = new FormData();
+   for (const [k, v] of Object.entries({role: "student", consent: "yes", privacy_version: "2026-12-02", next: "/student", college_pick: "__other", college_name: "Example Institute", programme: "B.Tech CSE", academic_year: "2", phone: "+91 9822222222"})) extProfile.set(k, v);
+   assert.equal((await uploadProfile(extSession, extProfile)).status, 303);
+   await db.prepare("UPDATE student_onboarding SET email_verified_at=? WHERE student_id=(SELECT id FROM student_accounts WHERE username='ext.student')").bind(new Date().toISOString()).run();
+  }
   const extApply = await form(
    "/forms/apply",
    {

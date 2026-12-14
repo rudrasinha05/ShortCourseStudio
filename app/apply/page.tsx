@@ -11,6 +11,8 @@ import { cDayNumber,CRASH_SLUG,registrationSlug } from "@/lib/courses";
 import {batchCode,courseIdFor,startDateFrom} from "@/lib/ids";
 import {publicCourseTitle} from "@/lib/programme";
 import {studentAccountId,studentProfile} from "@/lib/onboarding";
+import {applyProfile} from "@/lib/apply-profile";
+import {redirect} from "next/navigation";
 import {flagEnabled} from "@/lib/feature-flags";
 import { canApply,db,enrollmentUnavailable,getApplication,getOwnedApplication,getCourses,getSiteControls,intakeStatus,paymentMode,publicCatalogue } from "@/lib/enrollment";
 import { accessCookie,refPattern,reviewLabels } from "@/lib/form-workflows";
@@ -55,7 +57,14 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
  ]):[null,null,null,null,false];
  const notice=row&&(row.review_state==="accepted"?notices?.accepted:row.review_state==="declined"?notices?.declined:notices?.receipt);
  const canContinue=!!row&&!legacyDay&&row.payment_state==="unpaid"&&row.review_state!=="declined";
- const onboarding=user&&studentAccountId(user.id)?await studentProfile(studentAccountId(user.id)):null;
+ const sid=user?studentAccountId(user.id):"";
+ const ready=!row&&sid?await applyProfile(sid):null;
+ if(ready&&!ready.ready){
+  // A student applies only with a complete, verified profile. Send them to finish it first, then back here.
+  const back="/apply"+(selectedSlug?"?course="+encodeURIComponent(selectedSlug):"");
+  redirect(ready.missing==="verify"?"/profile/verify?"+new URLSearchParams({next:back}):"/profile/complete?"+new URLSearchParams({role:"student",next:back}));
+ }
+ const onboarding=user&&sid?await studentProfile(sid):null;
  const storedBatchCodes=!row&&user?(await db().prepare("SELECT slug,batch,code FROM batch_codes").all<{slug:string;batch:string;code:string}>()).results:[];
  const storedBatchMap=new Map(storedBatchCodes.map(r=>[r.slug+":"+r.batch,r.code]));
  const options=row||!user?[]:await Promise.all(courses.filter(c=>!cDayNumber(c.slug)).map(async c=>{

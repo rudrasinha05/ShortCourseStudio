@@ -4,6 +4,8 @@ import {readAdminSchedule} from "@/lib/batch-schedule";
 import {checkoutUrl} from "@/lib/billing";
 import {saveReminderContact} from "@/lib/class-reminders";
 import {preferencesFromForm} from "@/lib/learning-preferences";
+import {applyProfile} from "@/lib/apply-profile";
+import {studentAccountId} from "@/lib/onboarding";
 import {writeLearningProfile} from "@/lib/student-learning-profile";
 import {financeCsv,financeData,financeFilters,staffFinanceUrl} from "@/lib/finance";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
@@ -238,6 +240,14 @@ export async function POST(req:Request){
    if(!user)return move(portalLoginPath("/apply"+(slug?"?course="+encodeURIComponent(slug):"")));
    if(!await checkRateLimit(req.headers,{action:"apply-submit",subject:user.id,limit:20,ipLimit:30,unknownIpLimit:120})){
     return new Response("Too many application attempts. Wait a few minutes before trying again.",{status:429,headers:{...common,"Content-Type":"text/plain; charset=utf-8","Retry-After":"900"}});
+   }
+   const sid=studentAccountId(user.id);
+   if(sid){
+    // Signed-in students apply from their saved profile: nothing is typed again, and the server fills every field itself.
+    const gate=await applyProfile(sid);
+    if(!gate.ready)return move("/apply"+(slug?"?course="+encodeURIComponent(slug):""));
+    const r2=await createApplication({slug,batch:val("batch")||undefined,name:gate.name,email:user.email,college:gate.college,consent:true,privacyVersion:STUDENT_PRIVACY_VERSION,details:{phone:gate.phone,programme:gate.programme,year:gate.year,whatsappReminders:gate.whatsapp,...(gate.preferences?{preferences:gate.preferences}:{})},formVersion:val("formVersion")?Number(val("formVersion")):undefined,answers:Object.fromEntries([1,2,3,4,5].map(i=>["field"+i,val("field"+i)]))},user);
+    return r2.id&&r2.token?receipt(req,r2.id,r2.token,r2.waived?"receipt":"billing"):apply(r2.error??"retry");
    }
    const r=await createApplication({slug,batch:val("batch")||undefined,name:val("name"),email:val("email"),college:val("college"),consent:val("consent")==="yes"&&val("privacy_version")===STUDENT_PRIVACY_VERSION,privacyVersion:STUDENT_PRIVACY_VERSION,details:["detailed","phone","programme","year","interests","skills","skillLevel"].some(key=>f.has(key))?{phone:val("phone"),programme:val("programme"),year:val("year"),whatsappReminders:val("whatsappReminders")==="yes",...(f.has("interests")||f.has("skills")||f.has("skillLevel")?{preferences:preferencesFromForm(f)}:{})}:undefined,formVersion:val("formVersion")?Number(val("formVersion")):undefined,answers:Object.fromEntries([1,2,3,4,5].map(i=>["field"+i,val("field"+i)]))},user);
    return r.id&&r.token?receipt(req,r.id,r.token,r.waived?"receipt":"billing"):apply(r.error??"retry");

@@ -3,6 +3,7 @@ import {ownerEmail} from "./admin-login";
 import {cfg,db,digest,newToken} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
 import {passwordHash} from "./passwords";
+import {passwordProblem} from "./profile-rules";
 import {ownerAdminSessionAccounts} from "./portal-session";
 import {checkRateLimit} from "./rate-limit";
 
@@ -183,7 +184,7 @@ export async function inspectResetToken(rawToken:string,now=Date.now()):Promise<
 
 export type ConfirmResetResult=
  | {ok:true;role:ResetRole}
- | {ok:false;reason:"unavailable"|"rate"|"invalid-token"|"password-short"|"mismatch"};
+ | {ok:false;reason:"unavailable"|"rate"|"invalid-token"|"password-short"|"password-weak"|"mismatch"};
 
 export async function confirmPasswordReset(
  headers:HeaderReader,
@@ -207,6 +208,7 @@ export async function confirmPasswordReset(
  if(typeof password!=="string"||password.length<minLength||password.length>PASSWORD_MAX_LENGTH){
   return {ok:false,reason:"password-short"};
  }
+ if(liveRole==="student"&&passwordProblem(password))return {ok:false,reason:"password-weak"};
  if(password!==confirm)return {ok:false,reason:"mismatch"};
  const encoded=await passwordHash(password);
  const claimed=await d.prepare("UPDATE password_reset_tokens SET used_at=? WHERE token_hash=? AND used_at IS NULL AND expires_at>? RETURNING role,account_id,email")

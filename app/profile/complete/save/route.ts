@@ -5,6 +5,9 @@ import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
 import {studentAccountId,studentProfile,profileGaps,type ProfileError} from "@/lib/onboarding";
 import {normalizePhone} from "@/lib/contact-otp";
+import {indianMobile,rollNoOk,cityOk,stateOk,linkedinOk,addressOk,pincodeOk,fullNameOk,leetcodeOk,codechefOk,dobOk,graduationYearOk,cgpaOk,githubOk,oneOf,GENDERS,CAREER_GOALS,HEARD_FROM} from "@/lib/profile-rules";
+import {preferencesFromForm} from "@/lib/learning-preferences";
+import {writeLearningProfile} from "@/lib/student-learning-profile";
 import {GLBAJAJ,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
 import {notify} from "@/lib/student-notifications";
 
@@ -46,8 +49,10 @@ export async function POST(req:Request){
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site"),own=new URL(req.url).origin;
  if(site==="cross-site"||(origin!==own&&((origin!==null&&origin!=="null")||site!=="same-origin")))return fail("Submit this form from Short Course Studio.",403);
  const f=await formData(req);if(!f)return back("student","/student","file");
- const role=value(f,"role"),next=value(f,"next"),phone=value(f,"phone");
- if(!phoneOk(phone,role==="student")||(role==="student"&&!normalizePhone(phone)))return back(role,next,"phone");
+ const role=value(f,"role"),next=value(f,"next");
+ let phone=value(f,"phone");
+ if(role==="student"){phone=indianMobile(phone);if(!phone)return back(role,next,"phone");}
+ else if(!phoneOk(phone,false))return back(role,next,"phone");
  if(role==="student"){
   if(req.headers.get(portalRoleHeader)!=="student")return fail("Student sign-in required.",401);
   const student=studentAccountId(requestIdentity(req.headers)?.id??"");
@@ -57,6 +62,16 @@ export async function POST(req:Request){
    programme=value(f,"programme"),academicYear=value(f,"academic_year");
   if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140||
    programme.length<2||programme.length>100||!["1","2","3","4","5+","graduate","other"].includes(academicYear))return back(role,next,"academic");
+  const rollNo=value(f,"roll_no"),city=value(f,"city"),state=value(f,"state"),linkedin=value(f,"linkedin_url"),whatsapp=value(f,"whatsapp_reminders")==="yes"?1:0;
+  if(!rollNoOk(rollNo)||!cityOk(city)||!stateOk(state))return back(role,next,"location");
+  if(!linkedinOk(linkedin))return back(role,next,"links");
+  const address=value(f,"address"),pincode=value(f,"pincode"),father=value(f,"father_name"),mother=value(f,"mother_name"),alt=indianMobile(value(f,"alt_phone")),leet=value(f,"leetcode_id"),chef=value(f,"codechef_id");
+  if(!addressOk(address)||!pincodeOk(pincode))return back(role,next,"location");
+  if(!fullNameOk(father)||!fullNameOk(mother))return back(role,next,"family");
+  if(!alt||alt===phone)return back(role,next,"alt");
+  if(!leetcodeOk(leet)||!codechefOk(chef))return back(role,next,"coding");
+  const dob=value(f,"dob"),gender=value(f,"gender"),gradYear=value(f,"graduation_year"),cgpa=value(f,"cgpa"),github=value(f,"github_url"),goal=value(f,"career_goal"),heard=value(f,"heard_from");
+  if(!dobOk(dob)||!oneOf(gender,GENDERS)||!graduationYearOk(gradYear)||!cgpaOk(cgpa)||!githubOk(github)||!oneOf(goal,CAREER_GOALS)||!oneOf(heard,HEARD_FROM))return back(role,next,"personal");
   const account=await db().prepare("SELECT username FROM student_accounts WHERE id=?").bind(student).first<{username:string}>();
   const wanted=value(f,"username").toLowerCase();
   if(account?.username.startsWith("g-")){
@@ -80,13 +95,14 @@ export async function POST(req:Request){
    status="pending";
   }
   try{
-   await db().prepare(`INSERT INTO student_onboarding (student_id,phone,college_type,college_name,programme,academic_year,college_id_key,id_status,completed_at,reviewed_at,privacy_version)
-    VALUES (?,?,?,?,?,?,?,?,?,'',?)
+   await db().prepare(`INSERT INTO student_onboarding (student_id,phone,college_type,college_name,programme,academic_year,college_id_key,id_status,completed_at,reviewed_at,privacy_version,roll_no,city,state,linkedin_url,whatsapp_reminders,address,pincode,father_name,mother_name,alt_phone,leetcode_id,codechef_id,dob,gender,graduation_year,cgpa,github_url,career_goal,heard_from)
+    VALUES (?,?,?,?,?,?,?,?,?,'',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(student_id) DO UPDATE SET phone=excluded.phone,college_type=excluded.college_type,college_name=excluded.college_name,
     programme=excluded.programme,academic_year=excluded.academic_year,college_id_key=excluded.college_id_key,
-    id_status=excluded.id_status,completed_at=excluded.completed_at,privacy_version=excluded.privacy_version,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
-   .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString(),STUDENT_PRIVACY_VERSION).run();
+    id_status=excluded.id_status,completed_at=excluded.completed_at,privacy_version=excluded.privacy_version,roll_no=excluded.roll_no,city=excluded.city,state=excluded.state,linkedin_url=excluded.linkedin_url,whatsapp_reminders=excluded.whatsapp_reminders,address=excluded.address,pincode=excluded.pincode,father_name=excluded.father_name,mother_name=excluded.mother_name,alt_phone=excluded.alt_phone,leetcode_id=excluded.leetcode_id,codechef_id=excluded.codechef_id,dob=excluded.dob,gender=excluded.gender,graduation_year=excluded.graduation_year,cgpa=excluded.cgpa,github_url=excluded.github_url,career_goal=excluded.career_goal,heard_from=excluded.heard_from,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
+   .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString(),STUDENT_PRIVACY_VERSION,rollNo,city,state,linkedin,whatsapp,address,pincode,father,mother,alt,leet,chef,dob,gender,gradYear,cgpa,github,goal,heard).run();
   }catch{if(file&&key)await cfg.BUCKET?.delete(key);return fail("Could not save profile. Try again.",503);}
+  if(f.has("skillLevel")||f.has("skills")||f.getAll("interests").length)await writeLearningProfile("student:"+student,preferencesFromForm(f));
   if(file&&existing?.college_id_key&&existing.college_id_key!==key)await cfg.BUCKET?.delete(existing.college_id_key);
   if(collegeType==="other"&&existing?.college_id_key)await cfg.BUCKET?.delete(existing.college_id_key);
   if(!existing)await notify(student,"profile","Profile saved","Verify your email and mobile number to finish setting up your profile.","/profile/verify");

@@ -4,6 +4,7 @@ import { createHmac, randomBytes } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { Miniflare, createFetchMock } from "miniflare";
 import { activatePortal, scopedFetch } from "./helpers/scoped-fetch.mjs";
+const EXTRA={roll_no:"21CS1001",city:"Greater Noida",state:"Uttar Pradesh",pincode:"201310",address:"B-12, Sector Alpha, Greater Noida",father_name:"Ramesh Kumar",mother_name:"Sunita Devi",alt_phone:"9123456780",leetcode_id:"leet_user",codechef_id:"chef_user",dob:"2004-05-17",gender:"male",graduation_year:"2028",career_goal:"Software developer",heard_from:"Friend or senior"};
 
 const ORIGIN = "https://site.test";
 const SERVER_ROOT = "dist/server";
@@ -183,7 +184,7 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
       full_name: "Aarav Paid Student",
       email: "aarav.paid@example.invalid",
       username: "aarav.paid",
-      password: "qa-student-password-123",
+      password: "Qa9#rVt2$mK8z",
       return_to: "/student",
     });
     assert.equal(stuSignup.status, 303);
@@ -196,7 +197,8 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
       consent: "yes",
       privacy_version: "2026-12-02",
       next: "/student",
-      college_type: "other",
+      college_pick: "__other",
+
       college_name: "External Engineering Institute",
       programme: "B.Tech CSE",
       academic_year: "3",
@@ -204,10 +206,12 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
     })) {
       onboardingForm.set(k, v);
     }
+    for (const [k, v] of Object.entries(EXTRA)) if (!onboardingForm.has(k)) onboardingForm.set(k, v);
     const savedOnb = await uploadForm("/profile/complete/save", onboardingForm, {
       cookie: stuSession,
     });
     assert.equal(savedOnb.status, 303);
+    await db.prepare("UPDATE student_onboarding SET email_verified_at=? WHERE student_id=(SELECT id FROM student_accounts WHERE username='aarav.paid')").bind(new Date().toISOString()).run();
 
     // 1a. Apply page displays Course ID & Batch ID.
     const applyPage = await html("/apply?course=dbms", { cookie: stuSession });
@@ -722,7 +726,7 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
       full_name: "Kavya GL Bajaj",
       email: "kavya.gl@glbajaj.invalid",
       username: "kavya.glbajaj",
-      password: "qa-glbajaj-password-123",
+      password: "Gl4!xPq7#hD2m",
       return_to: "/student",
     });
     const glSession = cookieOf(glSignup, "__Host-scs-active-portal");
@@ -742,6 +746,7 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
     })) {
       glForm.set(k, v);
     }
+    for (const [k, v] of Object.entries(EXTRA)) if (!glForm.has(k)) glForm.set(k, v);
     glForm.set("college_id", new File([png], "college-id.png", { type: "image/png" }));
     assert.equal(
       (await uploadForm("/profile/complete/save", glForm, { cookie: glSession }))
@@ -753,6 +758,7 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
         .prepare("SELECT id FROM student_accounts WHERE username='kavya.glbajaj'")
         .first()
     ).id;
+    await db.prepare("UPDATE student_onboarding SET email_verified_at=? WHERE student_id=?").bind(new Date().toISOString(), glStudentId).run();
     const verifyCollegeIdRes = await form(
       `/admin/college-ids/${glStudentId}`,
       { decision: "verify" },

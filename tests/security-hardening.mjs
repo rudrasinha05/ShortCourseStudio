@@ -348,7 +348,7 @@ test("security hardening: auth, ownership, CSRF/origin, rate limits, validation,
   assert.match(studentLoginRateHit.headers.get("location") ?? "", /error=rate/);
 
   // Student OTP rate limits (native student account + onboarding).
-  const otpUser = { full_name: "Rate OTP Student", email: "otp-rate@example.invalid", username: "otp.rate", password: "otp-rate-long-password-1" };
+  const otpUser = { full_name: "Rate OTP Student", email: "otp-rate@example.invalid", username: "otp.rate", password: "Kd3#xWvTq!9mZp" };
   const signupRes = await mf.dispatchFetch(origin + "/student/auth/signup", {
    method: "POST",
    redirect: "manual",

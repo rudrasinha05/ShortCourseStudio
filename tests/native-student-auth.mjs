@@ -10,7 +10,7 @@ const form=(path,data,cookie="",where=origin)=>request(path,{...(cookie?{cookie}
 const get=(path,cookie="")=>request(path,cookie?{cookie}:{});
 const loc=r=>r.headers.get("location");
 const cookie=r=>r.headers.getSetCookie().find(v=>v.startsWith("__Host-scs-active-portal="))?.split(";")[0];
-const signup={full_name:"Synthetic Student",email:"owner@example.invalid",username:"scs.test.student",password:"native-student-long-password"};
+const signup={full_name:"Synthetic Student",email:"owner@example.invalid",username:"scs.test.student",password:"Nv5#tiveStrongP!w8"};
 try{
  const db=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())

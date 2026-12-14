@@ -18,6 +18,7 @@ const intro={
 } as const;
 
 const errorMessage=(code:string|undefined,minLength:number):string|null=>{
+ if(code==="password-weak")return "Choose a stronger password: at least 12 characters with a capital letter, a small letter, a number and a symbol.";
  if(code==="password-short")return `Use at least ${minLength} characters (up to ${PASSWORD_MAX_LENGTH}).`;
  if(code==="mismatch")return "The two password fields do not match. Re-enter both and try again.";
  if(code==="rate")return "Too many attempts. Wait a few minutes before trying again.";

@@ -3,6 +3,7 @@ import {z} from "zod";
 import {db} from "@/lib/enrollment";
 import {authenticateFaculty,rateFaculty,username} from "@/lib/faculty-auth";
 import {passwordHash,passwordMatches} from "@/lib/passwords";
+import {passwordProblem,fullNameOk,emailOk} from "@/lib/profile-rules";
 import {nativePortalSession,portalRoleOf,safePortalTarget} from "@/lib/portal-session";
 import {studentProfilePath} from "@/lib/onboarding";
 import {notify} from "@/lib/student-notifications";
@@ -34,6 +35,12 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
  try{
   const form=(action==="signup"?signup:action==="signin"?studentLogin:credentials).safeParse(fields);
   if(!form.success)return failure(target,mode,"invalid");
+  if(action==="signup"){
+   const v=form.data as z.infer<typeof signup>;
+   if(!fullNameOk(v.full_name))return failure(target,mode,"bad-name");
+   if(!emailOk(v.email))return failure(target,mode,"bad-email");
+   if(passwordProblem(v.password,{username:v.username,email:v.email,name:v.full_name}))return failure(target,mode,"weak-password");
+  }
   const name=form.data.username;
   if(!await rateFaculty(await headers(),"site-account-"+action,name,action==="signup"?4:8))return failure(target,mode,"rate");
   const d=db();
