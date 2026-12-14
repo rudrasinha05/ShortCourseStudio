@@ -5,6 +5,7 @@ import {PAISE,registrationSlug} from "./courses";
 import {readAdminSchedule} from "./batch-schedule";
 import {assignFacultyToBatch} from "./portals";
 import {notifyBatch} from "./student-notifications";
+import {sendTransactional,certificateReadyEmail} from "./transactional-email";
 
 export type Reader=(key:string)=>string;
 const auditKey=/^[a-z0-9-]{1,90}$/;
@@ -167,6 +168,7 @@ export async function certificateAction(actor:string,id:string,action:string){
   r=await d.prepare("UPDATE learning_records SET certificate_id=?,issued_at=?,issued_name=?,issued_course=? WHERE application_id=? AND result='passed' AND certificate_id IS NULL AND EXISTS (SELECT 1 FROM applications a WHERE a.id=? AND "+enrolledSql("a.")+")").bind(cert,iso(),a.name,c?.title??a.slug,id,id).run();
  }
  if(r.meta.changes)await auditStmt(actor,action+" certificate",id,prevCert,nextCert).run();
+ if(r.meta.changes&&action==="issue"&&nextCert){const e=await d.prepare("SELECT name,email,slug FROM applications WHERE id=?").bind(id).first<{name:string;email:string;slug:string}>();if(e){const c=await lookup(e.slug).catch(()=>null);const m=certificateReadyEmail({name:e.name,course:c?.title??e.slug,certificateId:nextCert});await sendTransactional(e.email,m.subject,m.text);}}
  return !!r.meta.changes;
 }
 export async function learningFor(ids:string[]){

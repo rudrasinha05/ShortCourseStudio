@@ -10,7 +10,7 @@ export const FLAG_NAMES=[
  "support_threads","student_data_requests",
  "student_withdraw","offline_payment","payment_live_status",
  "reports_insights","payout_tds_statements",
- "forgot_password",
+ "forgot_password","transactional_emails",
   "faculty_invites","faculty_agreement",
  "staff_handover",
  // Swarm 4 D1 platform additions (all default OFF).
@@ -33,7 +33,7 @@ export const FLAG_LABELS:Record<FlagName,string>={
  support_threads:"Support threads",student_data_requests:"Student data requests",
  student_withdraw:"Student withdraw and refund request",offline_payment:"Offline payment slip upload",payment_live_status:"Live payment status refresh",
  reports_insights:"Reports and insights",payout_tds_statements:"Payout TDS statements",
- forgot_password:"Forgot password",
+ forgot_password:"Forgot password",transactional_emails:"Status emails (receipt, application, certificate)",
  faculty_invites:"Faculty batch invites",faculty_agreement:"Faculty agreement e-sign",
  staff_handover:"Staff shift handover",
  // Swarm 4 D1 platform additions.

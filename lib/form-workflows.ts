@@ -4,6 +4,7 @@ import {PAISE,registrationSlug} from "./courses";
 import {studentAccountId} from "./onboarding";
 import {applicationCountSql,applicationSchema,applicationsOpen,canApply,createRef,db,digest,editSchema,lookup,newToken} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
+import {sendTransactional,applicationReceivedEmail,applicationDecisionEmail} from "./transactional-email";
 
 export const REVIEW_STATES=["submitted","under_review","accepted","declined"] as const;
 export const reviewLabels:Record<string,string>={submitted:"Submitted",under_review:"Under review",accepted:"Accepted",declined:"Declined"};
@@ -39,6 +40,7 @@ export async function createApplication(input:unknown,owner:{id:string;email:str
    .bind(id,studentUserId,profileId,a.email).run();
   waived=exemption.meta.changes===1;
  }
+ {const m=applicationReceivedEmail({name:a.name,course:c.title,ref:id});await sendTransactional(a.email,m.subject,m.text);}
  return {id,token,status:201,waived};
 }
 
@@ -96,7 +98,8 @@ export async function updateReview(id:string,status:string){
  if(!refPattern.test(id)||!REVIEW_STATES.some(x=>x===status))return false;
  const r=await db().prepare("UPDATE applications SET review_state=?,class_access=CASE WHEN ?='accepted' THEN class_access ELSE 0 END WHERE id=?").bind(status,status,id).run();
  if(r.meta.changes===1&&(status==="accepted"||status==="declined")){
-  const a=await db().prepare("SELECT student_user_id FROM applications WHERE id=?").bind(id).first<{student_user_id:string|null}>();
+  const a=await db().prepare("SELECT student_user_id,name,email,slug FROM applications WHERE id=?").bind(id).first<{student_user_id:string|null;name:string;email:string;slug:string}>();
+  if(a){const c=await lookup(a.slug).catch(()=>null);const m=applicationDecisionEmail({name:a.name,course:c?.title??a.slug,ref:id,accepted:status==="accepted"});await sendTransactional(a.email,m.subject,m.text);}
   if(a?.student_user_id?.startsWith("student:"))await notify(a.student_user_id.slice(8),"application","Application "+status,status==="accepted"?"Your application was accepted. Check your applications for payment and class access.":"Your application was not accepted this time.","/student?view=applications");
  }
  return r.meta.changes===1;
