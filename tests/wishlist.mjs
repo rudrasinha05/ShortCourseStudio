@@ -87,8 +87,8 @@ try{
  assert.deepEqual(await wishlist(first),{account:true,slugs:[otherSlug]});
  // A production batch may still contain the original title in its saved settings.
  await db.prepare("UPDATE course_settings SET title=? WHERE slug=?").bind("C by Horesh Sir",slug).run();
- const homepage=(await(await req("/courses")).text()).replace(/<!--.*?-->/g,"");
- assert.doesNotMatch(homepage,/C by Horesh Sir/i);
+ const catalogueHtml=(await(await req("/courses")).text()).replace(/<!--.*?-->/g,"");
+ assert.doesNotMatch(catalogueHtml,/C by Horesh Sir/i);
  const details=(await(await req("/courses/"+slug)).text()).replace(/<!--.*?-->/g,"");
  assert.match(details,/<h1>C Programming<\/h1>/);
  assert.doesNotMatch(details,/<dt>Instructor<\/dt>/);
@@ -101,8 +101,10 @@ try{
  assert.doesNotMatch(studentWishlist,/<h4>[^<]* by Horesh Sir<\/h4>/);
  const day=await(await req("/courses/c-programming-foundations")).text();
  assert.match(day,/C PROGRAMMING · DAY/);
- assert.match(homepage,/id="c-programming"[\s\S]*?<h4>C Programming<\/h4><p>Duration set by instructor/);
- assert.match(homepage,/data-course-wishlist="c-by-horesh-sir"/);
+ const cTrack=catalogueHtml.match(/<section class="track exclusive-c-track" id="c-programming">([\s\S]*?)<\/section>/)?.[1]??"";
+ assert.match(cTrack,/<h4><a href="\/courses\/c-by-horesh-sir">C Programming<\/a><\/h4><p>Duration set by instructor/);
+ assert.doesNotMatch(cTrack,/data-course-wishlist="c-by-horesh-sir"/);
+ assert.match(details,/data-course-wishlist="c-by-horesh-sir"/);
  const oldPage=await req("/wishlist");
  assert.equal(oldPage.status,307);
  assert.equal(oldPage.headers.get("location"),"/student?view=wishlist");

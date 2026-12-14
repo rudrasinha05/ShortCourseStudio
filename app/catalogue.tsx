@@ -2,22 +2,12 @@ import {CourseFormatFilter} from "./course-format-filter";
 import {WishlistCourseCard} from "./wishlist-course-card";
 import {courseHref} from "@/lib/wishlist";
 import {priceText} from "@/lib/admin-controls";
-import {ArrowRight} from "lucide-react";
 import {Badge} from "./ui";
-import {canApply,intakeStatus} from "@/lib/enrollment";
+import {intakeStatus,type getCourses} from "@/lib/enrollment";
 import {REGULAR_TRACKS,TRACK_DETAILS,CRASH_SLUG,cDayNumber,type Track} from "@/lib/courses";
 import {publicCourseTitle} from "@/lib/programme";
-import {enrollmentUnavailable} from "@/lib/enrollment";
-import {WishlistButton} from "./wishlist-client";
-import type {getCourses} from "@/lib/enrollment";
 import {durationText} from "@/lib/duration";
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
-
-// The full course catalogue, shown on the /courses page.
-function SubjectNav({format,links}:{format:"regular"|"exclusive";links:ReadonlyArray<readonly [Track,string]>}){
- if(!links.length)return null;
- return <nav className="subject-nav" aria-label={"Jump to "+format+" subject"}>{links.map(([track,id])=><a href={"#"+id} key={track}><span>{TRACK_DETAILS[track].tag}</span> {TRACK_DETAILS[track].label}</a>)}</nav>;
-}
 
 export function discoveryList(courses:Course[]){
 return courses.filter(course=>!cDayNumber(course.slug)).map(course=>({
@@ -26,7 +16,7 @@ return courses.filter(course=>!cDayNumber(course.slug)).map(course=>({
   level:course.level,blurb:course.blurb,href:courseHref(course.slug),
  }));
 }
-export function Catalogue({courses,content,student}:{courses:Course[];content:{catalogue?:string;cta?:string};student:boolean}){
+export function Catalogue({courses,content,student}:{courses:Course[];content:{catalogue?:string};student:boolean}){
  const cCourse=courses.find(c=>c.slug===CRASH_SLUG);
  const regular=courses.filter(c=>!c.exclusive&&!cDayNumber(c.slug));
  const regularTracks=[...REGULAR_TRACKS,"C Programming" as const].filter(track=>regular.some(course=>course.track===track));
@@ -35,17 +25,12 @@ export function Catalogue({courses,content,student}:{courses:Course[];content:{c
  const firstExclusiveBySubject=new Map<Track,string>();
  for(const course of exclusive)if(!firstExclusiveBySubject.has(course.track))firstExclusiveBySubject.set(course.track,course.slug);
  const exclusiveAnchor=(track:Track)=>"exclusive-"+TRACK_DETAILS[track].id;
- const exclusiveLinks:Array<readonly [Track,string]>=cCourse?[[cCourse.track,"c-programming"]]:[];
- for(const track of firstExclusiveBySubject.keys())if(track!==cCourse?.track)exclusiveLinks.push([track,exclusiveAnchor(track)]);
-
 
 return <>
   <section className="wrap catalog" id="courses">
    <div className="section-head"><div><h2>{content.catalogue||"Find your course"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
    <CourseFormatFilter regular={<section className="course-format" id="regular-courses" aria-labelledby="regular-heading">
     <h3 id="regular-heading">Regular Short-Term Courses</h3>
-    <p>Build practical skills one course at a time. Pick a subject below, then explore focused short courses and see what you’ll learn, practise and build.</p>
-    <SubjectNav format="regular" links={regularTracks.map(track=>[track,regularAnchor(track)])}/>
     {regularTracks.map((track,i)=>{
      const items=regular.filter(c=>c.track===track);
      const details=TRACK_DETAILS[track];
@@ -60,10 +45,8 @@ return <>
     })}
    </section>} exclusive={<section className="course-format" id="exclusive-courses" aria-labelledby="exclusive-heading">
     <h3 id="exclusive-heading">Exclusive Short-Term Courses</h3>
-    <SubjectNav format="exclusive" links={exclusiveLinks}/>
     {cCourse&&<section className="track exclusive-c-track" id="c-programming">
-     <div className="track-heading"><div><h4>{publicCourseTitle(cCourse)}</h4><p>{durationText(cCourse)}</p></div><Badge status={intakeStatus(cCourse)}/></div>
-     <div className="actions exclusive-actions"><strong>{priceText(cCourse.feePaise)} course fee</strong><a className="btn secondary" href={"/courses/"+cCourse.slug}>View full course <ArrowRight size={15}/></a>{canApply(cCourse)?<a className="btn primary" href={"/apply?course="+cCourse.slug}>{content.cta||"Start application"} <ArrowRight size={15}/></a>:<p>{enrollmentUnavailable(intakeStatus(cCourse))}</p>}<WishlistButton student={student} title={cCourse.title} slug={cCourse.slug}/></div>
+     <div className="track-heading"><div><h4><a href={courseHref(cCourse.slug)}>{publicCourseTitle(cCourse)}</a></h4><p>{durationText(cCourse)}</p></div><Badge status={intakeStatus(cCourse)}/></div>
      <div className="grid">{courses.filter(c=>cDayNumber(c.slug)).map(c=><WishlistCourseCard student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View day plan" key={c.slug}>
       <div className="cardtop"><span className="course-code">Day {cDayNumber(c.slug)}</span></div><h4>{c.title}</h4><p>{c.blurb}</p>
       <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>3 hours</li></ul>

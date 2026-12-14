@@ -3,47 +3,6 @@
    Supports light & warm near-black dark mode, 390px and 1280px viewports, >=44px tap targets. */
 
 /* --- 1. Catalogue Page (/courses — ref: 19_V_Catalogue) --- */
-.s3-cat-hero {
-  background: var(--k-bg);
-  padding: clamp(28px, 4vw, 44px) 0 12px;
-}
-
-.s3-cat-hero-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 24px;
-}
-
-.s3-cat-hero-copy {
-  max-width: 660px;
-}
-
-.s3-cat-hero-copy h1 {
-  font-family: var(--font-head);
-  font-size: clamp(32px, 4.4vw, 46px);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  color: var(--k-ink);
-  margin: 10px 0 10px;
-}
-
-.s3-cat-hero-copy p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--k-muted);
-}
-
-.s3-cat-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
 .s3-cat-featured {
   padding-top: 8px;
   padding-bottom: 12px;

@@ -80,10 +80,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .eyebrow{color:var(--accent);letter-spacing:.105em}.eyebrow i,.badge i{background:var(--marigold-soft)}
 .catalog{padding:45px 0 55px}
 .section-head h2,.syllabus h2{font-size:clamp(29px,4vw,42px)}
-.subject-nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
-.subject-nav a{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:13px;font-weight:700}
-.subject-nav a:hover{border-color:var(--accent);background:var(--soft)}
-.subject-nav span,.course-code{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.08em}
+.course-code{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.08em}
 .track{padding-top:15px;margin-top:22px;scroll-margin-top:14px;border-top:1px solid var(--line)}
 .track-heading{gap:12px;margin:0 0 12px;align-items:flex-start}
 .track-heading .track-num{background:var(--deep);color:var(--on-accent);padding:6px 9px;border-radius:3px}
@@ -214,15 +211,12 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 [data-course-format-result][hidden]{display:none}
 .course-format{margin-top:34px;padding-top:18px;scroll-margin-top:18px;border-top:2px solid var(--line)}
 .course-format>h3{font-size:clamp(23px,3vw,32px);margin-bottom:8px}
-.course-format>p{max-width:76ch;font-size:14px}
 .course-format .track-heading h4{font-size:22px}
 .exclusive-course-grid{margin-top:16px;scroll-margin-top:18px}
 .exclusive-course-grid>.course[id]{scroll-margin-top:18px}
 .exclusive-course-grid>.course:target{outline:2px solid var(--accent);outline-offset:3px}
 .course .course-instructor{margin-top:auto;margin-bottom:9px;font-size:13px;font-weight:700;color:var(--green)}
 .course-instructor+.course-meta{margin-top:0}
-.exclusive-actions{margin:0 0 14px;gap:12px}
-.exclusive-actions>p{font-size:13px}
 
 .intensive-topics{margin-top:8px;font-size:14px}.intensive-topics summary{color:var(--green);cursor:pointer;font-weight:700}.intensive-topics ul{padding-left:20px}.days .intensive-topics li{display:list-item;padding:2px 0;border:0}
 
@@ -649,10 +643,7 @@ a.portal-login-help{display:inline-flex}
  .home-carousel-buttons button{width:44px;height:44px}
  .course-format-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  .course-format-options span{display:grid;place-items:center;min-height:44px;text-align:center;padding:5px 6px}
- .subject-nav{gap:6px;margin-top:14px}
- .subject-nav a{min-height:44px;max-inline-size:100%;line-height:1.25}
- .cardtop,.exclusive-actions{flex-wrap:wrap}
- .exclusive-actions>strong{flex-basis:100%}
+ .cardtop{flex-wrap:wrap}
  .wishlist-course-card .cardbottom>a,.wishlist-button,.portal-checklist .btn,.portal-slide-controls button{min-height:44px}
  .wishlist-course-card .cardbottom>.wishlist-button{margin-inline-start:auto}
  .wishlist-course-card .cardbottom>a:not(.wishlist-button)::after{content:none}
@@ -1054,7 +1045,6 @@ html[data-theme=dark] .hero .eyebrow{color:var(--ink)}
 html[data-theme=dark] .institution-strip{background:var(--surface-2)}
 html[data-theme=dark] .institution-mark{color:var(--ink)}
 html[data-theme=dark] .hero-download:hover{background:var(--surface-2)}
-html[data-theme=dark] .subject-nav span{color:var(--ink)}
 html[data-theme=dark] .course-code{color:var(--ink)}
 html[data-theme=dark] .course-meta li{background:var(--surface-2);color:var(--ink)}
 html[data-theme=dark] .cardbottom strong{color:var(--ink)}
@@ -1187,8 +1177,6 @@ html[data-theme=dark] .programme-glance .btn.secondary{background:transparent;co
 .home-cta .btn.secondary{background:transparent;color:var(--on-accent);border-color:color-mix(in srgb,var(--line-soft) 55%,transparent)}
 html[data-theme=dark] .home-cta .btn.secondary{background:transparent;color:var(--ink);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
 html[data-theme=dark] .home-cta .btn.primary{border-color:var(--marigold)}
-html[data-theme=dark] .subject-nav a{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
-html[data-theme=dark] .subject-nav a:hover{background:var(--surface-2);border-color:var(--accent)}
 
 /* ---- Full 3D hero, logo depth and one-time opening spin ---- */
 #scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:1000;background:linear-gradient(90deg,var(--marigold-soft),var(--accent));transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
