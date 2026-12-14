@@ -7,8 +7,18 @@ const settings=cfg as unknown as Record<string,string|undefined>;
 const fromAddress=()=>settings.OTP_EMAIL_FROM||settings.REMINDER_EMAIL_FROM||settings.FACULTY_EMAIL_FROM||"";
 export const otpChannels=()=>({
  email:!!(settings.RESEND_API_KEY&&fromAddress()),
- phone:!!(settings.TWILIO_ACCOUNT_SID&&settings.TWILIO_AUTH_TOKEN&&settings.TWILIO_FROM),
+ phone:whatsappReady()||!!(settings.TWILIO_ACCOUNT_SID&&settings.TWILIO_AUTH_TOKEN&&settings.TWILIO_FROM),
 });
+// Fast2SMS WhatsApp OTP (Indian numbers only; needs an approved authentication template, no DLT).
+function whatsappReady(){return !!(settings.FAST2SMS_API_KEY&&settings.FAST2SMS_WA_MESSAGE_ID&&settings.FAST2SMS_WA_PHONE_NUMBER_ID);}
+const twilioReady=()=>!!(settings.TWILIO_ACCOUNT_SID&&settings.TWILIO_AUTH_TOKEN&&settings.TWILIO_FROM);
+async function sendWhatsapp(target:string,code:string){
+ const q=new URLSearchParams({message_id:settings.FAST2SMS_WA_MESSAGE_ID??"",phone_number_id:settings.FAST2SMS_WA_PHONE_NUMBER_ID??"",numbers:target.slice(3),variables_values:code});
+ const r=await fetch("https://www.fast2sms.com/dev/whatsapp?"+q.toString().replace(/%7C/g,"|"),{method:"GET",redirect:"manual",signal:AbortSignal.timeout(8000),headers:{authorization:settings.FAST2SMS_API_KEY??""}});
+ if(!r.ok)return false;
+ const j=await r.json().catch(()=>null) as {status?:unknown}|null;
+ return !!j&&(j.status===true||j.status==="true");
+}
 // Indian 10-digit numbers get +91; others must carry their country code. Returns "" when invalid.
 export function normalizePhone(raw:string){
  const s=raw.trim().replace(/[ ()-]/g,"");
@@ -26,6 +36,10 @@ async function deliver(channel:Channel,target:string,code:string){
    const r=await fetch("https://api.resend.com/emails",{method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),headers:{authorization:"Bearer "+settings.RESEND_API_KEY,"content-type":"application/json"},
     body:JSON.stringify({from:fromAddress(),to:[target],subject:"Your Short Course Studio verification code",text})});
    return r.ok;
+  }
+  if(whatsappReady()&&/^\+91[6-9]\d{9}$/.test(target)){
+   if(await sendWhatsapp(target,code))return true;
+   if(!twilioReady())return false;
   }
   const auth=btoa(settings.TWILIO_ACCOUNT_SID+":"+settings.TWILIO_AUTH_TOKEN);
   const r=await fetch("https://api.twilio.com/2010-04-01/Accounts/"+encodeURIComponent(settings.TWILIO_ACCOUNT_SID??"")+"/Messages.json",{method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),
