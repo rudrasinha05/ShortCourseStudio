@@ -87,10 +87,10 @@ export async function proposalAttachmentNames(id:string){
 }
 export const pdfProposal=(p:Pick<Proposal,"days">)=>p.days==="[]";
 
-export async function submitProposal(faculty:Faculty,val:(name:string)=>string,syllabus?:File,form?:File,assignments?:File){
+export async function submitProposal(faculty:Faculty,val:(name:string)=>string,syllabus?:File,form?:File,assignments?:File,opts:{assignmentsOptional?:boolean}={}):Promise<string|false>{
  const mode=val("submissionMode"),upload=mode==="pdf";
  if(mode&&mode!=="online"&&!upload)return false;
- if((upload&&(!form||!syllabus||!assignments))||(mode==="online"&&!assignments))return false;
+ if((upload&&(!form||!syllabus||!assignments))||(mode==="online"&&!assignments&&!opts.assignmentsOptional))return false;
  const metadata=submissionMetadata.safeParse({title:val("title"),track:val("track"),format:val("format")});
  const online=proposalFields(val);
  if(!metadata.success||(!upload&&!online.success))return false;
@@ -127,7 +127,7 @@ export async function submitProposal(faculty:Faculty,val:(name:string)=>string,s
   const {title,track,format}=metadata.data;
   const url=syllabus?"/api/faculty-syllabus?id="+id:x?.syllabusUrl??"";
   const r=await db().prepare("INSERT INTO faculty_proposals (id,faculty_id,title,track,format,summary,outcome,level,tools,syllabus_url,days,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1)").bind(id,faculty.id,title,track,format,x?.summary??"",x?.outcome??"",x?.level??"",x?.tools??"",url,JSON.stringify(x?.days??[]),new Date().toISOString(),faculty.id).run();
-  if(r.meta.changes)return true;
+  if(r.meta.changes)return id;
  }catch(error){
   if(keys.length&&bucket)await bucket.delete(keys);
   throw error;

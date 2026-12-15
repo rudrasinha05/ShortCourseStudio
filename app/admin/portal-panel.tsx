@@ -47,7 +47,7 @@ export async function AdminPortalPanel({courses,selected,view}:{courses:Course[]
   {view==="proposals"&&<section className="portal-section" id="faculty-proposals">
    <div className="s3a-section-head">
     <div><h2>Faculty course proposals</h2><p>Approving adds the course to the catalogue as “Batch announcement soon.” Open applications separately in course management.</p></div>
-    <span className="s3a-badge s3a-badge--muted">{proposals.length} proposal{proposals.length===1?"":"s"}</span>
+    <a className="btn secondary" href="/admin/add-course">Add course from form</a><span className="s3a-badge s3a-badge--muted">{proposals.length} proposal{proposals.length===1?"":"s"}</span>
    </div>
    {proposals.length?<div className="grid">{proposals.map(p=>{
     const statusCls=p.status==="approved"?"s3a-badge":p.status==="declined"?"s3a-badge s3a-badge--danger":"s3a-badge s3a-badge--warn";

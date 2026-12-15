@@ -94,7 +94,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
    <div className="admin-workspace" id="admin-workspace">
     <div className="admin-section-head" style={{display:"flex",flexWrap:"wrap",alignItems:"flex-end",justifyContent:"space-between",gap:12}}>
      <div><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
-     {section==="overview"&&<a className="btn primary" href={adminTarget("batch-rules",{course:c.slug})}>Launch a batch</a>}
+     {section==="overview"&&<a className="btn primary" href={adminTarget("batch-rules",{course:c.slug})}>Launch a batch</a>}{section==="overview"&&<a className="btn secondary" href="/admin/add-course">Add a course</a>}
     </div>
     {views.length>0&&<nav aria-label={group.label+" tools"} className="admin-tabs">{views.map(([id,label])=><a key={id} aria-current={id===view?"page":undefined} href={adminUrl(section,{view:id,...navCourse})}>{label}</a>)}</nav>}
     <PortalNotice message={notice} ok={ok}/>
