@@ -35,7 +35,7 @@ try{
  const homepage=await html("/"),homepageHeader=header(homepage);
  assert.doesNotMatch(homepageHeader,/href="\/faculty"|wishlist-nav-link/);
  assert.match(homepage.split("<footer")[1]??"",/href="\/faculty"/);
- assert.match(homepageHeader,/Student sign in \/ Sign up/);
+ assert.match(homepageHeader,/Sign in \/ Sign up/);
  assert.match(homepageHeader,/href="\/login\?return_to=%2Fstudent" target="_top"/);
  assert.doesNotMatch(homepageHeader,/href="\/apply"|return_to=%2Fadmin|return_to=%2Ffaculty/);
  for(const path of ["/faculty","/admin","/apply","/help"]){
