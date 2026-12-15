@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import {readFile,readdir} from "node:fs/promises";
+import {Miniflare} from "miniflare";
+const root="dist/server",O="https://site.test";
+const modules=["index.js",...(await readdir(root,{recursive:true})).filter(p=>/\.m?js$/.test(p)&&p!=="index.js")].map(p=>({type:"ESModule",path:root+"/"+p}));
+const mf=new Miniflare({modulesRoot:root,modules,compatibilityDate:"2026-05-15",compatibilityFlags:["nodejs_compat"],d1Databases:["DB"],r2Buckets:["BUCKET"],bindings:{SITE_ADMIN_EMAIL:"admin@example.invalid",ADMIN_PASSWORD:"test-admin-secret-0123456789"}});
+const admin={authorization:"Bearer test-admin-secret-0123456789"};
+const send=(p,o={})=>mf.dispatchFetch(O+p,{redirect:"manual",...o,headers:{origin:O,...(o.headers||{})}});
+try{
+ const db=await mf.getD1Database("DB");
+ for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ const su=await send("/student/auth/signup",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({full_name:"Dummy Student",email:"dummy@example.invalid",username:"dummy.student",password:"Ld8#xKq!Zp2mVw",return_to:"/student"})});
+ assert.ok(su.status<400);
+ await db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES ('old-course','batch-1','open','x','Online')").run();
+ const now=Date.now();
+ for(const [id,u,e] of [["f1","keep.me","keep@example.invalid"],["f2","drop.me","drop@example.invalid"]]){
+  await db.prepare("INSERT INTO faculty_accounts (id,username,email,first_name,last_name,created_at) VALUES (?,?,?,?,?,?)").bind(id,u,e,"A","B",now).run();
+  await db.prepare("INSERT INTO faculty_profiles (id,email,name,department,designation,created_at) VALUES (?,?,?,?,?,?)").bind("p"+id,e,"A B","CSE","Prof","now").run();
+ }
+ await db.prepare("INSERT INTO admin_settings (key,value,updated_at) VALUES ('keepme','1','now')").run();
+ const n=async t=>(await db.prepare(`SELECT COUNT(*) c FROM ${t}`).first()).c;
+ const count0=await n("student_accounts");assert.ok(count0>=1);
+ // access control
+ assert.equal((await send("/admin/data-reset")).status,403);
+ assert.equal((await send("/admin/data-reset",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:"confirm=WIPE ALL DATA"})).status,403);
+ const page=await send("/admin/data-reset",{headers:admin});assert.equal(page.status,200);assert.match(await page.text(),/Download the backup/);
+ const bk=await send("/admin/data-reset?download=1",{headers:admin});assert.equal(bk.status,200);
+ const j=JSON.parse(await bk.text());assert.ok(j.tables.student_accounts.length>=1);assert.equal(j.tables.owner_admin_credentials,undefined);
+ // wrong phrase deletes nothing
+ const bad=await send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:"confirm=nope"});
+ assert.equal(bad.status,400);assert.equal(await n("student_accounts"),count0);
+ // real wipe, keep one faculty
+ const ok=await send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({confirm:"WIPE ALL DATA",keep_faculty:"keep@example.invalid"})});
+ assert.equal(ok.status,200);
+ assert.equal(await n("student_accounts"),0);assert.equal(await n("course_settings"),0);assert.equal(await n("student_onboarding"),0);
+ assert.equal(await n("faculty_accounts"),1);assert.equal(await n("faculty_profiles"),1);
+ assert.equal((await db.prepare("SELECT email FROM faculty_accounts").first()).email,"keep@example.invalid");
+ assert.equal(await n("admin_settings"),(await n("admin_settings")));assert.equal((await db.prepare("SELECT value FROM admin_settings WHERE key='keepme'").first()).value,"1");
+ assert.ok((await db.prepare("SELECT COUNT(*) c FROM admin_audit WHERE action='data reset'").first()).c>=1);
+ // admin still signed in after wipe
+ assert.equal((await send("/admin/data-reset",{headers:admin})).status,200);
+ console.log("data-reset ok");
+}finally{await mf.dispose();}

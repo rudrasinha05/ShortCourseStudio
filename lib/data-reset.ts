@@ -1,0 +1,57 @@
+// One-time owner tool: download a backup, then clear student, faculty, course and payment data.
+// Keeps admin sign-in, admin/staff lists, site settings, feature flags and the audit log.
+import {audit} from "./admin-controls";
+
+type D1=import("@cloudflare/workers-types").D1Database;
+// Tables that are never touched by the wipe.
+export const KEEP=new Set(["admin_audit","admin_settings","admin_staff","delegated_admins","owner_admin_credentials","owner_admin_google_attempts","site_controls","support_reply_templates","staff_handover_notes"]);
+// Sign-in and token tables: excluded from the backup file (short-lived secrets).
+const NO_BACKUP=new Set(["portal_sessions","faculty_auth_sessions","faculty_email_verifications","faculty_oauth_attempts","faculty_auth_rate","student_google_attempts","owner_admin_google_attempts","password_reset_tokens","contact_otps","owner_admin_credentials"]);
+export const CONFIRM_PHRASE="WIPE ALL DATA";
+
+export async function tableNames(db:D1){
+ const r=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' AND name NOT LIKE '\\_%' ESCAPE '\\' AND name NOT LIKE 'd1\\_%' ESCAPE '\\' ORDER BY name").all<{name:string}>();
+ return r.results.map(x=>x.name);
+}
+export async function backupJson(db:D1){
+ const out:Record<string,unknown[]>={};
+ for(const t of await tableNames(db)){if(NO_BACKUP.has(t))continue;out[t]=(await db.prepare(`SELECT * FROM "${t}"`).all()).results;}
+ return JSON.stringify({made_at:new Date().toISOString(),tables:out});
+}
+export async function countRows(db:D1){
+ const out:Record<string,number>={};
+ for(const t of await tableNames(db)){if(KEEP.has(t))continue;out[t]=(await db.prepare(`SELECT COUNT(*) c FROM "${t}"`).first<{c:number}>())?.c??0;}
+ return out;
+}
+const emailList=(raw:string)=>[...new Set(raw.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+$/.test(x)))];
+
+// Deletes everything except KEEP tables. Faculty accounts whose email is in keepFaculty stay (profile, onboarding, agreement, payout bank, sign-in).
+export async function wipeData(db:D1,actor:string,keepFaculty:string){
+ const keep=emailList(keepFaculty);
+ const tables=(await tableNames(db)).filter(t=>!KEEP.has(t));
+ const before=await countRows(db);
+ const ph=keep.map(()=>"?").join(",")||"''";
+ const keptAcc=`(SELECT id FROM faculty_accounts WHERE lower(email) IN (${ph}))`;
+ const keptProf=`(SELECT id FROM faculty_profiles WHERE lower(email) IN (${ph}))`;
+ const facultyOwned:Record<string,string>={
+  faculty_accounts:`lower(email) IN (${ph})`,
+  faculty_profiles:`lower(email) IN (${ph})`,
+  faculty_onboarding:`account_id IN ${keptAcc}`,
+  faculty_agreements:`faculty_id IN ${keptProf} OR faculty_id IN ${keptAcc}`,
+  faculty_payout_accounts:`faculty_id IN ${keptProf} OR faculty_id IN ${keptAcc}`,
+  faculty_auth_sessions:`account_id IN ${keptAcc}`,
+ };
+ const stmts=[db.prepare("PRAGMA defer_foreign_keys=true")];
+ for(const t of tables){
+  if(t==="portal_sessions"){stmts.push(db.prepare("DELETE FROM portal_sessions WHERE role NOT IN ('admin','staff')"));continue;}
+  const keepClause=facultyOwned[t];
+  if(keepClause&&keep.length){
+   const n=(keepClause.match(/\?/g)||[]).length/keep.length;
+   const args=Array.from({length:n}).flatMap(()=>keep);
+   stmts.push(db.prepare(`DELETE FROM "${t}" WHERE NOT (${keepClause})`).bind(...args));
+  }else stmts.push(db.prepare(`DELETE FROM "${t}"`));
+ }
+ await db.batch(stmts);
+ await audit(actor,"data reset",`cleared ${tables.length} tables; kept faculty: ${keep.join(", ")||"none"}`);
+ return {before,after:await countRows(db),keptFaculty:keep};
+}
