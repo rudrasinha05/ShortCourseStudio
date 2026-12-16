@@ -57,3 +57,11 @@ export async function wipeData(db:D1,actor:string,keepFaculty:string,only?:strin
  await audit(actor,"data reset",`cleared ${tables.length} tables; kept faculty: ${keep.join(", ")||"none"}`);
  return {before,after:await countRows(db),keptFaculty:keep};
 }
+
+// First rows of a table for the preview list. Secret-looking columns are masked and long values cut.
+const SECRET=/pass|hash|token|secret|otp|salt|cookie|key/i;
+export async function previewRows(db:D1,table:string,limit=50){
+ if(!(await tableNames(db)).includes(table)||KEEP.has(table))return [];
+ const r=(await db.prepare(`SELECT * FROM "${table}" LIMIT ${limit}`).all<Record<string,unknown>>()).results;
+ return r.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,SECRET.test(k)?"••••":String(v??"").slice(0,60)])));
+}

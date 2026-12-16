@@ -1,7 +1,7 @@
 import {actorFor} from "@/lib/admin-controls";
 import {authorizedAdmin,db,isAdminIdentity,isPortalAdmin} from "@/lib/enrollment";
 import {approvedFormOrigin} from "@/lib/same-origin-form";
-import {backupJson,countRows,CONFIRM_PHRASE,wipeData} from "@/lib/data-reset";
+import {backupJson,countRows,CONFIRM_PHRASE,previewRows,wipeData} from "@/lib/data-reset";
 
 export const dynamic="force-dynamic";
 const H={"cache-control":"private, no-store","x-content-type-options":"nosniff"};
@@ -18,7 +18,9 @@ export async function GET(req:Request){
   return new Response(await backupJson(db()),{headers:{...H,"content-type":"application/json","content-disposition":`attachment; filename="scs-backup-${stamp}.json"`}});
  }
  const counts=await countRows(db());
- const rows=Object.entries(counts).filter(([,n])=>n>0).map(([t,n])=>`<li><label><input type="checkbox" name="t" value="${esc(t)}" checked> ${esc(t)}: ${n}</label></li>`).join("");
+ const live=Object.entries(counts).filter(([,n])=>n>0);
+ const tbl=async(t:string)=>{const rs=await previewRows(db(),t);if(!rs.length)return "";const cols=Object.keys(rs[0]);return `<div style="overflow:auto;max-height:260px;margin:6px 0 10px 24px;font-size:12px"><table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${rs.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c])}</td>`).join("")}</tr>`).join("")}</table></div>`;};
+ const rows=(await Promise.all(live.map(async([t,n])=>`<li><details><summary><input type="checkbox" name="t" value="${esc(t)}" checked onclick="event.stopPropagation()"> <b>${esc(t)}</b>: ${n} rows (click to view)</summary>${await tbl(t)}${n>50?`<p style="margin:0 0 8px 24px;font-size:12px">Showing first 50 of ${n}.</p>`:""}</details></li>`))).join("");
  return html(`<h1>Clear student, faculty and course data</h1>
 <p>Kept: admin sign-in, admin and staff lists, site settings, feature flags, audit log. Everything below is deleted for good.</p>
 <ol><li><a href="?download=1">Download the backup file first</a></li><li>Then use the form.</li></ol>
