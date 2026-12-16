@@ -75,13 +75,13 @@ export async function POST(req:Request){
   if(!cityOk(city))return bad("location","city","Enter your city using letters only.");
   if(!stateOk(state))return bad("location","state","Select your state.");
   if(!linkedinOk(linkedin))return bad("links","linkedin_url");
-  const address=value(f,"address"),pincode=value(f,"pincode"),father=value(f,"father_name"),mother=value(f,"mother_name"),altRaw=value(f,"alt_phone"),alt=altRaw?indianMobile(altRaw):"",leet=value(f,"leetcode_id"),chef=value(f,"codechef_id");
+  const existing0=await studentProfile(student);
+  const address=value(f,"address"),pincode=value(f,"pincode"),father=value(f,"father_name")||existing0?.father_name||"",mother=value(f,"mother_name")||existing0?.mother_name||"",altRaw=value(f,"alt_phone"),alt=altRaw?indianMobile(altRaw):"",leet=value(f,"leetcode_id"),chef=value(f,"codechef_id");
   const collegeAddress=value(f,"college_address");
   if(!addressOk(collegeAddress))return bad("location","college_address","Enter the college address (at least 10 characters).");
   if(!addressOk(address))return bad("location","address","Enter your home address (at least 10 characters).");
   if(!pincodeOk(pincode))return bad("location","pincode","Enter a valid 6-digit PIN code.");
-  if(!fullNameOk(father))return bad("family","father_name","Enter your father’s name using letters only.");
-  if(!fullNameOk(mother))return bad("family","mother_name","Enter your mother’s name using letters only.");
+  // Parent names are no longer asked; an older saved value is kept as it is.
   if(altRaw&&(!alt||alt===phone))return bad("alt","alt_phone","Alternate mobile must be a valid number different from your mobile.");
   if(leet&&!leetcodeOk(leet))return bad("coding","leetcode_id","LeetCode username: 2–25 letters, numbers, underscore or dash.");
   if(!codechefOk(chef))return bad("coding","codechef_id","CodeChef username: 3–14 characters, start with a letter.");

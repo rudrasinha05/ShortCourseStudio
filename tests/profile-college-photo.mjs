@@ -42,7 +42,7 @@ try{
  assert.equal(noLeet.status,200);assert.equal((await noLeet.json()).ok,true);
  // wizard shows the college address and the photo block
  const page=await html(await send("/profile/complete?role=student&next=%2Fstudent",{cookie}));
- assert.match(page,/name="college_address"/);assert.match(page,/Profile photo/);assert.match(page,/Father/);assert.match(page,/Home address/);assert.match(page,/Save &amp; next/);assert.match(page,/Select your college/);assert.match(page,/Manipal Institute of Technology/);
+ assert.match(page,/name="college_address"/);assert.match(page,/Profile photo/);assert.doesNotMatch(page,/Father/);assert.match(page,/Home address/);assert.match(page,/Save &amp; next/);assert.match(page,/Select your college/);assert.match(page,/Manipal Institute of Technology/);
  // photo upload from the wizard goes to the same private store
  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==","base64");
  const up=await send("/profile/photo",{cookie},{method:"POST",headers:{origin:O,"content-type":"image/png"},body:png});

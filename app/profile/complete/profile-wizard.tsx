@@ -103,10 +103,6 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
      <label>Date of birth *<input name="dob" type="date" required min={dobRange[0]} max={dobRange[1]} autoComplete="bday" defaultValue={student?.dob??""}/></label>
      <label>Gender *<select name="gender" required defaultValue={student?.gender??""}><option value="" disabled>Select</option>{GENDERS.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>
     </div>
-    <div className="portal-fields">
-     <label>Father’s name *<input name="father_name" required minLength={2} maxLength={100} autoComplete="off" pattern={NAME_PATTERN} title="Letters only. Spaces, dot, apostrophe and dash are allowed." defaultValue={student?.father_name??""}/></label>
-     <label>Mother’s name *<input name="mother_name" required minLength={2} maxLength={100} autoComplete="off" pattern={NAME_PATTERN} title="Letters only. Spaces, dot, apostrophe and dash are allowed." defaultValue={student?.mother_name??""}/></label>
-    </div>
    </div>
 
    <div {...p(3)}>
