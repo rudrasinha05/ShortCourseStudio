@@ -26,10 +26,12 @@ export async function countRows(db:D1){
 const emailList=(raw:string)=>[...new Set(raw.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+$/.test(x)))];
 
 // Deletes everything except KEEP tables. Faculty accounts whose email is in keepFaculty stay (profile, onboarding, agreement, payout bank, sign-in).
-export async function wipeData(db:D1,actor:string,keepFaculty:string){
+export async function wipeData(db:D1,actor:string,keepFaculty:string,only?:string[]){
  const keep=emailList(keepFaculty);
- const tables=(await tableNames(db)).filter(t=>!KEEP.has(t));
+ const pick=only?new Set(only):null;
+ const tables=(await tableNames(db)).filter(t=>!KEEP.has(t)&&(!pick||pick.has(t)));
  const before=await countRows(db);
+ if(!tables.length)return {before,after:before,keptFaculty:keep};
  const ph=keep.map(()=>"?").join(",")||"''";
  const keptAcc=`(SELECT id FROM faculty_accounts WHERE lower(email) IN (${ph}))`;
  const keptProf=`(SELECT id FROM faculty_profiles WHERE lower(email) IN (${ph}))`;

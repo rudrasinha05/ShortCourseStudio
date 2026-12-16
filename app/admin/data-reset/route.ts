@@ -18,12 +18,11 @@ export async function GET(req:Request){
   return new Response(await backupJson(db()),{headers:{...H,"content-type":"application/json","content-disposition":`attachment; filename="scs-backup-${stamp}.json"`}});
  }
  const counts=await countRows(db());
- const rows=Object.entries(counts).filter(([,n])=>n>0).map(([t,n])=>`<li>${esc(t)}: ${n}</li>`).join("");
+ const rows=Object.entries(counts).filter(([,n])=>n>0).map(([t,n])=>`<li><label><input type="checkbox" name="t" value="${esc(t)}" checked> ${esc(t)}: ${n}</label></li>`).join("");
  return html(`<h1>Clear student, faculty and course data</h1>
 <p>Kept: admin sign-in, admin and staff lists, site settings, feature flags, audit log. Everything below is deleted for good.</p>
 <ol><li><a href="?download=1">Download the backup file first</a></li><li>Then use the form.</li></ol>
-<details><summary>Rows that will be deleted</summary><ul>${rows||"<li>Nothing to delete</li>"}</ul></details>
-<form method="post"><label>Faculty emails to keep (optional, comma separated)<br><input name="keep_faculty" style="width:100%;padding:8px"></label><br><br>
+<form method="post"><details open><summary>Choose what to delete (ticked = deleted)</summary><p><button type="button" onclick="document.querySelectorAll('input[name=t]').forEach(c=>c.checked=true)">Select all</button> <button type="button" onclick="document.querySelectorAll('input[name=t]').forEach(c=>c.checked=false)">Select none</button></p><ul style="list-style:none;padding-left:4px">${rows||"<li>Nothing to delete</li>"}</ul></details><label>Faculty emails to keep (optional, comma separated)<br><input name="keep_faculty" style="width:100%;padding:8px"></label><br><br>
 <label>Type <b>${CONFIRM_PHRASE}</b> to confirm<br><input name="confirm" autocomplete="off" style="width:100%;padding:8px"></label><br><br>
 <button style="padding:10px 16px">Delete data permanently</button></form>`);
 }
@@ -31,7 +30,10 @@ export async function POST(req:Request){
  if(!approvedFormOrigin(req)||!await ownerOnly(req))return html("<p>Only the site owner can use this page.</p>",403);
  const f=new URLSearchParams(await req.text());
  if((f.get("confirm")??"").trim()!==CONFIRM_PHRASE)return html(`<p>Confirmation phrase did not match. Nothing was deleted.</p><p><a href="">Back</a></p>`,400);
- const r=await wipeData(db(),actorFor(req),f.get("keep_faculty")??"");
+ const only=f.getAll("t");
+ if(!only.length)return html(`<p>No table was ticked. Nothing was deleted.</p><p><a href="">Back</a></p>`,400);
+ let r;
+ try{r=await wipeData(db(),actorFor(req),f.get("keep_faculty")??"",only);}catch{return html(`<p>Nothing was deleted: some ticked tables are linked to unticked ones. Tick the related tables too (for example students with their applications and payments), or use Select all.</p><p><a href="">Back</a></p>`,409);}
  const gone=Object.entries(r.before).filter(([,n])=>n>0).map(([t,n])=>`<li>${esc(t)}: ${n} → ${r.after[t]??0}</li>`).join("");
  return html(`<h1>Done</h1><p>Kept faculty: ${esc(r.keptFaculty.join(", ")||"none")}</p><ul>${gone}</ul><p><a href="/admin">Back to admin</a></p>`);
 }

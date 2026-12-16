@@ -30,7 +30,11 @@ try{
  const bad=await send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:"confirm=nope"});
  assert.equal(bad.status,400);assert.equal(await n("student_accounts"),count0);
  // real wipe, keep one faculty
- const ok=await send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({confirm:"WIPE ALL DATA",keep_faculty:"keep@example.invalid"})});
+ const names=[...(await (await send("/admin/data-reset",{headers:admin})).text()).matchAll(/name="t" value="([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(names.includes("student_accounts"));
+ const none=await send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:"confirm=WIPE ALL DATA"});assert.equal(none.status,400);
+ const fp=new URLSearchParams({confirm:"WIPE ALL DATA",keep_faculty:"keep@example.invalid"});for(const n of names)fp.append("t",n);
+ const ok=await send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:fp});
  assert.equal(ok.status,200);
  assert.equal(await n("student_accounts"),0);assert.equal(await n("course_settings"),0);assert.equal(await n("student_onboarding"),0);
  assert.equal(await n("faculty_accounts"),1);assert.equal(await n("faculty_profiles"),1);
