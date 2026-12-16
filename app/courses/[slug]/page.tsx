@@ -135,7 +135,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <div className="k-faq-card">
       <div><strong>Can I change my course after paying?</strong><p>Fees are non-refundable. We can consider the application for alternate courses on the coordinator’s approval. <a className="textlink" style={{marginTop:0}} href="/fee-policy">Read the fee policy</a>.</p></div>
       <div><strong>What if I miss a live class?</strong><p>Recordings and lecture slides are posted in your Student Portal after the session ends so you can review and stay on track.</p></div>
-      <div><strong>Do GL Bajaj students pay a fee?</strong><p>Verified GL Bajaj students receive a 100% fee waiver (₹0) after submitting their college ID for verification. <a className="textlink" style={{marginTop:0}} href="/faq">Read all FAQs</a>.</p></div>
+      {waiverOk&&<div><strong>Do GL Bajaj students pay a fee?</strong><p>Verified GL Bajaj students receive a 100% fee waiver (₹0) after submitting their college ID for verification. <a className="textlink" style={{marginTop:0}} href="/faq">Read all FAQs</a>.</p></div>}
      </div>
     </section>
    </div>
