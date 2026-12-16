@@ -11,12 +11,12 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
  const p=await searchParams;
  const {row,id}=await requireCheckout(p.ref);
  const [billing,status]=await Promise.all([getBillingAddress(id),checkoutStatus(row)]);
- return <Frame><section className="wrap narrow prose checkout-page"><span className="eyebrow">COURSE ENROLLMENT</span><h1>Billing address</h1>
+ return <Frame workspace><section className="wrap narrow prose checkout-page"><span className="eyebrow">COURSE ENROLLMENT</span><h1>Billing address</h1>
   <CheckoutProgress step={2}/>
   <p>Your application is saved. Add the address for your payment record, then continue to payment.</p>
   <CheckoutSummary course={status.course?.title??"Short course"} batch={row.batch} fee={priceText(status.amount)} id={id}/>
   {!status.available&&<p className="mutedbox">{status.message}</p>}
-  <form className="panel formpanel" action="/apply/billing/save" method="post" aria-label="Billing address">
+  <form className="panel formpanel" action="/apply/billing/save" method="post" aria-label="Billing address" data-local-draft>
    <h2>Billing details</h2>
    {p.error==="invalid"&&<p className="error" role="alert">Check the billing details and enter a valid 6-digit Indian PIN code.</p>}
    {p.error==="retry"&&<p className="error" role="alert">We couldn’t save the address. Please try again.</p>}

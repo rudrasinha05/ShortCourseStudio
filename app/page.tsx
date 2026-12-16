@@ -1,3 +1,5 @@
+import {CourseCardArt} from "./course-card-art";
+import {CatalogBrowser} from "./catalog-browser";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,priceText} from "@/lib/admin-controls";
 import {ArrowRight,ArrowDownToLine} from "lucide-react";
@@ -7,7 +9,7 @@ import {HomeCarousel} from "./home-carousel";
 import {Badge,Facts,Frame} from "./ui";
 import {HomepageSignOutReturn} from "./homepage-signout-return";
 import {canApply,enrollmentUnavailable,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
-import {REGULAR_TRACKS,TRACK_DETAILS,CRASH_SLUG,cDayNumber} from "@/lib/courses";
+import {REGULAR_TRACKS,TRACKS,TRACK_DETAILS,CRASH_SLUG,cDayNumber} from "@/lib/courses";
 import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_ABOUT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME} from "@/lib/programme";
 
 export const dynamic="force-dynamic";
@@ -17,7 +19,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const courses=publicCatalogue(all);
  const now=Date.now();
  const featured=await getUpcomingBanners(courses,now,true);
- const slides=featured.slice(0,5);
+ const slides=featured.slice(0,10);
  const cCourse=courses.find(c=>c.slug===CRASH_SLUG);
  const exclusive=courses.filter(c=>c.exclusive&&c.slug!==CRASH_SLUG);
 
@@ -34,6 +36,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   </div></section>
   <section className="wrap catalog" id="courses">
    <div className="section-head"><div><span className="eyebrow">ACADEMIC CATALOGUE</span><h2>{content.catalogue||"Explore short-term courses"}</h2></div><p>Browse any syllabus. Applications open individually when the organiser announces a batch.</p></div>
+   <CatalogBrowser tracks={[...TRACKS]}>
    <nav className="subject-nav" aria-label="Course formats"><a href="#regular-courses">Regular courses</a><a href="#exclusive-courses">Exclusive courses</a></nav>
    <section className="course-format" id="regular-courses" aria-labelledby="regular-heading">
     <h3 id="regular-heading">Regular Short-Term Courses</h3>
@@ -44,11 +47,12 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
      const details=TRACK_DETAILS[track];
      return <section className="track" id={track==="C Programming"?"regular-c-programming":details.id} key={track}>
       <div className="track-heading"><span className="track-num">{String(i+1).padStart(2,"0")}</span><div><h4>{track}</h4><p>{details.description}</p></div><small>{items.length} courses</small></div>
-      <div className="grid">{items.map((c,j)=><a className="course" href={"/courses/"+c.slug} key={c.slug}>
-       <div className="cardtop"><span className="course-code">{details.tag}-{String(j+1).padStart(2,"0")}</span><Badge status={intakeStatus(c)}/></div>
+      <div className="grid">{items.map(c=><a className="course" data-course={[c.title,c.blurb,c.level,c.tools].join(" ")} data-track={c.track} data-format={cDayNumber(c.slug)||c.exclusive?"exclusive":"regular"} data-status={intakeStatus(cDayNumber(c.slug)&&cCourse?cCourse:c)} href={"/courses/"+c.slug} key={c.slug}>
+       <CourseCardArt track={c.track}/>
+      <div className="cardtop"><Badge compact status={intakeStatus(c)}/></div>
        <h4>{c.title}</h4><p>{c.blurb}</p>
        <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>5 days</li><li>{priceText(c.feePaise)}</li></ul>
-       <div className="cardbottom"><strong>View syllabus <ArrowRight size={15}/></strong></div>
+       <div className="cardbottom"><strong>View course <ArrowRight size={15}/></strong></div>
       </a>)}</div>
      </section>;
     })}
@@ -58,21 +62,24 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     {cCourse&&<section className="track exclusive-c-track" id="c-programming">
      <div className="track-heading"><div><h4>{cCourse.title}</h4><p>5 days · 15 hours total</p></div><Badge status={intakeStatus(cCourse)}/></div>
      <div className="actions exclusive-actions"><strong>{priceText(cCourse.feePaise)} for all five days</strong><a className="btn secondary" href={"/courses/"+cCourse.slug}>View full course <ArrowRight size={15}/></a>{canApply(cCourse)?<a className="btn primary" href={"/apply?course="+cCourse.slug}>{content.cta||"Start application"} <ArrowRight size={15}/></a>:<p>{enrollmentUnavailable(intakeStatus(cCourse))}</p>}</div>
-     <div className="grid">{courses.filter(c=>cDayNumber(c.slug)).map(c=><a className="course" href={"/courses/"+c.slug} key={c.slug}>
+     <div className="grid">{courses.filter(c=>cDayNumber(c.slug)).map(c=><a className="course" data-course={[c.title,c.blurb,c.level,c.tools].join(" ")} data-track={c.track} data-format={cDayNumber(c.slug)||c.exclusive?"exclusive":"regular"} data-status={intakeStatus(cDayNumber(c.slug)&&cCourse?cCourse:c)} href={"/courses/"+c.slug} key={c.slug}>
+      <CourseCardArt track={c.track}/>
       <div className="cardtop"><span className="course-code">Day {cDayNumber(c.slug)}</span></div><h4>{c.title}</h4><p>{c.blurb}</p>
-      <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>3 hours</li></ul><div className="cardbottom"><strong>View day plan <ArrowRight size={15}/></strong></div>
+      <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>3 hours</li></ul><div className="cardbottom"><strong>View lesson <ArrowRight size={15}/></strong></div>
      </a>)}</div>
     </section>}
     <section className="track" id="exclusive-subjects">
      <div className="track-heading"><div><h4>Faculty-led intensives</h4><p>Each listing is a complete course with a five-session plan.</p></div></div>
-     <div className="grid">{exclusive.map(c=><a className="course" href={(c.slug.startsWith("faculty-")||c.slug.startsWith("studio-")?"/courses/":"/faculty-courses/")+c.slug} key={c.slug}>
-      <div className="cardtop"><span className="course-code">{TRACK_DETAILS[c.track].tag} · EXCLUSIVE</span><Badge status={intakeStatus(c)}/></div>
+     <div className="grid">{exclusive.map(c=><a className="course" data-course={[c.title,c.blurb,c.level,c.tools].join(" ")} data-track={c.track} data-format="exclusive" data-status={intakeStatus(c)} href={(c.slug.startsWith("faculty-")||c.slug.startsWith("studio-")?"/courses/":"/faculty-courses/")+c.slug} key={c.slug}>
+      <CourseCardArt track={c.track}/>
+      <div className="cardtop"><Badge compact status={intakeStatus(c)}/></div>
       <h4>{c.title}</h4><p>{c.blurb}</p>
       <ul className="course-meta" aria-label="Exclusive course summary"><li>5 sessions</li><li>15 hours total</li><li>{priceText(c.feePaise)}</li></ul>
-      <div className="cardbottom"><strong>View intensive plan <ArrowRight size={15}/></strong></div>
+      <div className="cardbottom"><strong>View course <ArrowRight size={15}/></strong></div>
      </a>)}</div>
     </section>
    </section>
+   </CatalogBrowser>
   </section>
   <section className="programme" id="programme"><div className="wrap programme-content">
    <section aria-label="Departments">

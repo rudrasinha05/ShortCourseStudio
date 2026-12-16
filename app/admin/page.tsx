@@ -1,3 +1,4 @@
+import {WorkspaceNav} from "@/app/workspace-nav";
 import {LaunchReadiness} from "./launch-readiness";
 import {BatchScheduleFields} from "./batch-schedule-fields";
 import {StudentDirectory,type DirectoryParams} from "./student-directory";
@@ -61,7 +62,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal admin-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Admin Portal</h1><p>Manage courses, students and the website from one place.</p></div><PortalAccount email={user.email} path="/admin"/></header>
   <div className="admin-layout">
-   <nav className="admin-sidebar" aria-label="Admin sections"><p className="admin-nav-label">Workspace</p>{adminSections.map(item=>{const Icon=icons[item.id];return <a key={item.id} aria-current={item.id===section?"page":undefined} href={adminUrl(item.id)}><Icon size={17} aria-hidden="true"/><span>{item.label}</span></a>;})}</nav>
+   <WorkspaceNav label="Admin sections"><p className="admin-nav-label">Workspace</p>{adminSections.map(item=>{const Icon=icons[item.id];return <a key={item.id} aria-current={item.id===section?"page":undefined} href={adminUrl(item.id)}><Icon size={17} aria-hidden="true"/><span>{item.label}</span></a>;})}</WorkspaceNav>
    <div className="admin-workspace" id="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
     {views.length>0&&<nav aria-label={group.label+" tools"} className="admin-tabs">{views.map(([id,label])=><a key={id} aria-current={id===view?"page":undefined} href={adminUrl(section,{view:id})}>{label}</a>)}</nav>}

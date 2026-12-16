@@ -1,0 +1,45 @@
+/* Subject palettes shared by the spotlight and course collection. */
+.premium-poster{--spot-color:#117768;--spot-bright:#15c8ab;--spot-second:#21a9e4;--spot-soft:#e1fbf1;--spot-warm:#e4f3ff;--spot-hue:0deg}
+.premium-poster[data-track=DB]{--spot-color:#7135b2;--spot-bright:#9854e8;--spot-second:#e77cae;--spot-soft:#f0e4ff;--spot-warm:#ffe7f3;--spot-hue:95deg}
+.premium-poster[data-track=CN]{--spot-color:#245bb5;--spot-bright:#3785f2;--spot-second:#20c9d9;--spot-soft:#e0edff;--spot-warm:#d9fcf8;--spot-hue:35deg}
+.premium-poster[data-track=CA]{--spot-color:#a54b22;--spot-bright:#e27637;--spot-second:#e7ab42;--spot-soft:#ffeadc;--spot-warm:#fff4ce;--spot-hue:-145deg}
+.premium-poster[data-track=TC]{--spot-color:#a02e78;--spot-bright:#d34f9e;--spot-second:#9270e8;--spot-soft:#ffe4f3;--spot-warm:#eee4ff;--spot-hue:145deg}
+.premium-poster.crash-banner{--spot-color:#4c7922;--spot-bright:#79ad39;--spot-second:#1ab99a;--spot-soft:#f0fbd9;--spot-warm:#dcfff0;--spot-hue:-80deg}
+.upcoming-banner.premium-poster{background:linear-gradient(125deg,#fff 3%,var(--spot-soft) 65%,var(--spot-warm));border-color:color-mix(in srgb,var(--spot-bright) 32%,white);box-shadow:0 16px 42px -28px color-mix(in srgb,var(--spot-bright) 55%,#18364f)}
+.premium-poster .upcoming-copy{position:relative;isolation:isolate}
+.premium-poster .upcoming-copy::after{content:"";position:absolute;right:3%;top:3%;z-index:-1;width:clamp(120px,20vw,260px);aspect-ratio:1;border-radius:44% 56% 62% 38%;background:radial-gradient(circle,var(--spot-bright),var(--spot-second));filter:blur(38px);opacity:.14;animation:spot-color-drift 7s ease-in-out infinite alternate;pointer-events:none}
+.premium-poster .poster-title-accent,.premium-poster .poster-kicker,.premium-poster .subject-poster-facts svg{color:var(--spot-color)}
+.premium-poster .poster-kicker svg{background:color-mix(in srgb,var(--spot-bright) 12%,white);border-color:color-mix(in srgb,var(--spot-bright) 25%,white)}
+.premium-poster .btn.primary,.premium-poster .poster-cta{background:linear-gradient(110deg,var(--spot-color),color-mix(in srgb,var(--spot-second) 40%,var(--spot-color)));border-color:transparent;box-shadow:0 7px 19px -7px color-mix(in srgb,var(--spot-bright) 65%,transparent)}
+.premium-poster .btn.primary:hover,.premium-poster .poster-cta:hover{background:var(--spot-color);box-shadow:0 10px 26px -7px color-mix(in srgb,var(--spot-bright) 70%,transparent)}
+.premium-poster .course-hero-image{filter:hue-rotate(var(--spot-hue)) saturate(1.25)}
+.premium-poster .course-hero-art::before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 60px color-mix(in srgb,var(--spot-bright) 12%,transparent);background:radial-gradient(ellipse at 90% 5%,color-mix(in srgb,var(--spot-bright) 16%,transparent),transparent 60%)}
+.premium-poster .course-hero-label>span:first-child::before{background:var(--spot-bright);box-shadow:0 0 13px var(--spot-bright)}
+.premium-poster .course-hero-caption>svg{color:#fff;border-color:#ffffff3a;background:color-mix(in srgb,var(--spot-bright) 27%,transparent)}
+.home-carousel[data-playing=true] .home-carousel-pagination button[aria-current=true]::after{transform-origin:left;animation:spot-progress 2.5s linear both}
+.home-carousel[data-focus=true] .home-carousel-pagination button[aria-current=true]::after{animation-play-state:paused}
+.home-carousel-slide:not([hidden]) .upcoming-content{animation:spot-copy-enter .55s cubic-bezier(.16,1,.3,1) both}
+.course-art{--art-base:#147a79;--art-accent:#c0fff0;background:radial-gradient(ellipse at 95% 0%,#ffffff25,transparent 60%),linear-gradient(115deg,var(--art-base),color-mix(in srgb,var(--art-base) 65%,#6c63d8));min-height:120px}
+.course-art[data-subject="Data Analytics"]{--art-base:#1667b4;--art-accent:#b7efff;background:linear-gradient(120deg,#194d9e,#147cba 55%,#2aa6bc)}
+.course-art[data-subject="Database Management Systems"]{--art-base:#793db2;--art-accent:#f4d3ff;background:linear-gradient(120deg,#6533a5,#a353c6 65%,#d67bba)}
+.course-art[data-subject="Computer Networks"]{--art-base:#157f8c;--art-accent:#b5fff3;background:linear-gradient(120deg,#156d96,#159996 65%,#42b696)}
+.course-art[data-subject="Computer Organisation & Architecture"]{--art-base:#b96723;--art-accent:#fff0b8;background:linear-gradient(120deg,#a14f29,#d58439 65%,#e7ae51)}
+.course-art[data-subject="Theory of Computation"]{--art-base:#a03c84;--art-accent:#ffe0fc;background:linear-gradient(120deg,#7542a3,#bd4b9a 65%,#dc81b8)}
+.course-art[data-subject="C Programming"]{--art-base:#477e38;--art-accent:#e3ffb6;background:linear-gradient(120deg,#2b7564,#58924b 65%,#8eae50)}
+.course .course-art-copy strong{font-size:17px}.course-art-icon{background:#ffffff16;border-color:#ffffff42;color:#fff;box-shadow:0 7px 22px #14344222}
+.course:nth-child(3n+2) .course-art{background-position:60% 0;background-size:140% 140%}.course:nth-child(3n+3) .course-art{background-position:100% 0;background-size:160% 160%}
+.course.motion-card:is(:hover,:focus-within){border-color:#92b9e1;box-shadow:0 22px 42px -20px #3765a553,0 5px 16px #9b65ca14}
+.admin-quick-card,.admin-metrics>a{background:linear-gradient(120deg,#f2fffa,#dbf5ed)}
+.admin-quick-card:nth-child(2n),.admin-metrics>a:nth-child(2n){background:linear-gradient(120deg,#f3f6ff,#dde7ff)}
+.admin-metrics>a:nth-child(3n){background:linear-gradient(120deg,#faf1ff,#efddfa)}.admin-metrics>a:nth-child(4n){background:linear-gradient(120deg,#fff7eb,#ffe8c6)}
+.glance-facts>div:nth-child(4n+1){background:linear-gradient(125deg,#e5f9f2,#f2fffb)}.glance-facts>div:nth-child(4n+2){background:linear-gradient(125deg,#e6edff,#f3f6ff)}.glance-facts>div:nth-child(4n+3){background:linear-gradient(125deg,#f2e6ff,#fbf7ff)}.glance-facts>div:nth-child(4n+4){background:linear-gradient(125deg,#fff0d7,#fffaf1)}
+@keyframes spot-color-drift{from{transform:translate(-12px,0) rotate(0deg) scale(.85)}to{transform:translate(12px,35px) rotate(35deg) scale(1.15)}}
+@keyframes spot-progress{from{scale:.1 1;opacity:.5}to{scale:1 1;opacity:1}}
+@keyframes spot-copy-enter{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@media(max-width:760px){.course-art{min-height:110px}.premium-poster .upcoming-copy::after{width:160px;opacity:.1}}
+@media(prefers-reduced-motion:reduce){.premium-poster .upcoming-copy::after,.home-carousel-slide:not([hidden]) .upcoming-content,.home-carousel[data-playing=true] .home-carousel-pagination button[aria-current=true]::after{animation:none}}
+@media(max-width:760px){.home-carousel-pagination{flex:1;min-width:0;max-width:330px;gap:3px}.home-carousel-pagination button{flex:1;min-width:7px;max-width:24px;width:auto}.home-carousel-pagination button::after{width:70%}.home-carousel-pagination button[aria-current=true]::after{width:100%}}
+
+/* Keep course artwork decorative and action labels plain. */
+.course-art{justify-content:center;min-height:88px;padding-block:16px}.course-art-compact{min-height:72px}.course-art-icon{width:50px;height:50px}.course .cardtop{justify-content:flex-end}.course .cardtop:has(>.course-code){justify-content:flex-start}.course .cardtop .badge{font-size:11px}
+@media(max-width:760px){.course-art{min-height:84px}.course-art-compact{min-height:70px}}

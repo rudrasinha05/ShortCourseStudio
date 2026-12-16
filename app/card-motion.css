@@ -1,0 +1,30 @@
+/* Shared card interaction layer. Hover is available on hybrid touch/mouse devices. */
+.motion-card{position:relative;transition:transform .32s cubic-bezier(.2,.75,.25,1),box-shadow .32s ease,border-color .25s ease;transform-origin:center;backface-visibility:hidden}
+.motion-card:is(:hover,:focus-within){border-color:#62b4a9;box-shadow:0 20px 40px -20px #1b605c55,0 5px 15px #1c4d6614;transform:translateY(-6px)}
+.motion-card.motion-tilt:is(:hover,:focus-within){transform:perspective(1100px) translateY(-7px) rotateX(var(--card-rx,0deg)) rotateY(var(--card-ry,0deg))}
+.premium-poster.motion-card:is(:hover,:focus-within){border-color:#84bcb4;box-shadow:0 24px 52px -25px #1b605c50;transform:perspective(1300px) translateY(-4px) rotateX(var(--card-rx,0deg)) rotateY(var(--card-ry,0deg))}
+.motion-card:is(.panel.formpanel,.portal-checklist):is(:hover,:focus-within){transform:translateY(-2px)}
+.card-pointer-glow{position:absolute;z-index:6;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;opacity:0;background:radial-gradient(300px circle at var(--pointer-x,50%) var(--pointer-y,20%),#8ee7da24,transparent 70%);box-shadow:inset 0 0 0 1px #8de4d32b;transition:opacity .3s}
+.motion-card:is(:hover,:focus-within)>.card-pointer-glow{opacity:1}
+.motion-card .cardbottom svg,.motion-card .btn svg{transition:transform .28s cubic-bezier(.2,.75,.25,1)}
+.motion-card:is(:hover,:focus-within) .cardbottom svg,.motion-card .btn:hover svg{transform:translateX(5px)}
+.motion-card:is(:hover,:focus-within) .course-art-icon{transform:rotate(7deg) scale(1.12);background:color-mix(in srgb,var(--art-accent) 22%,transparent);box-shadow:0 8px 24px #00000028}
+.motion-card:is(:hover,:focus-within) .course-art-orbit{transform:scale(1.12) rotate(16deg)}
+.motion-card:is(:hover,:focus-within) .course-art-orbit.orbit-two{transform:scale(1.1) rotate(-25deg)}
+.motion-card .course-art{isolation:isolate}.motion-card .course-art::after{content:"";position:absolute;z-index:3;inset:-50% -100%;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffffff12 49%,#ffffff24 50%,#ffffff12 51%,transparent 60%);transform:translateX(-40%);animation:card-art-sheen 6s ease-in-out infinite}
+.motion-card.motion-visible .course-art-icon>svg{animation:card-icon-float 3.6s ease-in-out infinite;animation-delay:var(--motion-delay,0ms)}
+.motion-card.motion-visible .course-art-orbit.orbit-two{animation:card-orbit-drift 14s linear infinite}
+.motion-card.motion-visible .course-hero-image{animation:card-hero-float 6s ease-in-out infinite}
+.motion-card:is(:hover,:focus-within) .course-hero-image{scale:1.06}
+.motion-card .course-hero-image{transition:scale .7s cubic-bezier(.2,.75,.25,1)}
+.motion-card.motion-visible .admin-icon{animation:card-icon-float 4.5s ease-in-out infinite}
+.motion-card:not(.motion-visible) .course-art::after{animation-play-state:paused}
+.motion-entered{animation:motion-card-entrance .65s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--motion-delay,0ms)}
+.motion-card:is(a,button):active{scale:.98;transition-duration:.12s}.motion-card:is(a,button){transition:transform .32s cubic-bezier(.2,.75,.25,1),scale .18s,box-shadow .32s,border-color .25s}
+@keyframes motion-card-entrance{from{opacity:.15;translate:0 24px}to{opacity:1;translate:0 0}}
+@keyframes card-icon-float{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -5px;rotate:3deg}}
+@keyframes card-orbit-drift{from{rotate:0deg}to{rotate:360deg}}
+@keyframes card-art-sheen{0%,40%{translate:-25% 0;opacity:0}50%{opacity:1}70%,100%{translate:25% 0;opacity:0}}
+@keyframes card-hero-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media(hover:none) and (any-hover:none){.motion-card:is(:hover,:focus-within),.motion-card.motion-tilt:is(:hover,:focus-within),.premium-poster.motion-card:is(:hover,:focus-within){transform:none}.card-pointer-glow{display:none}.motion-card:active{border-color:#62b4a9;box-shadow:0 8px 24px #24645b25}}
+@media(prefers-reduced-motion:reduce){.motion-card,.motion-card *,.motion-card::before,.motion-card::after,.motion-card .course-art::after{animation:none!important;transition:none!important}.motion-entered{opacity:1;translate:none}.motion-card:is(:hover,:focus-within),.motion-card.motion-tilt:is(:hover,:focus-within),.premium-poster.motion-card:is(:hover,:focus-within),.motion-card:is(.panel.formpanel,.portal-checklist):is(:hover,:focus-within){transform:none}.motion-card:is(a,button):active{scale:1}.motion-card .course-hero-image,.motion-card:is(:hover,:focus-within) .course-hero-image{scale:1;translate:none}.motion-card .cardbottom svg,.motion-card .btn svg{transform:none}.motion-card .course-art-icon>svg,.motion-card .admin-icon{translate:none;rotate:none}.motion-card .course-art::after{display:none}}

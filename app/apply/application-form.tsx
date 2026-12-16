@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {ProfileAvatar} from "../profile-avatar";
 import {useState} from "react";
 import {LearningPreferenceFields} from "@/app/learning-preference-fields";
@@ -24,14 +23,14 @@ type CourseOption={
 export default function ApplicationForm({courses,selected,mode,profile}:{profile?:{name:string;email:string};courses:CourseOption[];selected:string;mode:"test"|"live"|null}){
  const [slug,setSlug]=useState(selected||courses.find(c=>c.open)?.slug||"");
  const active=courses.find(c=>c.slug===slug);
- return <form className="panel formpanel" action={active?.open?"/forms/apply":undefined} method="post" aria-label="Course application">
-  <div className="apply-form-intro"><span className="eyebrow">ADMISSIONS</span><h2>Course application</h2><p>Fields marked * are required.</p></div>
+ return <form className="panel formpanel" action={active?.open?"/forms/apply":undefined} method="post" aria-label="Course application" data-local-draft>
+  <ol className="checkout-steps" aria-label="Enrollment steps"><li aria-current="step"><span className="checkout-step-number">1</span>Application</li><li><span className="checkout-step-number">2</span>Billing address</li><li><span className="checkout-step-number">3</span>Payment</li></ol><div className="apply-form-intro"><span className="eyebrow">ADMISSIONS</span><h2>Course application</h2><p>Fields marked * are required.</p></div>
   <div className="application-profile"><ProfileAvatar name={profile?.name??"Guest"} signedIn={!!profile}/><div><strong>{profile?.name??"Your profile"}</strong><p>{profile?profile.email:"Sign in to add a profile photo and track your applications."}</p><a className="textlink" href={profile?"/profile":"/login?return_to=%2Fapply"}>{profile?"Manage profile photo":"Sign in / Sign up"}</a></div></div>
   <label>Course *<select name="slug" required value={slug} onChange={e=>setSlug(e.target.value)}>
    <option value="">Choose a course</option>
    {courses.map(c=><option key={c.slug} value={c.slug}>{c.title}{c.status==="soon"?" — Batch announcement soon":c.status==="closed"?" — Closed":c.status==="paused"?" — Paused":""}</option>)}
   </select></label>
-  {!active?.open?<><div className="mutedbox" role="status">{active?.unavailable||"Applications will open after a batch is announced. No fee is collected before then."}</div><Link className="btn secondary" href="/#courses">Browse course plans <ArrowRight size={16}/></Link></>:<>
+  {!active?.open?<><div className="mutedbox" role="status">{active?.unavailable||"Applications will open after a batch is announced. No fee is collected before then."}</div><a className="btn secondary" href="/#courses">Browse course plans <ArrowRight size={16}/></a></>:<>
    <input type="hidden" name="batch" value={active.batch}/>
    <input type="hidden" name="detailed" value="yes"/>
    <dl className="apply-batch-facts"><div><dt>Schedule</dt><dd>{active.schedule}</dd></div><div><dt>Mode / venue</dt><dd>{active.venue}</dd></div></dl>
@@ -58,7 +57,8 @@ export default function ApplicationForm({courses,selected,mode,profile}:{profile
    {!!active.fields?.length&&<fieldset className="apply-fieldset"><legend>4. Batch-specific questions</legend>
     {active.fields.map(field=><label key={active.slug+":"+field.key}>{field.label}{field.required?" *":""}<input name={field.key} required={field.required} maxLength={500}/></label>)}
    </fieldset>}
-   <label className="check"><input type="checkbox" name="consent" value="yes" required/><span>I agree to submit these details to the organiser for this course application. See the <Link href="/privacy">privacy notice</Link>.</span></label>
+   <label className="check"><input type="checkbox" name="consent" value="yes" required/><span>I agree to submit these details to the organiser for this course application. See the <a href="/privacy">privacy notice</a>.</span></label>
+   <p className="draft-note">Your contact and academic draft stays in this browser tab for up to one hour. Tracking codes and payment details are never saved in the draft.</p>
    <button className="btn primary">Submit application <ArrowRight size={17}/></button>
   </>}
  </form>;

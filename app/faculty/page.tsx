@@ -1,3 +1,4 @@
+import {WorkspaceNav} from "@/app/workspace-nav";
 import {FacultyGuidelines} from "./guidelines";
 import {loadReminderContact} from "@/lib/class-reminders";
 import {ReminderContactForm} from "@/app/reminder-contact-form";
@@ -31,12 +32,12 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
  const faculty=await facultyFor(user);
  if(!faculty)return <Frame portalHeader={{role:"Faculty",path:url(view),signedIn:true}}><div className="wrap portal admin-shell faculty-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Faculty Portal</h1><p>Teaching workspace</p></div><PortalAccount email={user.email} path="/faculty"/></header>
-  <div className="admin-layout"><nav className="admin-sidebar faculty-access-nav" aria-label="Faculty access guide">
+  <div className="admin-layout"><WorkspaceNav label="Faculty access guide">
    <p className="admin-nav-label">Access guide</p>
    <a href="#faculty-access-status"><KeyRound size={17} aria-hidden="true"/><span><strong>Access status</strong><small>Check your workspace access</small></span></a>
    <a href="#faculty-access-account"><UserRound size={17} aria-hidden="true"/><span><strong>Account setup</strong><small>Use your registered email</small></span></a>
    <a href="#faculty-access-help"><LifeBuoy size={17} aria-hidden="true"/><span><strong>Sign-in help</strong><small>Find the right next step</small></span></a>
-  </nav>
+  </WorkspaceNav>
   <div className="admin-workspace faculty-access-content">
    <section id="faculty-access-status" className="admin-section-head"><p className="admin-kicker">Faculty workspace</p><h2>Faculty access is not enabled</h2><p>You’re signed in. To use the teaching workspace, your account needs an active faculty profile registered with the same email.</p></section>
    <section id="faculty-access-account" className="panel formpanel"><h3>Check your sign-in email</h3><ol className="faculty-access-steps">
@@ -58,7 +59,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
  return <Frame portalHeader={{role:"Faculty",path:url(view),signedIn:true}}><div className="wrap portal admin-shell faculty-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Faculty Portal</h1><p>{faculty.name} · {faculty.designation}</p></div><PortalAccount email={user.email} path={url(view)}/></header>
   <div className="admin-layout">
-   <nav className="admin-sidebar" aria-label="Faculty sections"><p className="admin-nav-label">Workspace</p>{sections.map(({id,label,icon:Icon})=><a href={url(id)} key={id} aria-current={id===view?"page":undefined}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</nav>
+   <WorkspaceNav label="Faculty sections"><p className="admin-nav-label">Workspace</p>{sections.map(({id,label,icon:Icon})=><a href={url(id)} key={id} aria-current={id===view?"page":undefined}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</WorkspaceNav>
    <div className="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
     <PortalNotice message={p.message?notices[p.message]:undefined} ok={p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"}/>

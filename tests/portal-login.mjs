@@ -35,7 +35,7 @@ try{
  assert.match(home,/<dialog[^>]*id="home-student-login"/);
  assert.match(home,/href="\/signin-with-chatgpt\?return_to=%2Fstudent" target="_top"/);
  assert.match(home,/Browse courses without signing in/);
- assert.match(home,/<dialog[^>]*data-auto-open="true"/);
+ assert.match(home,/<dialog[^>]*data-auto-open="false"/);
  const afterSignout=await (await mf.dispatchFetch('https://site.test/?signed_out=1')).text();
  assert.match(afterSignout,/<dialog[^>]*data-auto-open="false"/);
  assert.match(afterSignout,/Student sign in \/ Sign up/);
@@ -45,5 +45,5 @@ try{
  }
  const signedHome=await (await mf.dispatchFetch('https://site.test/',{headers:{'oai-authenticated-user-id':'test-user','oai-authenticated-user-email':'test@example.invalid'}})).text();
  assert.doesNotMatch(signedHome,/<dialog[^>]*id="home-student-login"/);
- console.log('PASS: portal login, safe return paths and signed-out homepage-only student login dialog.');
+ console.log('PASS: portal login, safe return paths and browse-first homepage student login dialog.');
 }finally{await mf.dispose()}
