@@ -46,7 +46,10 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
     {needsUsername?<UsernameField hint="Lowercase letters, numbers, dot, dash or underscore."/>:<p className="pw-who"><span>Username</span><strong>{username}</strong></p>}
     <div className="portal-fields">
      <label>Mobile number *<input name="phone" type="tel" inputMode="tel" required maxLength={16} pattern={MOBILE_PATTERN} title="Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9." autoComplete="tel-national" defaultValue={student?.phone??""} placeholder="98765 43210"/></label>
-     <label>Alternate mobile <span className="apply-optional">Optional</span><input name="alt_phone" type="tel" inputMode="tel" maxLength={16} pattern={MOBILE_PATTERN} title="A different 10-digit Indian mobile number, starting with 6, 7, 8 or 9." defaultValue={student?.alt_phone??""} placeholder="98765 43210"/></label>
+     <label>
+      <span>Alternate mobile <span className="apply-optional">Optional</span></span>
+      <input name="alt_phone" type="tel" inputMode="tel" maxLength={16} pattern={MOBILE_PATTERN} title="A different 10-digit Indian mobile number, starting with 6, 7, 8 or 9." defaultValue={student?.alt_phone??""} placeholder="98765 43210"/>
+     </label>
     </div>
     <small>10-digit Indian numbers only. We verify your mobile with a one-time code.</small>
     <label className="check"><input type="checkbox" name="whatsapp_reminders" value="yes" defaultChecked={!!student?.whatsapp_reminders}/><span>Send class reminders on WhatsApp.</span></label>

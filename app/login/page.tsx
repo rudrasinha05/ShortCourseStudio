@@ -29,7 +29,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
   <form className="admin-credentials" method="post" action={"/student/auth/"+(staff?"staff":signup?"signup":"signin")} target="_top">
    <input type="hidden" name="return_to" value={path}/>
    {signup&&<label>Full name<span><UserRound size={17} aria-hidden="true"/><input name="full_name" autoComplete="name" minLength={2} maxLength={100} pattern="[\p{L}][\p{L}\p{M} .'\-]*" title="Letters only. Spaces, dot, apostrophe and dash are allowed." required/></span></label>}
-   {signup?<UsernameField hint="Choose a unique username. You can sign in with it or your email."/>:<label>{signup||staff?"Username":"Username or email"}<span><UserRound size={17} aria-hidden="true"/><input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} minLength={3} maxLength={signup||staff?32:160} required/></span></label>}
+   {signup?<UsernameField placeholder="e.g. riya.sharma_24" hint="Choose a unique username, such as your name or initials with a number. Use 3–32 lowercase letters, numbers, dots (.), hyphens (-) or underscores (_). Start with a letter or number."/>:<label>{signup||staff?"Username":"Username or email"}<span><UserRound size={17} aria-hidden="true"/><input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} minLength={3} maxLength={signup||staff?32:160} required/></span></label>}
    {signup&&<label>Contact email<span><Mail size={17} aria-hidden="true"/><input name="email" type="email" autoComplete="email" maxLength={160} required/></span></label>}
    <label>Password<span><KeyRound size={17} aria-hidden="true"/><input name="password" type="password" autoComplete={signup?"new-password":"current-password"} minLength={signup?12:undefined} maxLength={128} pattern={signup?"(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\\s]).{12,128}":undefined} title={signup?"At least 12 characters with a capital letter, a small letter, a number and a symbol.":undefined} required/></span></label>
    {signup&&<small>Use at least 12 characters with a capital letter, a small letter, a number and a symbol. Save your username and password in a password manager.</small>}
@@ -42,7 +42,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
     <input type="hidden" name="return_to" value={path}/>
     <button className="btn secondary google-auth-button" type="submit" disabled={!google} aria-describedby={!google?"student-google-status":undefined}><GoogleSignInMark/> Sign in with Google</button>
    </form>
-   {!google?<small id="student-google-status">Google sign-in isn’t available yet. You can still use your username and password.</small>:<small>Already have an account? Sign in with your password first, then link Google from My profile to keep your wishlist and applications.</small>}
+   {!google&&<small id="student-google-status">Google sign-in isn’t available yet. You can still use your username and password.</small>}
   </div>}
   {!staff&&<p className="portal-login-help">Read how Short Course Studio uses your account details in the <a className="textlink" href="/privacy">Student Privacy Notice</a>.</p>}
   {!staff&&!signup&&<p className="portal-login-help">Already applied before? After creating an account, use your application reference and private tracking code to link it.</p>}

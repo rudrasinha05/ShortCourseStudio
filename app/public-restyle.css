@@ -352,31 +352,6 @@
   outline-offset: 3px;
 }
 
-.subject-nav {
-  gap: 8px;
-}
-
-.subject-nav a {
-  min-height: var(--tap);
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.subject-nav a:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-dark);
-}
-
-:root[data-theme="dark"] .subject-nav a:hover {
-  color: var(--accent);
-}
-
 .track-heading .track-num {
   font-family: var(--font-mono);
   border-radius: var(--radius-ctl);
@@ -615,10 +590,6 @@
 
   .programme-glance .glance-footer .btn {
     width: 100%;
-  }
-
-  .subject-nav a {
-    padding: 0 12px;
   }
 }
 

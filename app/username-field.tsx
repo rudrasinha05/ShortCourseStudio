@@ -1,7 +1,9 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useId,useState} from "react";
+import {UserRound} from "lucide-react";
 // Username input that checks availability as the student types.
-export function UsernameField({name="username",defaultValue="",label="Username",required=true,autoComplete="username",hint}:{name?:string;defaultValue?:string;label?:string;required?:boolean;autoComplete?:string;hint?:string}){
+export function UsernameField({name="username",defaultValue="",label="Username",required=true,autoComplete="username",hint,placeholder}:{name?:string;defaultValue?:string;label?:string;required?:boolean;autoComplete?:string;hint?:string;placeholder?:string}){
+ const id=useId();
  const [value,setValue]=useState(defaultValue),[lookup,setLookup]=useState<{v:string;status:"idle"|"ok"|"taken"|"format"}|null>(null);
  const v=value.trim().toLowerCase();
  const valid=/^[a-z0-9][a-z0-9._-]{2,31}$/.test(v);
@@ -17,6 +19,7 @@ export function UsernameField({name="username",defaultValue="",label="Username",
  },[v,valid]);
  const state=!v?"idle":!valid?"format":lookup?.v===v?lookup.status:"checking";
  const msg={idle:"",checking:"Checking…",ok:"✓ Username is available",taken:"✗ Already taken — try another",format:"Use 3–32 lowercase letters, numbers, dot, dash or underscore"}[state];
- return <label>{label}<input name={name} value={value} onChange={e=>setValue(e.target.value)} required={required} minLength={3} maxLength={32} pattern="[a-z0-9][a-z0-9._\-]{2,31}" autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} aria-describedby={name+"-status"}/>
-  <small id={name+"-status"} role="status" aria-live="polite" style={{color:state==="ok"?"var(--accent-dark)":state==="taken"||state==="format"?"var(--danger-ink)":undefined}}>{msg||hint||""}</small></label>;
+ return <label>{label}<span className="username-input"><UserRound size={17} aria-hidden="true"/><input name={name} value={value} onChange={e=>setValue(e.target.value)} required={required} minLength={3} maxLength={32} pattern="[a-z0-9][a-z0-9._\-]{2,31}" autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} placeholder={placeholder} aria-describedby={hint?id+"-hint "+id+"-status":id+"-status"}/></span>
+  {hint&&<small id={id+"-hint"}>{hint}</small>}
+  <small id={id+"-status"} role="status" aria-live="polite" style={{color:state==="ok"?"var(--accent-dark)":state==="taken"||state==="format"?"var(--danger-ink)":undefined}}>{msg}</small></label>;
 }
