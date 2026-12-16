@@ -181,6 +181,14 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   {name:"Payment exceptions",value:paymentExceptions,detail:awaitingOnline+" awaiting · "+refundDue+" refund review",href:paymentExceptionUrl},
   {name:"Support requests",value:t?.support??0,detail:"Open student requests",href:adminTarget("support-requests",{})},
  ] as const;
+ const exceptionQueues=[
+  {name:"Wrong-mode payment orders",value:wrongMode,detail:"Unpaid orders created in a different checkout mode than "+(mode??"current"),href:adminTarget("applications",{exception:"wrong-mode"})},
+  {name:"Awaiting online captures",value:awaitingOnline,detail:"Online orders started without captured payment",href:awaitingFilterUrl},
+  {name:"Declined paid refunds",value:refundDue,detail:"Paid or test-paid applications declined during review",href:adminUrl("finance",{view:"finance-ledger",financeCheck:"refund-due"},"finance-workspace")},
+  {name:"Learning & test exceptions",value:learningExceptionsCount,detail:"Proctoring violations, failed or expired day tests, results and certificates to issue",href:adminTarget("applications",{exception:"learning"})},
+  {name:"Open support requests",value:t?.support??0,detail:"Student questions waiting for a reply",href:adminTarget("support-requests",{})},
+  {name:"GL Bajaj college IDs",value:pendingIdsCount,detail:"Submitted college IDs awaiting verification",href:"/admin/college-ids?filter=pending"},
+ ] as const;
  const stats=[
   ["Open batches",open,"enrollment-controls",{}],["Applications",t?.applications??0,"applications",{}],["New this week",t?.newWeek??0,"applications",{}],
   ["Awaiting review",t?.pending??0,"applications",{review:"pending"}],["Enrolled students",t?.enrolled??0,"applications",{}],["Student accounts",t?.students??0,"applications",{}],
@@ -230,14 +238,7 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
    {attention.length?<ul className="panel portal-checklist overview-attention">{attention.map(x=><li key={x.text}><span>{x.text}</span><a className="textlink" href={x.href}>Open</a></li>)}</ul>:<p className="mutedbox">Nothing needs attention right now.</p>}
   </section>
   <section className="portal-section" aria-labelledby="exception-queues-heading"><h2 id="exception-queues-heading">Exception queues</h2>
-   <ul className="panel portal-checklist">
-    <li><strong>Wrong-mode payment orders ({wrongMode})</strong><span>Unpaid orders created in a different checkout mode than {mode??"current"}.</span><a className="textlink" href={adminTarget("applications",{exception:"wrong-mode"})}>Open in Applications</a></li>
-    <li><strong>Awaiting online captures ({awaitingOnline})</strong><span>Online orders started without captured payment.</span><a className="textlink" href={awaitingFilterUrl}>Open in Finance</a></li>
-    <li><strong>Declined paid refunds ({refundDue})</strong><span>Paid or test-paid applications declined during review.</span><a className="textlink" href={adminUrl("finance",{view:"finance-ledger",financeCheck:"refund-due"},"finance-workspace")}>Open in Finance</a></li>
-    <li><strong>Learning &amp; test exceptions ({learningExceptionsCount})</strong><span>Proctoring violations, terminated/expired day tests, not-passed results, or certificates ready to issue.</span><a className="textlink" href={adminTarget("applications",{exception:"learning"})}>Open in Applications</a></li>
-    <li><strong>Open support requests ({t?.support??0})</strong><span>Student questions waiting for an admissions or admin reply.</span><a className="textlink" href={adminTarget("support-requests",{})}>Open Support requests</a></li>
-    <li><strong>GL Bajaj college IDs ({pendingIdsCount})</strong><span>Submitted college IDs awaiting administrator verification.</span><a className="textlink" href="/admin/college-ids?filter=pending">Open College ID review</a></li>
-   </ul>
+   <div className="admin-metrics" aria-label="Exception queues">{exceptionQueues.map(q=><a key={q.name} href={q.href}><span>{q.name} ({q.value})</span><strong>{q.value}</strong><small>{q.detail}</small><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
   </section>
   {(oversightLinks.oversight||oversightLinks.cases)&&<section className="portal-section" aria-labelledby="oversight-links-heading"><h2 id="oversight-links-heading">Oversight</h2>
    <ul className="panel portal-checklist">

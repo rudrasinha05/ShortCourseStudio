@@ -958,7 +958,7 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
 
     // Admin sees exception in Overview & Finance, resets via /admin/payments/reset with audit log.
     const adminOverviewBefore = await html("/admin", ownerActor);
-    assert.match(adminOverviewBefore, /Wrong-mode payment orders \(1\)/);
+    assert.match(adminOverviewBefore, /Wrong-mode payment orders(?:<!-- -->)? \(1\)/);
 
     const resetRes = await form(
       "/admin/payments/reset",
@@ -1050,7 +1050,7 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
     assert.equal(declinePaidRes.status, 303);
 
     const overviewRefund = await html("/admin", ownerActor);
-    assert.match(overviewRefund, /Declined paid refunds \(1\)/);
+    assert.match(overviewRefund, /Declined paid refunds(?:<!-- -->)? \(1\)/);
 
     const refundLedger = await html(
       "/admin?section=finance&view=finance-ledger&financeCheck=refund-due",

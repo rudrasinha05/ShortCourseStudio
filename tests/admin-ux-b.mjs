@@ -84,11 +84,11 @@ test("Admin UX-B: unified application view, disabled-with-reason, exception jour
   const overview = await html("/admin");
   assert.match(overview, /Actionable queues/);
   assert.match(overview, /Exception queues/);
-  assert.match(overview, /Wrong-mode payment orders \((?:<!-- -->)?1(?:<!-- -->)?\)/);
-  assert.match(overview, /Awaiting online captures \((?:<!-- -->)?2(?:<!-- -->)?\)/);
-  assert.match(overview, /Declined paid refunds \((?:<!-- -->)?1(?:<!-- -->)?\)/);
-  assert.match(overview, /Learning &amp; test exceptions \((?:<!-- -->)?1(?:<!-- -->)?\)/);
-  assert.match(overview, /Open support requests \((?:<!-- -->)?1(?:<!-- -->)?\)/);
+  assert.match(overview, /Wrong-mode payment orders(?:<!-- -->)? \((?:<!-- -->)?1(?:<!-- -->)?\)/);
+  assert.match(overview, /Awaiting online captures(?:<!-- -->)? \((?:<!-- -->)?2(?:<!-- -->)?\)/);
+  assert.match(overview, /Declined paid refunds(?:<!-- -->)? \((?:<!-- -->)?1(?:<!-- -->)?\)/);
+  assert.match(overview, /Learning &amp; test exceptions(?:<!-- -->)? \((?:<!-- -->)?1(?:<!-- -->)?\)/);
+  assert.match(overview, /Open support requests(?:<!-- -->)? \((?:<!-- -->)?1(?:<!-- -->)?\)/);
 
   // 2. Unified per-application screen & disabled-with-reason checks on app1 (submitted + unpaid + wrong-mode).
   const detail1 = await html(`/admin?section=students&view=applications&application=${app1}`);
