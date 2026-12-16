@@ -68,6 +68,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  const financeFlags=section==="finance"&&(p.view==="refunds"||p.view==="chargebacks")?await readFlags(db()):null;
  const financeSpecialView=section==="finance"&&p.view==="refunds"&&financeFlags?.refund_flow?"refunds":section==="finance"&&p.view==="chargebacks"&&financeFlags?.chargeback_dispute?"chargebacks":"";
  const view=financeSpecialView||views.find(([id])=>id===p.view)?.[0]||(section==="students"&&applicationFilters?"applications":views[0]?.[0]??"");
+ if(!courses.length)return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal"><h1>Admin Portal</h1><p>There are no courses yet. Add the first course from a completed Faculty Course Submission Form.</p><p><a className="btn primary" href="/admin/add-course">Add a course</a> <a className="btn secondary" href="/admin/data-reset">Data reset (owner)</a></p></div></Frame>;
  const explicitCourse=courses.find(x=>x.slug===p.course);
  const selected=explicitCourse??courses.find(x=>x.slug===CRASH_SLUG)??courses[0];
  const c=cDayNumber(selected.slug)&&view!=="syllabus"?courses.find(x=>x.slug===CRASH_SLUG)??selected:selected;

@@ -43,6 +43,7 @@ try{
  assert.ok((await db.prepare("SELECT COUNT(*) c FROM admin_audit WHERE action='data reset'").first()).c>=1);
  // built-in sample courses are hidden after the wipe, and can be shown again
  assert.ok(!(await (await send("/courses")).text()).includes("Python for Data Analytics"));
+ for(const path of ["/","/courses","/sitemap.xml","/faq","/login"])assert.equal((await send(path)).status,200,path+" empty catalogue");
  const form=a=>send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:"action="+a});
  assert.equal((await form("builtin_on")).status,200);
  assert.ok((await (await send("/courses")).text()).includes("Python for Data Analytics"));

@@ -41,7 +41,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
  const anchor=TRACK_DETAILS[c.track].id;
  const day=cDayNumber(c.slug),cShortCourse=isCShortCourse(c.slug),registration=day?await lookup(registrationSlug(c.slug)):c;
  const exclusive=!!day||!!c.exclusive;
- const modules=c.exclusive&&!cShortCourse?regularModules(c.track):[];
+ const modules=c.exclusive&&!cShortCourse&&getCourse(c.slug)?regularModules(c.track):[];
  const backHref=exclusive&&!cShortCourse?"/courses#exclusive-subjects":c.track==="C Programming"&&!cShortCourse?"/courses#regular-c-programming":"/courses#"+anchor;
  const trackTag=TRACK_DETAILS[c.track].tag;
  const regStatus=intakeStatus(registration??c);
