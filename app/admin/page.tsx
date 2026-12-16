@@ -209,14 +209,7 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   {ok:pendingIdsCount===0,text:pendingIdsCount===0?"All submitted GL Bajaj IDs reviewed":`${pendingIdsCount} GL Bajaj college ID${pendingIdsCount===1?"":"s"} awaiting verification`,href:"/admin/college-ids?filter=pending",cta:"Verify IDs"},
  ];
  const readyCount=readinessItems.filter(r=>r.ok).length;
- return <div className="admin-overview ov-page">
-  <header className="ov-hero"><div><p className="admin-kicker">{new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Kolkata"})}</p><h2>Today at a glance</h2><p className="ov-sub">{attention.length?attention.length+" thing"+(attention.length===1?"":"s")+" need your attention today.":"Everything is on track. Nothing needs attention right now."}</p></div>
-   <div className="ov-chips" aria-label="Site status"><a className={"ov-chip"+(controls.intake_paused?" warn":" ok")} href={adminTarget("site-controls",{})}>Applications: {controls.intake_paused?"paused":"open"}</a><a className={"ov-chip"+(mode==="live"?" ok":" warn")} href={adminTarget("launch-readiness",{})}>Checkout: {mode==="live"?"live":mode==="test"?"test":"not set"}</a><a className={"ov-chip"+((t?.support??0)?" warn":" ok")} href={adminTarget("support-requests",{})}>Support: {t?.support??0} open</a></div></header>
-  <div className="admin-metrics" aria-label="Key numbers">{stats.map(([name,value,target,args])=><a key={name} href={adminTarget(target,args)}><span>{name}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
-  <div className="ov-two">
-  <section className="portal-section"><h2>Needs your attention</h2>
-   {attention.length?<ul className="panel portal-checklist overview-attention">{attention.map(x=><li key={x.text}><span>{x.text}</span><a className="textlink" href={x.href}>Open</a></li>)}</ul>:<p className="mutedbox">Nothing needs attention right now.</p>}
-  </section>
+ return <div className="admin-overview">
   <section className="panel" aria-label="Launch readiness" style={{padding:"20px 24px"}}>
    <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:8}}>
     <h2 style={{margin:0,fontSize:18}}>Launch readiness</h2>
@@ -229,10 +222,29 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
     </li>)}
    </ul>
   </section>
-  </div>
   <section className="portal-section"><h2>Actionable queues</h2>
    <div className="admin-metrics" aria-label="Actionable queues">{queues.map(q=><a key={q.name} href={q.href}><span>{q.name}</span><strong>{q.value}</strong><small>{q.detail}</small><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
   </section>
+  <div className="admin-metrics" aria-label="Key numbers">{stats.map(([name,value,target,args])=><a key={name} href={adminTarget(target,args)}><span>{name}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
+  <section className="portal-section"><h2>Needs your attention</h2>
+   {attention.length?<ul className="panel portal-checklist overview-attention">{attention.map(x=><li key={x.text}><span>{x.text}</span><a className="textlink" href={x.href}>Open</a></li>)}</ul>:<p className="mutedbox">Nothing needs attention right now.</p>}
+  </section>
+  <section className="portal-section" aria-labelledby="exception-queues-heading"><h2 id="exception-queues-heading">Exception queues</h2>
+   <ul className="panel portal-checklist">
+    <li><strong>Wrong-mode payment orders ({wrongMode})</strong><span>Unpaid orders created in a different checkout mode than {mode??"current"}.</span><a className="textlink" href={adminTarget("applications",{exception:"wrong-mode"})}>Open in Applications</a></li>
+    <li><strong>Awaiting online captures ({awaitingOnline})</strong><span>Online orders started without captured payment.</span><a className="textlink" href={awaitingFilterUrl}>Open in Finance</a></li>
+    <li><strong>Declined paid refunds ({refundDue})</strong><span>Paid or test-paid applications declined during review.</span><a className="textlink" href={adminUrl("finance",{view:"finance-ledger",financeCheck:"refund-due"},"finance-workspace")}>Open in Finance</a></li>
+    <li><strong>Learning &amp; test exceptions ({learningExceptionsCount})</strong><span>Proctoring violations, terminated/expired day tests, not-passed results, or certificates ready to issue.</span><a className="textlink" href={adminTarget("applications",{exception:"learning"})}>Open in Applications</a></li>
+    <li><strong>Open support requests ({t?.support??0})</strong><span>Student questions waiting for an admissions or admin reply.</span><a className="textlink" href={adminTarget("support-requests",{})}>Open Support requests</a></li>
+    <li><strong>GL Bajaj college IDs ({pendingIdsCount})</strong><span>Submitted college IDs awaiting administrator verification.</span><a className="textlink" href="/admin/college-ids?filter=pending">Open College ID review</a></li>
+   </ul>
+  </section>
+  {(oversightLinks.oversight||oversightLinks.cases)&&<section className="portal-section" aria-labelledby="oversight-links-heading"><h2 id="oversight-links-heading">Oversight</h2>
+   <ul className="panel portal-checklist">
+    {oversightLinks.oversight&&<li><strong>Admin oversight</strong><span>Administrator cover, safe-to-publish check, test and live mode check, revenue and webhook health.</span><a className="textlink" href="/admin/oversight">Open oversight</a></li>}
+    {oversightLinks.cases&&<li><strong>Conduct cases</strong><span>Confidential log of complaints against students, staff or faculty.</span><a className="textlink" href="/admin/conduct-cases">Open conduct cases</a></li>}
+   </ul>
+  </section>}
   <section className="portal-section"><h2>Classes</h2>
    <div className="overview-columns">
     <div className="panel"><h3>Live now</h3>{o.live.length?<ul className="portal-checklist">{o.live.map(classLine)}</ul>:<p className="mutedbox">No class is live.</p>}</div>
@@ -263,23 +275,7 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
    <div><strong>Online checkout</strong><a className="textlink" href={adminTarget("launch-readiness")}>{mode==="live"?"Live":mode==="test"?"Test only":"Not configured"} · Launch checklist</a></div>
    <div><strong>Open support requests</strong><a className="textlink" href={adminTarget("support-requests")}>{t?.support??0} · View requests</a></div>
   </section>
-   <section className="portal-section" aria-labelledby="exception-queues-heading"><h2 id="exception-queues-heading">Exception queues</h2>
-   <ul className="panel portal-checklist">
-    <li><strong>Wrong-mode payment orders ({wrongMode})</strong><span>Unpaid orders created in a different checkout mode than {mode??"current"}.</span><a className="textlink" href={adminTarget("applications",{exception:"wrong-mode"})}>Open in Applications</a></li>
-    <li><strong>Awaiting online captures ({awaitingOnline})</strong><span>Online orders started without captured payment.</span><a className="textlink" href={awaitingFilterUrl}>Open in Finance</a></li>
-    <li><strong>Declined paid refunds ({refundDue})</strong><span>Paid or test-paid applications declined during review.</span><a className="textlink" href={adminUrl("finance",{view:"finance-ledger",financeCheck:"refund-due"},"finance-workspace")}>Open in Finance</a></li>
-    <li><strong>Learning &amp; test exceptions ({learningExceptionsCount})</strong><span>Proctoring violations, terminated/expired day tests, not-passed results, or certificates ready to issue.</span><a className="textlink" href={adminTarget("applications",{exception:"learning"})}>Open in Applications</a></li>
-    <li><strong>Open support requests ({t?.support??0})</strong><span>Student questions waiting for an admissions or admin reply.</span><a className="textlink" href={adminTarget("support-requests",{})}>Open Support requests</a></li>
-    <li><strong>GL Bajaj college IDs ({pendingIdsCount})</strong><span>Submitted college IDs awaiting administrator verification.</span><a className="textlink" href="/admin/college-ids?filter=pending">Open College ID review</a></li>
-   </ul>
-  </section>
-  {(oversightLinks.oversight||oversightLinks.cases)&&<section className="portal-section" aria-labelledby="oversight-links-heading"><h2 id="oversight-links-heading">Oversight</h2>
-   <ul className="panel portal-checklist">
-    {oversightLinks.oversight&&<li><strong>Admin oversight</strong><span>Administrator cover, safe-to-publish check, test and live mode check, revenue and webhook health.</span><a className="textlink" href="/admin/oversight">Open oversight</a></li>}
-    {oversightLinks.cases&&<li><strong>Conduct cases</strong><span>Confidential log of complaints against students, staff or faculty.</span><a className="textlink" href="/admin/conduct-cases">Open conduct cases</a></li>}
-   </ul>
-  </section>}
-</div>;
+ </div>;
 }
 function CourseEditor({c}:{c:Course}){
  return <section className="portal-section" id="course-management"><h2>Course details &amp; syllabus</h2><p>Edit what students see on the course page.</p>

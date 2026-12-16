@@ -117,18 +117,3 @@
   .k-qr-box { border: 1px solid var(--scrim) !important; }
 }
 .student-account-foot{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
-
-/* Admin overview redesign */
-.ov-page{display:grid;gap:22px}
-.ov-hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;padding:20px 24px;border:1px solid var(--line);border-radius:var(--radius-card);background:linear-gradient(135deg,var(--accent-soft),var(--surface))}
-.ov-hero h2{margin:2px 0 4px;font-size:28px}.ov-sub{margin:0;color:var(--muted)}
-.ov-chips{display:flex;flex-wrap:wrap;gap:8px}
-.ov-chip{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
-.ov-chip.ok::before,.ov-chip.warn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--accent)}
-.ov-chip.warn{border-color:var(--marigold);background:var(--marigold-soft)}.ov-chip.warn::before{background:var(--marigold-ink)}
-.ov-two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:start}
-.ov-two>section{margin:0}
-.ov-page .portal-section>h2{font-size:20px;margin-bottom:10px}
-.ov-page .admin-metrics a{border-radius:14px}
-.ov-page .overview-attention li{border-left:3px solid var(--marigold);padding-left:12px}
-@media (max-width:900px){.ov-two{grid-template-columns:1fr}.ov-hero{padding:16px}}
