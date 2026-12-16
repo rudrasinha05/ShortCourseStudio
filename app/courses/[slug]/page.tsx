@@ -1,3 +1,5 @@
+import {requestIdentity} from "@/lib/portals";
+import {eligibleForCollegeWaiver} from "@/lib/onboarding";
 import "@/app/public-restyle.css";
 import {WishlistButton} from "@/app/wishlist-client";
 import {BackLink} from "@/app/back-link";
@@ -27,6 +29,8 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  });
 }
 export default async function CoursePage({params,searchParams}:{params:Promise<{slug:string}>;searchParams?:Promise<{waitlist?:string}>}){
+ const waiverIdentity=requestIdentity(await headers());
+ const waiverOk=!!waiverIdentity&&await eligibleForCollegeWaiver(waiverIdentity.id,waiverIdentity.email);
  const c=await lookup((await params).slug);if(!c||c.visibility!=="published"||(cDayNumber(c.slug)&&(await lookup(registrationSlug(c.slug)))?.visibility!=="published"))notFound();
  // Rendered per request (force-dynamic), so reading the clock here is safe.
  // eslint-disable-next-line react-hooks/purity
@@ -146,7 +150,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <div className="k-enroll-price-row">
       {exclusive?<span className="k-enroll-price" style={{fontSize:22}}>{priceText(registration?.feePaise)} course fee</span>:<><span className="k-enroll-price">{priceText(registration?.feePaise)}</span><span style={{fontSize:13.5,color:"var(--k-muted)"}}>per participant</span></>}
      </div>
-     <div className="k-enroll-waiver">Free (₹0) for verified students of GL Bajaj. <a href="/faq" style={{textDecoration:"underline"}}>How verification works</a></div>
+     {waiverOk&&<div className="k-enroll-waiver">Free (₹0) for verified students of GL Bajaj. <a href="/faq" style={{textDecoration:"underline"}}>How verification works</a></div>}
      <dl>
       <dt>Duration</dt><dd>{durationText(c)}</dd>
       <dt>Batch schedule</dt><dd>{regSchedule}</dd>
