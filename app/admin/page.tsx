@@ -235,7 +235,7 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
    <div className="admin-metrics" aria-label="Actionable queues">{queues.map(q=><a key={q.name} href={q.href}><span>{q.name}</span><strong>{q.value}</strong><small>{q.detail}</small><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
   </section>
   <div className="admin-metrics" aria-label="Key numbers">{stats.map(([name,value,target,args])=><a key={name} href={adminTarget(target,args)}><span>{name}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
-  <OverviewCharts/>
+  <OverviewCharts titles={Object.fromEntries(courses.map(c=>[c.slug,c.title]))}/>
   <section className="portal-section"><h2>Needs your attention</h2>
    {attention.length?<ul className="panel portal-checklist overview-attention">{attention.map(x=><li key={x.text}><span>{x.text}</span><a className="textlink" href={x.href}>Open</a></li>)}</ul>:<p className="mutedbox">Nothing needs attention right now.</p>}
   </section>
