@@ -3,12 +3,13 @@ import {cfg,db} from "@/lib/enrollment";
 import {requestIdentity} from "@/lib/portals";
 import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
-import {studentAccountId,studentProfile,profileGaps,profileErrorMessage,type ProfileError} from "@/lib/onboarding";
+import {studentAccountId,phoneTakenByOther,studentProfile,profileGaps,profileErrorMessage,type ProfileError} from "@/lib/onboarding";
 import {normalizePhone} from "@/lib/contact-otp";
 import {indianMobile,rollNoOk,cityOk,stateOk,linkedinOk,addressOk,pincodeOk,fullNameOk,leetcodeOk,codechefOk,dobOk,graduationYearOk,cgpaOk,githubOk,oneOf,GENDERS,CAREER_GOALS} from "@/lib/profile-rules";
 import {preferencesFromForm} from "@/lib/learning-preferences";
 import {writeLearningProfile} from "@/lib/student-learning-profile";
 import {GLBAJAJ,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
+import {codechefExists} from "@/lib/codechef";
 import {notify} from "@/lib/student-notifications";
 
 export const dynamic="force-dynamic";
@@ -23,10 +24,6 @@ const safeNext=(kind:"student"|"faculty",s:string)=>{
  const path=safePortalTarget(s);
  return kind==="faculty"?(path.startsWith("/faculty")?path:"/faculty"):(path.startsWith("/student")||path.startsWith("/apply")?path:"/student");
 };
-// CodeChef username check: only a definite "not found" (404) rejects. Network problems never block the student.
-async function codechefExists(user:string){
- try{const r=await fetch("https://www.codechef.com/users/"+encodeURIComponent(user),{method:"GET",redirect:"manual",headers:{"user-agent":"ShortCourseStudio profile check"},signal:AbortSignal.timeout(4000)});return r.status!==404;}catch{return true;}
-}
 async function formData(req:Request){
  const type=req.headers.get("content-type")??"";
  if(!type.startsWith("multipart/form-data;"))return null;
@@ -64,6 +61,7 @@ export async function POST(req:Request){
   if(req.headers.get(portalRoleHeader)!=="student")return fail("Student sign-in required.",401);
   const student=studentAccountId(requestIdentity(req.headers)?.id??"");
   if(!student)return fail("Student sign-in required.",401);
+  if(await phoneTakenByOther(phone,student))return bad("phone","phone","This mobile number is already registered with another account. Use your own number, or sign in to that account.");
   if(value(f,"consent")!=="yes"||value(f,"privacy_version")!==STUDENT_PRIVACY_VERSION)return bad("consent","consent");
   const pickedBajaj=value(f,"college_pick")===GLBAJAJ,collegeType=pickedBajaj?"glbajaj":value(f,"college_pick")?"other":value(f,"college_type"),pick=value(f,"college_pick"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":pick===OTHER_COLLEGE?value(f,"college_name"):isListedCollege(pick)?pick:"",
    programme=value(f,"programme"),academicYear=value(f,"academic_year");

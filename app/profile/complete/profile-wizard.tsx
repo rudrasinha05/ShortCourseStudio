@@ -1,4 +1,6 @@
 "use client";
+import {PhoneField} from "./phone-field";
+import {CodechefField} from "./codechef-field";
 import {useCallback,useRef,useState} from "react";
 import {StudentPrivacyConsent} from "@/app/student-privacy-consent";
 import {ProgrammeField} from "./programme-field";
@@ -70,7 +72,7 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
     <div className="portal-fields"><label>Account name<input readOnly tabIndex={-1} value={name}/></label><label>Sign-in email<input readOnly tabIndex={-1} value={email}/></label></div>
     {needsUsername?<UsernameField suggestFrom={{name,email}} hint="Lowercase letters, numbers, dot, dash or underscore."/>:<p className="pw-who"><span>Username</span><strong>{username}</strong></p>}
     <div className="portal-fields">
-     <label>Mobile number *<input name="phone" type="tel" inputMode="tel" required maxLength={16} pattern={MOBILE_PATTERN} title="Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9." autoComplete="tel-national" defaultValue={student?.phone??""} placeholder="98765 43210"/></label>
+     <PhoneField defaultValue={student?.phone??""} pattern={MOBILE_PATTERN} title="Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9."/>
      <label>
       <span>Alternate mobile <span className="apply-optional">Optional</span></span>
       <input name="alt_phone" type="tel" inputMode="tel" maxLength={16} pattern={MOBILE_PATTERN} title="A different 10-digit Indian mobile number, starting with 6, 7, 8 or 9." defaultValue={student?.alt_phone??""} placeholder="98765 43210"/>
@@ -117,7 +119,7 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
    <div {...p(4)}>
     <div className="portal-fields">
      <label>LeetCode username <span className="apply-optional">Optional</span><input name="leetcode_id" minLength={2} maxLength={25} pattern="[A-Za-z0-9_\-]{2,25}" title="2 to 25 letters, numbers, underscore or dash." autoCapitalize="none" spellCheck={false} defaultValue={student?.leetcode_id??""}/></label>
-     <label>CodeChef username * <span className="apply-optional">We check it exists</span><input name="codechef_id" required minLength={3} maxLength={14} pattern="[A-Za-z][A-Za-z0-9_]{2,13}" title="3 to 14 characters. Start with a letter, then letters, numbers or underscore." autoCapitalize="none" spellCheck={false} defaultValue={student?.codechef_id??""}/></label>
+     <CodechefField defaultValue={student?.codechef_id??""}/>
     </div>
     <label>GitHub profile link <span className="apply-optional">Optional</span><input name="github_url" type="url" maxLength={100} pattern="https://(www\.)?github\.com/[A-Za-z0-9][A-Za-z0-9\-]{0,38}/?" title="Example: https://github.com/your-name" defaultValue={student?.github_url??""} placeholder="https://github.com/your-name"/></label>
     <label>Career goal *<select name="career_goal" required defaultValue={student?.career_goal??""}><option value="" disabled>Select</option>{CAREER_GOALS.map(v=><option key={v} value={v}>{v}</option>)}</select></label>

@@ -48,3 +48,8 @@ export async function profileGaps(id:string):Promise<ProfileGap[]>{
  if(row?.phone&&normalizePhone(row.phone)&&channels.phone&&row.verified_phone!==normalizePhone(row.phone))gaps.push({key:"mobile-otp",label:"mobile verification",href:"/profile/verify"});
  return gaps;
 }
+// True when a DIFFERENT student account already saved this mobile (10-digit form). Older rows may hold +91 or spaces.
+export async function phoneTakenByOther(phone:string,selfId:string){
+ if(!/^[6-9]\d{9}$/.test(phone))return false;
+ return !!await db().prepare("SELECT 1 AS t FROM student_onboarding WHERE student_id<>? AND replace(replace(replace(phone,' ',''),'-',''),'+91','')=? LIMIT 1").bind(selfId,phone).first();
+}

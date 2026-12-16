@@ -49,5 +49,19 @@ try{
  assert.equal(up.status,204);
  const got=await send("/profile/photo",{cookie});
  assert.equal(got.headers.get("content-type"),"image/png");
+ // duplicate mobile: a second account is warned while typing and blocked on save; the owner is not
+ const su2=await urlForm("/student/auth/signup",{full_name:"Second Student",email:"second@example.invalid",username:"second.student",password:"Nv5#tiveStrongP!w8",return_to:"/student"});
+ const cookie2=studentCookie(su2);assert.ok(cookie2);
+ assert.equal((await send("/profile/phone?p=9876501234")).status,401);
+ assert.equal((await (await send("/profile/phone?p=%2B91%2098765%2001234",{cookie:cookie2})).json()).taken,true);
+ assert.equal((await (await send("/profile/phone?p=9876501234",{cookie})).json()).taken,false);
+ assert.equal((await (await send("/profile/phone?p=9123456789",{cookie:cookie2})).json()).taken,false);
+ const jm2=(data)=>send("/profile/complete/save",{cookie:cookie2},{method:"POST",headers:{origin:O,"x-requested-with":"fetch","content-type":"multipart/form-data; boundary=zz"},body:Object.entries(data).map(([k,v])=>"--zz\r\nContent-Disposition: form-data; name=\""+k+"\"\r\n\r\n"+v+"\r\n").join("")+"--zz--\r\n"});
+ const dup=await jm2({...base,college_address:"Plot 2, Knowledge Park III, Greater Noida, UP 201306"});
+ assert.equal(dup.status,422);const dj=await dup.json();assert.equal(dj.field,"phone");assert.match(dj.message,/already registered/);
+ assert.equal((await send("/profile/codechef?u=chef_user")).status,401);
+ assert.equal((await (await send("/profile/codechef?u=1bad",{cookie})).json()).status,"format");
+ assert.ok(["found","missing","unknown"].includes((await (await send("/profile/codechef?u=chef_user",{cookie})).json()).status));
+ assert.match(await html(await send("/profile/complete?role=student&next=%2Fstudent",{cookie})),/CodeChef username/);
  console.log("profile-college-photo ok");
 }finally{await mf.dispose();}
