@@ -4,7 +4,7 @@ import {normalizePhone,otpChannels} from "./contact-otp";
 export type StudentOnboarding={
  student_id:string;phone:string;college_type:string;college_name:string;programme:string;academic_year:string;
  college_id_key:string;id_status:"none"|"pending"|"verified"|"rejected";completed_at:string;reviewed_at:string;email_verified_at:string;verified_phone:string;
- roll_no:string;city:string;state:string;linkedin_url:string;whatsapp_reminders:number;address:string;pincode:string;father_name:string;mother_name:string;alt_phone:string;leetcode_id:string;codechef_id:string;dob:string;gender:string;graduation_year:string;cgpa:string;github_url:string;career_goal:string;heard_from:string;
+ roll_no:string;city:string;state:string;linkedin_url:string;whatsapp_reminders:number;address:string;college_address:string;pincode:string;father_name:string;mother_name:string;alt_phone:string;leetcode_id:string;codechef_id:string;dob:string;gender:string;graduation_year:string;cgpa:string;github_url:string;career_goal:string;heard_from:string;
 };
 export type FacultyOnboarding={
  account_id:string;phone:string;department:string;designation:string;qualification:string;bio:string;completed_at:string;
@@ -22,7 +22,7 @@ export async function eligibleForCollegeWaiver(identity:string,email:string){
 export const studentProfilePath=(next="/student")=>"/profile/complete?"+new URLSearchParams({role:"student",next});
 export const facultyProfilePath=(next="/faculty")=>"/profile/complete?"+new URLSearchParams({role:"faculty",next});
 export async function completeStudentProfile(id:string){
- return !!await db().prepare("SELECT 1 FROM student_onboarding WHERE student_id=? AND college_name<>'' AND programme<>'' AND academic_year<>'' AND phone<>'' AND roll_no<>'' AND city<>'' AND state<>'' AND address<>'' AND pincode<>'' AND father_name<>'' AND mother_name<>'' AND leetcode_id<>'' AND codechef_id<>'' AND dob<>'' AND gender<>'' AND graduation_year<>'' AND career_goal<>''").bind(id).first();
+ return !!await db().prepare("SELECT 1 FROM student_onboarding WHERE student_id=? AND college_name<>'' AND programme<>'' AND academic_year<>'' AND phone<>'' AND roll_no<>'' AND city<>'' AND state<>'' AND address<>'' AND college_address<>'' AND pincode<>'' AND father_name<>'' AND mother_name<>'' AND leetcode_id<>'' AND codechef_id<>'' AND dob<>'' AND gender<>'' AND graduation_year<>'' AND career_goal<>''").bind(id).first();
 }
 export async function completeFacultyProfile(id:string){
  return !!await db().prepare("SELECT 1 FROM faculty_onboarding WHERE account_id=? AND department<>'' AND designation<>'' AND qualification<>''").bind(id).first();
@@ -42,7 +42,7 @@ export async function profileGaps(id:string):Promise<ProfileGap[]>{
   d.prepare("SELECT username FROM student_accounts WHERE id=?").bind(id).first<{username:string}>(),
  ]);
  const gaps:ProfileGap[]=[],channels=otpChannels(),edit="/profile/complete?role=student&next=%2Fstudent";
- if(!row||!row.college_name||!row.programme||!row.academic_year||!row.roll_no||!row.city||!row.state||!row.address||!row.pincode||!row.father_name||!row.mother_name||!row.leetcode_id||!row.codechef_id||!row.dob||!row.gender||!row.graduation_year||!row.career_goal||account?.username.startsWith("g-"))gaps.push({key:"details",label:"profile details",href:edit});
+ if(!row||!row.college_name||!row.programme||!row.academic_year||!row.roll_no||!row.city||!row.state||!row.address||!row.college_address||!row.pincode||!row.father_name||!row.mother_name||!row.leetcode_id||!row.codechef_id||!row.dob||!row.gender||!row.graduation_year||!row.career_goal||account?.username.startsWith("g-"))gaps.push({key:"details",label:"profile details",href:edit});
  if(!row?.phone||!normalizePhone(row.phone))gaps.push({key:"mobile",label:"mobile number",href:edit});
  if(row&&!google&&channels.email&&!row.email_verified_at)gaps.push({key:"email-otp",label:"email verification",href:"/profile/verify"});
  if(row?.phone&&normalizePhone(row.phone)&&channels.phone&&row.verified_phone!==normalizePhone(row.phone))gaps.push({key:"mobile-otp",label:"mobile verification",href:"/profile/verify"});

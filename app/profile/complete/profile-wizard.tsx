@@ -2,6 +2,7 @@
 import {useRef,useState} from "react";
 import {StudentPrivacyConsent} from "@/app/student-privacy-consent";
 import {ProgrammeField} from "./programme-field";
+import {WizardPhoto} from "./wizard-photo";
 import {UsernameField} from "@/app/username-field";
 import type {StudentOnboarding} from "@/lib/onboarding";
 import {INDIAN_STATES,MOBILE_PATTERN,GENDERS,CAREER_GOALS} from "@/lib/profile-rules";
@@ -17,6 +18,8 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
  const saved=student?.college_type==="other"?student.college_name:"";
  const [pick,setPick]=useState(student?.college_type==="glbajaj"?GLBAJAJ:!saved?"":isListedCollege(saved)?saved:OTHER_COLLEGE);
  const [dobRange]=useState(()=>[new Date(Date.now()-60*365.25*864e5).toISOString().slice(0,10),new Date(Date.now()-15*365.25*864e5).toISOString().slice(0,10)]);
+ const BAJAJ_ADDRESS="GL Bajaj Institute of Technology & Management, Plot No. 2, Knowledge Park III, Greater Noida, Uttar Pradesh 201306";
+ const [collegeAddr,setCollegeAddr]=useState(student?.college_address||(student?.college_type==="glbajaj"?BAJAJ_ADDRESS:""));
  const form=useRef<HTMLFormElement>(null);
  const last=STEPS.length-1;
  const go=(n:number)=>{setStep(n);form.current?.scrollIntoView({block:"start",behavior:"smooth"});};
@@ -38,6 +41,7 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
    <p className="pw-sub">Step {step+1} of {STEPS.length} · {STEPS[step][1]}</p>
 
    <div {...p(0)}>
+    <WizardPhoto/>
     <div className="portal-fields"><label>Account name<input readOnly tabIndex={-1} value={name}/></label><label>Sign-in email<input readOnly tabIndex={-1} value={email}/></label></div>
     {needsUsername?<UsernameField hint="Lowercase letters, numbers, dot, dash or underscore."/>:<p className="pw-who"><span>Username</span><strong>{username}</strong></p>}
     <div className="portal-fields">
@@ -49,12 +53,13 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
    </div>
 
    <div {...p(1)}>
-    <label>College or university *<select name="college_pick" required value={pick} onChange={e=>{const v=e.target.value;setPick(v);setCollege(v===GLBAJAJ?"glbajaj":"other");}}><option value="" disabled>Select your college</option>
+    <label>College or university *<select name="college_pick" required value={pick} onChange={e=>{const v=e.target.value;setPick(v);setCollege(v===GLBAJAJ?"glbajaj":"other");setCollegeAddr(a=>v===GLBAJAJ?(!a.trim()?BAJAJ_ADDRESS:a):a===BAJAJ_ADDRESS?"":a);}}><option value="" disabled>Select your college</option>
      <option value={GLBAJAJ}>GL Bajaj Institute of Technology and Management</option>
      <optgroup label="Other Greater Noida colleges">{GREATER_NOIDA_COLLEGES.filter(n=>!n.startsWith("GL Bajaj")).map(n=><option key={n} value={n}>{n}</option>)}</optgroup>
      <option value={OTHER_COLLEGE}>Other — my college is not listed</option></select></label>
     <input type="hidden" name="college_type" value={college}/>
     {pick===OTHER_COLLEGE&&<label>College name *<input name="college_name" required minLength={3} maxLength={140} defaultValue={saved&&!isListedCollege(saved)?saved:""}/></label>}
+    <label>College address *<textarea name="college_address" required minLength={10} maxLength={250} rows={2} value={collegeAddr} onChange={e=>setCollegeAddr(e.target.value)} placeholder="College name, area, city, state, PIN code"/></label>
     <div className="portal-fields"><ProgrammeField saved={student?.programme??""}/>
      <label>Academic year *<select name="academic_year" defaultValue={student?.academic_year??""} required><option value="" disabled>Select year</option>{[["1","1st year"],["2","2nd year"],["3","3rd year"],["4","4th year"],["5+","5th year or above"],["graduate","Graduate"]].map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label></div>
     <div className="portal-fields">
@@ -76,7 +81,7 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
    </div>
 
    <div {...p(3)}>
-    <label>Home address *<textarea name="address" required minLength={10} maxLength={250} rows={3} autoComplete="street-address" defaultValue={student?.address??""} placeholder="House / flat no., street, area, landmark"/></label>
+    <label>Home address (student) *<textarea name="address" required minLength={10} maxLength={250} rows={3} autoComplete="street-address" defaultValue={student?.address??""} placeholder="House / flat no., street, area, landmark"/></label>
     <div className="portal-fields">
      <label>City *<input name="city" required minLength={2} maxLength={60} autoComplete="address-level2" pattern="[A-Za-z][A-Za-z .'\-]{1,59}" title="Letters, spaces, dot, apostrophe and dash only." defaultValue={student?.city??""}/></label>
      <label>State *<select name="state" required defaultValue={student?.state??""} autoComplete="address-level1"><option value="" disabled>Select state</option>{INDIAN_STATES.map(s=><option key={s} value={s}>{s}</option>)}</select></label>

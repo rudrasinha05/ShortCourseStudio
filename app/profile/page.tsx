@@ -67,7 +67,7 @@ export default async function Profile({searchParams}:{searchParams:Promise<{phot
      <dl className="receipt-details s3-detail-grid">
       <dt>Name</dt><dd>{user.fullName??"Not provided by your sign-in account"}</dd>
       <dt>Email</dt><dd>{user.email}</dd>
-      {onboarding&&<><dt>College</dt><dd>{onboarding.college_name}</dd>{onboarding.college_type==="glbajaj"&&<><dt>GL Bajaj ID status</dt><dd><span className={idStatusTone(onboarding.id_status)}>{idStatusLabels[onboarding.id_status]??onboarding.id_status}</span></dd></>}</>}
+      {onboarding&&<><dt>College</dt><dd>{onboarding.college_name}</dd>{onboarding.college_address&&<><dt>College address</dt><dd>{onboarding.college_address}</dd></>}{onboarding.college_type==="glbajaj"&&<><dt>GL Bajaj ID status</dt><dd><span className={idStatusTone(onboarding.id_status)}>{idStatusLabels[onboarding.id_status]??onboarding.id_status}</span></dd></>}</>}
       {faculty&&<><dt>Department</dt><dd>{faculty.department}</dd><dt>Designation</dt><dd>{faculty.designation}</dd></>}
      </dl>
      <p className="s3-muted">{contactOnly?"The email shown here is your application contact address. Sign in with your username.":"Your name and email come from your sign-in account. Faculty details are managed by the administrator."}</p>
