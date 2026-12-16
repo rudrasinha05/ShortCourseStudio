@@ -41,6 +41,12 @@ try{
  assert.equal((await db.prepare("SELECT email FROM faculty_accounts").first()).email,"keep@example.invalid");
  assert.equal(await n("admin_settings"),(await n("admin_settings")));assert.equal((await db.prepare("SELECT value FROM admin_settings WHERE key='keepme'").first()).value,"1");
  assert.ok((await db.prepare("SELECT COUNT(*) c FROM admin_audit WHERE action='data reset'").first()).c>=1);
+ // built-in sample courses are hidden after the wipe, and can be shown again
+ assert.ok(!(await (await send("/courses")).text()).includes("Python for Data Analytics"));
+ const form=a=>send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:"action="+a});
+ assert.equal((await form("builtin_on")).status,200);
+ assert.ok((await (await send("/courses")).text()).includes("Python for Data Analytics"));
+ assert.equal((await form("builtin_off")).status,200);
  // admin still signed in after wipe
  assert.equal((await send("/admin/data-reset",{headers:admin})).status,200);
  console.log("data-reset ok");

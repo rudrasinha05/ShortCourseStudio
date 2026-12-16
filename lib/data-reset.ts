@@ -54,6 +54,7 @@ export async function wipeData(db:D1,actor:string,keepFaculty:string,only?:strin
   }else stmts.push(db.prepare(`DELETE FROM "${t}"`));
  }
  await db.batch(stmts);
+ if(!pick||tables.some(t=>t.startsWith("course_")))await setBuiltin(db,false);
  await audit(actor,"data reset",`cleared ${tables.length} tables; kept faculty: ${keep.join(", ")||"none"}`);
  return {before,after:await countRows(db),keptFaculty:keep};
 }
@@ -64,4 +65,11 @@ export async function previewRows(db:D1,table:string,limit=50){
  if(!(await tableNames(db)).includes(table)||KEEP.has(table))return [];
  const r=(await db.prepare(`SELECT * FROM "${table}" LIMIT ${limit}`).all<Record<string,unknown>>()).results;
  return r.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,SECRET.test(k)?"••••":String(v??"").slice(0,60)])));
+}
+
+export async function setBuiltin(db:D1,on:boolean){
+ await db.prepare("INSERT INTO admin_settings(key,value,updated_at) VALUES('builtin_courses',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(on?"on":"off",new Date().toISOString()).run();
+}
+export async function builtinState(db:D1){
+ return (await db.prepare("SELECT value FROM admin_settings WHERE key='builtin_courses'").first<{value:string}>())?.value!=="off";
 }

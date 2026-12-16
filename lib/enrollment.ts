@@ -53,7 +53,14 @@ export const applicationCountSql=(alias="r",seatHold=false)=>seatHold?heldSeatCo
 export async function getSiteControls(){
  return cfg.DB?(await db().prepare("SELECT intake_paused,announcement FROM site_controls WHERE id=1").first<{intake_paused:number;announcement:string}>()??{intake_paused:0,announcement:""}):{intake_paused:0,announcement:""};
 }
+// Built-in sample courses can be switched off by the owner (data reset). Stored in admin_settings (kept by the wipe).
+export const BUILTIN_KEY="builtin_courses";
+export async function builtinCoursesOn(){
+ if(!cfg.DB)return true;
+ return (await db().prepare("SELECT value FROM admin_settings WHERE key=?").bind(BUILTIN_KEY).first<string>("value"))!=="off";
+}
 export async function getCourses(){
+ const builtin=await builtinCoursesOn();
  let intakePaused=false, uploaded:Course[]=[], rows:Overrides[]=[], catalogue:{slug:string;visibility:string;definition:string|null}[]=[], limits:{slug:string;batch:string;application_limit:number;closes_at:string;applications:number;fee_paise:number|null}[]=[], faculty:{slug:string;batch:string;faculty:string}[]=[];
  if(cfg.DB){
   const seatHold=await flagEnabled(db(),"seat_hold");
@@ -68,7 +75,7 @@ export async function getCourses(){
   rows=settings.results as Overrides[]; catalogue=catalogueRows.results as typeof catalogue; limits=limitRows.results as typeof limits;
   intakePaused=!!(controls.results[0] as {intake_paused:number}|undefined)?.intake_paused;
   // Explicit hosted launch only. A saved admin decision always wins, including close.
-  if(cfg.SCS_INITIAL_C_BATCH_OPEN==="1"&&!rows.some(row=>row.slug===CRASH_SLUG)){
+  if(builtin&&cfg.SCS_INITIAL_C_BATCH_OPEN==="1"&&!rows.some(row=>row.slug===CRASH_SLUG)){
    await db().prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES (?,'batch-1','open',?,?) ON CONFLICT(slug) DO NOTHING").bind(CRASH_SLUG,C_LAUNCH_SCHEDULE,C_LAUNCH_MODE).run();
    const launch=await db().prepare("SELECT * FROM course_settings WHERE slug=?").bind(CRASH_SLUG).first<Overrides>();
    if(launch)rows.push(launch);
@@ -80,7 +87,7 @@ export async function getCourses(){
  }
  const custom=catalogue.flatMap(r=>r.definition?[JSON.parse(r.definition) as Course]:[]);
  const now=new Date().toISOString();
- return [...COURSES,...uploaded,...custom].map(course=>{
+ return [...(builtin?COURSES:[]),...uploaded,...custom].map(course=>{
   const o=rows.find(x=>x.slug===course.slug);
   const batch=o?.batch||"batch-1";
   const instructor=faculty.find(x=>x.slug===course.slug&&x.batch===(course.slug===CRASH_SLUG?"launch":batch))?.faculty.trim()||course.instructor;
