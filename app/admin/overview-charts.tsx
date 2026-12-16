@@ -6,6 +6,8 @@ const short=(k:string)=>new Date(k+"T00:00:00Z").toLocaleDateString("en-IN",{day
 
 /** Small, dependency-free SVG charts for the admin Overview. All numbers come straight from the applications table. */
 export async function OverviewCharts(){
+// Rendered per request, so reading the clock is safe.
+ // eslint-disable-next-line react-hooks/purity
  const d=db(),now=Date.now(),since=new Date(now-14*86400000).toISOString();
  const [daily,funnel,mix]=await Promise.all([
   d.prepare("SELECT created_at FROM applications WHERE created_at>=?").bind(since).all<{created_at:string}>(),
