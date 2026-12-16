@@ -44,6 +44,7 @@ export function CourseJourneyTimeline({
  classReminder,
  withdrawEnabled=false,
  deviceCheckEnabled=false,
+ nowIst="",
 }:{
  application:JourneyApp;
  courseId:string;
@@ -61,6 +62,7 @@ export function CourseJourneyTimeline({
  classReminder?:string;
  withdrawEnabled?:boolean;
  deviceCheckEnabled?:boolean;
+ nowIst?:string;
 }){
  const progress=courseProgress(timeline);
  const final=materials.find(m=>m.day===6);
@@ -70,6 +72,8 @@ export function CourseJourneyTimeline({
  const paymentSettled=application.payment_state==="paid"||application.payment_state==="test_paid"||application.payment_state==="waived";
  const perf=tests.length>0?performance(tests,attempts):null;
  const feeLabel=application.payment_state==="waived"?"₹0":priceText(paymentAmount(application));
+  const todaySlot=slots.find(x=>x.starts_at.slice(0,10)===nowIst.slice(0,10)&&x.ends_at>=nowIst)??slots.find(x=>x.starts_at&&x.ends_at>=nowIst);
+ const joinSlot=enrolled&&nowIst?todaySlot:undefined;
  const attendancePct=timeline.length?Math.round((attendance.length/timeline.length)*100):0;
  const testAvg=perf?.average??0;
 
@@ -92,6 +96,12 @@ export function CourseJourneyTimeline({
  } as Record<string,"completed"|"live"|"upcoming">;
 
  return <section className="portal-section" aria-label="Student learning journey">
+  {joinSlot&&<section className="sd-card" data-tone="current" aria-label="Join the class" style={{margin:"0 0 16px"}}>
+   <div className="sd-tl-head"><strong>{joinSlot.starts_at.slice(0,10)===nowIst.slice(0,10)?"Join today’s class":"Your next class"} · Day {joinSlot.day}</strong></div>
+   <p className="sd-line">{new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}).format(new Date(joinSlot.starts_at+"+05:30"))} IST{dayTitles?.[joinSlot.day-1]?" · "+dayTitles[joinSlot.day-1]:""}</p>
+   {joinSlot.live_url?<div className="actions"><a className="btn primary" href={joinSlot.live_url} target="_blank" rel="noopener noreferrer">Join the class</a></div>:<p className="sd-line">The class link will appear here before the class starts.</p>}
+   <p className="sd-line"><small>The same link is used for every day of this course.</small></p>
+  </section>}
   <dl className="student-profile-facts" aria-label="Course identifiers">
    <div><dt>Course ID</dt><dd className="ref">{courseId}</dd></div>
    <div><dt>Batch ID</dt><dd className="ref">{batchId}</dd></div>

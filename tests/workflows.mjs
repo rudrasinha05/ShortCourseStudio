@@ -256,6 +256,11 @@ try{
  assert.match((await req("/forms/admin/sessions",{...schedule,start1:"2026-02-30T09:00"},admin)).headers.get("Location"),/message=classes-invalid/);
  assert.match((await req("/forms/admin/sessions",{...schedule,batch:"wrong"},admin)).headers.get("Location"),/message=classes-invalid/);
  assert.match((await req("/forms/admin/sessions",schedule,admin)).headers.get("Location"),/message=classes-saved/);
+ const sharedLink="https://scs.webex.com/meet/shared-room";
+ assert.match((await req("/forms/admin/sessions",{...schedule,sharedLive:sharedLink},admin)).headers.get("Location"),/message=classes-saved/);
+ assert.ok((await(await req("/admin?section=classes&course="+c.slug,null,admin)).text()).includes(sharedLink));
+ assert.match((await req("/forms/admin/sessions",{...schedule,sharedLive:"javascript:alert(1)"},admin)).headers.get("Location"),/message=classes-invalid/);
+ assert.match((await req("/forms/admin/sessions",{...schedule,sharedLive:""},admin)).headers.get("Location"),/message=classes-saved/);
  assert.equal((await req("/forms/admin/class-access",grant)).status,403);
  assert.match((await req("/forms/admin/class-access",grant,admin)).headers.get("Location"),/message=access-invalid/);
  assert.ok(!(await(await req(path,null,{Cookie:cookie})).text()).includes(video));

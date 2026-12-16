@@ -27,7 +27,7 @@ import {AdminPayoutBankPanel} from "./payout-bank-panel";
 import {headers} from "next/headers";
 import {crashCourse,getBannerFields} from "@/lib/course-banners";
 import {cDayNumber,CRASH_SLUG,isCShortCourse} from "@/lib/courses";
-import {getClassSessions} from "@/lib/class-sessions";
+import {getClassSessions,getSharedClassLink} from "@/lib/class-sessions";
 import {batchRoster,completedDays,sessionState} from "@/lib/class-slides";
 import {batchPerformance,batchStudents,getAssessments} from "@/lib/assessments";
 import {getMaterials,priceText} from "@/lib/admin-controls";
@@ -294,7 +294,8 @@ function CourseEditor({c}:{c:Course}){
  </section>;
 }
 async function ClassSchedule({c,ids}:{c:Course;ids:IdMap}){
- const [sessions,reminders,done,roster,mats,tests,perf,students]=await Promise.all([getClassSessions(c.slug,c.batch),cDayNumber(c.slug)?null:reminderPreview(c.slug,c.batch),completedDays(c.slug,c.batch),batchRoster(c.slug,c.batch),getMaterials(c.slug,c.batch),getAssessments(c.slug,c.batch),batchPerformance(c.slug,c.batch),batchStudents(c.slug,c.batch)]);
+ const [sessions,reminders,done,roster,mats,tests,perf,students,sharedLink]=await Promise.all([getClassSessions(c.slug,c.batch),cDayNumber(c.slug)?null:reminderPreview(c.slug,c.batch),completedDays(c.slug,c.batch),batchRoster(c.slug,c.batch),getMaterials(c.slug,c.batch),getAssessments(c.slug,c.batch),batchPerformance(c.slug,c.batch),batchStudents(c.slug,c.batch),getSharedClassLink(c.slug,c.batch)]);
+ const ownLinks=await getClassSessions(c.slug,c.batch,true);
  const id=ids.get(c.slug);
  const batchLabel=(id?.batchId??c.batch)+(c.batch!==(id?.batchId??"").toLowerCase()?" ("+c.batch+")":"");
  return <section className="portal-section">
@@ -307,10 +308,12 @@ async function ClassSchedule({c,ids}:{c:Course;ids:IdMap}){
  {!cDayNumber(c.slug)&&<form id="class-schedule" className="panel formpanel" action="/forms/admin/sessions" method="post">
  <h2>Class schedule &amp; recordings</h2><p>Batch ID: <code>{id?.batchId??c.batch}</code>{c.batch!==(id?.batchId??"").toLowerCase()&&<> ({c.batch})</>}. Enter times in India Standard Time. Use private links restricted to enrolled students on your chosen platform.</p>
  <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
+ <label>One class link for the whole course <small>(for example a recurring Webex meeting — students see the same “Join the class” link every day)</small><input type="url" name="sharedLive" maxLength={1500} defaultValue={sharedLink} placeholder="https://…webex.com/…"/></label>
+ <p><small>A link entered for a single day below replaces this one for that day only.</small></p>
  {sessions.map(s=><details className="admin-detail" key={s.day} open={s.day===1||undefined}><summary>Day {s.day} {s.starts_at?"· Scheduled":""}</summary><div className="formpanel">
  <label>Starts (IST)<input type="datetime-local" name={"start"+s.day} defaultValue={s.starts_at}/></label>
  <label>Ends (IST)<input type="datetime-local" name={"end"+s.day} defaultValue={s.ends_at}/></label>
- <label>Live class link<input type="url" name={"live"+s.day} maxLength={1500} defaultValue={s.live_url}/></label>
+ <label>Live class link<input type="url" name={"live"+s.day} maxLength={1500} defaultValue={ownLinks.find(o=>o.day===s.day)?.live_url??""} placeholder={sharedLink?"Uses the course link":""}/></label>
  <label>Recording link<input type="url" name={"replay"+s.day} maxLength={1500} defaultValue={s.replay_url}/></label>
  </div></details>)}
  <button className="btn primary">Save class schedule</button></form>}

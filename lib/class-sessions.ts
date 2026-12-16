@@ -5,9 +5,21 @@ import {notify} from "./student-notifications";import {recordLinkChanges,snapsho
 
 type Session={day:number;starts_at:string;ends_at:string;live_url:string;replay_url:string};
 const days=[1,2,3,4,5];
-export async function getClassSessions(slug:string,batch:string){
- const rows=(await db().prepare("SELECT day,starts_at,ends_at,live_url,replay_url FROM class_sessions WHERE slug=? AND batch=? ORDER BY day").bind(slug,batch).all<Session>()).results;
- return days.map(day=>rows.find(r=>r.day===day)??{day,starts_at:"",ends_at:"",live_url:"",replay_url:""});
+// One class link (for example a recurring Webex meeting) can serve every day of a batch. A day's own link wins.
+const sharedKey=(slug:string,batch:string)=>"class_link:"+slug+":"+batch;
+export async function getSharedClassLink(slug:string,batch:string){
+ return (await db().prepare("SELECT value FROM admin_settings WHERE key=?").bind(sharedKey(slug,batch)).first<string>("value"))??"";
+}
+export async function getClassSessions(slug:string,batch:string,raw=false){
+ const [rows,shared]=await Promise.all([db().prepare("SELECT day,starts_at,ends_at,live_url,replay_url FROM class_sessions WHERE slug=? AND batch=? ORDER BY day").bind(slug,batch).all<Session>().then(r=>r.results),getSharedClassLink(slug,batch)]);
+ return days.map(day=>{const r=rows.find(x=>x.day===day)??{day,starts_at:"",ends_at:"",live_url:"",replay_url:""};return raw?r:{...r,live_url:r.live_url||shared};});
+}
+async function saveSharedClassLink(slug:string,batch:string,url:string){
+ if(!safeUrl(url))return false;
+ const d=db();
+ if(!url){await d.prepare("DELETE FROM admin_settings WHERE key=?").bind(sharedKey(slug,batch)).run();return true;}
+ await d.prepare("INSERT INTO admin_settings(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(sharedKey(slug,batch),url,new Date().toISOString()).run();
+ return true;
 }
 function localTime(s:string){
  if(!/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s))return false;
@@ -23,11 +35,13 @@ function safeUrl(s:string){
 export async function saveClassSessions(slug:string,batch:string,val:(key:string)=>string){
  const course=await lookup(slug);
  if(!course||course.batch!==batch)return false;
+ const shared=val("sharedLive").trim();
+ if(!safeUrl(shared))return false;
  const sessions=days.map(day=>({day,start:val("start"+day).trim(),end:val("end"+day).trim(),live:val("live"+day).trim(),replay:val("replay"+day).trim()}));
  if(sessions.some(({start,end,live,replay})=>!safeUrl(live)||!safeUrl(replay)||((start||end||live)&&(!localTime(start)||!localTime(end)||start>=end))))return false;
  const d=db(),before=await snapshotLinks(slug,batch);
  await d.batch(sessions.map(({day,start,end,live,replay})=>d.prepare("INSERT INTO class_sessions (slug,batch,day,starts_at,ends_at,live_url,replay_url) SELECT ?,?,?,?,?,?,? WHERE COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? ON CONFLICT(slug,batch,day) DO UPDATE SET starts_at=excluded.starts_at,ends_at=excluded.ends_at,live_url=excluded.live_url,replay_url=excluded.replay_url").bind(slug,batch,day,start,end,live,replay,slug,batch)));
- const saved=(await lookup(slug))?.batch===batch;if(saved)await recordLinkChanges(slug,batch,before,sessions.map(s=>[s.day,s.live]),"admin");return saved;
+ const saved=(await lookup(slug))?.batch===batch;if(saved&&val("sharedLive")!==undefined)await saveSharedClassLink(slug,batch,shared);if(saved)await recordLinkChanges(slug,batch,before,sessions.map(s=>[s.day,s.live]),"admin");return saved;
 }
 // A faculty member may update only one day of an assigned batch.
 export async function saveFacultySession(facultyId:string,slug:string,batch:string,day:string,val:(key:string)=>string){
@@ -49,3 +63,6 @@ export const hasClassAccess=(row:Pick<Application,"review_state"|"class_access"|
 export function formatClassTime(s:string){
  return new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}).format(new Date(s+"+05:30"));
 }
+
+// Current India Standard Time as YYYY-MM-DDTHH:mm, for "today’s class" cards.
+export const istNow=()=>new Date(Date.now()+5.5*3600*1000).toISOString().slice(0,16);

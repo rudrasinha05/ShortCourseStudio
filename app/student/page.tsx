@@ -21,7 +21,7 @@ import {CourseSlideshow} from "./course-slideshow";
 import {CourseGroup,JourneyCard} from "./course-cards";
 import "./student-dash.css";
 import {canApply,db,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/lib/enrollment";
-import {getClassSessions,hasClassAccess} from "@/lib/class-sessions";
+import {getClassSessions,hasClassAccess,istNow} from "@/lib/class-sessions";
 import {buildTimeline,completedDays,courseProgress} from "@/lib/class-slides";
 import {CourseJourneyTimeline} from "./course-journey";
 import {getAssessments,getAttempts} from "@/lib/assessments";
@@ -179,6 +179,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
        enrolled
        dayTitles={courseMap.get(r.slug)?.days?.map(d=>d[0])}
        slots={sessions[i]}
+       nowIst={istNow()}
        timeline={timeline}
        materials={materials[i]}
        tests={tests[i]}
