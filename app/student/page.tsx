@@ -110,7 +110,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  }):[];
  const stats=[{label:"Enrolled courses",value:enrolled.length,view:"courses"},{label:"Applications",value:rows.length,view:"applications"},{label:"Paid or waived",value:rows.filter(r=>isPaidState(r.payment_state)||r.payment_state==="waived").length,view:"applications"}] as const;
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
-  <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Student Portal</h1><p>My learning dashboard</p></div><PortalAccount email={user.email} path={studentUrl(view)}/></header>
+  <h1 className="sr-only">Student Portal</h1>
   <div className="admin-layout">
    <nav className="admin-sidebar" aria-label="Student sections"><p className="admin-nav-label">Workspace</p>{studentSections.map(({id,label,icon:Icon})=><a href={studentUrl(id)} aria-current={id===view?"page":undefined} key={id}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</nav>
    <div className="admin-workspace">
@@ -231,6 +231,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
    {sdFlags?.student_data_requests&&<p className="mutedbox"><a className="textlink" href="/student/data">Download or delete my data</a></p>}
    <ReminderContactForm role="student" contact={reminderContact}/>
   </section>}
+   <div className="student-account-foot"><PortalAccount email={user.email} path={studentUrl(view)}/></div>
    </div>
   </div>
  </div></Frame>;

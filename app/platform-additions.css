@@ -116,3 +116,4 @@
   a { color: var(--scrim) !important; text-decoration: none !important; }
   .k-qr-box { border: 1px solid var(--scrim) !important; }
 }
+.student-account-foot{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
