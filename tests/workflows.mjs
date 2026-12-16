@@ -22,7 +22,10 @@ try{
   await db.prepare("INSERT INTO course_banners (slug,batch,faculty,qualification,profile,photo,starts_at,timing,visible) VALUES (?,?,?,?,?,?,?,?,?)").bind("c-by-horesh-sir","launch","Horesh Sir","M.Tech from NSUT, Delhi","DSA Tech Trainer at GL Bajaj","",""+future,"",1).run();
  }
  // The homepage and the /courses catalogue page are read together; home content comes first.
- const catalog=(await(await req("/")).text())+"\n"+(await(await req("/courses")).text());
+ const cataloguePage=await(await req("/courses")).text();
+ const catalog=(await(await req("/")).text())+"\n"+cataloguePage;
+ assert.match(cataloguePage,/<h1 class="sr-only">Course catalogue<\/h1>/);
+ assert.doesNotMatch(cataloguePage,/s3-cat-hero|Catalogue summary|Every short course in one place/);
  assert.match(catalog,/<meta(?=[^>]*name="viewport")(?=[^>]*content="width=device-width,\s*initial-scale=1")[^>]*>/);
  const state=await(await req("/api/admin",null,admin)).json();
  assert.equal(state.courses.length,36);
@@ -128,15 +131,10 @@ try{
   assert.equal(state.courses.filter(c=>c.track===track&&(!c.exclusive||track==="C Programming")).length,track==="C Programming"?6:5);
  }
  assert.equal((catalog.match(/<article class="course wishlist-course-card"[^>]*>/g)||[]).length,35);
- const subjectNav=catalog.match(/<nav class="subject-nav" aria-label="Jump to regular subject">(.*?)<\/nav>/s)?.[1]??"";
  const expectedOrder=["data-analytics","dbms","networks","coa","toc"];
- assert.deepEqual([...subjectNav.matchAll(/href="#([^"]+)"/g)].map(([,id])=>id),expectedOrder);
- assert.match(catalog,/Pick a subject below, then explore focused short courses/);
+ assert.doesNotMatch(cataloguePage,/class="subject-nav"|Pick a subject below, then explore focused short courses/);
  assert.doesNotMatch(catalog,/Each subject has five separate course cards/);
- const exclusiveNav=catalog.match(/<nav class="subject-nav" aria-label="Jump to exclusive subject">(.*?)<\/nav>/s)?.[1]??"";
- const exclusiveAnchors=[...exclusiveNav.matchAll(/href="#([^"]+)"/g)].map(([,id])=>id);
- assert.deepEqual(exclusiveAnchors,["c-programming","exclusive-data-analytics","exclusive-dbms"]);
- for(const id of exclusiveAnchors)assert.equal(catalog.split('id="'+id+'"').length,2);
+ for(const id of ["c-programming","exclusive-data-analytics","exclusive-dbms"])assert.equal(catalog.split('id="'+id+'"').length,2);
   assert.match(catalog,/<article[^>]+id="exclusive-data-analytics"[^>]*>[\s\S]*?<h4>Data Analytics<\/h4>/);
 
  assert.deepEqual([...catalog.matchAll(/<section class="track" id="([^"]+)"/g)].map(([,id])=>id),expectedOrder);
@@ -145,8 +143,8 @@ try{
  assert.equal((exclusiveCards.match(/<article class="course wishlist-course-card"[^>]*>/g)||[]).length,5);
  const cSection=catalog.match(/<section class="track exclusive-c-track" id="c-programming">(.*?)<\/section>/s)?.[1]??"";
  assert.deepEqual([...cSection.matchAll(/class="course-code">Day (?:<!-- -->)?([1-5])</g)].map(([,day])=>day),["1","2","3","4","5"]);
- assert.match(cSection,/₹2,500(?:<!-- -->)? (?:<!-- -->)?course fee/);
- assert.equal((cSection.match(/₹2,500/g)||[]).length,1);
+ assert.match(cSection,/<h4><a href="\/courses\/c-by-horesh-sir">/);
+ assert.doesNotMatch(cSection,/exclusive-actions|₹2,500|View full course|This batch is no longer accepting applications/);
  assert.doesNotMatch(cSection,/C-0[1-5]|<li>Duration set by instructor<\/li>/);
  assert.doesNotMatch(cSection,/href="\/apply\?course=c-by-horesh-sir"/);
  for(const c of state.courses){

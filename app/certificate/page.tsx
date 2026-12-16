@@ -27,7 +27,7 @@ export default async function Certificate({searchParams}:{searchParams:Promise<{
  </>}
  <section className="panel formpanel" aria-labelledby="sample-certificate-heading">
   <h2 id="sample-certificate-heading">Sample completion certificate</h2>
-  <p>See the certificate layout for {CRASH_TITLE}. The sample includes the department and spaces for the head of CDC, head of department and director to sign. It uses a demo name and is not a verified credential.</p>
+  <p>See the certificate layout for {CRASH_TITLE}. The sample includes the department and signature lines for the Head of CDC, the Head of CSE (AI), and the Director of GL Bajaj. It uses a demo name and is not a verified credential.</p>
   <div className="actions"><a className="btn secondary" href="/sample-certificate.pdf?v=signatories" target="_blank" rel="noopener">View sample certificate (PDF)</a></div>
  </section>
  </section></Frame>;

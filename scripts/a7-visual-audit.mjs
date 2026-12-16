@@ -712,7 +712,6 @@ const PAGE_AUDIT_SOURCE = `(viewportWidth, isMobile, theme) => {
       ".admin-sidebar a",
       ".admin-tabs a",
       ".portal-nav a",
-      ".subject-nav a",
       ".faculty-auth-tabs a",
       ".admin-jump a",
       ".profile-links a",
