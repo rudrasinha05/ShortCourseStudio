@@ -3,7 +3,7 @@ import {cfg,db} from "@/lib/enrollment";
 import {requestIdentity} from "@/lib/portals";
 import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
-import {studentAccountId,studentProfile,profileGaps,type ProfileError} from "@/lib/onboarding";
+import {studentAccountId,studentProfile,profileGaps,profileErrorMessage,type ProfileError} from "@/lib/onboarding";
 import {normalizePhone} from "@/lib/contact-otp";
 import {indianMobile,rollNoOk,cityOk,stateOk,linkedinOk,addressOk,pincodeOk,fullNameOk,leetcodeOk,codechefOk,dobOk,graduationYearOk,cgpaOk,githubOk,oneOf,GENDERS,CAREER_GOALS} from "@/lib/profile-rules";
 import {preferencesFromForm} from "@/lib/learning-preferences";
@@ -23,6 +23,10 @@ const safeNext=(kind:"student"|"faculty",s:string)=>{
  const path=safePortalTarget(s);
  return kind==="faculty"?(path.startsWith("/faculty")?path:"/faculty"):(path.startsWith("/student")||path.startsWith("/apply")?path:"/student");
 };
+// CodeChef username check: only a definite "not found" (404) rejects. Network problems never block the student.
+async function codechefExists(user:string){
+ try{const r=await fetch("https://www.codechef.com/users/"+encodeURIComponent(user),{method:"GET",redirect:"manual",headers:{"user-agent":"ShortCourseStudio profile check"},signal:AbortSignal.timeout(4000)});return r.status!==404;}catch{return true;}
+}
 async function formData(req:Request){
  const type=req.headers.get("content-type")??"";
  if(!type.startsWith("multipart/form-data;"))return null;
@@ -50,36 +54,52 @@ export async function POST(req:Request){
  if(site==="cross-site"||(origin!==own&&((origin!==null&&origin!=="null")||site!=="same-origin")))return fail("Submit this form from Short Course Studio.",403);
  const f=await formData(req);if(!f)return back("student","/student","file");
  const role=value(f,"role"),next=value(f,"next");
+ // The wizard posts with fetch so a mistake keeps everything typed and points at the exact field.
+ const json=req.headers.get("x-requested-with")==="fetch";
+ const bad=(error:ProfileError,field="",message="")=>json?new Response(JSON.stringify({ok:false,error,field,message:message||profileErrorMessage(error)}),{status:422,headers:{...headers,"content-type":"application/json"}}):back(role,next,error);
  let phone=value(f,"phone");
- if(role==="student"){phone=indianMobile(phone);if(!phone)return back(role,next,"phone");}
+ if(role==="student"){phone=indianMobile(phone);if(!phone)return bad("phone","phone","Enter a valid 10-digit Indian mobile number.");}
  else if(!phoneOk(phone,false))return back(role,next,"phone");
  if(role==="student"){
   if(req.headers.get(portalRoleHeader)!=="student")return fail("Student sign-in required.",401);
   const student=studentAccountId(requestIdentity(req.headers)?.id??"");
   if(!student)return fail("Student sign-in required.",401);
-  if(value(f,"consent")!=="yes"||value(f,"privacy_version")!==STUDENT_PRIVACY_VERSION)return back(role,next,"consent");
+  if(value(f,"consent")!=="yes"||value(f,"privacy_version")!==STUDENT_PRIVACY_VERSION)return bad("consent","consent");
   const pickedBajaj=value(f,"college_pick")===GLBAJAJ,collegeType=pickedBajaj?"glbajaj":value(f,"college_pick")?"other":value(f,"college_type"),pick=value(f,"college_pick"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":pick===OTHER_COLLEGE?value(f,"college_name"):isListedCollege(pick)?pick:"",
    programme=value(f,"programme"),academicYear=value(f,"academic_year");
-  if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140||
-   programme.length<2||programme.length>100||!["1","2","3","4","5+","graduate","other"].includes(academicYear))return back(role,next,"academic");
+  if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140)return bad("academic",pick===OTHER_COLLEGE?"college_name":"college_pick","Select your college, or type its name.");
+  if(programme.length<2||programme.length>100)return bad("academic","programme","Select your programme and branch.");
+  if(!["1","2","3","4","5+","graduate","other"].includes(academicYear))return bad("academic","academic_year","Select your academic year.");
   const rollNo=value(f,"roll_no"),city=value(f,"city"),state=value(f,"state"),linkedin=value(f,"linkedin_url"),whatsapp=value(f,"whatsapp_reminders")==="yes"?1:0;
-  if(!rollNoOk(rollNo)||!cityOk(city)||!stateOk(state))return back(role,next,"location");
-  if(!linkedinOk(linkedin))return back(role,next,"links");
+  if(!rollNoOk(rollNo))return bad("location","roll_no","Roll number: 3–20 letters, numbers, slash, dash or underscore.");
+  if(!cityOk(city))return bad("location","city","Enter your city using letters only.");
+  if(!stateOk(state))return bad("location","state","Select your state.");
+  if(!linkedinOk(linkedin))return bad("links","linkedin_url");
   const address=value(f,"address"),pincode=value(f,"pincode"),father=value(f,"father_name"),mother=value(f,"mother_name"),altRaw=value(f,"alt_phone"),alt=altRaw?indianMobile(altRaw):"",leet=value(f,"leetcode_id"),chef=value(f,"codechef_id");
   const collegeAddress=value(f,"college_address");
-  if(!addressOk(address)||!pincodeOk(pincode)||!addressOk(collegeAddress))return back(role,next,"location");
-  if(!fullNameOk(father)||!fullNameOk(mother))return back(role,next,"family");
-  if(altRaw&&(!alt||alt===phone))return back(role,next,"alt");
-  if(!leetcodeOk(leet)||!codechefOk(chef))return back(role,next,"coding");
+  if(!addressOk(collegeAddress))return bad("location","college_address","Enter the college address (at least 10 characters).");
+  if(!addressOk(address))return bad("location","address","Enter your home address (at least 10 characters).");
+  if(!pincodeOk(pincode))return bad("location","pincode","Enter a valid 6-digit PIN code.");
+  if(!fullNameOk(father))return bad("family","father_name","Enter your father’s name using letters only.");
+  if(!fullNameOk(mother))return bad("family","mother_name","Enter your mother’s name using letters only.");
+  if(altRaw&&(!alt||alt===phone))return bad("alt","alt_phone","Alternate mobile must be a valid number different from your mobile.");
+  if(leet&&!leetcodeOk(leet))return bad("coding","leetcode_id","LeetCode username: 2–25 letters, numbers, underscore or dash.");
+  if(!codechefOk(chef))return bad("coding","codechef_id","CodeChef username: 3–14 characters, start with a letter.");
+  if(!await codechefExists(chef))return bad("coding","codechef_id","This CodeChef username was not found. Check the spelling on codechef.com.");
   const dob=value(f,"dob"),gender=value(f,"gender"),gradYear=value(f,"graduation_year"),cgpa=value(f,"cgpa"),github=value(f,"github_url"),goal=value(f,"career_goal");
-  if(!dobOk(dob)||!oneOf(gender,GENDERS)||!graduationYearOk(gradYear)||!cgpaOk(cgpa)||!githubOk(github)||!oneOf(goal,CAREER_GOALS))return back(role,next,"personal");
+  if(!dobOk(dob))return bad("personal","dob","Check your date of birth.");
+  if(!oneOf(gender,GENDERS))return bad("personal","gender","Select your gender.");
+  if(!graduationYearOk(gradYear))return bad("personal","graduation_year","Select a valid graduation year.");
+  if(!cgpaOk(cgpa))return bad("personal","cgpa","Enter a valid CGPA or percentage.");
+  if(!githubOk(github))return bad("personal","github_url","Enter a GitHub link such as https://github.com/your-name");
+  if(!oneOf(goal,CAREER_GOALS))return bad("personal","career_goal","Select your career goal.");
   const account=await db().prepare("SELECT username FROM student_accounts WHERE id=?").bind(student).first<{username:string}>();
   const wanted=value(f,"username").toLowerCase();
   if(account?.username.startsWith("g-")){
    // Google sign-ups start with a generated username; they pick their own here, once.
-   if(!/^[a-z0-9_.-]{3,32}$/.test(wanted)||wanted.startsWith("g-"))return back(role,next,"username");
+   if(!/^[a-z0-9_.-]{3,32}$/.test(wanted)||wanted.startsWith("g-"))return bad("username","username");
    const taken=await db().prepare("UPDATE student_accounts SET username=? WHERE id=? AND substr(username,1,2)='g-' AND NOT EXISTS (SELECT 1 FROM student_accounts WHERE username=?)").bind(wanted,student,wanted).run();
-   if(!taken.meta.changes)return back(role,next,"username-taken");
+   if(!taken.meta.changes)return bad("username-taken","username");
   }
   const existing=await studentProfile(student);
   const uploaded=f.get("college_id");
@@ -108,7 +128,8 @@ export async function POST(req:Request){
   if(collegeType==="other"&&existing?.college_id_key)await cfg.BUCKET?.delete(existing.college_id_key);
   if(!existing)await notify(student,"profile","Profile saved","Verify your email and mobile number to finish setting up your profile.","/profile/verify");
   const gaps=await profileGaps(student);
-  return redirect(gaps.some(g=>g.key==="email-otp"||g.key==="mobile-otp")?"/profile/verify?"+new URLSearchParams({next:safeNext("student",next)}):safeNext("student",next));
+  const to=gaps.some(g=>g.key==="email-otp"||g.key==="mobile-otp")?"/profile/verify?"+new URLSearchParams({next:safeNext("student",next)}):safeNext("student",next);
+  return json?new Response(JSON.stringify({ok:true,to}),{headers:{...headers,"content-type":"application/json"}}):redirect(to);
  }
  if(role==="faculty"){
   const account=await getFacultySession(req.headers);

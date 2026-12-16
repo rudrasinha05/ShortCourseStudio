@@ -34,9 +34,15 @@ try{
  assert.doesNotMatch(loc(ok)??"",/error=/);
  const row=await db.prepare("SELECT college_address FROM student_onboarding").first();
  assert.equal(row.college_address,"Plot 2, Knowledge Park III, Greater Noida, UP 201306");
+ // fetch mode: a mistake keeps the page, names the field, and does not redirect
+ const jm=(data)=>send("/profile/complete/save",{cookie},{method:"POST",headers:{origin:O,"x-requested-with":"fetch","content-type":"multipart/form-data; boundary=zz"},body:Object.entries(data).map(([k,v])=>"--zz\r\nContent-Disposition: form-data; name=\""+k+"\"\r\n\r\n"+v+"\r\n").join("")+"--zz--\r\n"});
+ const badPin=await jm({...base,pincode:"12"});
+ assert.equal(badPin.status,422);const bj=await badPin.json();assert.equal(bj.ok,false);assert.equal(bj.field,"pincode");
+ const noLeet=await jm({...base,college_address:"Plot 2, Knowledge Park III, Greater Noida, UP 201306",leetcode_id:""});
+ assert.equal(noLeet.status,200);assert.equal((await noLeet.json()).ok,true);
  // wizard shows the college address and the photo block
  const page=await html(await send("/profile/complete?role=student&next=%2Fstudent",{cookie}));
- assert.match(page,/name="college_address"/);assert.match(page,/Profile photo/);assert.match(page,/Father/);assert.match(page,/Home address/);
+ assert.match(page,/name="college_address"/);assert.match(page,/Profile photo/);assert.match(page,/Father/);assert.match(page,/Home address/);assert.match(page,/Save &amp; next/);assert.match(page,/Select your college/);assert.match(page,/Manipal Institute of Technology/);
  // photo upload from the wizard goes to the same private store
  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==","base64");
  const up=await send("/profile/photo",{cookie},{method:"POST",headers:{origin:O,"content-type":"image/png"},body:png});

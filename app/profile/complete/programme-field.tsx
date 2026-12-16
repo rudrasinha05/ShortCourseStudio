@@ -1,6 +1,6 @@
 "use client";
 
-import {useState} from "react";
+import {useEffect,useState} from "react";
 
 const otherProgramme = "other-programme";
 
@@ -65,11 +65,12 @@ const programmeGroups = [
  ]},
 ];
 
-export function ProgrammeField({saved}: {saved: string}) {
+export function ProgrammeField({saved,onChange}: {saved: string;onChange?:(programme:string)=>void}) {
  const listed = programmeGroups.some(group=>group.options.includes(saved));
  const [choice,setChoice] = useState(listed ? saved : saved ? otherProgramme : "");
  const [custom,setCustom] = useState(listed ? "" : saved);
  const isOther = choice === otherProgramme;
+ useEffect(()=>{onChange?.(isOther?"other-programme":choice);},[choice,isOther,onChange]);
 
  return <div className="programme-field">
   <label>Programme and branch *
