@@ -124,8 +124,9 @@ try{
  assert.match(await op("note",{id,note:"Internal only note"}),/controlMessage=saved/);
  assert.match(await html("/admin?q=Control%20Tester&application="+id,admin),/Internal only note/);
  assert.doesNotMatch(await html("/student",student),/Internal only note/);
- assert.match(await op("materials",{batch,resourceTitle1:"Private lab handout",resourceUrl1:"https://example.invalid/class",assignmentTitle1:"Lab assignment",assignmentUrl1:"https://example.invalid/assignment",slidesTitle1:"Day one deck",slidesUrl1:"https://example.invalid/slides1",slidesTitle2:"Day two deck",slidesUrl2:"https://example.invalid/slides2"}),/controlMessage=saved/);
- assert.match(await op("materials",{batch,slidesTitle1:"Half",slidesUrl1:""}),/controlMessage=invalid/);
+ assert.match(await op("materials",{batch,resourceTitle1:"Private lab handout",resourceUrl1:"https://example.invalid/class",recordingFields:"yes",recordingUrl1:"https://webex.example.invalid/rec1"}),/controlMessage=saved/);
+ assert.match(await op("materials",{batch,resourceTitle1:"Half",resourceUrl1:""}),/controlMessage=invalid/);
+ for(const day of [1,2])await db.prepare("UPDATE batch_learning_material SET slides_title=?,slides_url=? WHERE slug=? AND batch=? AND day=?").bind("Day "+day+" deck","/api/class-slides?slug="+slug+"&batch="+batch+"&day="+day,slug,batch,day).run();
  assert.doesNotMatch(await html("/student?view=courses",student),/Private lab handout/);
  assert.match(await op("learning",{id,result:"passed"}),/controlMessage=invalid/);
  assert.match(await op("offline-payment",{id,reference:"TEST-01",amount:"2900"}),/controlMessage=invalid/);
@@ -149,11 +150,11 @@ try{
   await db.prepare("INSERT OR REPLACE INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,1,?,?,'','')").bind(slug,batch,ist(future),ist(new Date(Date.now()+90000e3).toISOString().slice(0,16))).run();
   const before=await html("/student?view=courses&course="+id,student);
   assert.match(before,/Course timeline/);
-  assert.doesNotMatch(before,/https:\/\/example\.invalid\/slides1/);
+  assert.doesNotMatch(before,/Download slides/);
   await db.prepare("INSERT OR REPLACE INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,1,?,?,'','https://example.invalid/replay1'),(?,?,2,?,?,'','')").bind(slug,batch,ist(start),ist(past),slug,batch,ist(future),ist(new Date(Date.now()+90000e3).toISOString().slice(0,16))).run();
   const after=await html("/student?view=courses&course="+id,student);
-  assert.match(after,/href="https:\/\/example\.invalid\/slides1"/);
-  assert.doesNotMatch(after,/https:\/\/example\.invalid\/slides2/);
+  const flat=after.replaceAll("<!-- -->","");assert.match(flat,/Download slides: Day 1 deck/);assert.match(flat,/Watch Webex recording/);
+  assert.doesNotMatch(flat,/Day 2 deck/);
   assert.match(after,/Slides unlock after this class ends/);
   assert.match(after,/20(?:<!-- -->)?% complete/);
  }

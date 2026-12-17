@@ -21,13 +21,10 @@ export function CourseTimeline({title,slots,timeline,materials,tests=[],attempts
     <span>{s.starts_at?formatClassTime(s.starts_at)+" IST":"Time to be announced"}</span>
     <div className="actions">
      {s.live_url&&t.state!=="completed"&&<a className="textlink" href={s.live_url} target="_blank" rel="noopener noreferrer">Join live class</a>}
-     {s.replay_url&&<a className="textlink" href={s.replay_url} target="_blank" rel="noopener noreferrer">Watch recording</a>}
-     {slides&&<a className="textlink" href={slides.url} target="_blank" rel="noopener noreferrer">Slides: {slides.title}</a>}
+     {s.replay_url&&<a className="textlink" href={s.replay_url} target="_blank" rel="noopener noreferrer">Watch Webex recording</a>}
+     {slides&&<a className="textlink" href={slides.url} download>Download slides: {slides.title}</a>}
      {m?.resource_url&&<a className="textlink" href={m.resource_url} target="_blank" rel="noopener noreferrer">{m.resource_title||"Resource"}</a>}
-     {t.state==="completed"&&m?.assignment_url&&<a className="textlink" href={m.assignment_url} target="_blank" rel="noopener noreferrer">Assessment: {m.assignment_title||"Open"}</a>}
     </div>
-    {t.state==="completed"&&!m?.assignment_url&&<small>Assessment to be announced.</small>}
-    {t.state!=="completed"&&<small>Daily assessment unlocks after class completion.</small>}
     {test&&<p className="test-line">{t.state!=="completed"&&!attempt?<small>Day {s.day} test: {test.title} · {test.questions.length} question{test.questions.length===1?"":"s"} · {test.duration_minutes} min · pass mark {test.pass_percent}% — opens after this class ends.</small>
      :<><strong>Test:</strong> {test.title} · {test.questions.length} question{test.questions.length===1?"":"s"} · pass mark {test.pass_percent}% · {attempt?<>{attempt.correct}/{attempt.total} ({attempt.score_percent}%) {attempt.score_percent>=test.pass_percent?"✓ passed":"below pass mark"} · <a className="textlink" href={"/student/assessment?course="+courseId+"&day="+s.day}>View result</a></>:<a className="btn secondary" href={"/student/assessment?course="+courseId+"&day="+s.day} target="_blank" rel="noopener noreferrer">Start test ({test.duration_minutes} min, proctored)</a>}</>}</p>}
     {!m?.slides_url?(t.state==="completed"?<small>Slides will appear here when your faculty adds them.</small>:null):t.state!=="completed"?<small>Slides unlock after this class ends.</small>:null}

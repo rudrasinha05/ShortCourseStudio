@@ -1,3 +1,4 @@
+import {MAX_SLIDE_BYTES} from "@/lib/class-slide-files";
 import {STUDENT_PRIVACY_VERSION} from "@/lib/student-privacy";
 import {adminFacultyAccount,facultyIdentity} from "@/lib/faculty-auth";
 import {readAdminSchedule} from "@/lib/batch-schedule";
@@ -34,7 +35,7 @@ function receipt(req:Request,id:string,token:string,step:"billing"|"receipt"="re
  const cookie=accessCookie+"="+id+"."+token+"; Path=/apply; HttpOnly; Max-Age=604800"+(secure?"; SameSite=None; Secure; Partitioned":"; SameSite=Lax");
  return move(checkoutUrl(step,id),cookie);
 }
-async function readForm(req:Request,allowFile:boolean){
+async function readForm(req:Request,allowFile:boolean,limit=3*maxSyllabusBytes+32000){
  const type=req.headers.get("content-type")??"",encoded=type.toLowerCase().startsWith("application/x-www-form-urlencoded");
  const multipart=allowFile&&type.toLowerCase().startsWith("multipart/form-data;");
  if(!encoded&&!multipart)return null;
@@ -44,7 +45,7 @@ async function readForm(req:Request,allowFile:boolean){
   for(;;){
    const part=await reader.read();if(part.done)break;
    length+=part.value.length;
-   if(length>(multipart?3*maxSyllabusBytes+32000:18000)){await reader.cancel();return null;}
+   if(length>(multipart?limit:18000)){await reader.cancel();return null;}
    chunks.push(part.value);
   }
   const bytes=new Uint8Array(length);let offset=0;
@@ -61,7 +62,8 @@ export async function POST(req:Request){
  const user=facultyAction?await facultyIdentity(req.headers):requestIdentity(req.headers);
  const faculty=facultyAction&&user?await facultyFor(user):null;
  if(facultyAction&&!faculty)return text("Active faculty access is required.",403);
- const f=await readForm(req,path==="/forms/faculty/proposal");if(!f)return text("Invalid or oversized form. Go back and try again.",400);
+ const slideUpload=path==="/forms/faculty/slides"||path==="/forms/admin/control/materials";
+ const f=await readForm(req,path==="/forms/faculty/proposal"||slideUpload,slideUpload?3*MAX_SLIDE_BYTES+64000:undefined);if(!f)return text("Invalid or oversized form. Go back and try again.",400);
  const val=(key:string)=>{const v=f.get(key);return typeof v==="string"?v:"";};
  const validSlug=(s:string)=>/^[a-z0-9-]{1,90}$/.test(s)?s:"";
  const slug=validSlug(val("slug"));
@@ -146,7 +148,8 @@ export async function POST(req:Request){
     return move("/faculty?view=teaching&message="+(ok?"session-saved":"session-invalid")+"#assigned");
    }
    if(path.endsWith("/slides")){
-    const ok=await saveFacultySlides(faculty,slug,val("batch"),val("day"),val("slidesTitle"),val("slidesUrl"));
+    const upload=f.get("slidesFile");
+    const ok=await saveFacultySlides(faculty,slug,val("batch"),val("day"),val("slidesTitle"),typeof upload==="object"&&upload?.size?upload:undefined,val("slidesRemove")==="yes",val("recordingUrl"));
     return move("/faculty?view=teaching&message="+(ok?"slides-saved":"slides-invalid")+"#assigned");
    }
    const form=proposal?file("submissionPdf"):undefined;
@@ -188,7 +191,7 @@ export async function POST(req:Request){
     op==="note"?[await addApplicantNote(actor,val("id"),val("note")),"applications"]:
     op==="learning"?[await recordLearning(actor,val),"applications"]:
     op==="proposal-revision"?[await markProposalRevision(actor,val("id"),val("note")),"faculty-proposals"]:
-    op==="materials"?[await saveMaterials(actor,val),"learning-materials"]:
+    op==="materials"?[await saveMaterials(actor,val,name=>{const v=f.get(name);return typeof v==="object"&&v?.size?v:undefined;}),"learning-materials"]:
     op==="assessment"?[await saveAdminAssessment(actor,val),"learning-materials"]:
     op==="assessment-reset"?[await resetAdminAttempt(actor,val),"applications"]:
     op==="offline-payment"?[await recordOfflinePayment(actor,val("id"),val("reference"),val("amount")),"applications"]:

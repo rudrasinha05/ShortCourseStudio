@@ -1,6 +1,8 @@
 import {facultyIdentity} from "@/lib/faculty-auth";
 import {checkoutStatus,getBillingAddress} from "@/lib/billing";
 import {hasClassAccess} from "@/lib/class-sessions";
+import {openSlides} from "@/lib/class-slide-files";
+import {wishlistStudentIdentity} from "@/lib/wishlist";
 import {audit,actorFor} from "@/lib/admin-controls";
 import {proposalDocument,requestIdentity} from "@/lib/portals";
 import { z } from "zod";
@@ -99,6 +101,11 @@ export async function GET(req:Request){
   const file=await proposalDocument(url.searchParams.get("id")??"",await facultyIdentity(req.headers),await authorizedAdmin(req),kind);
   if(!file)return fail("Syllabus not found.",404);
   return new Response(file.body,{headers:{"Content-Type":kind==="details"?"text/plain; charset=utf-8":"application/pdf","Content-Disposition":'attachment; filename="'+(kind==="details"?"online-submission.txt":kind+".pdf")+'"',"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+ }
+ if(path==="/api/class-slides"){
+  const q=url.searchParams,file=await openSlides(await authorizedAdmin(req),await facultyIdentity(req.headers),wishlistStudentIdentity(req.headers),q.get("slug")??"",q.get("batch")??"",Number(q.get("day")));
+  if(!file)return fail("Slides not found.",404);
+  return new Response(file.object.body,{headers:{"Content-Type":file.object.httpMetadata?.contentType??"application/octet-stream","Content-Disposition":'attachment; filename="'+file.name+'"',"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
  }
  if(path!=="/api/admin")return fail("Not found.",404);
  if(!await authorizedAdmin(req))return fail("Admin access denied.",401);

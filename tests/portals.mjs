@@ -9,6 +9,8 @@ const actor=(id,email)=>({"oai-authenticated-user-id":id,"oai-authenticated-user
 const admin=actor("admin-id","admin@example.invalid"), alice=actor("faculty-a","alice@example.invalid"), bob=actor("faculty-b","bob@example.invalid"), student=actor("student-a","student@example.invalid"), other=actor("student-b","other@example.invalid");
 const req=(path,headers={},data)=>scopedFetch(mf,"https://site.test"+path,{method:data?"POST":"GET",headers:{...headers,...(data?{"Content-Type":"application/x-www-form-urlencoded","Origin":"https://site.test"}:{})},body:data?new URLSearchParams(data).toString():undefined,redirect:"manual"});
 const html=async(path,headers)=>await(await req(path,headers)).text();
+const upload=async(path,headers,data,file)=>{const body=new FormData();for(const [k,v] of Object.entries(data))body.set(k,v);if(file)body.set("slidesFile",file);const r=new Request("https://site.test"+path,{method:"POST",body});const res=await scopedFetch(mf,r.url,{method:"POST",headers:{...headers,Origin:"https://site.test","Content-Type":r.headers.get("Content-Type")},body:await r.arrayBuffer(),redirect:"manual"});assert.equal(res.status,303);return res.headers.get("Location");};
+const pptx=()=>new File([new Uint8Array([0x50,0x4b,0x03,0x04,1,2,3,4,5,6,7,8,9,10])],"deck.pptx");
 const result=async(path,headers,data)=>{const res=await req(path,headers,data);assert.equal(res.status,303);return res.headers.get("Location");};
 try{
  const db=await mf.getD1Database("DB");
@@ -129,16 +131,21 @@ try{
  assert.match(payPage,/₹3,500\.50/);
  assert.match(payPage,/₹2,500\.25/);
  assert.doesNotMatch(await html("/faculty?view=income",bob),/₹3,500\.50/);
- assert.match(await result("/forms/faculty/slides",alice,{...a,day:"1",slidesTitle:"Day 1 deck",slidesUrl:"https://slides.example.invalid/day1"}),/slides-saved/);
- assert.match(await result("/forms/faculty/slides",bob,{...a,day:"1",slidesTitle:"Hijack",slidesUrl:"https://slides.example.invalid/x"}),/slides-invalid/);
- assert.match(await result("/forms/faculty/slides",alice,{...a,day:"1",slidesTitle:"Bad",slidesUrl:"http://insecure.example.invalid/x"}),/slides-invalid/);
- assert.match(await result("/forms/faculty/slides",alice,{...a,day:"2",slidesTitle:"Title only",slidesUrl:""}),/slides-invalid/);
+ assert.match(await upload("/forms/faculty/slides",alice,{...a,day:"1",slidesTitle:"Day 1 deck",recordingUrl:"https://webex.example.invalid/rec"},pptx()),/slides-saved/);
+ assert.match(await upload("/forms/faculty/slides",bob,{...a,day:"1",slidesTitle:"Hijack"},pptx()),/slides-invalid/);
+ assert.match(await upload("/forms/faculty/slides",alice,{...a,day:"1",recordingUrl:"http://insecure.example.invalid/x"}),/slides-invalid/);
+ assert.match(await upload("/forms/faculty/slides",alice,{...a,day:"2",slidesTitle:"Fake"},new File([new Uint8Array([1,2,3,4,5,6,7,8,9])],"fake.pptx")),/slides-invalid/);
+ assert.match(await upload("/forms/faculty/slides",alice,{...a,day:"2",slidesTitle:"Wrong type"},new File([new Uint8Array([0x50,0x4b,3,4,5,6,7,8,9])],"deck.exe")),/slides-invalid/);
  const slidePage=await html("/faculty?view=teaching",alice);
  assert.match(slidePage,/Slides added · edit/);
- assert.match(slidePage,/0(?:<!-- -->)?\/(?:<!-- -->)?0(?:<!-- -->)? attended|attended/);
- assert.match(slidePage,/value="https:\/\/slides\.example\.invalid\/day1"/);
+ assert.match(slidePage,/value="https:\/\/webex\.example\.invalid\/rec"/);
+ const dl=await req("/api/class-slides?slug="+a.slug+"&batch="+a.batch+"&day=1",alice);
+ assert.equal(dl.status,200);assert.match(dl.headers.get("content-disposition")??"",/attachment; filename="deck\.pptx"/);
+ assert.equal((await req("/api/class-slides?slug="+a.slug+"&batch="+a.batch+"&day=1",bob)).status,404);
+ assert.equal((await req("/api/class-slides?slug="+a.slug+"&batch="+a.batch+"&day=1",student)).status,404);
  assert.match(await html("/admin?section=classes&course="+slug,admin),/Batch progress/);
- assert.match(await result("/forms/faculty/slides",alice,{...a,day:"1",slidesTitle:"",slidesUrl:""}),/slides-saved/);
+ assert.match(await upload("/forms/faculty/slides",alice,{...a,day:"1",slidesRemove:"yes"}),/slides-saved/);
+ assert.equal((await req("/api/class-slides?slug="+a.slug+"&batch="+a.batch+"&day=1",alice)).status,404);
  const quiz="Q: 1+1?\nA) 1\nB) 2\nAnswer: B";
  assert.match(await result("/forms/faculty/assessment",alice,{...a,day:"1",title:"Day 1 quiz",questions:quiz,pass:"50"}),/test-saved/);
  assert.match(await result("/forms/faculty/assessment",bob,{...a,day:"1",title:"Hijack",questions:quiz,pass:"50"}),/test-invalid/);

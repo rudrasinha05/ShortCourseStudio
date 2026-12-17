@@ -117,6 +117,8 @@ export async function portalSessionAction(req:Request,db:D1Database,configuredOw
 function allowedRoles(path:string):PortalRoleSession[]{
  if(isAt(path,"/faculty")||isAt(path,"/forms/faculty"))return ["faculty"];
  if(path==="/api/faculty-syllabus")return ["faculty","admin"];
+ // Slide downloads: the signed-in portal decides who is asking (student, the batch's faculty or admin).
+ if(path==="/api/class-slides")return ["student","faculty","admin"];
  if(isAt(path,"/staff"))return ["staff"];
  if(["/forms/admin/finance-export","/forms/admin/review","/forms/admin/control/learning","/forms/admin/control/support","/forms/admin/control/offline-payment"].includes(path))return ["admin","staff"];
  if(isAt(path,"/admin")||isAt(path,"/forms/admin")||isAt(path,"/api/admin"))return ["admin"];

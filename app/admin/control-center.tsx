@@ -1,6 +1,7 @@
 import "./s3-admin.css";
 import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
+import {getClassSessions} from "@/lib/class-sessions";
 import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,reviewLines,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
 import {CRASH_SLUG,TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments} from "@/lib/assessments";
@@ -19,15 +20,17 @@ type Course=Awaited<ReturnType<typeof getCourses>>[number];
 const Field=({name,label,value="",max=90}:{name:string;label:string;value?:string;max?:number})=><label>{label}<input name={name} maxLength={max} defaultValue={value}/></label>;
 export async function ControlCenter({courses,selected,view,audit={}}:{courses:Course[];selected:Course;view:string;audit?:AuditFilters}){
  const c=cDayNumber(selected.slug)?courses.find(x=>x.slug===CRASH_SLUG)!:selected;
- const [content,notices,rules,history,log,reports,materials,tests,portalData,idMap,currentBatchCode]=await Promise.all([
+ const [content,notices,rules,history,log,reports,materials,tests,portalData,idMap,currentBatchCode,sessionRows]=await Promise.all([
   view==="content"?getSiteContent():null,view==="messages"?getNoticeTemplates():null,
   view==="batch"?getBatchRules(c.slug,c.batch):null,view==="batch"?batchHistory(c.slug):[],
   view==="audit"?getAudit(audit):null,view==="summary"?batchReports():[],view==="resources"?getMaterials(c.slug,c.batch):[],view==="resources"?getAssessments(c.slug,c.batch):[],
   view==="batch"?adminDashboard():null,
   ["batch","summary","content","resources"].includes(view)?courseAndBatchIds(courses):null,
   view==="batch"||view==="resources"?batchCode(c.slug,c.batch,c.title):null,
+  view==="resources"?getClassSessions(c.slug,c.batch,true):[],
  ]);
  const courseId=idMap?.get(c.slug)?.courseId??"";
+ const rec=(day:number)=>sessionRows.find(x=>x.day===day)?.replay_url??"";
  const dayCount=daysFromDetails(c.teachingDetails),days=dayList(dayCount),finalRow=finalMaterial(materials,dayCount);
  const currentBatchId=currentBatchCode?.code??(courseId?formatBatchCode(courseId,c.batch,c.schedule):c.batch);
  const suggestedBatch=view==="batch"?nextBatchKey(courseId,[c.batch,...history.map(b=>b.batch)]):"";
@@ -156,21 +159,24 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
    </form>
    <FormHelpers formId="notices-form"/>
   </section>}
-  {view==="resources"&&<section id="learning-materials" className="portal-section"><h2>Class resources and assignments</h2>
+  {view==="resources"&&<section id="learning-materials" className="portal-section"><h2>Class resources</h2>
    <div className="dt-facts" aria-label="Course length">
     <span><strong>{c.title}</strong><small>Course ID {courseId} · Batch ID {currentBatchId}</small></span>
     <span><strong>{dayCount} class day{dayCount===1?"":"s"}</strong><small>{c.teachingDetails?c.teachingDetails.hours+" hours in total":"Set the hours and lectures when the course is approved"}</small></span>
-    <span><strong>{materials.filter(x=>x.day!==FINAL_DAY&&(x.resource_url||x.assignment_url||x.slides_url)).length} of {dayCount} days filled</strong><small>Links are HTTPS only</small></span>
+    <span><strong>{materials.filter(x=>x.day!==FINAL_DAY&&(x.resource_url||rec(x.day)||x.slides_url)).length} of {dayCount} days filled</strong><small>Slides upload as PPT, PPTX or PDF</small></span>
    </div>
-   <p className="dt-help">Add resource and assignment links for each class day. They are shown to enrolled students. Lecture slides unlock for students only after that day&apos;s class ends. Restrict access on the hosting service too.</p>
-   <form action="/forms/admin/control/materials" method="post" className="panel formpanel tb">
-    <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-    <div className="dt-summary" aria-label="Days overview">{days.map(day=>{const m=materials.find(x=>x.day===day),n=[m?.resource_url,m?.assignment_url,m?.slides_url].filter(Boolean).length;return <a key={day} href={"#day-material-"+day} className={"dt-chip"+(n?" dt-set":"")}><strong>Day {day}</strong><small>{n?n+" of 3 added":"Empty"}</small></a>;})}</div>
-    {days.map(day=>{const m=materials.find(x=>x.day===day),n=[m?.resource_url,m?.assignment_url,m?.slides_url].filter(Boolean).length;return <details key={day} id={"day-material-"+day} className="dt-card" open={day===1||n>0}><summary>Day {day}<small>{n?n+" of 3 added":"nothing added yet"}</small></summary>
+   <p className="dt-help">For each class day, upload the lecture slides (PPT, PPTX or PDF, up to 20 MB), add the Webex recording link and any extra resource link. Enrolled students can download the slides once that day&apos;s class ends. Upload two or three files per save for large decks.</p>
+   <form action="/forms/admin/control/materials" method="post" encType="multipart/form-data" className="panel formpanel tb">
+    <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/><input type="hidden" name="recordingFields" value="yes"/>
+    <div className="dt-summary" aria-label="Days overview">{days.map(day=>{const m=materials.find(x=>x.day===day),n=[m?.resource_url,rec(day),m?.slides_url].filter(Boolean).length;return <a key={day} href={"#day-material-"+day} className={"dt-chip"+(n?" dt-set":"")}><strong>Day {day}</strong><small>{n?n+" of 3 added":"Empty"}</small></a>;})}</div>
+    {days.map(day=>{const m=materials.find(x=>x.day===day),n=[m?.resource_url,rec(day),m?.slides_url].filter(Boolean).length;return <details key={day} id={"day-material-"+day} className="dt-card" open={day===1||n>0}><summary>Day {day}<small>{n?n+" of 3 added":"nothing added yet"}</small></summary>
      <div className="dt-body"><div className="tb-grid">
       <Field name={"resourceTitle"+day} label="Resource title" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Resource HTTPS URL" value={m?.resource_url} max={1200}/>
-      <Field name={"assignmentTitle"+day} label="Assignment title" value={m?.assignment_title} max={120}/><Field name={"assignmentUrl"+day} label="Assignment HTTPS URL" value={m?.assignment_url} max={1200}/>
-      <Field name={"slidesTitle"+day} label="Lecture slides title (shown after the class ends)" value={m?.slides_title} max={120}/><Field name={"slidesUrl"+day} label="Lecture slides HTTPS URL (PPT, PDF or Google Slides)" value={m?.slides_url} max={1200}/>
+      <Field name={"recordingUrl"+day} label="Webex recording link (students see it as Watch recording)" value={rec(day)} max={1500}/>
+      <Field name={"resourceTitle"+day} label="Extra resource title (optional)" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Extra resource HTTPS URL (optional)" value={m?.resource_url} max={1200}/>
+      <Field name={"slidesTitle"+day} label="Slides title (optional)" value={m?.slides_title} max={120}/>
+      <label>Lecture slides file (PPT, PPTX or PDF)<input type="file" name={"slidesFile"+day} accept=".ppt,.pptx,.pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf"/></label>
+      {m?.slides_url&&<p className="tb-hint">Slides saved: {m.slides_title||"Lecture slides"} · <a className="textlink" href={m.slides_url}>Download</a> · uploading a new file replaces it. <label><input type="checkbox" name={"slidesRemove"+day} value="yes"/> Remove slides</label></p>}
      </div></div>
     </details>;})}
     <details className="dt-card" open={!!finalRow?.assignment_url}><summary>Final assessment · CodeChef<small>{finalRow?.assignment_url?"link added":"not added yet"}</small></summary>

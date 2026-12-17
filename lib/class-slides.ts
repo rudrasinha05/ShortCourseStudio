@@ -1,6 +1,8 @@
 import {db} from "./enrollment";
 import {MAX_COURSE_DAYS,courseDayCount,validDay} from "./course-days";
 import type {Faculty} from "./portals";
+import {removeSlides,storeSlides} from "./class-slide-files";
+import {safeUrl} from "./class-sessions";
 import {notifyBatch} from "./student-notifications";
 
 export type SessionState="upcoming"|"live"|"completed";
@@ -30,19 +32,29 @@ export function courseProgress(timeline:Timeline[]){
  return {finished,attended,percent:timeline.length?Math.round(finished*100/timeline.length):0,next:next?.day??null};
 }
 
-const httpsOnly=(s:string)=>{
- if(!s)return true;
- if(s.length>1200||/[\u0000-\u0020\u007f]/.test(s))return false;
- try{const u=new URL(s);return u.protocol==="https:"&&!!u.hostname&&!u.username&&!u.password;}catch{return false;}
-};
-// Faculty may set or clear only the slides of days in their own assigned, active batches.
-export async function saveFacultySlides(faculty:Faculty,slug:string,batch:string,day:string,title:string,url:string){
- title=title.trim();url=url.trim();
- if(!validDay(Number(day))||slug.length>90||batch.length>30||title.length>120||!httpsOnly(url)||Boolean(title)!==Boolean(url))return false;
- const owns="EXISTS (SELECT 1 FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE a.slug=? AND a.batch=? AND a.faculty_id=? AND f.active=1)";
- const r=await db().prepare("INSERT INTO batch_learning_material(slug,batch,day,slides_title,slides_url) SELECT ?,?,?,?,? WHERE "+owns+" ON CONFLICT(slug,batch,day) DO UPDATE SET slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,Number(day),title,url,slug,batch,faculty.id).run();
- if(r.meta.changes&&url)await notifyBatch(slug,batch,"slides","Day "+day+" slides added",title,"/student?view=courses");
- return !!r.meta.changes;
+// Faculty may upload, replace or remove the slides, and set the recording link, only for days of their own assigned, active batches.
+export async function saveFacultySlides(faculty:Faculty,slug:string,batch:string,day:string,title:string,file:File|undefined,remove:boolean,recording:string){
+ title=title.trim();recording=recording.trim();
+ const n=Number(day);
+ if(!validDay(n)||slug.length>90||batch.length>30||title.length>120||!safeUrl(recording))return false;
+ const owns=await db().prepare("SELECT 1 AS ok FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE a.slug=? AND a.batch=? AND a.faculty_id=? AND f.active=1").bind(slug,batch,faculty.id).first();
+ if(!owns)return false;
+ const d=db();
+ let uploaded=false;
+ if(file){
+  const stored=await storeSlides(slug,batch,n,file);
+  if(!stored)return false;
+  await d.prepare("INSERT INTO batch_learning_material(slug,batch,day,slides_title,slides_url) VALUES(?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,n,title||"Day "+n+" slides",stored.url).run();
+  uploaded=true;
+ }else if(remove){
+  await removeSlides(slug,batch,n);
+  await d.prepare("UPDATE batch_learning_material SET slides_title='',slides_url='' WHERE slug=? AND batch=? AND day=?").bind(slug,batch,n).run();
+ }else if(title){
+  await d.prepare("UPDATE batch_learning_material SET slides_title=? WHERE slug=? AND batch=? AND day=? AND slides_url<>''").bind(title,slug,batch,n).run();
+ }
+ await d.prepare("INSERT INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,?,'','','',?) ON CONFLICT(slug,batch,day) DO UPDATE SET replay_url=excluded.replay_url").bind(slug,batch,n,recording).run();
+ if(uploaded)await notifyBatch(slug,batch,"slides","Day "+n+" slides added",title||"Day "+n+" slides","/student?view=courses");
+ return true;
 }
 
 import {enrolledSql} from "./enrollment";

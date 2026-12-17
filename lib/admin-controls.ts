@@ -1,3 +1,5 @@
+import {removeSlides,storeSlides} from "./class-slide-files";
+import {safeUrl} from "./class-sessions";
 import {FINAL_DAY,LEGACY_FINAL_DAY,courseDayCount,dayList} from "./course-days";
 import {z} from "zod";
 import {nextCertificateNumber,certificatePattern,batchKeyPattern,nextBatchKey,courseIdFor,courseCode} from "./ids";
@@ -356,16 +358,35 @@ export type Material={day:number;resource_title:string;resource_url:string;assig
 export async function getMaterials(slug:string,batch:string){
  return (await db().prepare("SELECT day,resource_title,resource_url,assignment_title,assignment_url,slides_title,slides_url FROM batch_learning_material WHERE slug=? AND batch=? ORDER BY day").bind(slug,batch).all<Material>()).results;
 }
-export async function saveMaterials(actor:string,val:Reader){
+export async function saveMaterials(actor:string,val:Reader,file:(name:string)=>File|undefined=()=>undefined){
  const slug=val("slug"),batch=val("batch"),c=await lookup(slug);
  if(!c||registrationSlug(slug)!==slug||c.batch!==batch)return false;
  const dayCount=await courseDayCount(slug);
- const entries=[...dayList(dayCount),FINAL_DAY].map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),at:val("assignmentTitle"+i).trim(),au:val("assignmentUrl"+i).trim(),st:val("slidesTitle"+i).trim(),su:val("slidesUrl"+i).trim()}));
- if(entries.some(x=>x.rt.length>120||x.at.length>120||!https.safeParse(x.ru).success||!https.safeParse(x.au).success||!https.safeParse(x.su).success||x.st.length>120||Boolean(x.rt)!==Boolean(x.ru)||Boolean(x.at)!==Boolean(x.au)||Boolean(x.st)!==Boolean(x.su)))return false;
+ const before=await getMaterials(slug,batch);
+ const keep=(day:number)=>before.find(b=>b.day===day);
+ const entries=[...dayList(dayCount),FINAL_DAY].map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),
+  // Day rows no longer take an assignment; whatever was saved earlier is left untouched. Only the final row (CodeChef) uses it.
+  at:i===FINAL_DAY?val("assignmentTitle"+i).trim():keep(i)?.assignment_title??"",au:i===FINAL_DAY?val("assignmentUrl"+i).trim():keep(i)?.assignment_url??"",
+  st:val("slidesTitle"+i).trim(),file:i===FINAL_DAY?undefined:file("slidesFile"+i),remove:val("slidesRemove"+i)==="yes",rec:i===FINAL_DAY||val("recordingFields")!=="yes"?null:val("recordingUrl"+i).trim()}));
+ if(entries.some(x=>x.rt.length>120||x.at.length>120||x.st.length>120||!https.safeParse(x.ru).success||!https.safeParse(x.au).success||!safeUrl(x.rec??"")||Boolean(x.rt)!==Boolean(x.ru)||Boolean(x.at)!==Boolean(x.au)))return false;
  const final=entries.find(x=>x.i===FINAL_DAY)!;
  if(final.au&&!(new URL(final.au).hostname==="codechef.com"||new URL(final.au).hostname.endsWith(".codechef.com")))return false;
- const before=await getMaterials(slug,batch);
- const d=db();await d.batch([...entries.map(x=>d.prepare("INSERT INTO batch_learning_material(slug,batch,day,resource_title,resource_url,assignment_title,assignment_url,slides_title,slides_url) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET resource_title=excluded.resource_title,resource_url=excluded.resource_url,assignment_title=excluded.assignment_title,assignment_url=excluded.assignment_url,slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,x.i,x.rt,x.ru,x.at,x.au,x.st,x.su)),...(dayCount<LEGACY_FINAL_DAY?[d.prepare("DELETE FROM batch_learning_material WHERE slug=? AND batch=? AND day=?").bind(slug,batch,LEGACY_FINAL_DAY)]:[]),auditStmt(actor,"save learning materials",slug+"/"+batch)]);
- if(entries.some(x=>x.su&&x.su!==before.find(b=>b.day===x.i)?.slides_url))await notifyBatch(slug,batch,"materials","New class materials","Resources, assignments or slides were updated for your course.","/student?view=courses");
+ // Slides: a new upload replaces the old file, "remove" clears it, otherwise the saved file stays.
+ const slides=new Map<number,{title:string;url:string}>();
+ for(const x of entries){
+  const old=keep(x.i);
+  if(x.file){
+   const stored=await storeSlides(slug,batch,x.i,x.file);
+   if(!stored)return false;
+   slides.set(x.i,{title:x.st||"Day "+x.i+" slides",url:stored.url});
+  }else if(x.remove){
+   await removeSlides(slug,batch,x.i);slides.set(x.i,{title:"",url:""});
+  }else slides.set(x.i,{title:old?.slides_url?(x.st||old.slides_title):"",url:old?.slides_url??""});
+ }
+ const d=db();await d.batch([...entries.map(x=>{const sl=slides.get(x.i)!;return d.prepare("INSERT INTO batch_learning_material(slug,batch,day,resource_title,resource_url,assignment_title,assignment_url,slides_title,slides_url) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET resource_title=excluded.resource_title,resource_url=excluded.resource_url,assignment_title=excluded.assignment_title,assignment_url=excluded.assignment_url,slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,x.i,x.rt,x.ru,x.at,x.au,sl.title,sl.url);}),
+  // The recording link lives with the class schedule, so students see it as "Watch recording".
+  ...entries.filter(x=>x.rec!==null).map(x=>d.prepare("INSERT INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,?,'','','',?) ON CONFLICT(slug,batch,day) DO UPDATE SET replay_url=excluded.replay_url").bind(slug,batch,x.i,x.rec)),
+  ...(dayCount<LEGACY_FINAL_DAY?[d.prepare("DELETE FROM batch_learning_material WHERE slug=? AND batch=? AND day=?").bind(slug,batch,LEGACY_FINAL_DAY)]:[]),auditStmt(actor,"save learning materials",slug+"/"+batch)]);
+ if(entries.some(x=>x.file&&slides.get(x.i)?.url))await notifyBatch(slug,batch,"materials","New class materials","Resources or slides were updated for your course.","/student?view=courses");
  return true;
 }

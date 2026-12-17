@@ -104,6 +104,14 @@ const rawPost = (path, fields, cookie = "") =>
     body: new URLSearchParams(fields),
   });
 
+const rawUpload = (path, fields, cookie = "") => {
+  const body = new FormData();
+  for (const [k, v] of Object.entries(fields)) body.set(k, v);
+  body.set("slidesFile", new File([new Uint8Array([0x50,0x4b,0x03,0x04,1,2,3,4,5,6,7,8,9,10])],"deck.pptx"));
+  const r = new Request(`${origin}${path}`, { method: "POST", body });
+  return r.arrayBuffer().then((bytes) => mf.dispatchFetch(r.url, { method: "POST", redirect: "manual", headers: { origin, "content-type": r.headers.get("content-type"), ...(cookie ? { cookie } : {}) }, body: bytes }));
+};
+
 const rawGet = async (path, cookie = "") => {
   const res = await mf.dispatchFetch(`${origin}${path}`, {
     redirect: "manual",
@@ -369,13 +377,11 @@ try {
     const sRes = await rawPost("/forms/faculty/session", { slug: courseSlug, batch: "batch-1", day, start, end, live, replay: "" }, facultyCookie);
     assert.match(sRes.headers.get("location") ?? "", /message=session-saved/);
   }
-  await rawPost("/forms/faculty/slides", {
-    slug: courseSlug, batch: "batch-1", day: "1",
-    slidesTitle: "Day 1 Locked Deck", slidesUrl: "https://slides.example.invalid/day1.pdf",
+  await rawUpload("/forms/faculty/slides", {
+    slug: courseSlug, batch: "batch-1", day: "1", slidesTitle: "Day 1 Locked Deck", recordingUrl: "",
   }, facultyCookie);
-  await rawPost("/forms/faculty/slides", {
-    slug: courseSlug, batch: "batch-1", day: "2",
-    slidesTitle: "Day 2 Finished Deck", slidesUrl: "https://slides.example.invalid/day2.pdf",
+  await rawUpload("/forms/faculty/slides", {
+    slug: courseSlug, batch: "batch-1", day: "2", slidesTitle: "Day 2 Finished Deck", recordingUrl: "",
   }, facultyCookie);
   await rawPost("/forms/faculty/assessment", {
     slug: courseSlug, batch: "batch-1", day: "1",
@@ -388,16 +394,18 @@ try {
   // Before Day 1 ends: Day 1 slides & test are LOCKED for students, Day 2 slides are UNLOCKED.
   assert.match((await rawGet("/faculty?view=teaching", facultyCookie)).text, /Slides locked until class ends/);
   const studentCourseLocked = strip(await (await req(`/student?view=courses&course=${appId}`, studentHeaders)).text());
-  assert.ok(!studentCourseLocked.includes("https://slides.example.invalid/day1.pdf"));
+  assert.ok(!studentCourseLocked.includes("Day 1 Locked Deck"));
   assert.match(studentCourseLocked, /Slides unlock after this class ends\./);
+  assert.equal((await req(`/api/class-slides?slug=${courseSlug}&batch=batch-1&day=1`, studentHeaders)).status, 404);
+  assert.equal((await req(`/api/class-slides?slug=${courseSlug}&batch=batch-1&day=2`, studentHeaders)).status, 200);
   assert.match(studentCourseLocked, /opens after this class ends\./);
-  assert.match(studentCourseLocked, /https:\/\/slides\.example\.invalid\/day2\.pdf/);
+  assert.match(studentCourseLocked, /Download slides: Day 2 Finished Deck/);
 
   // Faculty marks Day 1 complete -> Day 1 slides & test unlock.
   assert.match((await rawPost("/forms/faculty/progress", { slug: courseSlug, batch: "batch-1", day: "1", done: "yes" }, facultyCookie)).headers.get("location") ?? "", /progress-saved/);
   assert.match((await rawGet("/faculty?view=teaching", facultyCookie)).text, /Slides unlocked for students/);
   const studentCourseUnlocked = strip(await (await req(`/student?view=courses&course=${appId}`, studentHeaders)).text());
-  assert.match(studentCourseUnlocked, /https:\/\/slides\.example\.invalid\/day1\.pdf/);
+  assert.match(studentCourseUnlocked, /Download slides: Day 1 Locked Deck/);
   assert.match(studentCourseUnlocked, /Start test \(20 min, proctored\)/);
 
   // 8. Staff Portal lifecycle: denied / disabled-with-reason / admissions / academic / reports.

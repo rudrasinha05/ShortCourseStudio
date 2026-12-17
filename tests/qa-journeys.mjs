@@ -813,17 +813,14 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
       },
       { cookie: facCookie },
     );
-    await form(
-      "/forms/faculty/slides",
-      {
-        slug: j2Slug,
-        batch: j2Batch,
-        day: "1",
-        slidesTitle: "Cloud Day 1 Deck",
-        slidesUrl: "https://slides.example.invalid/cloud-day1.pdf",
-      },
-      { cookie: facCookie },
-    );
+    {
+      const body = new FormData();
+      for (const [k, v] of Object.entries({ slug: j2Slug, batch: j2Batch, day: "1", slidesTitle: "Cloud Day 1 Deck", recordingUrl: "" })) body.set(k, v);
+      body.set("slidesFile", new File([new Uint8Array([0x50,0x4b,0x03,0x04,1,2,3,4,5,6,7,8,9,10])],"deck.pptx"));
+      const r = new Request(ORIGIN + "/forms/faculty/slides", { method: "POST", body });
+      const up = await req("/forms/faculty/slides", { cookie: facCookie, origin: ORIGIN, "content-type": r.headers.get("content-type") }, { method: "POST", body: await r.arrayBuffer() });
+      assert.match(up.headers.get("location") ?? "", /slides-saved/);
+    }
     await form(
       "/forms/faculty/progress",
       { slug: j2Slug, batch: j2Batch, day: "1", done: "yes" },

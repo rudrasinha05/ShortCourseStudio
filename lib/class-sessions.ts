@@ -27,7 +27,7 @@ function localTime(s:string){
  const d=new Date(s+"Z");
  return Number.isFinite(d.valueOf())&&d.toISOString().slice(0,16)===s;
 }
-function safeUrl(s:string){
+export function safeUrl(s:string){
  if(s.length>1500||/[\u0000-\u0020\u007f]/.test(s))return false;
  if(!s)return true;
  try{const url=new URL(s);return url.protocol==="https:"&&!!url.hostname&&!url.username&&!url.password;}

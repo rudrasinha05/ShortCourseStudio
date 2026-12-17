@@ -5,6 +5,7 @@ function roleFor(path,h){
  const id=h.get("oai-authenticated-user-id")??"";
  if(/^(?:\/faculty(?:\/|$)|\/forms\/faculty\/)/.test(path))return "faculty";
  if(path==="/api/faculty-syllabus")return /admin|owner/.test(id)?"admin":"faculty";
+ if(path==="/api/class-slides")return /admin|owner/.test(id)?"admin":/faculty/.test(id)?"faculty":"student";
  if(/^\/(?:staff\/|staff$)/.test(path))return "staff";
  if(/^\/(?:forms\/|api\/)?admin(?:\/|$)/.test(path))return id==="admissions"||id==="finance-staff"?"staff":"admin";
  return "student";

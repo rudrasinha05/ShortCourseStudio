@@ -159,7 +159,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
        <form method="post" action="/forms/faculty/progress"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/><button className="btn secondary" name="done" value={complete?"no":"yes"}>{complete?"Undo completion":"Mark complete"}</button></form>
        <small>{dayState==="live"?"Live now":dayState==="completed"?"Class finished":"Upcoming"} · {rosters[i].perDay[day-1]}/{rosters[i].enrolled} attended</small>
        {slot.live_url&&<a className="textlink" href={slot.live_url} target="_blank" rel="noopener noreferrer">Open meeting link</a>}
-       {(dayMat?.resource_url||dayMat?.assignment_url)&&<small>{dayMat.resource_url&&<a className="textlink" href={dayMat.resource_url} target="_blank" rel="noopener noreferrer">{dayMat.resource_title||"Resource"}</a>}{dayMat.resource_url&&dayMat.assignment_url?" · ":""}{dayMat.assignment_url&&<a className="textlink" href={dayMat.assignment_url} target="_blank" rel="noopener noreferrer">{dayMat.assignment_title||"Assignment"}</a>}</small>}
+       {dayMat?.resource_url&&<small><a className="textlink" href={dayMat.resource_url} target="_blank" rel="noopener noreferrer">{dayMat.resource_title||"Resource"}</a></small>}
        <details className="portal-details"><summary>{slot.live_url?"Meeting link added · edit":"Add meeting link / schedule"}</summary>
         <form method="post" action="/forms/faculty/session" className="portal-fields">
          <input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/>
@@ -171,12 +171,14 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
          <button className="btn secondary">Save meeting and schedule</button>
         </form>
        </details>
-       <details className="portal-details"><summary>{dayMat?.slides_url?"Slides added · edit":"Add lecture slides"}</summary>
-        <form method="post" action="/forms/faculty/slides" className="portal-fields"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/>
-         <label>Slides title<input name="slidesTitle" maxLength={120} defaultValue={dayMat?.slides_title??""} placeholder="Day 1 slides"/></label>
-         <label>Slides HTTPS link (PPT, PDF or Google Slides)<input name="slidesUrl" type="url" maxLength={1200} defaultValue={dayMat?.slides_url??""} placeholder="https://…"/></label>
-         <p className="mutedbox">{dayState==="completed"?"Class is finished, so enrolled students can open these slides now.":"Students see these slides only after this class day ends."} Clear both fields to remove them.</p>
-         <button className="btn secondary">Save slides</button></form>
+       <details className="portal-details"><summary>{dayMat?.slides_url?"Slides added · edit":"Upload slides and recording link"}</summary>
+        <form method="post" action="/forms/faculty/slides" encType="multipart/form-data" className="portal-fields"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/>
+         <label>Lecture slides file (PPT, PPTX or PDF, up to 20 MB)<input type="file" name="slidesFile" accept=".ppt,.pptx,.pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf"/></label>
+         <label>Slides title (optional)<input name="slidesTitle" maxLength={120} defaultValue={dayMat?.slides_title??""} placeholder="Day 1 slides"/></label>
+         <label>Webex recording link<input name="recordingUrl" type="url" maxLength={1500} defaultValue={slot.replay_url} placeholder="https://…"/></label>
+         {dayMat?.slides_url&&<label className="check"><input type="checkbox" name="slidesRemove" value="yes"/> Remove the saved slides</label>}
+         <p className="mutedbox">{dayState==="completed"?"Class is finished, so enrolled students can download these slides now.":"Students can download these slides only after this class day ends."} Uploading a new file replaces the old one.</p>
+         <button className="btn secondary">Save slides and recording</button></form>
        </details>
        {dayMat?.slides_url&&<small>{dayState==="completed"?"Slides unlocked for students":"Slides locked until class ends"}</small>}
        {(()=>{const t=tests[i].find(x=>x.day===day),stat=perf[i].get(day);return <details className="portal-details"><summary>{t?"Day "+day+" test · "+(stat?stat.submitted+" submitted · average "+stat.average+"%"+(stat.flagged?" · "+stat.flagged+" with violations":""):"no submissions yet")+" · edit":"Add Day "+day+" test"}</summary>
