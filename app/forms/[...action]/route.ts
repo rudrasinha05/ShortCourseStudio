@@ -164,6 +164,10 @@ export async function POST(req:Request){
      staffRole:val("returnStaffRole").slice(0,20),staffStatus:val("returnStaffStatus").slice(0,15),
     }));
    }
+   if(op==="faculty-profile"){
+    const message=await updateFacultyProfile(actor,val);
+    return move(adminTarget("faculty-directory",{course:slug,controlMessage:message}));
+   }
    const outcome=op==="support"?[await respondSupport(actor,val("id"),val("response"),val("status")),"support-requests"]:
     op==="batch-rules"?[await saveBatchRules(actor,val),"batch-rules"]:
     op==="batch-switch"?[await switchBatch(actor,val),"batch-rules"]:
@@ -173,7 +177,6 @@ export async function POST(req:Request){
     op==="restore"?[await restoreSettings(actor,val("event")),"change-history"]:
     op==="note"?[await addApplicantNote(actor,val("id"),val("note")),"applications"]:
     op==="learning"?[await recordLearning(actor,val),"applications"]:
-    op==="faculty-profile"?[await updateFacultyProfile(actor,val),"faculty-directory"]:
     op==="proposal-revision"?[await markProposalRevision(actor,val("id"),val("note")),"faculty-proposals"]:
     op==="materials"?[await saveMaterials(actor,val),"learning-materials"]:
     op==="assessment"?[await saveAdminAssessment(actor,val),"learning-materials"]:

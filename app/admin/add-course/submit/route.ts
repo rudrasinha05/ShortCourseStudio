@@ -21,7 +21,7 @@ export async function POST(req:Request){
  if(!faculty)return go("/admin/add-course?status=failed");
  const id=await submitProposal(faculty,val,file("syllabus"),undefined,file("assignmentsPdf"),{assignmentsOptional:true});
  if(!id)return go("/admin/add-course?status=invalid");
- if(!await reviewProposal(id,"approved"))return go("/admin/add-course?status=failed");
+ if(!await reviewProposal(id,"approved",val))return go("/admin/add-course?status=failed");
  await audit(actorFor(req),"course added from submission form",proposalSlug(id));
  return go("/admin?course="+proposalSlug(id)+"&view=syllabus");
 }

@@ -315,10 +315,22 @@ export async function recordOfflinePayment(actor:string,id:string,reference:stri
 
 export async function updateFacultyProfile(actor:string,val:Reader){
  const id=val("id"),name=val("name").trim(),department=val("department").trim(),designation=val("designation").trim(),qualification=val("qualification").trim(),bio=val("bio").trim();
- if(!z.string().uuid().safeParse(id).success||[name,department,designation].some(s=>s.length<2||s.length>100)||qualification.length>150||bio.length>300)return false;
- const r=await db().prepare("UPDATE faculty_profiles SET name=?,department=?,designation=?,qualification=?,bio=? WHERE id=?").bind(name,department,designation,qualification,bio,id).run();
- if(r.meta.changes)await audit(actor,"edit faculty profile",id);
- return !!r.meta.changes;
+ const email=val("email").trim().toLowerCase();
+ if(!z.string().uuid().safeParse(id).success||[name,department,designation].some(s=>s.length<2||s.length>100)||qualification.length>150||bio.length>300||!z.string().email().max(160).safeParse(email).success)return "invalid";
+ const d=db();
+ const current=await d.prepare("SELECT email FROM faculty_profiles WHERE id=?").bind(id).first<{email:string}>();
+ if(!current||current.email!==val("currentEmail"))return "faculty-profile-stale";
+ const emailChanged=current.email.toLowerCase()!==email;
+ if(emailChanged&&val("confirmEmailChange")!=="yes")return "faculty-email-confirm";
+ const r=await d.prepare(`UPDATE faculty_profiles SET email=?,name=?,department=?,designation=?,qualification=?,bio=?
+  WHERE id=? AND email=? AND NOT EXISTS (SELECT 1 FROM faculty_profiles WHERE lower(email)=? AND id<>?)`)
+  .bind(email,name,department,designation,qualification,bio,id,current.email,email,id).run();
+ if(!r.meta.changes){
+  const conflict=await d.prepare("SELECT 1 FROM faculty_profiles WHERE lower(email)=? AND id<>?").bind(email,id).first();
+  return conflict?"faculty-email-in-use":"faculty-profile-stale";
+ }
+ await audit(actor,emailChanged?"edit faculty profile and sign-in email":"edit faculty profile",id);
+ return "faculty-updated";
 }
 export async function batchReports(){
  return (await db().prepare(`SELECT slug,batch,COUNT(*) AS applications,

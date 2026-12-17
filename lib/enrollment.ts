@@ -1,3 +1,5 @@
+import {existingTeachingDetails,readTeachingDetails,teachingDetailsPrefix} from "./course-teaching-details";
+import {applyCourseCopy} from "./course-copy";
 import {STUDENT_PRIVACY_VERSION} from "./student-privacy";
 import {portalRoleHeader,studentContactHeader} from "./portal-session";
 import { env } from "cloudflare:workers";
@@ -62,16 +64,22 @@ export async function builtinCoursesOn(){
 export async function getCourses(){
  const builtin=await builtinCoursesOn();
  let intakePaused=false, uploaded:Course[]=[], rows:Overrides[]=[], catalogue:{slug:string;visibility:string;definition:string|null}[]=[], limits:{slug:string;batch:string;application_limit:number;closes_at:string;applications:number;fee_paise:number|null}[]=[], faculty:{slug:string;batch:string;faculty:string}[]=[];
+ type PublicFaculty={id:string;name:string;qualification:string;department:string;designation:string};
+ let assignments:{slug:string;batch:string;profile:PublicFaculty}[]=[],previousFaculty=new Map<string,PublicFaculty>(),details=new Map<string,string>();
  if(cfg.DB){
   const seatHold=await flagEnabled(db(),"seat_hold");
-   const [settings,banners,proposals,controls,catalogueRows,limitRows]=await db().batch([
+   const [settings,banners,proposals,controls,catalogueRows,limitRows,assignedRows,detailRows]=await db().batch([
    db().prepare("SELECT * FROM course_settings"),
    db().prepare("SELECT slug,batch,faculty FROM course_banners WHERE faculty<>''"),
-   db().prepare("SELECT p.id,p.title,p.track,p.format,p.summary,p.outcome,p.level,p.tools,p.days,f.name AS instructor FROM faculty_proposals p JOIN faculty_profiles f ON p.faculty_id=f.id WHERE p.status='approved' ORDER BY p.created_at"),
+   db().prepare("SELECT p.id,p.title,p.track,p.format,p.summary,p.outcome,p.level,p.tools,p.days,f.name AS instructor,f.id AS faculty_id,f.qualification,f.department,f.designation,f.active AS faculty_active FROM faculty_proposals p JOIN faculty_profiles f ON p.faculty_id=f.id WHERE p.status='approved' ORDER BY p.created_at"),
    db().prepare("SELECT intake_paused FROM site_controls WHERE id=1"),
    db().prepare("SELECT * FROM course_catalogue"),
    db().prepare("SELECT r.slug,r.batch,r.application_limit,r.closes_at,r.fee_paise,"+applicationCountSql("r",seatHold)+" AS applications FROM batch_rules r"),
+   db().prepare("SELECT a.slug,a.batch,f.id,f.name,f.qualification,f.department,f.designation FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE f.active=1"),
+   db().prepare("SELECT key,value FROM admin_settings WHERE key LIKE ?").bind(teachingDetailsPrefix+"%"),
   ]);
+  assignments=(assignedRows.results as (PublicFaculty&{slug:string;batch:string})[]).map(({slug,batch,...profile})=>({slug,batch,profile}));
+  details=new Map((detailRows.results as {key:string;value:string}[]).map(row=>[row.key,row.value]));
   rows=settings.results as Overrides[]; catalogue=catalogueRows.results as typeof catalogue; limits=limitRows.results as typeof limits;
   intakePaused=!!(controls.results[0] as {intake_paused:number}|undefined)?.intake_paused;
   // Explicit hosted launch only. A saved admin decision always wins, including close.
@@ -81,16 +89,23 @@ export async function getCourses(){
    if(launch)rows.push(launch);
   }
   faculty=banners.results as typeof faculty;
-  uploaded=(proposals.results as {id:string;title:string;track:Course["track"];format:string;summary:string;outcome:string;level:string;tools:string;days:string;instructor:string}[]).map(p=>({
-   slug:"faculty-"+p.id,title:p.title,track:p.track,blurb:p.summary,outcome:p.outcome,level:p.level,tools:p.tools,days:JSON.parse(p.days) as Day[],instructor:p.instructor,...(p.format==="exclusive"?{exclusive:true as const}:{}),
-  }));
+  uploaded=(proposals.results as {id:string;title:string;track:Course["track"];format:string;summary:string;outcome:string;level:string;tools:string;days:string;instructor:string;faculty_id:string;qualification:string;department:string;designation:string;faculty_active:number}[]).map(p=>{
+   const slug="faculty-"+p.id;
+   if(p.faculty_active)previousFaculty.set(slug,{id:p.faculty_id,name:p.instructor,qualification:p.qualification,department:p.department,designation:p.designation});
+   return {
+   slug,title:p.title,track:p.track,blurb:p.summary,outcome:p.outcome,level:p.level,tools:p.tools,days:JSON.parse(p.days) as Day[],instructor:p.instructor,...(p.format==="exclusive"?{exclusive:true as const}:{}),
+  };});
  }
  const custom=catalogue.flatMap(r=>r.definition?[JSON.parse(r.definition) as Course]:[]);
  const now=new Date().toISOString();
  return [...(builtin?COURSES:[]),...uploaded,...custom].map(course=>{
   const o=rows.find(x=>x.slug===course.slug);
   const batch=o?.batch||"batch-1";
-  const instructor=faculty.find(x=>x.slug===course.slug&&x.batch===(course.slug===CRASH_SLUG?"launch":batch))?.faculty.trim()||course.instructor;
+  const assignedFaculty=assignments.find(x=>x.slug===course.slug&&x.batch===batch)?.profile??previousFaculty.get(course.slug);
+  const teachingDetails=readTeachingDetails(details.get(teachingDetailsPrefix+course.slug))??existingTeachingDetails[course.slug];
+  const facultyProfile=assignedFaculty&&teachingDetails?.facultyId===assignedFaculty.id&&teachingDetails.qualification?
+   {...assignedFaculty,qualification:teachingDetails.qualification}:assignedFaculty;
+  const instructor=facultyProfile?.name||faculty.find(x=>x.slug===course.slug&&x.batch===(course.slug===CRASH_SLUG?"launch":batch))?.faculty.trim()||course.instructor;
   const savedStatus=validStatus.safeParse(o?.status).data??"soon";
   const status=savedStatus==="open"&&(!applicationsOpen({status:savedStatus,schedule:o?.schedule??"",mode:o?.mode??""})||(course.exclusive&&!instructor))?"soon":savedStatus;
   const rules=limits.find(r=>r.slug===course.slug&&r.batch===batch);
@@ -98,7 +113,7 @@ export async function getCourses(){
   // Older saved batches may still use the original display title. Keep other custom titles.
   const title=course.slug===CRASH_SLUG&&o?.title?.trim().toLowerCase()==="c by horesh sir"?CRASH_TITLE:o?.title??course.title;
   const visibility=catalogue.find(x=>x.slug===course.slug)?.visibility??"published";
-  return {...course,instructor,intakePaused,visibility,intakeConstraint:constraint,feePaise:rules?.fee_paise??PAISE,needsInstructor:!!course.exclusive&&!course.instructor,title,blurb:o?.blurb??course.blurb,outcome:o?.outcome??course.outcome,days:o?.days?JSON.parse(o.days) as Day[]:course.days,schedule:o?.schedule||"",mode:o?.mode||"",batch,status};
+  return applyCourseCopy({...course,instructor,facultyProfile,teachingDetails,intakePaused,visibility,intakeConstraint:constraint,feePaise:rules?.fee_paise??PAISE,needsInstructor:!!course.exclusive&&!course.instructor,title,blurb:o?.blurb??course.blurb,outcome:o?.outcome??course.outcome,days:o?.days?JSON.parse(o.days) as Day[]:course.days,schedule:o?.schedule||"",mode:o?.mode||"",batch,status});
  });
 }
 export function publicCatalogue<T extends {slug:string;visibility?:string}>(courses:T[]){const bySlug=new Map(courses.map(c=>[c.slug,c]));return courses.filter(c=>c.visibility!=="draft"&&c.visibility!=="archived"&&c.visibility!=="deleted"&&(!cDayNumber(c.slug)||bySlug.get(CRASH_SLUG)?.visibility==="published"));}

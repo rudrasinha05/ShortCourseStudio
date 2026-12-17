@@ -85,6 +85,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
     </section>
 
     <section className="k-detail-section" aria-labelledby="day-by-day-heading">
+     {c.teachingDetails&&!day&&<p className="plan-time">{durationText(c)}</p>}
      <h2 id="day-by-day-heading">{day?"Day "+day+" plan":exclusive?"Day by day · Intensive plan":"Day by day"}</h2>
      {exclusive&&!day?<p className="plan-time" style={{marginBottom:14}}>One instructor covers one module per session. The plan condenses the core topics and practicals of all five modules.</p>:!exclusive&&<p className="plan-time" style={{marginBottom:14}}>Each session combines a lecture, a guided lab, a short review and a proctored test. The schedule and total length are set by the instructor.</p>}
      <ol className="days k-days-card">{c.days.map(([title,practical],i)=>{const original=python&&title===defaults.days[i][0]&&practical===defaults.days[i][1];const sessionModule=modules[i]?.title===title?modules[i]:null;return <li key={i}><span className="day-no">{day?"TOPIC":"DAY"} {String(i+1).padStart(2,"0")}</span><div style={{minWidth:0,flex:1}}><h3>{title}</h3>{original&&<p><strong>Lecture topics</strong>: {pythonDetails.lecture[i]}</p>}<p><strong>Guided practical</strong>: {original?pythonDetails.practical[i]:practical}</p>{original&&<p><strong>Lab output</strong>: {pythonDetails.evidence[i]}</p>}{c.exclusive&&!day&&<p><strong>Session length</strong>: as per the course plan</p>}{sessionModule&&<details className="intensive-topics"><summary>Topics covered in this session</summary><ul>{sessionModule.days.map(([topic])=><li key={topic}>{topic}</li>)}</ul></details>}{cShortCourse&&!day&&<a className="textlink" href={"/courses/"+C_DAY_SLUGS[i]}>View detailed day plan</a>}</div></li>})}</ol>
@@ -112,8 +113,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <div className="k-teacher-card">
       <div className="k-teacher-avatar" aria-hidden="true">F</div>
       <div>
-       <strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong>
-       <p style={{margin:"3px 0 0",fontSize:14}}>A faculty member from {DEPARTMENT}, GL Bajaj. The assigned instructor is confirmed when the batch opens.</p>
+       {c.facultyProfile?<><a className="textlink" href={"/courses/"+c.slug+"/instructor"}>{c.facultyProfile.name}</a>{c.facultyProfile.qualification&&<p style={{margin:"3px 0 0",fontSize:14}}>{c.facultyProfile.qualification}</p>}</>:<><strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong><p style={{margin:"3px 0 0",fontSize:14}}>A faculty member from {DEPARTMENT}, GL Bajaj. The assigned instructor is confirmed when the batch opens.</p></>}
       </div>
      </div>
     </section>

@@ -86,7 +86,13 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
   banners:{label:"Course for homepage banner",button:"Load banner"},
  } as Record<string,{label:string;button:string}>)[view];
  const intakeCourse=explicitCourse&&explicitCourse.visibility==="published"&&!cDayNumber(explicitCourse.slug)?explicitCourse:undefined;
- const notice=p.message?messages[p.message]:p.portalMessage?facultyMessages[p.portalMessage]:p.intakeMessage?intakeMessages[p.intakeMessage]:p.controlMessage==="saved"?"Changes saved.":p.controlMessage==="invalid"?"Nothing was saved. Check the fields and try again.":undefined;
+ const notice=p.message?messages[p.message]:p.portalMessage?facultyMessages[p.portalMessage]:p.intakeMessage?intakeMessages[p.intakeMessage]:p.controlMessage?({
+  saved:"Changes saved.",invalid:"Nothing was saved. Check the fields and try again.",
+  "faculty-updated":"Faculty profile updated.",
+  "faculty-email-in-use":"That email is already used by another faculty profile.",
+  "faculty-email-confirm":"Confirm the new email belongs to this faculty member before saving.",
+  "faculty-profile-stale":"This faculty profile changed. Review the current email and try again.",
+ } as Record<string,string>)[p.controlMessage]:undefined;
  const ok=["courses-bulk-deleted","courses-bulk-restored","saved","reviewed","reviewed-refund","classes-saved","access-saved","banner-saved","faculty-added","faculty-updated","assignment-saved","proposal-reviewed","account-verified","account-removed","student-deleted","courses-bulk-saved","intake-saved","intake-faculty-saved","site-saved"].includes(p.message??p.portalMessage??p.intakeMessage??p.controlMessage??"");
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal admin-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Admin Portal</h1><p>Manage courses, students and the website from one place.</p></div><div className="admin-header-account"><PortalAccount email={user.email} path="/admin" actions={<><a className="admin-site-link" href={adminTarget("administrator-access")}>Manage admins</a>{owner&&<a className="admin-site-link" href="/admin/security">Admin security</a>}</>}/></div></header>
@@ -283,7 +289,7 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
 function CourseEditor({c}:{c:Course}){
  return <section className="portal-section" id="course-management"><h2>Course details &amp; syllabus</h2><p>Edit what students see on the course page.</p>
  <form key={c.slug+"/"+c.batch} className="panel formpanel" action="/forms/admin/course" method="post">
- <h2>Edit course</h2><p>{cDayNumber(c.slug)?"Exclusive day plan · Applications are managed on the full course.":c.exclusive?"Exclusive Short-Term Course · One instructor":"Regular Short-Term Course · One module"}</p><input type="hidden" name="slug" value={c.slug}/>
+ <h2>Edit course</h2>{c.facultyProfile&&<p>Assigned faculty <a className="textlink" href={adminTarget("faculty-directory").split("#")[0]+"#faculty-"+c.facultyProfile.id}>{c.facultyProfile.name}</a>{c.facultyProfile.qualification&&<> · {c.facultyProfile.qualification}</>}</p>}<p>{cDayNumber(c.slug)?"Exclusive day plan · Applications are managed on the full course.":c.exclusive?"Exclusive Short-Term Course · One instructor":"Regular Short-Term Course · One module"}</p><input type="hidden" name="slug" value={c.slug}/>
  <fieldset className="admin-fieldset"><legend>Course details</legend>
  <label>Title<input name="title" required minLength={3} maxLength={100} defaultValue={c.title}/><small className="admin-field-hint">3–100 characters</small></label>
  <label>Introduction<textarea name="blurb" required minLength={4} maxLength={450} defaultValue={c.blurb}/><small className="admin-field-hint">Up to 450 characters. Shown on the course card and page.</small></label>

@@ -44,7 +44,7 @@ export default async function AddCourse({searchParams}:{searchParams:Promise<{st
    <section className="faculty-proposal-part"><h4>03 What will students gain from this course?</h4>
     {teachingDays.map(day=><label key={day}>CO{day}<textarea name={"co"+day} rows={2} maxLength={350} required/></label>)}</section>
    <section className="faculty-proposal-part"><h4>04 Detailed course curriculum</h4>
-    <p>Theory and practical hours for each unit must add up to the total hours.</p><CurriculumFields hours/></section>
+    <p>Theory and practical hours for each unit must add up to the total hours.</p><CurriculumFields hours/><label>Number of lectures<input name="lectureCount" type="number" min="1" max="365" required/></label></section>
    <section className="faculty-proposal-part"><h4>05 Practical implementation and deliverables</h4>
     <label>Software / tools required<input name="tools" required minLength={2} maxLength={250}/></label>
     <label>Hardware / lab requirements<textarea name="hardware" rows={2} maxLength={500}/></label>

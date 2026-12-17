@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {parseTeachingDetails,teachingDetailsPrefix} from "./course-teaching-details";
 import {cfg,db,enrolledSql,getCourses} from "./enrollment";
 import {TRACKS,cDayNumber} from "./courses";
 import {codePattern,refPattern} from "./form-workflows";
@@ -148,17 +149,23 @@ export async function reviewProposal(id:string,decision:string,val?:(name:string
  const d=db(), slug=proposalSlug(id);
  const guard="status='submitted' AND EXISTS (SELECT 1 FROM faculty_profiles f WHERE f.id=faculty_proposals.faculty_id AND f.active=1)";
  if(decision==="declined")return !!(await d.prepare("UPDATE faculty_proposals SET status='declined' WHERE id=? AND status='submitted'").bind(id).run()).meta.changes;
- const pending=await d.prepare("SELECT title,track,format,days FROM faculty_proposals WHERE id=? AND "+guard).bind(id).first<Pick<Proposal,"title"|"track"|"format"|"days">>();
+ const pending=await d.prepare("SELECT title,track,format,days,faculty_id FROM faculty_proposals WHERE id=? AND "+guard).bind(id).first<Pick<Proposal,"title"|"track"|"format"|"days"|"faculty_id">>();
  if(!pending)return false;
  const catalogue=pdfProposal(pending)&&val?proposalFields(key=>key==="title"||key==="track"||key==="format"?pending[key]:val(key)):null;
  if(pdfProposal(pending)&&!catalogue?.success)return false;
  const x=catalogue?.success?catalogue.data:null;
+ const timing=val?parseTeachingDetails(val("hours"),val("lectureCount")):undefined;
+ const qualification=val?.("qualification").trim();
+ if((pdfProposal(pending)&&!qualification)||(qualification&&qualification.length>150))return false;
+ const teachingDetails=timing?{...timing,facultyId:pending.faculty_id,qualification:qualification||undefined}:undefined;
+ if((pdfProposal(pending)||val?.("hours")||val?.("lectureCount"))&&!teachingDetails)return false;
  const update=x?d.prepare("UPDATE faculty_proposals SET status='approved',summary=?,outcome=?,level=?,tools=?,days=? WHERE id=? AND "+guard).bind(x.summary,x.outcome,x.level,x.tools,JSON.stringify(x.days),id):d.prepare("UPDATE faculty_proposals SET status='approved' WHERE id=? AND "+guard).bind(id);
  const results=await d.batch([
   d.prepare("INSERT INTO faculty_assignments (slug,batch,faculty_id) SELECT ?,'batch-1',faculty_id FROM faculty_proposals WHERE id=? AND "+guard).bind(slug,id),
+  ...(teachingDetails?[d.prepare("INSERT INTO admin_settings(key,value,updated_at) SELECT ?,?,? FROM faculty_proposals WHERE id=? AND "+guard+" ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(teachingDetailsPrefix+slug,JSON.stringify(teachingDetails),new Date().toISOString(),id)]:[]),
   update
  ]);
- return !!results[1].meta.changes;
+ return !!results.at(-1)?.meta.changes;
 }
 
 function paise(value:string){
