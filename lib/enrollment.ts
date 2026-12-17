@@ -65,7 +65,8 @@ export async function getCourses(){
  const builtin=await builtinCoursesOn();
  let intakePaused=false, uploaded:Course[]=[], rows:Overrides[]=[], catalogue:{slug:string;visibility:string;definition:string|null}[]=[], limits:{slug:string;batch:string;application_limit:number;closes_at:string;applications:number;fee_paise:number|null}[]=[], faculty:{slug:string;batch:string;faculty:string}[]=[];
  type PublicFaculty={id:string;name:string;qualification:string;department:string;designation:string};
- let assignments:{slug:string;batch:string;profile:PublicFaculty}[]=[],previousFaculty=new Map<string,PublicFaculty>(),details=new Map<string,string>();
+ const previousFaculty=new Map<string,PublicFaculty>();
+ let assignments:{slug:string;batch:string;profile:PublicFaculty}[]=[],details=new Map<string,string>();
  if(cfg.DB){
   const seatHold=await flagEnabled(db(),"seat_hold");
    const [settings,banners,proposals,controls,catalogueRows,limitRows,assignedRows,detailRows]=await db().batch([

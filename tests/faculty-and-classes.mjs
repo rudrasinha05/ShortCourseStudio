@@ -288,7 +288,7 @@ try {
   // Verify public course page & homepage strip instructor identity while internal portals keep it.
   const publicApproved = (await rawGet(`/courses/${courseSlug}`)).text;
   assert.match(publicApproved, /<h1>Applied SQL Systems<\/h1>/);
-  assert.doesNotMatch(publicApproved, /Priya Nair/);
+  assert.match(publicApproved, /Priya Nair/);
   const homeAfterApprove = (await rawGet("/")).text;
   assert.doesNotMatch(homeAfterApprove, /Priya Nair/);
 

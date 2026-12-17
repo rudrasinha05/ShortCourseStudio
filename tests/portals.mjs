@@ -74,9 +74,9 @@ try{
  assert.match(await result("/forms/admin/faculty",admin,{...profile,name:"Bob Faculty",email:"bob@example.invalid",bio:""}),/faculty-added/);
  const faculty=(await db.prepare("SELECT id FROM faculty_profiles WHERE email=?").bind("alice@example.invalid").first()).id;
  assert.match(await html("/faculty",alice),/Alice Faculty/);
- const update=await result("/forms/admin/control/faculty-profile",admin,{...profile,id:faculty,bio:"  Teaches Python and applied analytics.  "});
+ const update=await result("/forms/admin/control/faculty-profile",admin,{...profile,id:faculty,currentEmail:"alice@example.invalid",bio:"  Teaches Python and applied analytics.  "});
  assert.match(update,/section=faculty&view=directory/);
- assert.match(update,/controlMessage=saved/);
+ assert.match(update,/controlMessage=faculty-updated/);
  assert.equal((await db.prepare("SELECT bio FROM faculty_profiles WHERE id=?").bind(faculty).first()).bio,"Teaches Python and applied analytics.");
  assert.match(await html("/faculty",alice),/Teaches Python and applied analytics/);
  assert.doesNotMatch(await html("/faculty",bob),/Teaches Python and applied analytics/);
