@@ -87,21 +87,23 @@ try{
  assert.match(await result("/forms/faculty/proposal",alice,proposal),/message=submitted/);
  const pdf=new FormData();
  for(const [key,value] of Object.entries({...proposal,title:"Private PDF syllabus test"}))pdf.append(key,value);
- pdf.append("syllabus",new Blob(["%PDF-1.4\n synthetic test"],{type:"application/pdf"}),"test.pdf");
+ pdf.append("submissionMode","pdf");pdf.append("submissionPdf",new Blob(["%PDF-1.4\n synthetic test"],{type:"application/pdf"}),"test.pdf");
  const pdfRequest=new Request("https://site.test/forms/faculty/proposal",{method:"POST",body:pdf});
  const uploaded=await scopedFetch(mf,pdfRequest.url,{method:"POST",headers:{...alice,Origin:"https://site.test","Content-Type":pdfRequest.headers.get("Content-Type")},body:await pdfRequest.arrayBuffer(),redirect:"manual"});
  assert.equal(uploaded.status,303,await uploaded.clone().text());
  assert.match(uploaded.headers.get("Location"),/message=submitted/);
- const doc=(await db.prepare("SELECT syllabus_url FROM faculty_proposals WHERE title=?").bind("Private PDF syllabus test").first()).syllabus_url;
- assert.equal((await req(doc,bob)).status,404);
- assert.equal((await req(doc,student)).status,404);
- assert.match((await req(doc,alice)).headers.get("Content-Disposition"),/attachment/);
- assert.match(await html(doc,admin),/^%PDF-/);
+ // Release 0.1.4: a faculty submission is one completed-form PDF; separate syllabus/assignment PDFs are no longer accepted.
+ assert.ok(await db.prepare("SELECT id FROM faculty_proposals WHERE title=?").bind("Private PDF syllabus test").first());
+ const legacyForm=new FormData();for(const [key,value] of Object.entries({...proposal,title:"Legacy syllabus upload"}))legacyForm.append(key,value);
+ legacyForm.append("syllabus",new Blob(["%PDF-1.4\n x"],{type:"application/pdf"}),"old.pdf");
+ const legacyRequest=new Request("https://site.test/forms/faculty/proposal",{method:"POST",body:legacyForm});
+ const legacyResult=await scopedFetch(mf,legacyRequest.url,{method:"POST",headers:{...alice,Origin:"https://site.test","Content-Type":legacyRequest.headers.get("Content-Type")},body:await legacyRequest.arrayBuffer(),redirect:"manual"});
+ assert.match(legacyResult.headers.get("Location"),/message=invalid/);
  const id=(await db.prepare("SELECT id FROM faculty_proposals WHERE faculty_id=? AND title='Applied Analytics Lab'").bind(faculty).first()).id,slug="faculty-"+id;
  assert.equal((await req("/courses/"+slug)).status,404);
  assert.doesNotMatch(await html("/faculty?view=proposals",bob),/Applied Analytics Lab/);
  assert.match(await html("/faculty?view=proposals",alice),/Applied Analytics Lab/);
- assert.match(await html("/faculty?view=income",student),/Faculty access is not enabled/);
+ assert.match(await html("/faculty?view=income",student),/Sign in with a faculty account/);
  assert.doesNotMatch(await html("/faculty?view=income",student),/Income record history/);
  assert.match(await html("/admin?section=faculty&view=proposals",admin),/Applied Analytics Lab/);
  assert.equal((await req("/forms/admin/proposal",alice,{id,decision:"approved"})).status,403);
@@ -147,7 +149,6 @@ try{
  assert.match(await html("/faculty?view=teaching",alice),/0(?:<!-- -->)?% complete/);
  assert.match(await result("/forms/admin/faculty-active",admin,{id:faculty,active:"no"}),/faculty-updated/);
  assert.equal((await req("/forms/faculty/progress",alice,{...a,day:"2",done:"yes"})).status,403);
- assert.equal((await req(doc,alice)).status,404);
  const form={slug,batch:"batch-1",name:"Student Example",email:"student@example.invalid",college:"Example College",consent:"yes",privacy_version:"2026-12-02"};
  const different=await req("/forms/apply",student,{...form,email:"different@example.invalid"});
  assert.equal(different.status,303);

@@ -253,6 +253,14 @@ test("SSR SEO metadata, sitemap.xml, robots.txt, noindex, and accessibility acro
       assert.match(html, /<meta property="og:title" content="[^"]+"/i, `${path} missing og:title`);
       assert.match(html, /<meta property="og:description" content="[^"]+"/i, `${path} missing og:description`);
       assert.match(html, /<meta property="og:type" content="website"/i, `${path} missing og:type`);
+      assert.match(html, /<meta property="og:image" content="[^"]*og-image\.png"/i, `${path} missing og:image`);
+      assert.match(html, /<meta name="twitter:card" content="summary_large_image"/i, `${path} missing twitter card`);
+      if (path === "/") {
+        const ld = /<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html);
+        assert.ok(ld, "home missing JSON-LD");
+        const graph = JSON.parse(ld[1])["@graph"].map((x) => x["@type"]);
+        assert.deepEqual(graph, ["EducationalOrganization", "WebSite"]);
+      }
       const expectedCanonical = path === "/" ? origin : `${origin}${path}`;
       assert.match(
         html,

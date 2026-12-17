@@ -1,4 +1,5 @@
 import {FacultyPortrait} from "@/app/faculty-portrait";
+import {JsonLd} from "@/app/json-ld";
 import {requestIdentity} from "@/lib/portals";
 import {eligibleForCollegeWaiver} from "@/lib/onboarding";
 import "@/app/public-restyle.css";
@@ -50,7 +51,12 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
  const regMode=registration?.mode||"Live online";
  const objectives=[...brief.objectives.slice(0,3),c.outcome];
  const showCalendarIcs=!!readBatchStart((registration??c).schedule)&&(cfg.DB?await flagEnabled(db(),"calendar_ics").catch(()=>false):false);
+ const hours=(c as {teachingDetails?:{hours:number}}).teachingDetails?.hours;
  return <Frame hideBack>
+  <JsonLd data={{"@context":"https://schema.org","@type":"Course",name:publicCourseTitle(c),description:c.blurb,url:"https://www.shortcoursestudio.in/courses/"+c.slug,inLanguage:"en-IN",educationalLevel:c.level,
+   provider:{"@type":"EducationalOrganization",name:"Short Course Studio",url:"https://www.shortcoursestudio.in/"},
+   ...(c.feePaise>0?{offers:{"@type":"Offer",priceCurrency:"INR",price:c.feePaise/100,category:"Paid"}}:{}),
+   hasCourseInstance:{"@type":"CourseInstance",courseMode:"online",...(hours?{courseWorkload:"PT"+hours+"H"}:{})}}}/>
   <section className="detail-hero k-detail-hero">
    <div className="wrap">
     <p className="k-breadcrumb"><a href="/courses">Courses</a> / <a href={backHref}>{c.track}</a> / <span>{publicCourseTitle(c)}</span></p>

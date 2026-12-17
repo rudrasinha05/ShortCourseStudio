@@ -46,6 +46,8 @@ export async function getSiteBaseUrl(): Promise<URL | undefined> {
   }
 }
 
+export const OG_IMAGE={url:"/og-image.png",width:1200,height:630,alt:"Short Course Studio, powered by GL Bajaj"};
+
 export function publicPageMetadata({
   title,
   description,
@@ -69,7 +71,9 @@ export function publicPageMetadata({
       title: ogTitle,
       description,
       url: path,
+      images: [OG_IMAGE],
     },
+    twitter: { card: "summary_large_image", title: ogTitle, description, images: [OG_IMAGE.url] },
   };
 }
 

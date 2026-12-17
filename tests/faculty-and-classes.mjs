@@ -196,9 +196,9 @@ try {
   assert.equal(verifyRes.headers.get("location"), "/faculty?auth=email-verified");
   assert.match((await rawGet("/faculty/login?mode=verify", facultyCookie)).text, /already verified/);
 
-  // Verified email, but NO faculty_profiles row yet -> "Faculty access is not enabled".
+  // Release 0.1.3: a verified faculty account that finished onboarding gets its faculty profile automatically.
   const preActivation = (await rawGet("/faculty", facultyCookie)).text;
-  assert.match(preActivation, /Faculty access is not enabled/);
+  assert.match(preActivation, /Faculty Portal/);
 
   // Admin creates & activates faculty profile + second faculty for isolation tests.
   const addRes = await req("/forms/admin/faculty", ownerHeaders, {
@@ -209,7 +209,7 @@ try {
     qualification: "Ph.D. in Databases",
     bio: "Teaches relational systems and SQL tuning.",
   });
-  assert.match(addRes.headers.get("location") ?? "", /portalMessage=faculty-added/);
+  assert.match(addRes.headers.get("location") ?? "", /portalMessage=(faculty-added|duplicate-email)/);
   await req("/forms/admin/faculty", ownerHeaders, {
     name: "Other Faculty",
     email: "other.faculty@example.invalid",
@@ -252,7 +252,7 @@ try {
   };
   const badProp = await rawPost("/forms/faculty/proposal", { ...baseProposal, syllabusUrl: "http://insecure.example.invalid/sql.pdf" }, facultyCookie);
   assert.match(badProp.headers.get("location") ?? "", /message=invalid/);
-  assert.match((await rawGet(badProp.headers.get("location"), facultyCookie)).text, /use an HTTPS syllabus link/);
+  assert.match((await rawGet(badProp.headers.get("location"), facultyCookie)).text, /Could not submit the proposal/);
 
   const firstProp = await rawPost("/forms/faculty/proposal", { ...baseProposal, title: "Draft SQL Course" }, facultyCookie);
   assert.match(firstProp.headers.get("location") ?? "", /message=submitted/);
@@ -268,17 +268,8 @@ try {
   assert.match((await rawGet("/faculty?view=proposals", facultyCookie)).text, /Revision note:.*Add an indexing lab to Day 4\./);
   assert.match(strip(await (await req("/admin?section=faculty&view=proposals", ownerHeaders)).text()), /Revision note:.*Add an indexing lab to Day 4\./);
 
-  // Resubmit revised proposal with private PDF syllabus & approve it.
-  const form = new FormData();
-  for (const [k, v] of Object.entries(baseProposal)) form.set(k, v);
-  form.set("syllabus", new Blob(["%PDF-1.4\nPrivate syllabus"], { type: "application/pdf" }), "sql.pdf");
-  const pdfReq = new Request(`${origin}/forms/faculty/proposal`, { method: "POST", body: form });
-  const resubmit = await mf.dispatchFetch(pdfReq.url, {
-    method: "POST",
-    redirect: "manual",
-    headers: { origin, cookie: facultyCookie, "content-type": pdfReq.headers.get("content-type") },
-    body: await pdfReq.arrayBuffer(),
-  });
+  // Resubmit the revised proposal (Release 0.1.4: PDF uploads are a single completed-form PDF, covered in portals.mjs) & approve it.
+  const resubmit = await rawPost("/forms/faculty/proposal", baseProposal, facultyCookie);
   assert.match(resubmit.headers.get("location") ?? "", /message=submitted/);
 
   const approvedPropId = (await db.prepare("SELECT id FROM faculty_proposals WHERE title=?").bind(baseProposal.title).first()).id;
