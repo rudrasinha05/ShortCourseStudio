@@ -40,7 +40,7 @@ export async function createApplication(input:unknown,owner:{id:string;email:str
    .bind(id,studentUserId,profileId,a.email).run();
   waived=exemption.meta.changes===1;
  }
- {const m=applicationReceivedEmail({name:a.name,course:c.title,ref:id});await sendTransactional(a.email,m.subject,m.text);}
+ {const due=!waived&&!!await db().prepare("SELECT 1 AS ok FROM applications WHERE id=? AND amount>0 AND payment_state='unpaid'").bind(id).first();const m=applicationReceivedEmail({name:a.name,course:c.title,ref:id,paymentDue:due});await sendTransactional(a.email,m.subject,m.text);}
  return {id,token,status:201,waived};
 }
 

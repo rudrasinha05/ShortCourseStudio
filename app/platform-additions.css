@@ -120,3 +120,25 @@
 .admin-sidebar .student-account-foot{grid-column:1/-1}
 .student-account-foot .portal-account{display:grid;gap:8px;justify-items:start}
 html[data-cookie-ack] .k-cookie-banner{display:none!important}
+.vf-page{max-width:640px;margin-inline:auto}
+.vf-intro h1{margin:4px 0 8px}.vf-intro p{margin:0;color:var(--k-muted)}
+.vf-progress{display:flex;align-items:center;gap:8px;margin-top:16px}
+.vf-progress span{flex:0 0 56px;height:6px;border-radius:99px;background:var(--k-line)}
+.vf-progress span.on{background:var(--k-accent)}
+.vf-progress strong{margin-left:6px;font-size:13px;color:var(--k-muted)}
+.vf-card{display:grid;border:1px solid var(--k-line);border-radius:var(--radius-card);background:var(--k-surface);overflow:hidden}
+.vf-row{display:grid;gap:12px;padding:20px 22px}
+.vf-row+.vf-row{border-top:1px solid var(--k-line)}
+.vf-head{display:flex;align-items:center;gap:14px}
+.vf-badge{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--k-surface-2);color:var(--k-accent);flex:none}
+.vf-done .vf-badge{background:var(--k-accent);color:var(--k-surface)}
+.vf-title{flex:1;min-width:0}.vf-title h2{margin:0;font-size:16px}
+.vf-target{font-family:var(--font-mono);font-size:13px;color:var(--k-muted);overflow-wrap:anywhere}
+.vf-msg{margin:0;font-size:14px;color:var(--k-muted)}
+.vf-msg.ok{color:var(--k-accent)}.vf-msg.bad{color:var(--danger)}
+.vf-code{display:grid;gap:10px}
+.vf-code label{display:grid;gap:6px;font-size:14px}
+.vf-send{display:grid;gap:6px;justify-items:start}
+.vf-send small{color:var(--k-muted)}
+.vf-link{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--k-accent);text-decoration:underline;cursor:pointer;justify-self:start}
+.vf-actions{margin-top:4px}

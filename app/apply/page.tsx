@@ -90,7 +90,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
  {p.error&&errors[p.error]&&<p role="alert" className="error">{errors[p.error]}</p>}
  {row?<div className="panel formpanel">
    <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
-    <span className="k-pill"><CheckCircle2 size={15} aria-hidden="true"/> {enrolled?"Seat confirmed":reviewLabels[row.review_state]??"Submitted"}</span>
+    {!legacyDay&&row.payment_state==="unpaid"&&Number(row.amount)>0?<span className="k-pill warn">Payment pending · seat not confirmed</span>:<span className="k-pill"><CheckCircle2 size={15} aria-hidden="true"/> {enrolled?"Seat confirmed":reviewLabels[row.review_state]??"Submitted"}</span>}
     {receiptIds&&<span className="k-pill mono-outline">{receiptIds[1].code}</span>}
    </div>
    <h2>{enrolled?"Enrollment confirmed":"Application received"}</h2>

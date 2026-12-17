@@ -33,9 +33,9 @@ export const paymentReceiptEmail=(i:{name:string;course:string;ref:string;paymen
  subject:"Payment received: "+clean(i.course,100),
  text:hello(i.name)+"We have received your payment for "+clean(i.course,120)+".\n\nApplication reference: "+i.ref+"\nPayment ID: "+clean(i.paymentId,60)+"\nAmount: Rs "+(i.amountPaise/100).toFixed(2)+"\n\nYour class access appears in your student dashboard: "+site()+"/student?view=courses\nKeep this email as your receipt."+footer,
 });
-export const applicationReceivedEmail=(i:{name:string;course:string;ref:string})=>({
+export const applicationReceivedEmail=(i:{name:string;course:string;ref:string;paymentDue?:boolean})=>({
  subject:"We received your application: "+clean(i.course,100),
- text:hello(i.name)+"We have received your application for "+clean(i.course,120)+".\n\nApplication reference: "+i.ref+"\nYou can follow its status at "+site()+"/application-status or in your student dashboard."+footer,
+ text:hello(i.name)+"We have received your application for "+clean(i.course,120)+".\n\nApplication reference: "+i.ref+(i.paymentDue?"\n\nYour seat is NOT confirmed yet. It is confirmed only after your course fee is paid. If a payment failed or was interrupted, no seat is held for it: open "+site()+"/application-status and try the payment again.":"\nYou can follow its status at "+site()+"/application-status or in your student dashboard.")+footer,
 });
 export const applicationDecisionEmail=(i:{name:string;course:string;ref:string;accepted:boolean})=>({
  subject:(i.accepted?"Application accepted: ":"Application update: ")+clean(i.course,100),

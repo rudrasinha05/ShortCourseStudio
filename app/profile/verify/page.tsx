@@ -25,36 +25,39 @@ export default async function Verify({searchParams}:{searchParams:Promise<{next?
  const emailDone=google||!!profile.email_verified_at,phoneDone=!!phone&&profile.verified_phone===phone;
  const verifiedCount=Number(emailDone)+Number(phoneDone);
  const note=p.result?notes[p.result]:undefined;
- const card=(channel:"email"|"phone",title:string,target:string,done:boolean,available:boolean)=>{
-  const Icon=channel==="email"?Mail:Smartphone;
-  return <section className="panel formpanel s3-verify-card" aria-label={title} style={{marginTop:0}}>
-   <div className="s3-card-head-row" style={{marginBottom:0}}>
-    <h3 style={{display:"flex",alignItems:"center",gap:8,margin:0}}><Icon size={18} aria-hidden="true" style={{color:"var(--k-accent)"}}/> {title} {done?"✓ Verified":""}</h3>
-    <span className={done?"k-pill":"k-pill warn"}>{done?<><CheckCircle2 size={14} aria-hidden="true"/> Verified</>:"Pending"}</span>
+ const mask=(v:string,channel:"email"|"phone")=>{
+  if(!v)return "—";
+  if(channel==="email"){const [u,d]=v.split("@");return d?u.slice(0,2)+"•".repeat(Math.max(u.length-3,2))+u.slice(-1)+"@"+d:v;}
+  return v.slice(0,v.length>10?3:0)+"•".repeat(Math.max(v.length-(v.length>10?6:4),3))+v.slice(-3);
+ };
+ const row=(channel:"email"|"phone",title:string,target:string,done:boolean,available:boolean,step:number)=>{
+  const Icon=channel==="email"?Mail:Smartphone,here=p.channel===channel,stage=here&&(p.result==="sent"||p.result==="wrong");
+  return <section className={"vf-row"+(done?" vf-done":"")} aria-label={title}>
+   <div className="vf-head">
+    <span className="vf-badge" aria-hidden="true">{done?<CheckCircle2 size={20}/>:<Icon size={18}/>}</span>
+    <div className="vf-title"><h2>{title}</h2><span className="vf-target">{mask(target,channel)}</span></div>
+    <span className={done?"k-pill":"k-pill warn"}>{done?"Verified":"Step "+step}</span>
    </div>
-   <div className="s3-verify-target">{target||"—"}</div>
-   {done?<p className="success" role="status">This is verified.</p>:!available?<p className="mutedbox">Code delivery is not set up on this site yet. You will be asked to verify as soon as it is.</p>:<>
-    {note&&p.channel===channel&&<p role={note[1]?"status":"alert"} className={note[1]?"success":"error"}>{note[0]}</p>}
-    <form method="post" action="/profile/otp/send"><input type="hidden" name="channel" value={channel}/><input type="hidden" name="next" value={next}/><button className="btn secondary">Send code</button></form>
-    <form method="post" action="/profile/otp/verify" className="portal-fields"><input type="hidden" name="channel" value={channel}/><input type="hidden" name="next" value={next}/>
-     <label>6-digit code<input className="s3-otp-input" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required/></label><button className="btn primary" style={{alignSelf:"end"}}>Verify</button></form>
+   {done?<p className="vf-msg ok" role="status">{channel==="email"&&google?"Verified with your Google account.":"Verified. Thank you."}</p>:!available?<p className="vf-msg">{channel==="phone"?"Mobile OTP is not switched on yet. You can continue now and we will ask you to verify once it is.":"Email codes are not switched on yet. You can continue now."}</p>:<>
+    {note&&here&&<p role={note[1]?"status":"alert"} className={"vf-msg "+(note[1]?"ok":"bad")}>{note[0]}</p>}
+    {stage?<form method="post" action="/profile/otp/verify" className="vf-code"><input type="hidden" name="channel" value={channel}/><input type="hidden" name="next" value={next}/>
+     <label>Enter the 6-digit code sent to {mask(target,channel)}<input className="s3-otp-input" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" required autoFocus/></label>
+     <button className="btn primary">Verify</button></form>:null}
+    <form method="post" action="/profile/otp/send" className="vf-send"><input type="hidden" name="channel" value={channel}/><input type="hidden" name="next" value={next}/>
+     <button className={stage?"vf-link":"btn primary"}>{stage?"Did not get it? Resend code":"Send code"}</button>
+     {!stage&&<small>We will send a 6-digit code. It stays valid for 10 minutes.</small>}</form>
+    <a className="vf-link" href={studentProfilePath(next)}>{channel==="phone"?"Wrong number? Change it":"Wrong email? Edit details"}</a>
    </>}
   </section>;
  };
- return <Frame portalHeader={{role:"Student",path:"/student",signedIn:true}}><section className="wrap onboarding-page s3-verify-page">
-  <header className="s3-page-head">
-   <div className="s3-page-head-copy">
-    <p className="eyebrow">SHORT COURSE STUDIO</p>
-    <h1>Verify your email and mobile</h1>
-    <p>Confirm your contact details with a 6-digit one-time code so you never miss class links, test alerts or certificate updates.</p>
-   </div>
-   <span className={verifiedCount===2?"k-pill":"k-pill warn"}>{verifiedCount} of 2 verified</span>
+ return <Frame portalHeader={{role:"Student",path:"/student",signedIn:true}}><section className="wrap onboarding-page s3-verify-page vf-page">
+  <header className="vf-intro">
+   <p className="eyebrow">SHORT COURSE STUDIO</p>
+   <h1>Verify your email and mobile</h1>
+   <p>One quick step so class links, test alerts and certificate updates always reach you.</p>
+   <div className="vf-progress" aria-label={verifiedCount+" of 2 verified"}><span className={emailDone?"on":""}/><span className={phoneDone?"on":""}/><strong>{verifiedCount} of 2 verified</strong></div>
   </header>
-  <div className="s3-progress-wrap">
-   <div className="s3-progress-head"><span>Verification progress</span><strong className="s3-mono">{Math.round((verifiedCount/2)*100)}%</strong></div>
-   <div className="s3-progress-track" aria-hidden="true"><div className="s3-progress-fill" style={{width:`${(verifiedCount/2)*100}%`}}/></div>
-  </div>
-  <div className="grid s3-verify-grid">{card("email","Email",user?.email??"",emailDone,channels.email)}{card("phone","Mobile number",phone||profile.phone,phoneDone,channels.phone)}</div>
-  <div className="actions"><a className="btn primary" href={next}>Continue</a><a className="btn secondary" href={studentProfilePath(next)}>Edit profile details</a>{next.startsWith("/apply")&&verifiedCount<2?<a className="btn secondary" href="/student">Finish later</a>:null}</div>
+  <div className="vf-card">{row("email","Email address",user?.email??"",emailDone,channels.email,1)}{row("phone","Mobile number",phone||profile.phone,phoneDone,channels.phone,2)}</div>
+  <div className="actions vf-actions"><a className={verifiedCount===2?"btn primary":"btn secondary"} href={next}>{verifiedCount===2?"Continue":"Skip for now"}</a>{next.startsWith("/apply")&&verifiedCount<2?<a className="btn secondary" href="/student">Finish later</a>:null}</div>
  </section></Frame>;
 }
