@@ -1483,7 +1483,6 @@ html[data-theme=dark] .glb-letter{background:var(--accent)}
 .admin-filter input,.admin-filter select{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .admin-filter-count{color:var(--muted);font-size:13px;min-width:70px}
 .admin-faculty-list>li[hidden]{display:none}
-.admin-faculty-card{gap:8px!important;padding:14px 0!important}
 .admin-faculty-head{display:flex;gap:12px;align-items:flex-start}
 .admin-faculty-head>div{flex:1;min-width:0;display:grid;gap:2px}
 .admin-faculty-head>div>span{color:var(--muted);font-size:13px}

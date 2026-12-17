@@ -1,3 +1,4 @@
+import {FacultyPortrait} from "@/app/faculty-portrait";
 import {requestIdentity} from "@/lib/portals";
 import {eligibleForCollegeWaiver} from "@/lib/onboarding";
 import "@/app/public-restyle.css";
@@ -111,7 +112,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
     <section className="k-detail-section" aria-labelledby="who-teaches-heading">
      <h2 id="who-teaches-heading">Who teaches</h2>
      <div className="k-teacher-card">
-      <div className="k-teacher-avatar" aria-hidden="true">F</div>
+      <div className="k-teacher-avatar" aria-hidden="true"><FacultyPortrait facultyId={c.facultyProfile?.id} fallback="F"/></div>
       <div>
        {c.facultyProfile?<><a className="textlink" href={"/courses/"+c.slug+"/instructor"}>{c.facultyProfile.name}</a>{c.facultyProfile.qualification&&<p style={{margin:"3px 0 0",fontSize:14}}>{c.facultyProfile.qualification}</p>}</>:<><strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong><p style={{margin:"3px 0 0",fontSize:14}}>A faculty member from {DEPARTMENT}, GL Bajaj. The assigned instructor is confirmed when the batch opens.</p></>}
       </div>

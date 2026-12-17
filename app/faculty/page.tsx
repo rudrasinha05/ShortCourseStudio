@@ -1,3 +1,4 @@
+import {FacultyPortrait} from "@/app/faculty-portrait";
 import {CourseSubmission} from "./course-submission";
 import {ProposalAttachments} from "./proposal-attachments";
 import {AcademicLink} from "@/app/academic-link";
@@ -102,7 +103,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     {view==="profile"&&<div className="faculty-profile-grid">
      <section className="panel formpanel faculty-profile-card" aria-labelledby="faculty-profile-name">
       <div className="faculty-profile-heading">
-       <span className="admin-icon"><UserRound size={22} aria-hidden="true"/></span>
+       <span className="admin-icon" aria-hidden="true"><FacultyPortrait facultyId={faculty.id} fallback={<UserRound size={22}/>}/></span>
        <div><h3 id="faculty-profile-name">{faculty.name}</h3><p>{faculty.designation} · {faculty.department}</p></div>
       </div>
       <dl className="faculty-profile-details">

@@ -865,27 +865,29 @@
 /* Faculty directory & progress bars */
 .portal .admin-faculty-list {
   display: grid;
-  gap: 14px;
+  gap: 18px;
   list-style: none;
+  margin: 14px 0 0;
   padding: 0;
-  background: transparent;
-  border: 0;
 }
 
 .portal .admin-faculty-card {
   background: var(--k-surface);
   border: 1px solid var(--k-line);
   border-radius: var(--radius-card);
-  padding: 18px 20px;
+  padding: clamp(16px, 3vw, 26px);
   display: grid;
   gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 90px;
 }
 
 .portal .admin-faculty-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 14px;
+  align-items: flex-start;
+  gap: 10px 14px;
 }
 
 .portal .admin-faculty-head > div {
@@ -919,6 +921,57 @@
   border-top: 1px solid var(--k-line-soft);
   font-size: 13.5px;
   color: var(--k-muted);
+}
+
+.portal .admin-faculty-head > div > strong {
+  font-size: 1.05rem;
+}
+
+.portal .admin-faculty-head > div > .textlink {
+  justify-self: start;
+  min-height: 24px;
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.portal .admin-faculty-card > .admin-bio {
+  margin: 2px 0 4px;
+  line-height: 1.6;
+  color: var(--k-muted);
+}
+
+.portal .admin-faculty-money > .textlink {
+  margin-inline-start: auto;
+  min-height: 36px;
+}
+
+.portal .admin-faculty-card > .portal-details {
+  margin: 0;
+  padding: 0 14px;
+}
+
+.portal .admin-faculty-card > .portal-details > summary {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.portal .admin-faculty-card > .portal-details[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+.portal .admin-faculty-card .admin-batch-list,
+.portal .admin-faculty-edit {
+  margin: 0 0 14px;
+}
+
+.portal .admin-faculty-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+}
+
+.portal .admin-faculty-edit > button {
+  justify-self: start;
 }
 
 .portal .admin-pending {
@@ -1217,7 +1270,6 @@
 @media (max-width: 440px) {
   .s3a-card,
   .portal .admin-course-strip,
-  .portal .admin-faculty-card,
   .s3a-app-card {
     padding: 14px 16px;
   }

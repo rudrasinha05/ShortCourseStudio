@@ -1,3 +1,4 @@
+import {FacultyPortrait} from "@/app/faculty-portrait";
 import {notFound} from "next/navigation";
 import {ArrowLeft,ArrowRight,BookOpen,Building2,GraduationCap} from "lucide-react";
 import {Frame} from "@/app/ui";
@@ -19,7 +20,7 @@ export default async function InstructorPage({params}:{params:Promise<{slug:stri
  return <Frame><section className={"wrap "+styles.profile} aria-labelledby="instructor-name">
   <a className={"textlink "+styles.back} href={courseUrl}><ArrowLeft size={16} aria-hidden="true"/> Back to course</a>
   <header className={styles.header}>
-   <div className={styles.avatar} aria-hidden="true">{initials}</div>
+   <div className={styles.avatar} aria-hidden="true"><FacultyPortrait facultyId={course.facultyProfile.id} fallback={initials}/></div>
    <div>
     <h1 id="instructor-name">{name}</h1>
     {designation&&<p>{designation}</p>}
