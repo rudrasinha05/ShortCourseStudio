@@ -3,8 +3,7 @@ import "../s3-admin.css";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
-import {isAdminIdentity} from "@/lib/enrollment";
-import {portalRoleHeader} from "@/lib/portal-session";
+import {isPortalAdmin} from "@/lib/enrollment";
 import {teachingDays} from "@/lib/portals";
 import {CourseIdentification,CurriculumFields} from "@/app/faculty/submission-fields";
 export const dynamic="force-dynamic";
@@ -15,7 +14,7 @@ const messages:Record<string,string>={invalid:"The form has a problem. Check eve
 // Admin enters a completed Faculty Course Submission Form. It is saved as a proposal and approved in one step.
 export default async function AddCourse({searchParams}:{searchParams:Promise<{status?:string}>}){
  const h=await headers();
- if(h.get(portalRoleHeader)!=="admin"||!isAdminIdentity(h))redirect("/admin/login");
+ if(!isPortalAdmin(h))redirect("/admin/login");
  const {status}=await searchParams;
  return <Frame portalHeader={{role:"Admin",path:"/admin/add-course",signedIn:true}}><div className="wrap portal s3a-page-shell">
   <a className="textlink s3a-back-link" href="/admin">← Admin Portal</a>
