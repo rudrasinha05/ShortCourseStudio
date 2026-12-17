@@ -87,6 +87,10 @@ try{
  assert.equal(returning.status,307);
  assert.equal(loc(returning),"/faculty?view=income");
  assert.equal((await post("/forms/faculty/reminder-contact",{enabled:"no"},secondCookie)).status,303);
+ const edit=await post("/forms/faculty/profile",{name:"Edited Name",department:"Dept X",designation:"Professor",qualification:"PhD",bio:"New bio"},secondCookie);
+ assert.match(loc(edit),/message=profile-saved/);
+ assert.match(loc(await post("/forms/faculty/profile",{name:"x",department:"Dept X",designation:"Professor"},secondCookie)),/message=profile-invalid/);
+ assert.match(await (await get("/faculty?view=profile",secondCookie)).text(),/Edited Name/);
  const logoutHeaders={origin:"null","sec-fetch-site":"same-origin","sec-fetch-mode":"navigate","sec-fetch-dest":"document","sec-fetch-user":"?1"};
  assert.equal((await post("/session/logout",{},secondCookie,{...logoutHeaders,"sec-fetch-site":"cross-site"})).status,403);
  assert.equal((await get("/faculty",secondCookie)).headers.get("referrer-policy"),"same-origin");

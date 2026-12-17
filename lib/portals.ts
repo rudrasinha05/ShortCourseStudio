@@ -253,3 +253,10 @@ export async function adminDashboard(){
  ]);
  return {faculty:faculty.results as Faculty[],assignments:assignments.results as Assignment[],proposals:proposals.results as Proposal[],students:students.results[0] as {students:number;applications:number;enrolled:number},progress:progress.results as Progress[]};
 }
+
+// Faculty edit their own profile. Sign-in email is never changed here.
+export async function updateOwnFacultyProfile(facultyId:string,val:(name:string)=>string){
+ const name=val("name").trim(),department=val("department").trim(),designation=val("designation").trim(),qualification=val("qualification").trim(),bio=val("bio").trim();
+ if([name,department,designation].some(x=>x.length<2||x.length>100)||qualification.length>150||bio.length>300)return false;
+ return !!(await db().prepare("UPDATE faculty_profiles SET name=?,department=?,designation=?,qualification=?,bio=? WHERE id=? AND active=1").bind(name,department,designation,qualification,bio,facultyId).run()).meta.changes;
+}

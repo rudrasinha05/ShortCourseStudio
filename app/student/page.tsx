@@ -112,7 +112,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
   <h1 className="sr-only">Student Portal</h1>
   <div className="admin-layout">
-   <nav className="admin-sidebar" aria-label="Student sections"><p className="admin-nav-label">Workspace</p>{studentSections.map(({id,label,icon:Icon})=><a href={studentUrl(id)} aria-current={id===view?"page":undefined} key={id}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}</nav>
+   <nav className="admin-sidebar" aria-label="Student sections"><p className="admin-nav-label">Workspace</p>{studentSections.map(({id,label,icon:Icon})=><a href={studentUrl(id)} aria-current={id===view?"page":undefined} key={id}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}<div className="student-account-foot"><PortalAccount email={user.email} path={studentUrl(view)}/></div></nav>
    <div className="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
     {view!=="support"&&<PortalNotice ok={p.message==="linked"||p.message==="preferences-saved"} message={p.message?portalNotices[p.message]:undefined}/>}
@@ -231,7 +231,6 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
    {sdFlags?.student_data_requests&&<p className="mutedbox"><a className="textlink" href="/student/data">Download or delete my data</a></p>}
    <ReminderContactForm role="student" contact={reminderContact}/>
   </section>}
-   <div className="student-account-foot"><PortalAccount email={user.email} path={studentUrl(view)}/></div>
    </div>
   </div>
  </div></Frame>;

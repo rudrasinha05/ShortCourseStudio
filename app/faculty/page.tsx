@@ -26,7 +26,7 @@ import {FacultyPayoutBank} from "./payout-bank-panel";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Faculty Portal",robots:{index:false,follow:false}};
-const notices:Record<string,string>={"session-saved":"Class schedule and meeting links saved.","session-invalid":"Enter valid start and end times (IST) and HTTPS links for your assigned batch.","reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.","test-saved":"Day test saved. Students can take it after the class ends.","test-invalid":"The test needs a title and questions in the format shown (at least one question, each with 2–6 options and an Answer line).","slides-saved":"Slides saved. Students see them once the class day ends.","slides-invalid":"Enter both a slides title and an HTTPS link, or clear both, for a batch assigned to you.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
+const notices:Record<string,string>={"profile-saved":"Profile updated.","profile-invalid":"Check your details. Name, department and designation need 2 to 100 characters; qualification up to 150 and bio up to 300.","session-saved":"Class schedule and meeting links saved.","session-invalid":"Enter valid start and end times (IST) and HTTPS links for your assigned batch.","reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.","test-saved":"Day test saved. Students can take it after the class ends.","test-invalid":"The test needs a title and questions in the format shown (at least one question, each with 2–6 options and an Answer line).","slides-saved":"Slides saved. Students see them once the class day ends.","slides-invalid":"Enter both a slides title and an HTTPS link, or clear both, for a batch assigned to you.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
 const proposalStatuses:Record<string,string>={submitted:"Submitted for review",revision_requested:"Revision requested",approved:"Approved",declined:"Declined"};
 const sections=[
  {id:"overview",label:"Overview",description:"See your teaching progress and next actions.",icon:LayoutDashboard},
@@ -88,7 +88,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
   {label:"Submit a course",help:"Send a new or revised syllabus for review.",view:"proposals",icon:ClipboardPlus},
  ] as const;
  const noticeMessage=p.message?(view==="proposals"&&p.message==="invalid"?"Could not submit the proposal. Check the required fields. If uploading a completed form, submit one valid PDF up to 2 MB.":notices[p.message]):p.auth==="email-verified"?"Email verified. Your Faculty Portal access is active.":undefined;
- const noticeOk=p.message==="session-saved"||p.message==="slides-saved"||p.message==="test-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"||(!p.message&&p.auth==="email-verified");
+ const noticeOk=p.message==="session-saved"||p.message==="slides-saved"||p.message==="test-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"||p.message==="profile-saved"||(!p.message&&p.auth==="email-verified");
  return <Frame portalHeader={{role:"Faculty",path:url(view),signedIn:true}}><div className="wrap portal admin-shell faculty-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Faculty Portal</h1><p>{faculty.name} · {faculty.designation}</p></div><PortalAccount email={signedInEmail} path={url(view)} facultyUsername={account?.username}/></header>
    <AcademicLink kind="faculty"/>
@@ -117,7 +117,16 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
        <div><dt>Qualification</dt><dd>{faculty.qualification||"Not provided"}</dd></div>
       </dl>
       {faculty.bio&&<div className="faculty-profile-bio"><h4>About me</h4><p>{faculty.bio}</p></div>}
-      <p className="faculty-profile-note">Contact the administrator to update your faculty details.</p>
+      <form className="faculty-profile-edit" method="post" action="/forms/faculty/profile">
+       <h4>Edit my details</h4>
+       <label>Name<input name="name" defaultValue={faculty.name} required minLength={2} maxLength={100}/></label>
+       <label>Department<input name="department" defaultValue={faculty.department} required minLength={2} maxLength={100}/></label>
+       <label>Designation<input name="designation" defaultValue={faculty.designation} required minLength={2} maxLength={100}/></label>
+       <label>Qualification<input name="qualification" defaultValue={faculty.qualification} maxLength={150}/></label>
+       <label>About me<textarea name="bio" rows={4} defaultValue={faculty.bio} maxLength={300}/></label>
+       <button className="btn primary" type="submit">Save changes</button>
+       <p className="faculty-profile-note">Your sign-in email cannot be changed here. Contact the administrator for that.</p>
+      </form>
      </section>
      <ReminderContactForm role="faculty" contact={reminderContact}/>
     </div>}

@@ -17,7 +17,7 @@ import {CRASH_SLUG,saveBanner} from "@/lib/course-banners";
 import {saveClassSessions,setClassAccess,saveFacultySession} from "@/lib/class-sessions";
 import {saveFacultySlides} from "@/lib/class-slides";
 import {saveFacultyAssessment,saveAdminAssessment,resetAdminAttempt} from "@/lib/assessment-actions";
-import {addFaculty,assignFacultyToBatch,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
+import {updateOwnFacultyProfile,addFaculty,assignFacultyToBatch,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
 import {portalLoginPath} from "@/app/site-auth";
 import {checkRateLimit} from "@/lib/rate-limit";
 import {accessCookie,codePattern,refPattern,createApplication,csv,csvHeader,listApplications,saveCourse,updateReview} from "@/lib/form-workflows";
@@ -57,7 +57,7 @@ export async function POST(req:Request){
  const url=current(req),path=url.pathname;
  const origin=req.headers.get("origin"), site=req.headers.get("sec-fetch-site");
  if(site==="cross-site"||site==="same-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return text("This form must be submitted from Short Course Studio.",403);
- const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/session"||path==="/forms/faculty/slides"||path==="/forms/faculty/assessment"||path==="/forms/faculty/reminder-contact";
+ const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/session"||path==="/forms/faculty/slides"||path==="/forms/faculty/assessment"||path==="/forms/faculty/reminder-contact"||path==="/forms/faculty/profile";
  const user=facultyAction?await facultyIdentity(req.headers):requestIdentity(req.headers);
  const faculty=facultyAction&&user?await facultyFor(user):null;
  if(facultyAction&&!faculty)return text("Active faculty access is required.",403);
@@ -108,6 +108,12 @@ export async function POST(req:Request){
    if(!user)return text("Student sign-in is required.",403);
    const saved=await saveReminderContact(user.id,val("enabled")==="yes",val("whatsapp"));
    return move("/student?view=support&message="+(saved?"reminders-saved":"reminders-invalid"));
+  }
+  if(path==="/forms/faculty/profile"){
+   if(!faculty)return text("Active faculty access is required.",403);
+   const saved=await updateOwnFacultyProfile(faculty.id,val);
+   if(saved)await audit("faculty:"+faculty.id,"faculty edited own profile",faculty.id);
+   return move("/faculty?view=profile&message="+(saved?"profile-saved":"profile-invalid"));
   }
   if(path==="/forms/faculty/reminder-contact"){
    const member=faculty;

@@ -3,9 +3,10 @@ import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
 import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,reviewLines,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
 import {CRASH_SLUG,TRACK_DETAILS,cDayNumber} from "@/lib/courses";
-import {getAssessments,formatQuestions} from "@/lib/assessments";
+import {getAssessments} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
 import {PenaltyField} from "@/app/penalty-field";
+import {TestBuilder} from "@/app/test-builder";
 import {batchCode,courseAndBatchIds,formatBatchCode,nextBatchKey} from "@/lib/ids";
 import {adminDashboard} from "@/lib/portals";
 import {BatchScheduleFields,LaunchBatchChecklist} from "./batch-schedule-fields";
@@ -162,16 +163,14 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <Field name={"slidesTitle"+day} label="Lecture slides title (shown after the class ends)" value={m?.slides_title} max={120}/><Field name={"slidesUrl"+day} label="Lecture slides HTTPS URL (PPT, PDF or Google Slides)" value={m?.slides_url} max={1200}/>
     </details>;})}<details className="portal-details"><summary>Final assessment · CodeChef</summary><Field name="assignmentTitle6" label="Final assessment title" value={materials.find(x=>x.day===6)?.assignment_title} max={120}/><Field name="assignmentUrl6" label="CodeChef HTTPS assessment URL" value={materials.find(x=>x.day===6)?.assignment_url} max={1200}/><p>Available to enrolled students after all five classes are completed.</p></details><button className="btn primary">Save class resources</button>
    </form>
-   <h2>Day tests</h2>
-   <p>Auto-graded multiple-choice tests that students take on the website after each class. Clear the title and questions to remove a test.</p>
-   {[1,2,3,4,5].map(day=>{const t=tests.find(x=>x.day===day);return <details key={day} className="portal-details"><summary>Day {day} test{t?" · "+t.title+" ("+t.questions.length+" questions)":" · not set"}</summary>
-    <form action="/forms/admin/control/assessment" method="post" className="panel formpanel"><input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/><input type="hidden" name="day" value={day}/>
-     <Field name="title" label="Test title" value={t?.title} max={120}/>
-     <label>Pass mark (%)<input name="pass" type="number" min={0} max={100} defaultValue={t?.pass_percent??50}/></label>
-         <label>Time limit (minutes)<input name="minutes" type="number" min={1} max={180} defaultValue={t?.duration_minutes??30}/></label>
-     <PenaltyField slug={c.slug} batch={c.batch} day={day}/>
-     <label>Questions<textarea name="questions" rows={10} spellCheck={false} defaultValue={t?formatQuestions(t.questions):""} placeholder={"Q: Question text\nA) Option one\nB) Option two\nAnswer: B"}/></label>
-     <button className="btn primary">Save Day {day} test</button></form></details>;})}
+   <div className="day-tests" id="day-tests">
+    <div><h2>Day tests</h2>
+    <p>Auto-graded multiple-choice tests that students take on the website after each class. Upload a question paper (PDF or text) or build the questions here.</p></div>
+    <div className="dt-summary" aria-label="Day tests overview">{[1,2,3,4,5].map(day=>{const t=tests.find(x=>x.day===day);return <a key={day} href={"#day-test-"+day} className={"dt-chip"+(t?" dt-set":"")}><strong>Day {day}</strong><small>{t?t.questions.length+" questions · "+t.duration_minutes+" min":"Not set"}</small></a>;})}</div>
+    {[1,2,3,4,5].map(day=>{const t=tests.find(x=>x.day===day);return <details key={day} id={"day-test-"+day} className="dt-card" open={!!t||day===1}><summary>Day {day} test{t?<small>{t.title} · pass {t.pass_percent}%</small>:<small>not set</small>}</summary>
+     <div className="dt-body"><TestBuilder slug={c.slug} batch={c.batch} day={day} initial={{title:t?.title??"",pass:t?.pass_percent??50,minutes:t?.duration_minutes??30,questions:(t?.questions??[]).map(q=>({q:q.q,options:q.options,answer:q.answer}))}} extra={<PenaltyField slug={c.slug} batch={c.batch} day={day}/>}/></div>
+    </details>;})}
+   </div>
   </section>}
   {view==="summary"&&<section id="batch-reports" className="portal-section"><div className="s3a-section-head"><div><h2>Batch and fee reports</h2><p>Applications, acceptances, enrollments, and verified fees grouped by batch.</p></div><span className="s3a-badge s3a-badge--muted">{reports.length} batch{reports.length===1?"":"es"}</span></div>
    {reports.length?<div className="panel portal-panel student-table-wrap report-table-wrap" role="region" aria-label="Batch and fee report" tabIndex={0}><table className="report-table"><thead><tr><th scope="col">Course and batch</th><th scope="col">Applications</th><th scope="col">Accepted</th><th scope="col">Enrolled</th><th scope="col">Verified fees</th></tr></thead><tbody>{reports.map(row=>{const cid=idMap?.get(row.slug)?.courseId??"";const bid=cid?formatBatchCode(cid,row.batch):row.batch;return <tr key={row.slug+"/"+row.batch}><td><a className="textlink" href={adminTarget("applications",{course:row.slug,filter:row.slug,batch:row.batch})}>{courses.find(x=>x.slug===row.slug)?.title??row.slug} · {cid?cid+" · ":""}{bid}{row.batch!==bid.toLowerCase()?" ("+row.batch+")":""}</a></td><td>{row.applications}</td><td>{row.accepted}</td><td>{row.enrolled}</td><td>{priceText(row.verified)}</td></tr>;})}</tbody></table></div>:<p className="mutedbox">Reports appear after the first application.</p>}

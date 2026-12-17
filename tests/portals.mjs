@@ -54,7 +54,7 @@ try{
  assert.match(await html("/admin",admin),/\/session\/logout/);
  assert.match(await html("/faculty",student),/\/session\/logout/);
  const accessGuide=await html("/faculty",student);
- assert.match(accessGuide,/Ask an administrator/);
+ assert.match(accessGuide,/Sign in with a faculty account/);
  for(const anchor of ["faculty-access-status","faculty-access-account","faculty-access-help"]){
   assert.ok(accessGuide.includes('href="#'+anchor+'"'));
   assert.ok(accessGuide.includes('id="'+anchor+'"'));

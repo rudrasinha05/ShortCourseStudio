@@ -1255,3 +1255,7 @@ html[data-theme="dark"] .faculty-auth-scope > .textlink {
     animation: none !important;
   }
 }
+
+.faculty-shell .faculty-profile-edit{display:grid;gap:12px;margin-top:16px;max-width:520px}
+.faculty-shell .faculty-profile-edit label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.faculty-shell .faculty-profile-edit input,.faculty-shell .faculty-profile-edit textarea{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
