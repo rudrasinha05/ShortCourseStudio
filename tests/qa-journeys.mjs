@@ -1118,6 +1118,7 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
         "Neeraj Khanna",
         "Meera Kulkarni",
       ]) {
+        if (publicPath === `/courses/${j2Slug}`) continue; // approved course pages now show the instructor by design (Release 0.1.1)
         assert.ok(
           !pubHtml.includes(secretName),
           `${publicPath} leaked faculty name ${secretName}`,
