@@ -138,7 +138,6 @@ export async function POST(req:Request){
   await db().prepare(`INSERT INTO faculty_onboarding(account_id,phone,department,designation,qualification,bio,completed_at) VALUES(?,?,?,?,?,?,?)
    ON CONFLICT(account_id) DO UPDATE SET phone=excluded.phone,department=excluded.department,designation=excluded.designation,qualification=excluded.qualification,bio=excluded.bio,completed_at=excluded.completed_at`)
   .bind(account.id,phone,department,designation,qualification,bio,new Date().toISOString()).run();
-  // This must never create/activate an admin-controlled faculty directory profile.
   return redirect(safeNext("faculty",next));
  }
  return fail("Unknown profile role.");

@@ -32,6 +32,15 @@ export async function facultyFor(user:Identity){
  return db().prepare("SELECT id,email,name,department,designation,qualification,bio,active FROM faculty_profiles WHERE email=? AND active=1").bind(user.email).first<Faculty>();
 }
 
+export async function provisionFacultyProfile(accountId:string){
+ // Signup may create a profile, but an existing directory entry controls its own access.
+ await db().prepare(`INSERT INTO faculty_profiles (id,email,name,department,designation,qualification,bio,active,created_at)
+  SELECT a.id,a.email,trim(a.first_name || ' ' || a.last_name),o.department,o.designation,o.qualification,o.bio,1,?
+  FROM faculty_accounts a JOIN faculty_onboarding o ON o.account_id=a.id
+  WHERE a.id=? AND a.verified_at IS NOT NULL
+  ON CONFLICT DO NOTHING`).bind(new Date().toISOString(),accountId).run();
+}
+
 export async function facultyStatusFor(email:string){
  return db().prepare("SELECT active FROM faculty_profiles WHERE email=?").bind(email.trim().toLowerCase()).first<{active:number}>();
 }

@@ -74,7 +74,7 @@ export default async function FacultyLogin({searchParams}:{searchParams:Promise<
      {github&&<a className="btn secondary" target="_top" href={"/faculty/auth/github/start?view="+view}>Sign in with GitHub</a>}
     </div>
    </div>}
-   <p className="faculty-access-note">{signup?"Teaching access requires a verified email and an active faculty profile.":"Use your registered faculty account. If you don’t have one yet, choose Create account."}</p>
+   <p className="faculty-access-note">{signup?"Verify your email and complete your faculty profile to access the teaching workspace.":"Use your registered faculty account. If you don’t have one yet, choose Create account."}</p>
    <a className="textlink" href="/help#sign-in">Need sign-in help?</a>
    </>}
    </div></PortalLoginShell>;

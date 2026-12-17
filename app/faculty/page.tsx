@@ -11,7 +11,7 @@ import {redirect} from "next/navigation";
 import {ArrowRight,BookOpen,ClipboardPlus,KeyRound,LayoutDashboard,LifeBuoy,UserRound,Wallet} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice,Stats} from "@/app/portal-ui";
-import {facultyDashboard,facultyFor,facultyStatusFor,money,proposalSlug,teachingDays} from "@/lib/portals";
+import {facultyDashboard,facultyFor,facultyStatusFor,provisionFacultyProfile,money,proposalSlug,teachingDays} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
 import {PenaltyField} from "@/app/penalty-field";
 import {getClassSessions,formatClassTime} from "@/lib/class-sessions";
@@ -43,7 +43,11 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
  const group=sections.find(s=>s.id===p.view)??sections[0],view=group.id;
  const {account,identity:user}=await facultyAccess(h);
  if(!user&&!account)redirect(view==="overview"?"/faculty/login":"/faculty/login?view="+view);
- const faculty=user?await facultyFor(user):null;
+ let faculty=user?await facultyFor(user):null;
+ if(!faculty&&user&&account?.verified_at){
+  await provisionFacultyProfile(account.id);
+  faculty=await facultyFor(user);
+ }
  const signedInEmail=account?.email??user?.email??"";
  if(!faculty){
   const [profileStatus,onboarding]=await Promise.all([user?facultyStatusFor(user.email):null,account&&account.verified_at?facultyProfile(account.id):null]);
@@ -57,15 +61,16 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     <a href="#faculty-access-help"><LifeBuoy size={17} aria-hidden="true"/><span><strong>Sign-in help</strong><small>Find the right next step</small></span></a>
    </nav>
    <div className="admin-workspace faculty-access-content">
-    <section id="faculty-access-status" className="admin-section-head"><p className="admin-kicker">Faculty workspace</p><h2>{account&&!account.verified_at?"Verify your faculty email":disabled?"Faculty access is disabled":"Faculty access is not enabled"}</h2><p>{account&&!account.verified_at?"Confirm your email address before accessing the teaching workspace.":disabled?"Your faculty profile is currently inactive. Ask an administrator to re-enable your faculty access.":"You’re signed in. To use the teaching workspace, your account needs an active faculty profile registered with the same email."}</p></section>
+    <section id="faculty-access-status" className="admin-section-head"><p className="admin-kicker">Faculty workspace</p><h2>{account&&!account.verified_at?"Verify your faculty email":disabled?"Faculty access is disabled":account?"Complete your faculty profile":"Sign in with a faculty account"}</h2><p>{account&&!account.verified_at?"Confirm your email address before accessing the teaching workspace.":disabled?"Your faculty profile is currently inactive. Ask an administrator to re-enable your faculty access.":account?"Complete your profile to open your teaching workspace.":"Create a faculty account or sign in with your existing faculty credentials."}</p></section>
     {account&&!account.verified_at&&<section className="panel formpanel" aria-label="Email verification">
      {p.auth==="email-sent"?<p className="success" role="status">Verification link sent. Open it while signed in to this faculty account.</p>:p.auth==="rate"?<p className="error" role="alert">Too many requests. Please wait and try again.</p>:p.auth==="email-failed"?<p className="error" role="alert">Could not send the link. Please try again.</p>:null}
      {verificationEmailAvailable()?<form method="post" action="/faculty/auth/resend" target="_top"><input type="hidden" name="view" value={view}/><button className="btn primary">Send a verification link</button></form>:<p>Verification emails are not set up on this site, so the course organiser verifies faculty accounts. Share your username <strong>{account.username}</strong> and email <strong>{account.email}</strong> with them, then reopen this page once they confirm.</p>}
     </section>}
     <section id="faculty-access-account" className="panel formpanel"><h3>Check your sign-in email</h3><ol className="faculty-access-steps">
      <li><strong>Check the email shown above.</strong> If it’s different from your registered faculty email, sign out and sign back in with the correct account.</li>
-     <li><strong>Ask an administrator to enable access.</strong> If the email is correct, share it with your course organiser so they can check or activate your faculty profile. Reopen this page once they confirm.</li>
-     {account&&account.verified_at&&!onboarding&&<li><strong>Finish your background profile.</strong> <a className="textlink" href="/profile/complete?role=faculty">Complete your faculty profile</a> so the organiser can review your department, designation and qualification.</li>}
+     {disabled&&<li><strong>Contact the course organiser.</strong> An administrator can restore access to an inactive faculty profile.</li>}
+     {!disabled&&account?.verified_at&&!onboarding&&<li><a className="textlink" href="/profile/complete?role=faculty">Complete your faculty profile</a> to open your workspace.</li>}
+     {!account&&<li><a className="textlink" href="/faculty/login">Open faculty sign-in</a> to sign in or create an account.</li>}
     </ol></section>
     <section id="faculty-access-help" className="panel formpanel"><h3>Still need help?</h3><p>Use the sign-in guide if you’re having trouble switching accounts or finding the right one.</p><div className="actions"><a className="btn secondary" href="/help#sign-in">Get sign-in help <ArrowRight size={16} aria-hidden="true"/></a></div></section>
    </div></div>
