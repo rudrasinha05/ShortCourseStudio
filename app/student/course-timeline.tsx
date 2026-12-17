@@ -9,7 +9,7 @@ const labels={upcoming:"Upcoming",live:"Live now",completed:"Completed"} as cons
 export function CourseTimeline({title,slots,timeline,materials,tests=[],attempts=[],courseId=""}:{title?:string[];slots:Slot[];timeline:Timeline[];materials:Material[];tests?:Assessment[];attempts?:Attempt[];courseId?:string}){
  const progress=courseProgress(timeline);
  return <section aria-label="Course timeline" className="course-timeline">
-  <p className="sd-progress-line"><strong>{progress.percent}% complete</strong> · {progress.finished}/5 classes finished · attended {progress.attended}/5{progress.next?" · Next: Day "+progress.next:" · All classes finished"}</p>
+  <p className="sd-progress-line"><strong>{progress.percent}% complete</strong> · {progress.finished}/{timeline.length} classes finished · attended {progress.attended}/{timeline.length}{progress.next?" · Next: Day "+progress.next:" · All classes finished"}</p>
   <div className="sd-bar" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}><i style={{width:progress.percent+"%"}}/></div>
   <ol className="sd-days">{slots.map((s,i)=>{
    const t=timeline[i],m=materials.find(x=>x.day===s.day);
@@ -28,8 +28,8 @@ export function CourseTimeline({title,slots,timeline,materials,tests=[],attempts
     </div>
     {t.state==="completed"&&!m?.assignment_url&&<small>Assessment to be announced.</small>}
     {t.state!=="completed"&&<small>Daily assessment unlocks after class completion.</small>}
-    {test&&<p className="test-line">{t.state!=="completed"&&!attempt?<small>Day {s.day} test: {test.title} — opens after this class ends.</small>
-     :<><strong>Test:</strong> {test.title} · {attempt?<>{attempt.correct}/{attempt.total} ({attempt.score_percent}%) {attempt.score_percent>=test.pass_percent?"✓ passed":"below pass mark"} · <a className="textlink" href={"/student/assessment?course="+courseId+"&day="+s.day}>View result</a></>:<a className="btn secondary" href={"/student/assessment?course="+courseId+"&day="+s.day} target="_blank" rel="noopener noreferrer">Start test ({test.duration_minutes} min, proctored)</a>}</>}</p>}
+    {test&&<p className="test-line">{t.state!=="completed"&&!attempt?<small>Day {s.day} test: {test.title} · {test.questions.length} question{test.questions.length===1?"":"s"} · {test.duration_minutes} min · pass mark {test.pass_percent}% — opens after this class ends.</small>
+     :<><strong>Test:</strong> {test.title} · {test.questions.length} question{test.questions.length===1?"":"s"} · pass mark {test.pass_percent}% · {attempt?<>{attempt.correct}/{attempt.total} ({attempt.score_percent}%) {attempt.score_percent>=test.pass_percent?"✓ passed":"below pass mark"} · <a className="textlink" href={"/student/assessment?course="+courseId+"&day="+s.day}>View result</a></>:<a className="btn secondary" href={"/student/assessment?course="+courseId+"&day="+s.day} target="_blank" rel="noopener noreferrer">Start test ({test.duration_minutes} min, proctored)</a>}</>}</p>}
     {!m?.slides_url?(t.state==="completed"?<small>Slides will appear here when your faculty adds them.</small>:null):t.state!=="completed"?<small>Slides unlock after this class ends.</small>:null}
    </li>;})}</ol>
  </section>;

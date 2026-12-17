@@ -1,3 +1,4 @@
+import {MAX_COURSE_DAYS} from "@/lib/course-days";
 // Swarm 2 academic extras. Every entry point here is checked against a feature flag by the caller (default OFF).
 import {db,isPortalAdmin} from "./enrollment";
 import {flagEnabled,type FlagName} from "./feature-flags";
@@ -52,7 +53,7 @@ async function studentIdOf(applicationId:string){
  return r?.student_user_id?(studentAccountId(r.student_user_id)||r.student_user_id):"";
 }
 const attemptOf=(applicationId:string,day:number)=>db().prepare("SELECT slug,batch,day,correct,total,score_percent,violations,status FROM assessment_attempts WHERE application_id=? AND day=?").bind(applicationId,day).first<{slug:string;batch:string;day:number;correct:number;total:number;score_percent:number;violations:number;status:string}>();
-const validDay=(n:number)=>Number.isInteger(n)&&n>=1&&n<=5;
+const validDay=(n:number)=>Number.isInteger(n)&&n>=1&&n<=MAX_COURSE_DAYS;
 
 // ---------- a) marks questions ----------
 export type Dispute={id:string;application_id:string;slug:string;batch:string;day:number;question_index:number|null;student_note:string;status:string;resolution_note:string;created_at:string;name?:string};

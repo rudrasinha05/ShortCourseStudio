@@ -1,4 +1,5 @@
 import {db} from "./enrollment";
+import {MAX_COURSE_DAYS,courseDayCount,validDay} from "./course-days";
 import type {Faculty} from "./portals";
 import {notifyBatch} from "./student-notifications";
 
@@ -26,7 +27,7 @@ export function buildTimeline(slots:Slot[],done:Set<number>,attendance:number[],
 export function courseProgress(timeline:Timeline[]){
  const finished=timeline.filter(t=>t.state==="completed").length,attended=timeline.filter(t=>t.attended).length;
  const next=timeline.find(t=>t.state==="live")??timeline.find(t=>t.state==="upcoming")??null;
- return {finished,attended,percent:finished*20,next:next?.day??null};
+ return {finished,attended,percent:timeline.length?Math.round(finished*100/timeline.length):0,next:next?.day??null};
 }
 
 const httpsOnly=(s:string)=>{
@@ -37,7 +38,7 @@ const httpsOnly=(s:string)=>{
 // Faculty may set or clear only the slides of days in their own assigned, active batches.
 export async function saveFacultySlides(faculty:Faculty,slug:string,batch:string,day:string,title:string,url:string){
  title=title.trim();url=url.trim();
- if(!/^[1-5]$/.test(day)||slug.length>90||batch.length>30||title.length>120||!httpsOnly(url)||Boolean(title)!==Boolean(url))return false;
+ if(!validDay(Number(day))||slug.length>90||batch.length>30||title.length>120||!httpsOnly(url)||Boolean(title)!==Boolean(url))return false;
  const owns="EXISTS (SELECT 1 FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE a.slug=? AND a.batch=? AND a.faculty_id=? AND f.active=1)";
  const r=await db().prepare("INSERT INTO batch_learning_material(slug,batch,day,slides_title,slides_url) SELECT ?,?,?,?,? WHERE "+owns+" ON CONFLICT(slug,batch,day) DO UPDATE SET slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,Number(day),title,url,slug,batch,faculty.id).run();
  if(r.meta.changes&&url)await notifyBatch(slug,batch,"slides","Day "+day+" slides added",title,"/student?view=courses");
@@ -49,8 +50,8 @@ type Learn={attendance:string};
 // Enrolled head-count and per-day attendance for one batch, used by the faculty and admin views.
 export async function batchRoster(slug:string,batch:string){
  const rows=(await db().prepare("SELECT l.attendance AS attendance FROM applications a LEFT JOIN learning_records l ON l.application_id=a.id WHERE a.slug=? AND a.batch=? AND "+enrolledSql("a.")).bind(slug,batch).all<Partial<Learn>>()).results;
- const perDay=[0,0,0,0,0];
- for(const r of rows){try{for(const d of JSON.parse(r.attendance??"[]") as number[])if(d>=1&&d<=5)perDay[d-1]++;}catch{}}
+ const perDay=Array.from({length:await courseDayCount(slug)},()=>0);
+ for(const r of rows){try{for(const d of JSON.parse(r.attendance??"[]") as number[])if(d>=1&&d<=MAX_COURSE_DAYS)perDay[d-1]=(perDay[d-1]??0)+1;}catch{}}
  return {enrolled:rows.length,perDay};
 }
 
@@ -67,7 +68,7 @@ export async function batchStudentLearning(slug:string,batch:string):Promise<Bat
   .all<{id:string;name:string;email:string;attendance:string|null;score:number|null;result:string|null;certificate_id:string|null;taken:number;avg:number|null;violations:number}>()).results;
  return rows.map(r=>{
   let attendance:number[]=[];
-  try{const parsed=JSON.parse(r.attendance??"[]");if(Array.isArray(parsed))attendance=parsed.filter((d:unknown)=>typeof d==="number"&&d>=1&&d<=5);}catch{}
+  try{const parsed=JSON.parse(r.attendance??"[]");if(Array.isArray(parsed))attendance=parsed.filter((d:unknown)=>typeof d==="number"&&d>=1&&d<=MAX_COURSE_DAYS);}catch{}
   return {id:r.id,name:r.name,email:r.email,attendance,score:r.score??null,result:r.result??"pending",certificate_id:r.certificate_id??null,taken:r.taken??0,avg:r.avg??null,violations:r.violations??0};
  });
 }

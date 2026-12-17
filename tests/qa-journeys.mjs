@@ -376,8 +376,8 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
       {
         slug: "dbms",
         batch: "dds-2612-01",
-        assignmentTitle6: "DBMS Final CodeChef Contest",
-        assignmentUrl6: "https://www.codechef.com/contests/dds-qa",
+        assignmentTitle99: "DBMS Final CodeChef Contest",
+        assignmentUrl99: "https://www.codechef.com/contests/dds-qa",
       },
       ownerActor,
     );

@@ -1,3 +1,4 @@
+import {MAX_COURSE_DAYS} from "@/lib/course-days";
 import {db,lookup} from "./enrollment";
 import {saveAssessment,resetAttempt,parsePenalty,setPenalty} from "./assessments";
 import {readFlags} from "./feature-flags";
@@ -31,5 +32,5 @@ export async function saveAdminAssessment(_actor:string,val:Reader){
 }
 export async function resetAdminAttempt(_actor:string,val:Reader){
  const id=val("id"),day=Number(val("day"));
- return Number.isInteger(day)&&day>=1&&day<=5&&id.length<80?resetAttempt(id,day):false;
+ return Number.isInteger(day)&&day>=1&&day<=MAX_COURSE_DAYS&&id.length<80?resetAttempt(id,day):false;
 }

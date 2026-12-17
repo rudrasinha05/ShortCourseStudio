@@ -1,3 +1,4 @@
+import {MAX_COURSE_DAYS} from "@/lib/course-days";
 // Scenario scope B (faculty and staff): conduct reports, backup class link, office hours,
 // external final-assessment result entry, support reply templates, and the staff "today" view.
 // Every entry point is checked against a default-OFF feature flag by the caller.
@@ -84,7 +85,7 @@ export async function backupRows(desk:Desk,slugFilter?:string,batchFilter?:strin
 export async function saveBackup(desk:Desk,slug:string,batch:string,dayText:string,urlText:string,dialText:string,noteText:string,tellStudents:boolean):Promise<Notice>{
  if(!desk.faculty)return "denied";
  const day=Number(dayText),url=cleanUrl(urlText.trim()),dial=clip(dialText,40),note=clip(noteText,200);
- if(!slugOk(slug)||!batchOk(batch)||!Number.isInteger(day)||day<1||day>5||url===null||(dial&&!/^[0-9+\-() ,#x*]{5,40}$/.test(dial))||(!url&&!dial))return "invalid";
+ if(!slugOk(slug)||!batchOk(batch)||!Number.isInteger(day)||day<1||day>MAX_COURSE_DAYS||url===null||(dial&&!/^[0-9+\-() ,#x*]{5,40}$/.test(dial))||(!url&&!dial))return "invalid";
  if(!await canManage(desk,slug,batch))return "denied";
  const d=db(),session=await d.prepare("SELECT starts_at FROM class_sessions WHERE slug=? AND batch=? AND day=?").bind(slug,batch,day).first<{starts_at:string}>();
  if(!session)return "invalid";
@@ -101,7 +102,7 @@ export async function saveBackup(desk:Desk,slug:string,batch:string,dayText:stri
 // ---------- test preview and dry run (no attempt is stored) ----------
 export async function previewFor(desk:Desk,slug:string,batch:string,dayText:string){
  const day=Number(dayText);
- if(!slugOk(slug)||!batchOk(batch)||!Number.isInteger(day)||day<1||day>5||!await canManage(desk,slug,batch))return null;
+ if(!slugOk(slug)||!batchOk(batch)||!Number.isInteger(day)||day<1||day>MAX_COURSE_DAYS||!await canManage(desk,slug,batch))return null;
  return await getAssessment(slug,batch,day);
 }
 export function dryRun(questions:{answer:number;void?:boolean}[],picks:(number|null)[]){

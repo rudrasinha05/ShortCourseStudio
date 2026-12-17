@@ -7,6 +7,8 @@ import {getAssessments} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
 import {PenaltyField} from "@/app/penalty-field";
 import {TestBuilder} from "@/app/test-builder";
+import "@/app/test-builder.css";
+import {FINAL_DAY,dayList,daysFromDetails,finalMaterial} from "@/lib/course-days";
 import {batchCode,courseAndBatchIds,formatBatchCode,nextBatchKey} from "@/lib/ids";
 import {adminDashboard} from "@/lib/portals";
 import {BatchScheduleFields,LaunchBatchChecklist} from "./batch-schedule-fields";
@@ -26,6 +28,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
   view==="batch"||view==="resources"?batchCode(c.slug,c.batch,c.title):null,
  ]);
  const courseId=idMap?.get(c.slug)?.courseId??"";
+ const dayCount=daysFromDetails(c.teachingDetails),days=dayList(dayCount),finalRow=finalMaterial(materials,dayCount);
  const currentBatchId=currentBatchCode?.code??(courseId?formatBatchCode(courseId,c.batch,c.schedule):c.batch);
  const suggestedBatch=view==="batch"?nextBatchKey(courseId,[c.batch,...history.map(b=>b.batch)]):"";
  const activeFaculty=(portalData?.faculty??[]).filter(f=>f.active);
@@ -154,20 +157,32 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
    <FormHelpers formId="notices-form"/>
   </section>}
   {view==="resources"&&<section id="learning-materials" className="portal-section"><h2>Class resources and assignments</h2>
-   <form action="/forms/admin/control/materials" method="post" className="panel formpanel">
+   <div className="dt-facts" aria-label="Course length">
+    <span><strong>{c.title}</strong><small>Course ID {courseId} · Batch ID {currentBatchId}</small></span>
+    <span><strong>{dayCount} class day{dayCount===1?"":"s"}</strong><small>{c.teachingDetails?c.teachingDetails.hours+" hours in total":"Set the hours and lectures when the course is approved"}</small></span>
+    <span><strong>{materials.filter(x=>x.day!==FINAL_DAY&&(x.resource_url||x.assignment_url||x.slides_url)).length} of {dayCount} days filled</strong><small>Links are HTTPS only</small></span>
+   </div>
+   <p className="dt-help">Add resource and assignment links for each class day. They are shown to enrolled students. Lecture slides unlock for students only after that day&apos;s class ends. Restrict access on the hosting service too.</p>
+   <form action="/forms/admin/control/materials" method="post" className="panel formpanel tb">
     <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-    <p>{c.title} · Course ID: <code>{courseId}</code> · Batch ID: <code>{currentBatchId}</code> ({c.batch}). Resource and assignment links are shown to enrolled students; lecture slides unlock for them only after that day’s class ends. Restrict access on the hosting service too.</p>
-    {[1,2,3,4,5].map(day=>{const m=materials.find(x=>x.day===day);return <details key={day} className="portal-details"><summary>Day {day}</summary>
-     <Field name={"resourceTitle"+day} label="Resource title" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Resource HTTPS URL" value={m?.resource_url} max={1200}/>
-     <Field name={"assignmentTitle"+day} label="Assignment title" value={m?.assignment_title} max={120}/><Field name={"assignmentUrl"+day} label="Assignment HTTPS URL" value={m?.assignment_url} max={1200}/>
-     <Field name={"slidesTitle"+day} label="Lecture slides title (shown after the class ends)" value={m?.slides_title} max={120}/><Field name={"slidesUrl"+day} label="Lecture slides HTTPS URL (PPT, PDF or Google Slides)" value={m?.slides_url} max={1200}/>
-    </details>;})}<details className="portal-details"><summary>Final assessment · CodeChef</summary><Field name="assignmentTitle6" label="Final assessment title" value={materials.find(x=>x.day===6)?.assignment_title} max={120}/><Field name="assignmentUrl6" label="CodeChef HTTPS assessment URL" value={materials.find(x=>x.day===6)?.assignment_url} max={1200}/><p>Available to enrolled students after all five classes are completed.</p></details><button className="btn primary">Save class resources</button>
+    <div className="dt-summary" aria-label="Days overview">{days.map(day=>{const m=materials.find(x=>x.day===day),n=[m?.resource_url,m?.assignment_url,m?.slides_url].filter(Boolean).length;return <a key={day} href={"#day-material-"+day} className={"dt-chip"+(n?" dt-set":"")}><strong>Day {day}</strong><small>{n?n+" of 3 added":"Empty"}</small></a>;})}</div>
+    {days.map(day=>{const m=materials.find(x=>x.day===day),n=[m?.resource_url,m?.assignment_url,m?.slides_url].filter(Boolean).length;return <details key={day} id={"day-material-"+day} className="dt-card" open={day===1||n>0}><summary>Day {day}<small>{n?n+" of 3 added":"nothing added yet"}</small></summary>
+     <div className="dt-body"><div className="tb-grid">
+      <Field name={"resourceTitle"+day} label="Resource title" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Resource HTTPS URL" value={m?.resource_url} max={1200}/>
+      <Field name={"assignmentTitle"+day} label="Assignment title" value={m?.assignment_title} max={120}/><Field name={"assignmentUrl"+day} label="Assignment HTTPS URL" value={m?.assignment_url} max={1200}/>
+      <Field name={"slidesTitle"+day} label="Lecture slides title (shown after the class ends)" value={m?.slides_title} max={120}/><Field name={"slidesUrl"+day} label="Lecture slides HTTPS URL (PPT, PDF or Google Slides)" value={m?.slides_url} max={1200}/>
+     </div></div>
+    </details>;})}
+    <details className="dt-card" open={!!finalRow?.assignment_url}><summary>Final assessment · CodeChef<small>{finalRow?.assignment_url?"link added":"not added yet"}</small></summary>
+     <div className="dt-body"><div className="tb-grid"><Field name={"assignmentTitle"+FINAL_DAY} label="Final assessment title" value={finalRow?.assignment_title} max={120}/><Field name={"assignmentUrl"+FINAL_DAY} label="CodeChef HTTPS assessment URL" value={finalRow?.assignment_url} max={1200}/></div><p className="tb-hint">Students see this after their last class day. Only codechef.com links are accepted.</p></div>
+    </details>
+    <button className="btn primary">Save class resources</button>
    </form>
    <div className="day-tests" id="day-tests">
     <div><h2>Day tests</h2>
     <p>Auto-graded multiple-choice tests that students take on the website after each class. Upload a question paper (PDF or text) or build the questions here.</p></div>
-    <div className="dt-summary" aria-label="Day tests overview">{[1,2,3,4,5].map(day=>{const t=tests.find(x=>x.day===day);return <a key={day} href={"#day-test-"+day} className={"dt-chip"+(t?" dt-set":"")}><strong>Day {day}</strong><small>{t?t.questions.length+" questions · "+t.duration_minutes+" min":"Not set"}</small></a>;})}</div>
-    {[1,2,3,4,5].map(day=>{const t=tests.find(x=>x.day===day);return <details key={day} id={"day-test-"+day} className="dt-card" open={!!t||day===1}><summary>Day {day} test{t?<small>{t.title} · pass {t.pass_percent}%</small>:<small>not set</small>}</summary>
+    <div className="dt-summary" aria-label="Day tests overview">{days.map(day=>{const t=tests.find(x=>x.day===day);return <a key={day} href={"#day-test-"+day} className={"dt-chip"+(t?" dt-set":"")}><strong>Day {day}</strong><small>{t?t.questions.length+" questions · "+t.duration_minutes+" min":"Not set"}</small></a>;})}</div>
+    {days.map(day=>{const t=tests.find(x=>x.day===day);return <details key={day} id={"day-test-"+day} className="dt-card" open={!!t||day===1}><summary>Day {day} test{t?<small>{t.title} · pass {t.pass_percent}%</small>:<small>not set</small>}</summary>
      <div className="dt-body"><TestBuilder slug={c.slug} batch={c.batch} day={day} initial={{title:t?.title??"",pass:t?.pass_percent??50,minutes:t?.duration_minutes??30,questions:(t?.questions??[]).map(q=>({q:q.q,options:q.options,answer:q.answer}))}} extra={<PenaltyField slug={c.slug} batch={c.batch} day={day}/>}/></div>
     </details>;})}
    </div>
@@ -196,7 +211,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
   </section>}
  </>;
 }
-export function ApplicantTools({id,slug,notes,record,eligible,amount,offline,answers,returnFields}:{returnFields:Record<string,string>;id:string;slug:string;notes:Note[];record?:Learning;eligible:boolean;amount:number;offline:boolean;answers:string}){
+export function ApplicantTools({id,slug,notes,record,eligible,amount,offline,answers,returnFields,dayCount=5}:{dayCount?:number;returnFields:Record<string,string>;id:string;slug:string;notes:Note[];record?:Learning;eligible:boolean;amount:number;offline:boolean;answers:string}){
  const present:number[]=record?JSON.parse(record.attendance):[];
  const response=JSON.parse(answers) as {details?:{phone?:string;programme?:string;year?:string;motivation?:string};answers?:{label:string;value:string}[]};
  const d=response.details,prefs=readLearningPreferences(answers,true);
@@ -217,7 +232,7 @@ export function ApplicantTools({id,slug,notes,record,eligible,amount,offline,ans
   </form>}
   {eligible&&<form className="formpanel" action="/forms/admin/control/learning" method="post">
    <input type="hidden" name="slug" value={slug}/><input type="hidden" name="id" value={id}/>{hidden}
-   <fieldset><legend>Classes attended</legend>{[1,2,3,4,5].map(day=><label className="check" key={day}><input type="checkbox" value="yes" name={"present"+day} defaultChecked={present.includes(day)}/>Day {day}</label>)}</fieldset>
+   <fieldset><legend>Classes attended</legend>{dayList(dayCount).map(day=><label className="check" key={day}><input type="checkbox" value="yes" name={"present"+day} defaultChecked={present.includes(day)}/>Day {day}</label>)}</fieldset>
    <label>Score (0–100)<input type="number" name="score" min={0} max={100} defaultValue={record?.score??""}/></label>
    <label>Result<select name="result" defaultValue={record?.result??"pending"}><option value="pending">Pending</option><option value="passed">Passed</option><option value="not_passed">Not passed</option></select></label>
    <button className="btn secondary">Save attendance and result</button>

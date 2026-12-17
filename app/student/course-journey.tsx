@@ -1,3 +1,4 @@
+import {finalMaterial} from "@/lib/course-days";
 import {CourseTimeline} from "./course-timeline";
 import {priceText,type Learning,type Material} from "@/lib/admin-controls";
 import type {Assessment,Attempt} from "@/lib/assessments";
@@ -65,7 +66,7 @@ export function CourseJourneyTimeline({
  nowIst?:string;
 }){
  const progress=courseProgress(timeline);
- const final=materials.find(m=>m.day===6);
+ const final=finalMaterial(materials,timeline.length);
  const assessmentRecorded=record?.result==="passed"||record?.result==="not_passed";
  const earned=progress.attended+Number(assessmentRecorded),total=timeline.length+1;
  const taskPercent=Math.round(100*earned/total);
@@ -82,7 +83,7 @@ export function CourseJourneyTimeline({
   {label:"Payment",sub:application.payment_state==="waived"?"Waived":paymentSettled?"Verified":"Pending",state:paymentSettled?("done" as const):("current" as const)},
   {label:"Access",sub:enrolled?"Granted":"Pending",state:enrolled?("done" as const):paymentSettled?("current" as const):("todo" as const)},
   {label:"Classes and tests",sub:`${progress.finished} of ${timeline.length} days`,state:progress.finished>=timeline.length?("done" as const):enrolled?("current" as const):("todo" as const)},
-  {label:"Final assessment",sub:assessmentRecorded?(record?.result==="passed"?"Passed":"Recorded"):"Opens after Day 5",state:assessmentRecorded?("done" as const):progress.finished>=timeline.length?("current" as const):("todo" as const)},
+  {label:"Final assessment",sub:assessmentRecorded?(record?.result==="passed"?"Passed":"Recorded"):"Opens after Day "+timeline.length,state:assessmentRecorded?("done" as const):progress.finished>=timeline.length?("current" as const):("todo" as const)},
   {label:"Certificate",sub:record?.certificate_id?"Issued":"After you pass",state:record?.certificate_id?("done" as const):("todo" as const)},
  ];
 
@@ -144,11 +145,11 @@ export function CourseJourneyTimeline({
       <span>{enrolled?"Your enrollment is active for the full course.":"Class links unlock once your application is accepted and class access is granted."}</span>
      </div></li>
      <li data-stage="classes" data-state={st["classes"]}><span className="sd-node" aria-hidden="true">{st["classes"]==="completed"?"✓":"4"}</span><div className="sd-tl-body">
-      <div className="sd-tl-head"><strong>4. Day 1–5 live/replay classes &amp; daily proctored tests</strong><em className="sd-pill" data-s={st["classes"]==="completed"?"done":st["classes"]==="live"?"live":"wait"}>{st["classes"]==="completed"?"Done":st["classes"]==="live"?"In progress":"Upcoming"}</em></div>
+      <div className="sd-tl-head"><strong>4. Day 1–{timeline.length} live/replay classes &amp; daily proctored tests</strong><em className="sd-pill" data-s={st["classes"]==="completed"?"done":st["classes"]==="live"?"live":"wait"}>{st["classes"]==="completed"?"Done":st["classes"]==="live"?"In progress":"Upcoming"}</em></div>
       <span>{progress.finished}/{timeline.length} classes finished · {attendance.length}/{timeline.length} attended</span>
       <CourseTimeline title={dayTitles} slots={slots} timeline={timeline} materials={materials} tests={tests} attempts={attempts} courseId={application.id}/>
       {classReminder&&<p className="mutedbox">{classReminder}</p>}
-      {record&&<p>Attendance: {attendance.length}/5 · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
+      {record&&<p>Attendance: {attendance.length}/{timeline.length} · Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</p>}
       {perf&&<section className="portal-section" aria-label="Performance"><h4>Your performance</h4>
        <p><strong>{perf.average===null?"No tests taken yet":"Average score "+perf.average+"%"}</strong> · {perf.taken}/{perf.available} tests taken · {perf.passed} passed</p>
        <progress max={100} value={perf.available?Math.round(perf.taken*100/perf.available):0} aria-label="Tests completed"/>
@@ -156,7 +157,7 @@ export function CourseJourneyTimeline({
       </section>}
      </div></li>
      <li data-stage="final-assessment" data-state={st["final-assessment"]}><span className="sd-node" aria-hidden="true">{st["final-assessment"]==="completed"?"✓":"5"}</span><div className="sd-tl-body">
-      <div className="sd-tl-head"><strong>5. Final assessment · CodeChef{final?.assignment_title?" — "+final.assignment_title:""}</strong><em className="sd-pill" data-s={st["final-assessment"]==="completed"?"done":st["final-assessment"]==="live"?"live":"wait"}>{st["final-assessment"]==="completed"?"Done":st["final-assessment"]==="live"?"In progress":"Upcoming"}</em></div>
+      <div className="sd-tl-head"><strong>{timeline.length+1}. Final assessment · CodeChef{final?.assignment_title?" — "+final.assignment_title:""}</strong><em className="sd-pill" data-s={st["final-assessment"]==="completed"?"done":st["final-assessment"]==="live"?"live":"wait"}>{st["final-assessment"]==="completed"?"Done":st["final-assessment"]==="live"?"In progress":"Upcoming"}</em></div>
       {progress.finished===timeline.length&&final?.assignment_url?<div className="actions"><a className="btn primary" href={final.assignment_url} target="_blank" rel="noopener noreferrer">Open final assessment</a></div>:<span>{progress.finished===timeline.length?"Final assessment link to be announced.":"Unlocks after all classes are completed."}</span>}
       {record&&<span>Result: {record.result.replaceAll("_"," ")}{record.score===null?"":" · Score "+record.score+"%"}</span>}
      </div></li>

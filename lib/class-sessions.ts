@@ -4,7 +4,7 @@ import {refPattern} from "./form-workflows";
 import {notify} from "./student-notifications";import {recordLinkChanges,snapshotLinks} from "./batch-operations";
 
 type Session={day:number;starts_at:string;ends_at:string;live_url:string;replay_url:string};
-const days=[1,2,3,4,5];
+import {courseDayCount,dayList,validDay} from "./course-days";
 // One class link (for example a recurring Webex meeting) can serve every day of a batch. A day's own link wins.
 const sharedKey=(slug:string,batch:string)=>"class_link:"+slug+":"+batch;
 export async function getSharedClassLink(slug:string,batch:string){
@@ -12,6 +12,7 @@ export async function getSharedClassLink(slug:string,batch:string){
 }
 export async function getClassSessions(slug:string,batch:string,raw=false){
  const [rows,shared]=await Promise.all([db().prepare("SELECT day,starts_at,ends_at,live_url,replay_url FROM class_sessions WHERE slug=? AND batch=? ORDER BY day").bind(slug,batch).all<Session>().then(r=>r.results),getSharedClassLink(slug,batch)]);
+const days=dayList(await courseDayCount(slug));
  return days.map(day=>{const r=rows.find(x=>x.day===day)??{day,starts_at:"",ends_at:"",live_url:"",replay_url:""};return raw?r:{...r,live_url:r.live_url||shared};});
 }
 async function saveSharedClassLink(slug:string,batch:string,url:string){
@@ -37,7 +38,7 @@ export async function saveClassSessions(slug:string,batch:string,val:(key:string
  if(!course||course.batch!==batch)return false;
  const shared=val("sharedLive").trim();
  if(!safeUrl(shared))return false;
- const sessions=days.map(day=>({day,start:val("start"+day).trim(),end:val("end"+day).trim(),live:val("live"+day).trim(),replay:val("replay"+day).trim()}));
+ const sessions=dayList(await courseDayCount(slug)).map(day=>({day,start:val("start"+day).trim(),end:val("end"+day).trim(),live:val("live"+day).trim(),replay:val("replay"+day).trim()}));
  if(sessions.some(({start,end,live,replay})=>!safeUrl(live)||!safeUrl(replay)||((start||end||live)&&(!localTime(start)||!localTime(end)||start>=end))))return false;
  const d=db(),before=await snapshotLinks(slug,batch);
  await d.batch(sessions.map(({day,start,end,live,replay})=>d.prepare("INSERT INTO class_sessions (slug,batch,day,starts_at,ends_at,live_url,replay_url) SELECT ?,?,?,?,?,?,? WHERE COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? ON CONFLICT(slug,batch,day) DO UPDATE SET starts_at=excluded.starts_at,ends_at=excluded.ends_at,live_url=excluded.live_url,replay_url=excluded.replay_url").bind(slug,batch,day,start,end,live,replay,slug,batch)));
@@ -45,7 +46,7 @@ export async function saveClassSessions(slug:string,batch:string,val:(key:string
 }
 // A faculty member may update only one day of an assigned batch.
 export async function saveFacultySession(facultyId:string,slug:string,batch:string,day:string,val:(key:string)=>string){
- if(!/^[1-5]$/.test(day)||!/^[a-z0-9-]{1,90}$/.test(slug)||!batch||batch.length>30)return false;
+ if(!validDay(Number(day))||!/^[a-z0-9-]{1,90}$/.test(slug)||!batch||batch.length>30)return false;
  const start=val("start").trim(),end=val("end").trim(),live=val("live").trim(),replay=val("replay").trim();
  if(!safeUrl(live)||!safeUrl(replay)||((start||end||live)&&(!localTime(start)||!localTime(end)||start>=end)))return false;
  const before=await snapshotLinks(slug,batch);const owns="EXISTS (SELECT 1 FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE a.slug=? AND a.batch=? AND a.faculty_id=? AND f.active=1)";

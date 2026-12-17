@@ -1,3 +1,4 @@
+import {MAX_COURSE_DAYS} from "@/lib/course-days";
 import {db,lookup} from "./enrollment";
 import {studentApplications,type Identity} from "./portals";
 import {getAssessments,getAttempts,getSession,type Assessment,type Attempt} from "./assessments";
@@ -64,7 +65,7 @@ export function parseAttendance(raw:string|undefined):number[]{
  try{
   const parsed=JSON.parse(raw);
   if(!Array.isArray(parsed))return [];
-  return parsed.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=5);
+  return parsed.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=MAX_COURSE_DAYS);
  }catch{
   return [];
  }

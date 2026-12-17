@@ -1,3 +1,4 @@
+import {MAX_COURSE_DAYS} from "@/lib/course-days";
 import "@/app/s3-student.css";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
@@ -27,7 +28,7 @@ export default async function Assessment({searchParams}:{searchParams:Promise<{c
  const p=await searchParams,h=await headers(),user=wishlistStudentIdentity(h),day=Number(p.day);
  if(!user)redirect("/login?return_to=%2Fstudent");
  const app=(await studentApplications(user)).find(r=>r.id===p.course&&hasClassAccess(r));
- if(!app||!Number.isInteger(day)||day<1||day>5)redirect("/student?view=courses");
+ if(!app||!Number.isInteger(day)||day<1||day>MAX_COURSE_DAYS)redirect("/student?view=courses");
  const back="/student?view=courses&course="+encodeURIComponent(app.id);
  // A session whose time ran out is graded from the last autosave before anything is shown.
  await finalizeIfExpired(studentAccountId(user.id)||user.id,app.id,day);

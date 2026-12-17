@@ -306,8 +306,8 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
    {
     slug: "dbms",
     batch: "dds-2612-01",
-    assignmentTitle6: "DBMS CodeChef Challenge",
-    assignmentUrl6: "https://www.codechef.com/contests/dbms-final",
+    assignmentTitle99: "DBMS CodeChef Challenge",
+    assignmentUrl99: "https://www.codechef.com/contests/dbms-final",
    },
    ownerHeaders,
   );
@@ -331,8 +331,8 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
   assert.match(journeyBefore, /https:\/\/webex\.example\.invalid\/day2/);
   assert.match(journeyBefore, /https:\/\/replay\.example\.invalid\/day1/);
   assert.match(journeyBefore, /Start test/);
-  assert.match(journeyBefore, /Day 2 DBMS quiz — opens after this class ends/);
-  assert.match(journeyBefore, /5\. Final assessment · CodeChef — DBMS CodeChef Challenge/);
+  assert.match(journeyBefore.replaceAll("<!-- -->",""), /Day 2 test: Day 2 DBMS quiz · \d+ questions? · \d+ min · pass mark \d+% — opens after this class ends/);
+  assert.match(journeyBefore.replaceAll("<!-- -->",""), /\d+\. Final assessment · CodeChef — DBMS CodeChef Challenge/);
   assert.match(journeyBefore, /Unlocks after all classes are completed/);
   assert.match(journeyBefore, /6\. Course completion certificate/);
   assert.match(journeyBefore, /Available once your certificate is issued/);

@@ -1,3 +1,4 @@
+import {daysFromDetails} from "@/lib/course-days";
 import "./s3-admin.css";
 import {ApplicantTools} from "./control-center";
 import {certificateRevokedForApplication, learningFor, notesFor, priceText} from "@/lib/admin-controls";
@@ -235,7 +236,7 @@ async function ApplicationDetail({reference,p,list,titles,courses}:{
     <div><dt>Review status</dt><dd>{reviewLabels[selected.review_state]??selected.review_state}</dd></div>
     <div><dt>Payment status</dt><dd>{paymentLabel(selected.payment_state)} · {priceText(paymentAmount(selected))}{selected.payment_order_mode&&selected.order_id?` (${selected.payment_order_mode} order)`:""}</dd></div>
     <div><dt>Class access</dt><dd>{enrolled?"Granted (Enrolled)":selected.class_access?"Granted in record, blocked by rules":"Not granted"}</dd></div>
-    <div><dt>Attendance &amp; result</dt><dd>{present.length}/5 days · Score: {record?.score??"—"} · Result: {record?.result??"pending"}</dd></div>
+    <div><dt>Attendance &amp; result</dt><dd>{present.length}/{daysFromDetails(courses.find(x=>x.slug===selected.slug)?.teachingDetails)} days · Score: {record?.score??"—"} · Result: {record?.result??"pending"}</dd></div>
     <div><dt>Certificate</dt><dd>{record?.certificate_id?<a className="textlink" href={"/certificate?id="+record.certificate_id}>{record.certificate_id}</a>:revokedCert?`Revoked (${revokedCert.certificate_id})`:"Not issued"}</dd></div>
     <div><dt>Support requests</dt><dd>{openSupport.length} open · {extras.support.length} total</dd></div>
     {selected.order_id&&<div><dt>Payment order</dt><dd>{selected.order_id}</dd></div>}
@@ -326,7 +327,7 @@ async function ApplicationDetail({reference,p,list,titles,courses}:{
     </div>}
    </section>
 
-   <ApplicantTools returnFields={returnFields} id={selected.id} slug={selected.slug} notes={notes} record={record} amount={paymentAmount(selected)}
+   <ApplicantTools dayCount={daysFromDetails(courses.find(x=>x.slug===selected.slug)?.teachingDetails)} returnFields={returnFields} id={selected.id} slug={selected.slug} notes={notes} record={record} amount={paymentAmount(selected)}
     offline={offlineEligible} answers={selected.form_answers} eligible={enrolled}/>
   </section>
 

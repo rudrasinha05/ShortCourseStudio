@@ -1,3 +1,4 @@
+import {dayList,daysFromDetails,finalMaterial} from "@/lib/course-days";
 import {FacultyPortrait} from "@/app/faculty-portrait";
 import {CourseSubmission} from "./course-submission";
 import {ProposalAttachments} from "./proposal-attachments";
@@ -132,10 +133,10 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     </div>}
   {view==="teaching"&&<section className="portal-section" id="assigned"><h2>My assigned batches</h2>
    {assignments.length?assignments.map((a,i)=>{
-    const c=courses.find(x=>x.slug===a.slug),done=new Set(progress.filter(x=>x.slug===a.slug&&x.batch===a.batch).map(x=>x.day)),percent=done.size*20;
+    const c=courses.find(x=>x.slug===a.slug),done=new Set(progress.filter(x=>x.slug===a.slug&&x.batch===a.batch).map(x=>x.day)),dayN=daysFromDetails(c?.teachingDetails),percent=Math.round(done.size*100/dayN);
     const ids=idMap?.get(a.slug);
     const batchId=ids?formatBatchCode(ids.courseId,a.batch,c?.schedule):a.batch;
-    const finalMat=materials[i].find(m=>m.day===6);
+    const finalMat=finalMaterial(materials[i],dayN);
     const students=studentLearning[i]??[];
     return <article className="panel portal-panel faculty-batch-card" key={a.slug+"/"+a.batch}>
      <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:8,marginBottom:6}}>
@@ -147,12 +148,12 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
      <div className="panel" style={{padding:"14px 16px",margin:"12px 0",background:"var(--surface-2)"}} aria-label="Before you start checklist">
       <strong style={{display:"block",fontSize:13.5,marginBottom:8}}>Before you start</strong>
       <ul className="k-readiness-list" style={{margin:0}}>
-       <li><span className={"k-check-badge"+(sessions[i].some(s=>s.live_url)?"":" alert")} aria-hidden="true">{sessions[i].some(s=>s.live_url)?"✓":"!"}</span><span>{sessions[i].filter(s=>s.live_url).length} of 5 class links scheduled</span></li>
+       <li><span className={"k-check-badge"+(sessions[i].some(s=>s.live_url)?"":" alert")} aria-hidden="true">{sessions[i].some(s=>s.live_url)?"✓":"!"}</span><span>{sessions[i].filter(s=>s.live_url).length} of {dayN} class links scheduled</span></li>
        <li><span className={"k-check-badge"+(materials[i].some(m=>m.slides_url)?"":" alert")} aria-hidden="true">{materials[i].some(m=>m.slides_url)?"✓":"!"}</span><span>{materials[i].filter(m=>m.slides_url).length} slide decks uploaded</span></li>
        <li><span className={"k-check-badge"+(tests[i].length>0?"":" alert")} aria-hidden="true">{tests[i].length>0?"✓":"!"}</span><span>{tests[i].length} daily proctored {tests[i].length===1?"test":"tests"} ready</span></li>
       </ul>
      </div>
-     <ul className="portal-checklist faculty-day-list">{teachingDays.map(day=>{
+     <ul className="portal-checklist faculty-day-list">{dayList(dayN).map(day=>{
       const slot=sessions[i][day-1],complete=done.has(day),dayState=sessionState(slot,complete),dayMat=materials[i].find(m=>m.day===day);
       return <li className="faculty-day-card" data-state={dayState} data-complete={complete?"yes":"no"} key={day}><strong>{complete?"✓ ":""}Day {day} · {c?.days[day-1]?.[0]??"Class"}</strong><span>{slot.starts_at?formatClassTime(slot.starts_at)+" IST":"Not scheduled"} · {complete?"Completed":"Remaining"}</span>
        <form method="post" action="/forms/faculty/progress"><input type="hidden" name="slug" value={a.slug}/><input type="hidden" name="batch" value={a.batch}/><input type="hidden" name="day" value={day}/><button className="btn secondary" name="done" value={complete?"no":"yes"}>{complete?"Undo completion":"Mark complete"}</button></form>
@@ -194,7 +195,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
        <table className="tablewrap faculty-table"><thead><tr><th scope="col">Student</th><th scope="col">Attendance</th><th scope="col">Day tests</th><th scope="col">Final result</th></tr></thead><tbody>
         {students.map(st=><tr key={st.id}>
          <td><strong>{st.name}</strong><br/><small>{st.email}</small></td>
-         <td>{st.attendance.length}/5 days{st.attendance.length>0?<><br/><small>Days {st.attendance.join(", ")}</small></>:null}</td>
+         <td>{st.attendance.length}/{dayN} days{st.attendance.length>0?<><br/><small>Days {st.attendance.join(", ")}</small></>:null}</td>
          <td>{st.taken}/{tests[i].length}{st.avg!==null?" · "+st.avg+"% avg":""}{st.violations>0?" · "+st.violations+" violations":""}</td>
          <td>{st.result.replaceAll("_"," ")}{st.score!==null?" · "+st.score+"%":""}{st.certificate_id?" · Certified":""}</td>
         </tr>)}

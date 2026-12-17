@@ -1,4 +1,5 @@
 import {db} from "./enrollment";
+import {MAX_COURSE_DAYS} from "./course-days";
 import {notifyBatch} from "./student-notifications";
 import {readFlags} from "./feature-flags";
 
@@ -62,7 +63,7 @@ export async function activePenalty(slug:string,batch:string,day:number){
 export async function saveAssessment(slug:string,batch:string,dayText:string,title:string,questionsText:string,passText:string,minutesText="30"){
  title=title.trim();
  const day=Number(dayText),pass=passText===""?50:Number(passText),minutes=minutesText===""?30:Number(minutesText);
- if(!Number.isInteger(day)||day<1||day>5||!Number.isInteger(pass)||pass<0||pass>100||!Number.isInteger(minutes)||minutes<1||minutes>180||title.length>120)return false;
+ if(!Number.isInteger(day)||day<1||day>MAX_COURSE_DAYS||!Number.isInteger(pass)||pass<0||pass>100||!Number.isInteger(minutes)||minutes<1||minutes>180||title.length>120)return false;
  const d=db();
  if(!questionsText.trim()&&!title){await d.prepare("DELETE FROM assessments WHERE slug=? AND batch=? AND day=?").bind(slug,batch,day).run();return true;}
  const qs=parseQuestions(questionsText);

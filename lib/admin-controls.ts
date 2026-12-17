@@ -1,3 +1,4 @@
+import {FINAL_DAY,LEGACY_FINAL_DAY,courseDayCount,dayList} from "./course-days";
 import {z} from "zod";
 import {nextCertificateNumber,certificatePattern,batchKeyPattern,nextBatchKey,courseIdFor,courseCode} from "./ids";
 import {db,enrolledSql,getCourses,lookup,paidStatesSql,paymentAmount,type Application} from "./enrollment";
@@ -143,7 +144,9 @@ export async function addApplicantNote(actor:string,id:string,raw:string){
  return !!r.meta.changes;
 }
 export async function recordLearning(actor:string,val:Reader){
- const id=val("id"),raw=val("score"),result=val("result"),attendance=[1,2,3,4,5].filter(i=>val("present"+i)==="yes");
+ const id=val("id"),raw=val("score"),result=val("result");
+ const owner=await db().prepare("SELECT slug FROM applications WHERE id=?").bind(id).first<{slug:string}>();
+ const attendance=dayList(owner?await courseDayCount(owner.slug):5).filter(i=>val("present"+i)==="yes");
  if(!ref.test(id)||!["pending","passed","not_passed"].includes(result)||raw&&!/^\d{1,3}$/.test(raw)||Number(raw)>100)return false;
  const d=db();const r=await d.prepare("INSERT INTO learning_records(application_id,attendance,score,result) SELECT id,?,?,? FROM applications WHERE id=? AND "+enrolledSql()+" ON CONFLICT(application_id) DO UPDATE SET attendance=excluded.attendance,score=excluded.score,result=excluded.result WHERE learning_records.certificate_id IS NULL OR excluded.result='passed'").bind(JSON.stringify(attendance),raw?Number(raw):null,result,id).run();
  if(r.meta.changes)await audit(actor,"record attendance and result",id);
@@ -356,12 +359,13 @@ export async function getMaterials(slug:string,batch:string){
 export async function saveMaterials(actor:string,val:Reader){
  const slug=val("slug"),batch=val("batch"),c=await lookup(slug);
  if(!c||registrationSlug(slug)!==slug||c.batch!==batch)return false;
- const entries=[1,2,3,4,5,6].map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),at:val("assignmentTitle"+i).trim(),au:val("assignmentUrl"+i).trim(),st:val("slidesTitle"+i).trim(),su:val("slidesUrl"+i).trim()}));
+ const dayCount=await courseDayCount(slug);
+ const entries=[...dayList(dayCount),FINAL_DAY].map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),at:val("assignmentTitle"+i).trim(),au:val("assignmentUrl"+i).trim(),st:val("slidesTitle"+i).trim(),su:val("slidesUrl"+i).trim()}));
  if(entries.some(x=>x.rt.length>120||x.at.length>120||!https.safeParse(x.ru).success||!https.safeParse(x.au).success||!https.safeParse(x.su).success||x.st.length>120||Boolean(x.rt)!==Boolean(x.ru)||Boolean(x.at)!==Boolean(x.au)||Boolean(x.st)!==Boolean(x.su)))return false;
- const final=entries.find(x=>x.i===6)!;
+ const final=entries.find(x=>x.i===FINAL_DAY)!;
  if(final.au&&!(new URL(final.au).hostname==="codechef.com"||new URL(final.au).hostname.endsWith(".codechef.com")))return false;
  const before=await getMaterials(slug,batch);
- const d=db();await d.batch([...entries.map(x=>d.prepare("INSERT INTO batch_learning_material(slug,batch,day,resource_title,resource_url,assignment_title,assignment_url,slides_title,slides_url) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET resource_title=excluded.resource_title,resource_url=excluded.resource_url,assignment_title=excluded.assignment_title,assignment_url=excluded.assignment_url,slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,x.i,x.rt,x.ru,x.at,x.au,x.st,x.su)),auditStmt(actor,"save learning materials",slug+"/"+batch)]);
+ const d=db();await d.batch([...entries.map(x=>d.prepare("INSERT INTO batch_learning_material(slug,batch,day,resource_title,resource_url,assignment_title,assignment_url,slides_title,slides_url) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET resource_title=excluded.resource_title,resource_url=excluded.resource_url,assignment_title=excluded.assignment_title,assignment_url=excluded.assignment_url,slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,x.i,x.rt,x.ru,x.at,x.au,x.st,x.su)),...(dayCount<LEGACY_FINAL_DAY?[d.prepare("DELETE FROM batch_learning_material WHERE slug=? AND batch=? AND day=?").bind(slug,batch,LEGACY_FINAL_DAY)]:[]),auditStmt(actor,"save learning materials",slug+"/"+batch)]);
  if(entries.some(x=>x.su&&x.su!==before.find(b=>b.day===x.i)?.slides_url))await notifyBatch(slug,batch,"materials","New class materials","Resources, assignments or slides were updated for your course.","/student?view=courses");
  return true;
 }
