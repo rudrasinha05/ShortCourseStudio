@@ -28,7 +28,7 @@ try{
  assert.equal((await d.prepare("SELECT title FROM assessments WHERE slug=? AND day=8").bind(slug).first()).title,"Day 8 quiz");
  // Slides are uploaded (not linked), the recording link is a field, and the day card has no assignment field.
  assert.doesNotMatch(page,/name="assignmentUrl1"/);assert.match(page,/name="slidesFile1"/);assert.match(page,/name="recordingUrl1"/);
- const up=async(file,extra={})=>{const fd=new FormData();for(const [k,v] of Object.entries({slug,batch,recordingFields:"yes",recordingUrl1:"https://webex.example.invalid/r1",...extra}))fd.set(k,v);if(file)fd.set("slidesFile1",file);const r=new Request(origin+"/forms/admin/control/materials",{method:"POST",body:fd});return scopedFetch(mf,r.url,{method:"POST",redirect:"manual",headers:{...admin,Origin:origin,"Content-Type":r.headers.get("Content-Type")},body:await r.arrayBuffer()});};
+ const up=async(file,extra={})=>{const fd=new FormData();for(const [k,v] of Object.entries({slug,batch,recordingFields:"yes",onlyDay:"1",recordingUrl1:"https://webex.example.invalid/r1",...extra}))fd.set(k,v);if(file)fd.set("slidesFile1",file);const r=new Request(origin+"/forms/admin/control/materials",{method:"POST",body:fd});return scopedFetch(mf,r.url,{method:"POST",redirect:"manual",headers:{...admin,Origin:origin,"Content-Type":r.headers.get("Content-Type")},body:await r.arrayBuffer()});};
  assert.match((await up(new File([new Uint8Array([0x50,0x4b,3,4,1,2,3,4,5,6])],"day1.pptx"),{slidesTitle1:"Day 1 deck"})).headers.get("Location"),/controlMessage=saved/);
  assert.match((await up(new File([new Uint8Array([1,2,3,4,5,6,7,8,9])],"evil.pptx"))).headers.get("Location"),/controlMessage=invalid/);
  const row=await d.prepare("SELECT slides_title,slides_url FROM batch_learning_material WHERE slug=? AND day=1").bind(slug).first();
@@ -40,5 +40,13 @@ try{
  // A saved file is kept when the form is saved again without a new upload; "remove" clears it.
  await up(undefined);assert.match((await d.prepare("SELECT slides_url FROM batch_learning_material WHERE slug=? AND day=1").bind(slug).first()).slides_url,/class-slides/);
  await up(undefined,{slidesRemove1:"yes"});assert.equal((await d.prepare("SELECT slides_url FROM batch_learning_material WHERE slug=? AND day=1").bind(slug).first()).slides_url,"");
+ // Day tabs: one panel per day with its own Save button; saving one day leaves the others alone.
+ assert.match(page,/role="tablist"/);assert.match(page,/Save Day 8/);assert.match(page,/Save final assessment/);
+ await up(new File([new Uint8Array([0x50,0x4b,3,4,1,2,3,4,5,6])],"d1.pptx"),{slidesTitle1:"Keep me"});
+ const only=await req("/forms/admin/control/materials",admin,{slug,batch,onlyDay:"2",resourceTitle2:"Only day 2",resourceUrl2:"https://example.invalid/two"});
+ assert.match(only.headers.get("Location"),/controlMessage=saved/);
+ assert.equal((await d.prepare("SELECT resource_title FROM batch_learning_material WHERE slug=? AND day=2").bind(slug).first()).resource_title,"Only day 2");
+ assert.equal((await d.prepare("SELECT slides_title FROM batch_learning_material WHERE slug=? AND day=1").bind(slug).first()).slides_title,"Keep me");
+ assert.equal((await d.prepare("SELECT resource_title FROM batch_learning_material WHERE slug=? AND day=8").bind(slug).first()).resource_title,"Notes");
  console.log("course-days ok");
 }finally{await mf.dispose();}

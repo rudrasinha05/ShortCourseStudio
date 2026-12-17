@@ -364,13 +364,14 @@ export async function saveMaterials(actor:string,val:Reader,file:(name:string)=>
  const dayCount=await courseDayCount(slug);
  const before=await getMaterials(slug,batch);
  const keep=(day:number)=>before.find(b=>b.day===day);
- const entries=[...dayList(dayCount),FINAL_DAY].map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),
+ const only=val("onlyDay");
+ const entries=[...dayList(dayCount),FINAL_DAY].filter(i=>!only||String(i)===only).map(i=>({i,rt:val("resourceTitle"+i).trim(),ru:val("resourceUrl"+i).trim(),
   // Day rows no longer take an assignment; whatever was saved earlier is left untouched. Only the final row (CodeChef) uses it.
   at:i===FINAL_DAY?val("assignmentTitle"+i).trim():keep(i)?.assignment_title??"",au:i===FINAL_DAY?val("assignmentUrl"+i).trim():keep(i)?.assignment_url??"",
   st:val("slidesTitle"+i).trim(),file:i===FINAL_DAY?undefined:file("slidesFile"+i),remove:val("slidesRemove"+i)==="yes",rec:i===FINAL_DAY||val("recordingFields")!=="yes"?null:val("recordingUrl"+i).trim()}));
- if(entries.some(x=>x.rt.length>120||x.at.length>120||x.st.length>120||!https.safeParse(x.ru).success||!https.safeParse(x.au).success||!safeUrl(x.rec??"")||Boolean(x.rt)!==Boolean(x.ru)||Boolean(x.at)!==Boolean(x.au)))return false;
- const final=entries.find(x=>x.i===FINAL_DAY)!;
- if(final.au&&!(new URL(final.au).hostname==="codechef.com"||new URL(final.au).hostname.endsWith(".codechef.com")))return false;
+ if(!entries.length||entries.some(x=>x.rt.length>120||x.at.length>120||x.st.length>120||!https.safeParse(x.ru).success||!https.safeParse(x.au).success||!safeUrl(x.rec??"")||Boolean(x.rt)!==Boolean(x.ru)||Boolean(x.at)!==Boolean(x.au)))return false;
+ const final=entries.find(x=>x.i===FINAL_DAY);
+ if(final?.au&&!(new URL(final.au).hostname==="codechef.com"||new URL(final.au).hostname.endsWith(".codechef.com")))return false;
  // Slides: a new upload replaces the old file, "remove" clears it, otherwise the saved file stays.
  const slides=new Map<number,{title:string;url:string}>();
  for(const x of entries){

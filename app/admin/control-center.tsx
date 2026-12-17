@@ -8,6 +8,7 @@ import {getAssessments} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
 import {PenaltyField} from "@/app/penalty-field";
 import {TestBuilder} from "@/app/test-builder";
+import {DayTabs} from "@/app/day-tabs";
 import "@/app/test-builder.css";
 import {FINAL_DAY,dayList,daysFromDetails,finalMaterial} from "@/lib/course-days";
 import {batchCode,courseAndBatchIds,formatBatchCode,nextBatchKey} from "@/lib/ids";
@@ -179,31 +180,31 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
     <span><strong>{materials.filter(x=>x.day!==FINAL_DAY&&(x.resource_url||rec(x.day)||x.slides_url)).length} of {dayCount} days filled</strong><small>Slides upload as PPT, PPTX or PDF</small></span>
    </div>
    <p className="dt-help">For each class day, upload the lecture slides (PPT, PPTX or PDF, up to 20 MB), add the Webex recording link and any extra resource link. Enrolled students can download the slides once that day&apos;s class ends. Upload two or three files per save for large decks.</p>
-   <form action="/forms/admin/control/materials" method="post" encType="multipart/form-data" className="panel formpanel tb">
-    <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/><input type="hidden" name="recordingFields" value="yes"/>
-    <div className="dt-summary" aria-label="Days overview">{days.map(day=>{const m=materials.find(x=>x.day===day),n=[m?.resource_url,rec(day),m?.slides_url].filter(Boolean).length;return <a key={day} href={"#day-material-"+day} className={"dt-chip"+(n?" dt-set":"")}><strong>Day {day}</strong><small>{n?n+" of 3 added":"Empty"}</small></a>;})}</div>
-    {days.map(day=>{const m=materials.find(x=>x.day===day),n=[m?.resource_url,rec(day),m?.slides_url].filter(Boolean).length;return <details key={day} id={"day-material-"+day} className="dt-card" open={day===1||n>0}><summary>Day {day}<small>{n?n+" of 3 added":"nothing added yet"}</small></summary>
-     <div className="dt-body"><div className="tb-grid">
-      <Field name={"resourceTitle"+day} label="Resource title" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Resource HTTPS URL" value={m?.resource_url} max={1200}/>
+   {(()=>{
+    const hid=(day:number)=><><input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/><input type="hidden" name="recordingFields" value="yes"/><input type="hidden" name="onlyDay" value={day}/></>;
+    const tabs=[...days.map(day=>{const m=materials.find(x=>x.day===day),n=[m?.resource_url,rec(day),m?.slides_url].filter(Boolean).length;return {key:String(day),label:"Day "+day,note:n?n+" of 3 added":"Empty",set:n>0};}),{key:"final",label:"Final",note:finalRow?.assignment_url?"link added":"not added",set:!!finalRow?.assignment_url}];
+    const panels=[...days.map(day=>{const m=materials.find(x=>x.day===day);return <form key={day} action="/forms/admin/control/materials" method="post" encType="multipart/form-data" className="tb">{hid(day)}
+     <div className="tb-grid">
       <Field name={"recordingUrl"+day} label="Webex recording link (students see it as Watch recording)" value={rec(day)} max={1500}/>
-      <Field name={"resourceTitle"+day} label="Extra resource title (optional)" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Extra resource HTTPS URL (optional)" value={m?.resource_url} max={1200}/>
-      <Field name={"slidesTitle"+day} label="Slides title (optional)" value={m?.slides_title} max={120}/>
       <label>Lecture slides file (PPT, PPTX or PDF)<input type="file" name={"slidesFile"+day} accept=".ppt,.pptx,.pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf"/></label>
-      {m?.slides_url&&<p className="tb-hint">Slides saved: {m.slides_title||"Lecture slides"} · <a className="textlink" href={m.slides_url}>Download</a> · uploading a new file replaces it. <label><input type="checkbox" name={"slidesRemove"+day} value="yes"/> Remove slides</label></p>}
-     </div></div>
-    </details>;})}
-    <details className="dt-card" open={!!finalRow?.assignment_url}><summary>Final assessment · CodeChef<small>{finalRow?.assignment_url?"link added":"not added yet"}</small></summary>
-     <div className="dt-body"><div className="tb-grid"><Field name={"assignmentTitle"+FINAL_DAY} label="Final assessment title" value={finalRow?.assignment_title} max={120}/><Field name={"assignmentUrl"+FINAL_DAY} label="CodeChef HTTPS assessment URL" value={finalRow?.assignment_url} max={1200}/></div><p className="tb-hint">Students see this after their last class day. Only codechef.com links are accepted.</p></div>
-    </details>
-    <button className="btn primary">Save class resources</button>
-   </form>
+      <Field name={"slidesTitle"+day} label="Slides title (optional)" value={m?.slides_title} max={120}/>
+      <span/>
+      <Field name={"resourceTitle"+day} label="Extra resource title (optional)" value={m?.resource_title} max={120}/><Field name={"resourceUrl"+day} label="Extra resource HTTPS URL (optional)" value={m?.resource_url} max={1200}/>
+     </div>
+     {m?.slides_url&&<p className="tb-hint">Slides saved: {m.slides_title||"Lecture slides"} · <a className="textlink" href={m.slides_url}>Download</a> · uploading a new file replaces it. <label><input type="checkbox" name={"slidesRemove"+day} value="yes"/> Remove slides</label></p>}
+     <button className="btn primary">Save Day {day}</button>
+    </form>;}),
+    <form key="final" action="/forms/admin/control/materials" method="post" className="tb">{hid(FINAL_DAY)}
+     <div className="tb-grid"><Field name={"assignmentTitle"+FINAL_DAY} label="Final assessment title" value={finalRow?.assignment_title} max={120}/><Field name={"assignmentUrl"+FINAL_DAY} label="CodeChef HTTPS assessment URL" value={finalRow?.assignment_url} max={1200}/></div>
+     <p className="tb-hint">Students see this after their last class day. Only codechef.com links are accepted.</p>
+     <button className="btn primary">Save final assessment</button>
+    </form>];
+    return <div className="panel formpanel"><DayTabs name="class-resources" tabs={tabs} panels={panels}/></div>;
+   })()}
    <div className="day-tests" id="day-tests">
     <div><h2>Day tests</h2>
     <p>Auto-graded multiple-choice tests that students take on the website after each class. Upload a question paper (PDF or text) or build the questions here.</p></div>
-    <div className="dt-summary" aria-label="Day tests overview">{days.map(day=>{const t=tests.find(x=>x.day===day);return <a key={day} href={"#day-test-"+day} className={"dt-chip"+(t?" dt-set":"")}><strong>Day {day}</strong><small>{t?t.questions.length+" questions · "+t.duration_minutes+" min":"Not set"}</small></a>;})}</div>
-    {days.map(day=>{const t=tests.find(x=>x.day===day);return <details key={day} id={"day-test-"+day} className="dt-card" open={!!t||day===1}><summary>Day {day} test{t?<small>{t.title} · pass {t.pass_percent}%</small>:<small>not set</small>}</summary>
-     <div className="dt-body"><TestBuilder slug={c.slug} batch={c.batch} day={day} initial={{title:t?.title??"",pass:t?.pass_percent??50,minutes:t?.duration_minutes??30,questions:(t?.questions??[]).map(q=>({q:q.q,options:q.options,answer:q.answer}))}} extra={<PenaltyField slug={c.slug} batch={c.batch} day={day}/>}/></div>
-    </details>;})}
+    <DayTabs name="day-tests" tabs={days.map(day=>{const t=tests.find(x=>x.day===day);return {key:String(day),label:"Day "+day,note:t?t.questions.length+" questions · "+t.duration_minutes+" min":"Not set",set:!!t};})} panels={days.map(day=>{const t=tests.find(x=>x.day===day);return <TestBuilder key={day} slug={c.slug} batch={c.batch} day={day} initial={{title:t?.title??"",pass:t?.pass_percent??50,minutes:t?.duration_minutes??30,questions:(t?.questions??[]).map(q=>({q:q.q,options:q.options,answer:q.answer}))}} extra={<PenaltyField slug={c.slug} batch={c.batch} day={day}/>}/>;})}/>
    </div>
   </section>}
   {view==="summary"&&<section id="batch-reports" className="portal-section"><div className="s3a-section-head"><div><h2>Batch and fee reports</h2><p>Applications, acceptances, enrollments, and verified fees grouped by batch.</p></div><span className="s3a-badge s3a-badge--muted">{reports.length} batch{reports.length===1?"":"es"}</span></div>

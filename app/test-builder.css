@@ -70,3 +70,10 @@ html[data-theme=dark] .tb-error{background:#3a1616;color:#f5b5b5;border-color:#6
 .dt-help{margin:0 0 12px;color:var(--k-muted);font-size:14px}
 .dt-summary{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 @media(max-width:720px){.dt-facts{grid-template-columns:1fr}}
+button.dt-chip{font:inherit;text-align:left;cursor:pointer}
+.dt-chip.dt-active{border-color:var(--k-accent);box-shadow:0 0 0 2px var(--k-accent-soft)}
+.dt-tabs{display:grid;gap:12px;scroll-margin-top:90px}
+.dt-panel[hidden]{display:none}
+.dt-panel-title{margin:0;padding:14px 16px 0;font-size:17px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dt-panel-title small{font-weight:500;color:var(--k-muted);font-size:13px}
+.dt-tabs .dt-summary{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
