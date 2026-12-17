@@ -119,3 +119,4 @@
 .student-account-foot{margin-top:10px;padding:12px 6px 2px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:12.5px;overflow-wrap:anywhere}
 .admin-sidebar .student-account-foot{grid-column:1/-1}
 .student-account-foot .portal-account{display:grid;gap:8px;justify-items:start}
+html[data-cookie-ack] .k-cookie-banner{display:none!important}
