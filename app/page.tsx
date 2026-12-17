@@ -1,3 +1,4 @@
+import {homeCourseSummaries} from "@/lib/course-copy";
 import "@/app/public-restyle.css";
 import {headers} from "next/headers";
 import {BrandMark,CertificatePreview,GlBajajAtAGlance,StudentReviews,SubjectTracks} from "./home-sections";
@@ -89,7 +90,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    <div className="section-head"><div><span className="eyebrow">COURSES</span><h2>Popular courses</h2></div><a className="textlink" href="/courses">View all courses <ArrowRight size={15} aria-hidden="true"/></a></div>
    <CourseRail label="Popular courses">{spotlight.map(c=><a className="card home-course-card" href={courseHref(c.slug)} key={c.slug}>
     <div className="cardtop"><span className="course-code">{c.exclusive?"EXCLUSIVE":TRACK_DETAILS[c.track].tag}</span><Badge status={intakeStatus(c)}/></div>
-    <h3>{publicCourseTitle(c)}</h3><p>{c.blurb}</p>
+    <h3>{publicCourseTitle(c)}</h3><p className={homeCourseSummaries[c.slug]?"home-course-summary-short":undefined}>{homeCourseSummaries[c.slug]??c.blurb}</p>
     <ul className="course-meta" aria-label="Popular course summary"><li>{c.level}</li><li>{priceText(c.feePaise)}</li><li>{durationText(c)}</li></ul>
     <span className="textlink">View syllabus <ArrowRight size={15} aria-hidden="true"/></span>
    </a>)}</CourseRail>

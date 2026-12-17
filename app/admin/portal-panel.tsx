@@ -1,8 +1,6 @@
-import {FacultyPortrait} from "@/app/faculty-portrait";
 import {CatalogueReviewFields} from "@/app/faculty/submission-fields";
 import {ProposalAttachments} from "@/app/faculty/proposal-attachments";
 import "./s3-admin.css";
-import {ChevronDown} from "lucide-react";
 import {adminTarget} from "@/lib/admin-navigation";
 import {adminDashboard,money,pdfProposal,proposalSlug} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
@@ -33,19 +31,19 @@ export async function AdminPortalPanel({courses,selected,view}:{courses:Course[]
    </div>
    {!faculty.length&&<p className="mutedbox">No faculty profiles have been assigned yet.</p>}
    {faculty.length>0&&<ListFilter target="faculty-list" noun="faculty" statuses={["active","inactive"]}/>}
-   {faculty.length>0&&<ul className="admin-faculty-list" id="faculty-list">{faculty.map(f=>{
+   {faculty.length>0&&<ul className="panel portal-checklist admin-faculty-list" id="faculty-list">{faculty.map(f=>{
     const batches=assignments.filter(a=>a.faculty_id===f.id);
     const earned=batches.reduce((n,a)=>n+a.earned,0),paid=batches.reduce((n,a)=>n+a.paid,0);
     return <li key={f.id} id={"faculty-"+f.id} data-status={f.active?"active":"inactive"} data-q={[f.name,f.email,f.department,f.designation,f.qualification].join(" ").toLowerCase()} className="admin-faculty-card">
-     <div className="admin-faculty-head"><span className="admin-avatar" aria-hidden="true"><FacultyPortrait facultyId={f.id} fallback={initials(f.name)}/></span><div><strong>{f.name}</strong><span>{f.designation} · {f.department}{f.qualification?" · "+f.qualification:""}</span><a className="textlink" href={"mailto:"+f.email}>{f.email}</a></div><span className={"badge "+(f.active?"open":"closed")}><i/>{f.active?"Active":"Inactive"}</span></div>
+     <div className="admin-faculty-head"><span className="admin-avatar" aria-hidden="true">{initials(f.name)}</span><div><strong>{f.name}</strong><span>{f.designation} · {f.department}{f.qualification?" · "+f.qualification:""}</span><a className="textlink" href={"mailto:"+f.email}>{f.email}</a></div><span className={"badge "+(f.active?"open":"closed")}><i/>{f.active?"Active":"Inactive"}</span></div>
      {f.bio&&<p className="admin-bio">{f.bio}</p>}
      <div className="admin-faculty-money"><span>{batches.length} assigned batch{batches.length===1?"":"es"}</span><span>{money(earned)} earned</span><span>{money(paid)} paid</span>{earned>paid&&<span className="admin-pending">{money(earned-paid)} pending</span>}<a className="textlink" href={adminTarget("permissions-dashboard",{permissionQ:f.email,permissionPortal:"faculty"})}>Manage access</a></div>
-     {batches.length>0&&<details className="portal-details"><summary>Assigned batches ({batches.length})<ChevronDown size={16} aria-hidden="true"/></summary><ul className="admin-batch-list">{batches.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul></details>}
-     <details className="portal-details"><summary>Edit faculty profile<ChevronDown size={16} aria-hidden="true"/></summary><form className="formpanel admin-faculty-edit" method="post" action="/forms/admin/control/faculty-profile"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={f.id}/>
+     {batches.length>0&&<details className="portal-details"><summary>Assigned batches ({batches.length})</summary><ul className="admin-batch-list">{batches.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul></details>}
+     <details className="portal-details"><summary>Edit faculty profile</summary><form className="formpanel" method="post" action="/forms/admin/control/faculty-profile"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={f.id}/>
       <input type="hidden" name="currentEmail" value={f.email}/>
       <label>Email ID<input name="email" type="email" required maxLength={160} autoComplete="off" defaultValue={f.email}/><small className="admin-field-hint">Faculty access follows this email. The faculty member must sign in with a verified account for the new address.</small></label>
       <label className="check"><input name="confirmEmailChange" type="checkbox" value="yes"/> I confirm the new email belongs to this faculty member.</label>
-      <div className="admin-faculty-fields"><label>Name<input name="name" required maxLength={100} defaultValue={f.name}/></label><label>Department<input name="department" required maxLength={100} defaultValue={f.department}/></label><label>Designation<input name="designation" required maxLength={100} defaultValue={f.designation}/></label><label>Qualification<input name="qualification" maxLength={150} defaultValue={f.qualification}/></label></div><label>Short bio <span className="admin-field-hint">Optional · up to 300 characters.</span><textarea name="bio" rows={3} maxLength={300} defaultValue={f.bio}/></label><button className="btn secondary">Save faculty profile</button></form></details>
+      <label>Name<input name="name" required maxLength={100} defaultValue={f.name}/></label><label>Department<input name="department" required maxLength={100} defaultValue={f.department}/></label><label>Designation<input name="designation" required maxLength={100} defaultValue={f.designation}/></label><label>Qualification<input name="qualification" maxLength={150} defaultValue={f.qualification}/></label><label>Short bio <span className="admin-field-hint">Optional · up to 300 characters.</span><textarea name="bio" rows={3} maxLength={300} defaultValue={f.bio}/></label><button className="btn secondary">Save faculty profile</button></form></details>
     </li>;
    })}</ul>}
   </section>}
