@@ -177,6 +177,12 @@ export async function POST(req:Request){
      staffRole:val("returnStaffRole").slice(0,20),staffStatus:val("returnStaffStatus").slice(0,15),
     }));
    }
+   if(op==="batch-faculty"){
+    const batch=val("batch"),course=await lookup(slug);
+    const result=course?.batch===batch?await assignFacultyToBatch(slug,batch,val("faculty"),actor):"blocked";
+    const ok=result==="saved"||result==="same";
+    return move(adminTarget("batch-rules",{course:slug,controlMessage:ok?"batch-faculty-saved":"batch-faculty-blocked"}));
+   }
    if(op==="faculty-profile"){
     const message=await updateFacultyProfile(actor,val);
     return move(adminTarget("faculty-directory",{course:slug,controlMessage:message}));

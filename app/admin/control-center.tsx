@@ -35,6 +35,8 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
  const currentBatchId=currentBatchCode?.code??(courseId?formatBatchCode(courseId,c.batch,c.schedule):c.batch);
  const suggestedBatch=view==="batch"?nextBatchKey(courseId,[c.batch,...history.map(b=>b.batch)]):"";
  const activeFaculty=(portalData?.faculty??[]).filter(f=>f.active);
+ const currentAssignment=portalData?.assignments.find(a=>a.slug===c.slug&&a.batch===c.batch);
+ const assignedFaculty=portalData?.faculty.find(f=>f.id===currentAssignment?.faculty_id);
  const deadline=rules?.closes_at?new Date(Date.parse(rules.closes_at)+330*60000).toISOString().slice(0,16):"";
  return <>
   {view==="batch"&&rules&&<section id="batch-rules" className="portal-section">
@@ -70,9 +72,12 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <LaunchBatchChecklist formId="launch-batch-form" courseTitle={c.title} courseId={courseId} currentBatch={c.batch} currentBatchId={currentBatchId} visibility={c.visibility} currentStatus={c.status} suggestedBatch={suggestedBatch} defaultFeeText={priceText(c.feePaise)} needsInstructor={c.needsInstructor} activeFacultyCount={activeFaculty.length}/>
      <button className="btn primary">Launch or restore batch</button>
     </form>
+    {activeFaculty.length>0&&<form id="save-batch-faculty" action="/forms/admin/control/batch-faculty" method="post" hidden>
+     <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
+    </form>}
     <form action="/forms/admin/control/batch-rules" method="post" className="panel formpanel s3a-card">
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-     <h3>Edit current batch rules</h3><p>Updating rules for active batch <code>{currentBatchId}</code> ({c.batch}).</p>
+     <h3>Edit current batch rules</h3><p>{c.title} · Active batch <code>{currentBatchId}</code> ({c.batch}).</p>
      <fieldset className="admin-fieldset"><legend>Seats &amp; deadline</legend>
       <label>Maximum applications (0 means unlimited)<input type="number" name="applicationLimit" min={0} max={100000} required defaultValue={rules.application_limit}/></label>
       <label>Application deadline (IST)<input type="datetime-local" name="closesAt" defaultValue={deadline}/></label>
@@ -81,6 +86,14 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <fieldset className="admin-fieldset"><legend>Fee &amp; checkout</legend>
       <label>Course fee (₹, blank uses default)<input type="number" name="fee" min={1} max={999999.99} step=".01" defaultValue={rules.fee_paise===null?"":rules.fee_paise/100}/></label>
       <label>New online checkout orders<select name="paymentPaused" defaultValue={rules.payment_paused?"yes":"no"}><option value="no">Allow when checkout is configured</option><option value="yes">Pause new orders</option></select></label>
+     </fieldset>
+     <fieldset id="batch-faculty" className="admin-fieldset"><legend>Assign faculty to this batch</legend>
+     <p>{assignedFaculty?<>Currently assigned: {assignedFaculty.name}{assignedFaculty.active?"":" (inactive)"}.</>:"No faculty assigned yet."}</p>
+     {activeFaculty.length>0?<><label>Faculty for batch {currentBatchId}<select form="save-batch-faculty" required name="faculty" defaultValue={assignedFaculty?.active?assignedFaculty.id:""}>
+      <option value="">Select a faculty member</option>
+      {activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}
+     </select></label><p className="admin-field-hint">A batch with recorded income or completed classes cannot be reassigned.</p>
+     <button type="submit" form="save-batch-faculty" className="btn secondary">Save faculty assignment</button></>:<p className="admin-field-hint">Activate a faculty profile under <a className="textlink" href={adminTarget("faculty-directory")}>Faculty Directory</a> to assign them.</p>}
      </fieldset>
      <fieldset className="admin-fieldset"><legend>Application form</legend>
       <label>Extra application fields (optional, one label per line)<textarea name="customFields" maxLength={410} defaultValue={formFields(rules).map(f=>(f.required?"*":"")+f.label).join("\n")}/></label>
