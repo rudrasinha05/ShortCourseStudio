@@ -143,7 +143,11 @@ export async function POST(req:Request){
     const ok=await saveFacultySlides(faculty,slug,val("batch"),val("day"),val("slidesTitle"),val("slidesUrl"));
     return move("/faculty?view=teaching&message="+(ok?"slides-saved":"slides-invalid")+"#assigned");
    }
-   const ok=proposal?await submitProposal(faculty,val,file("syllabus"),file("submissionPdf"),file("assignmentsPdf")):await setProgress(faculty,slug,val("batch"),val("day"),val("done"));
+   const form=proposal?file("submissionPdf"):undefined;
+   const invalidUploads=proposal&&(file("syllabus")||file("assignmentsPdf")||(form&&val("submissionMode")!=="pdf"));
+   const ok=proposal
+    ?!invalidUploads&&await submitProposal(faculty,val,undefined,form)
+    :await setProgress(faculty,slug,val("batch"),val("day"),val("done"));
    return move("/faculty?message="+(ok?(proposal?"submitted":"progress-saved"):"invalid")+(proposal?"&view=proposals#proposals":"&view=teaching#assigned"));
   }
   if(path.startsWith("/forms/admin/control/")){

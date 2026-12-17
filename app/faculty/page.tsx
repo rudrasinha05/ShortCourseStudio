@@ -87,7 +87,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
   {label:"Manage assigned batches",help:"Check class timings and record progress.",view:"teaching",icon:BookOpen},
   {label:"Submit a course",help:"Send a new or revised syllabus for review.",view:"proposals",icon:ClipboardPlus},
  ] as const;
- const noticeMessage=p.message?(view==="proposals"&&p.message==="invalid"?"Could not submit the proposal. Check all required fields, use an HTTPS syllabus link, and upload a valid PDF under 2 MB.":notices[p.message]):p.auth==="email-verified"?"Email verified. Your Faculty Portal access is active.":undefined;
+ const noticeMessage=p.message?(view==="proposals"&&p.message==="invalid"?"Could not submit the proposal. Check the required fields. If uploading a completed form, submit one valid PDF up to 2 MB.":notices[p.message]):p.auth==="email-verified"?"Email verified. Your Faculty Portal access is active.":undefined;
  const noticeOk=p.message==="session-saved"||p.message==="slides-saved"||p.message==="test-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"||(!p.message&&p.auth==="email-verified");
  return <Frame portalHeader={{role:"Faculty",path:url(view),signedIn:true}}><div className="wrap portal admin-shell faculty-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Faculty Portal</h1><p>{faculty.name} · {faculty.designation}</p></div><PortalAccount email={signedInEmail} path={url(view)} facultyUsername={account?.username}/></header>

@@ -19,7 +19,7 @@ export async function POST(req:Request){
  await db().prepare("INSERT INTO faculty_profiles (id,email,name,department,designation,qualification,created_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(email) DO UPDATE SET active=1").bind(crypto.randomUUID(),email,name.slice(0,100),"Short Course Studio","Faculty",val("qualification").trim().slice(0,150),new Date().toISOString()).run();
  const faculty=await db().prepare("SELECT * FROM faculty_profiles WHERE lower(email)=? AND active=1").bind(email).first<Faculty>();
  if(!faculty)return go("/admin/add-course?status=failed");
- const id=await submitProposal(faculty,val,file("syllabus"),undefined,file("assignmentsPdf"),{assignmentsOptional:true});
+ const id=await submitProposal(faculty,val,file("syllabus"),undefined,file("assignmentsPdf"));
  if(!id)return go("/admin/add-course?status=invalid");
  if(!await reviewProposal(id,"approved",val))return go("/admin/add-course?status=failed");
  await audit(actorFor(req),"course added from submission form",proposalSlug(id));

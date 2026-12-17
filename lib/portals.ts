@@ -73,6 +73,7 @@ export async function studentApplications(user:Identity){
 export const maxSyllabusBytes=2*1024*1024;
 export const syllabusKey=(id:string)=>"faculty-syllabi/"+id+".pdf";
 export const proposalDetailFields = [
+ ["assignmentDetails","Assignment details"],
  ["facultyName","Faculty name"], ["email","Email ID"], ["phone","Phone number"],
  ["employer","Currently working at"], ["qualification","Highest qualification"],
  ["hours","Total hours"], ["daysCount","Number of days"], ["delivery","Mode of delivery"],
@@ -97,10 +98,10 @@ export async function proposalAttachmentNames(id:string){
 }
 export const pdfProposal=(p:Pick<Proposal,"days">)=>p.days==="[]";
 
-export async function submitProposal(faculty:Faculty,val:(name:string)=>string,syllabus?:File,form?:File,assignments?:File,opts:{assignmentsOptional?:boolean}={}):Promise<string|false>{
+export async function submitProposal(faculty:Faculty,val:(name:string)=>string,syllabus?:File,form?:File,assignments?:File):Promise<string|false>{
  const mode=val("submissionMode"),upload=mode==="pdf";
  if(mode&&mode!=="online"&&!upload)return false;
- if((upload&&(!form||!syllabus||!assignments))||(mode==="online"&&!assignments&&!opts.assignmentsOptional))return false;
+ if(upload&&!form)return false;
  const metadata=submissionMetadata.safeParse({title:val("title"),track:val("track"),format:val("format")});
  const online=proposalFields(val);
  if(!metadata.success||(!upload&&!online.success))return false;

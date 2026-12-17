@@ -12,12 +12,10 @@ export function CourseSubmission({faculty}:{faculty:Faculty}){
    <summary>Upload a completed PDF form</summary>
    <form action="/forms/faculty/proposal" method="post" encType="multipart/form-data" className="formpanel">
     <input type="hidden" name="submissionMode" value="pdf"/>
-    <p>Enter the course details below so the review team can identify your submission. Each PDF can be up to 2 MB.</p>
+    <p>Enter the course details below so the review team can identify your submission. Upload your completed form as a single PDF, up to 2 MB.</p>
     <CourseIdentification/>
     <label>Completed Faculty Course Submission Form<input type="file" name="submissionPdf" accept={pdf} required/></label>
-    <label>Syllabus PDF<input type="file" name="syllabus" accept={pdf} required/></label>
-    <label>Assignment list PDF<input type="file" name="assignmentsPdf" accept={pdf} required/></label>
-    <button className="btn primary">Submit PDF package for review</button>
+    <button className="btn primary">Submit completed form for review</button>
    </form>
   </details>
   <details className="portal-details faculty-proposal-part">
@@ -57,10 +55,7 @@ export function CourseSubmission({faculty}:{faculty:Faculty}){
      <label>Mini-project / case study (if applicable)<textarea name="project" rows={2} maxLength={600}/></label>
      <label>Expected final student deliverable<textarea name="outcome" required minLength={2} maxLength={300} rows={2}/></label>
      <label>Learning resources provided<textarea name="resources" rows={2} maxLength={500}/></label>
-     <div className="portal-fields">
-      <label>Supporting syllabus PDF (optional)<input name="syllabus" type="file" accept={pdf}/></label>
-      <label>Assignment list PDF<input name="assignmentsPdf" type="file" accept={pdf} required/></label>
-     </div><p>Submit the assignment list as a separate PDF. Each upload can be up to 2 MB.</p>
+     <label>Assignment details<textarea name="assignmentDetails" rows={3} maxLength={800}/></label>
     </section>
     <section className="faculty-proposal-part"><h4>06 Faculty supporting credentials</h4><p>For internal verification only.</p>
      <label>Relevant project or previous work<input name="work" maxLength={500}/></label>
