@@ -134,13 +134,14 @@
 }
 
 .journey li {
-  align-items: center;
+  align-items: center !important;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
 
 .journey-icon {
+  align-self: center !important;
   background: var(--accent-soft);
   color: var(--accent-dark);
   border-radius: var(--radius-ctl);
