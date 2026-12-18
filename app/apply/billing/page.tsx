@@ -1,5 +1,5 @@
 import "@/app/s3-public-apply.css";
-import {StudentPrivacyConsent} from "@/app/student-privacy-consent";
+import {StudentPrivacyConsent} from "@/app/student-privacy-choices";
 import {ArrowRight} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {priceText} from "@/lib/admin-controls";

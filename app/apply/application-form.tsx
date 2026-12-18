@@ -1,6 +1,6 @@
 "use client";
 
-import {StudentPrivacyConsent} from "@/app/student-privacy-consent";
+import {StudentPrivacyConsent} from "@/app/student-privacy-choices";
 import {ProfileAvatar} from "../profile-avatar";
 import {useState} from "react";
 import {LearningPreferenceFields} from "@/app/learning-preference-fields";

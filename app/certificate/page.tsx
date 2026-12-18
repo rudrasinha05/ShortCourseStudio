@@ -7,7 +7,7 @@ import {flagEnabled} from "@/lib/feature-flags";
 import {certificateLifecycleFor} from "@/lib/academic-extensions";
 import {encodeQrMatrix,qrSvgPath} from "@/lib/qr-svg";
 import {getSiteBaseUrl} from "@/lib/seo";
-import {CertificateShare} from "./certificate-share";
+import {CertificateShare} from "./certificate-links";
 import {CertificateSheet} from "./certificate-sheet";
 export const dynamic="force-dynamic";
 export const metadata={title:"Verify a certificate",robots:{index:false,follow:false},referrer:"no-referrer"};

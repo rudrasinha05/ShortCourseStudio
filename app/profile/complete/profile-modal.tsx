@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {StudentPrivacyConsent} from "@/app/student-privacy-consent";
+import {StudentPrivacyConsent} from "@/app/student-privacy-choices";
 import {ProgrammeField} from "./programme-field";
 import {UsernameField} from "@/app/username-field";
 import type {StudentOnboarding,FacultyOnboarding} from "@/lib/onboarding";

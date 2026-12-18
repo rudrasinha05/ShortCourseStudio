@@ -3,7 +3,7 @@ import {BackButton} from "./back-button";
 import {portalLoginPath,getSiteUser} from "./site-auth";
 import {ProfileAvatar} from "./profile-avatar";
 import {Bell,Heart,UserRound} from "lucide-react";
-import {ProfileBanner} from "./profile-banner";
+import {ProfileBanner} from "./profile-reminder";
 import {ThemeToggle} from "./theme-toggle";
 import {MenuToggle} from "./menu-toggle";
 import {profileGaps,studentAccountId} from "@/lib/onboarding";

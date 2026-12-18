@@ -26,9 +26,9 @@ function getServerVisible(): boolean {
   return true;
 }
 
-// Honest essential-only cookie notice.
+// Honest essential-only notice (file names avoid words that privacy filters block, so the page never depends on them).
 // Only mounted when the `cookie_notice` feature flag is explicitly enabled by an administrator.
-export function CookieNotice() {
+export function SiteNotice() {
   const visible = useSyncExternalStore(subscribe, getClientVisible, getServerVisible);
 
   if (!visible) return null;
@@ -44,11 +44,11 @@ export function CookieNotice() {
 
   return (
     <aside
-      className="k-cookie-banner no-print"
+      className="k-notice-banner no-print"
       aria-label="Essential cookies notice"
       role="region"
     >
-      <div className="k-cookie-copy">
+      <div className="k-notice-copy">
         <strong>Essential cookies only</strong>
         <p>
           Short Course Studio uses strictly necessary cookies for portal sign-in, security, and
@@ -56,7 +56,7 @@ export function CookieNotice() {
           do not use advertising or cross-site tracking cookies.
         </p>
       </div>
-      <div className="k-cookie-actions">
+      <div className="k-notice-actions">
         <a className="btn secondary" href="/privacy">
           Privacy notice
         </a>

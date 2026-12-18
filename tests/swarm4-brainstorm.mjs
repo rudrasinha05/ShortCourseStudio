@@ -24,13 +24,13 @@ test("D1 brainstorm static invariants: docs, zero hardcoded hex, print CSS, no n
     "app/apply/receipt/page.tsx",
     "app/admin/message-previews/page.tsx",
     "app/api/calendar/[slug]/route.ts",
-    "app/certificate/certificate-share.tsx",
+    "app/certificate/certificate-links.tsx",
     "app/help/help-search.tsx",
     "app/global-error.tsx",
     "components/platform/empty-and-skeleton.tsx",
-    "components/platform/network-banner.tsx",
-    "components/platform/cookie-notice.tsx",
-    "components/platform/cookie-notice-gate.tsx",
+    "components/platform/network-status.tsx",
+    "components/platform/site-notice.tsx",
+    "components/platform/site-notice-gate.tsx",
     "components/platform/print-button.tsx",
   ];
   for (const file of newSourceFiles) {

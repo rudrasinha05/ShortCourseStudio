@@ -35,11 +35,11 @@
 .k-net-btn:hover { background: var(--surface-2); }
 
 /* Essential cookie notice (flag-gated, defaults OFF) */
-.k-cookie-banner { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 85; max-width: 720px; margin-inline: auto; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.k-cookie-copy { flex: 1 1 320px; display: grid; gap: 4px; font-size: 13.5px; }
-.k-cookie-copy strong { font-size: 14px; color: var(--ink); }
-.k-cookie-copy p { margin: 0; color: var(--muted); }
-.k-cookie-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.k-notice-banner { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 85; max-width: 720px; margin-inline: auto; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.k-notice-copy { flex: 1 1 320px; display: grid; gap: 4px; font-size: 13.5px; }
+.k-notice-copy strong { font-size: 14px; color: var(--ink); }
+.k-notice-copy p { margin: 0; color: var(--muted); }
+.k-notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* Certificate share + QR code panel */
 .k-cert-share { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface-2); }
@@ -97,7 +97,7 @@
   .back-button,
   .wishlist-toast,
   .k-net-banner,
-  .k-cookie-banner,
+  .k-notice-banner,
   .actions,
   .portal-links,
   .no-print,
@@ -119,7 +119,7 @@
 .student-account-foot{margin-top:10px;padding:12px 6px 2px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:12.5px;overflow-wrap:anywhere}
 .admin-sidebar .student-account-foot{grid-column:1/-1}
 .student-account-foot .portal-account{display:grid;gap:8px;justify-items:start}
-html[data-cookie-ack] .k-cookie-banner{display:none!important}
+html[data-notice-ack] .k-notice-banner{display:none!important}
 .vf-page{max-width:640px;margin-inline:auto}
 .vf-intro h1{margin:4px 0 8px}.vf-intro p{margin:0;color:var(--k-muted)}
 .vf-progress{display:flex;align-items:center;gap:8px;margin-top:16px}
