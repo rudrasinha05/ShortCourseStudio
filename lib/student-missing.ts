@@ -1,7 +1,7 @@
 // Swarm 4 student flows: withdraw and refund request, offline payment slip, live payment state.
 // Every entry point is gated by a default-OFF flag. No new tables: reuses payment_refunds and offline_payment_proofs.
 import {audit} from "./admin-controls";
-import {cfg,db,getOwnedApplication,type Application} from "./enrollment";
+import {cfg,db,getOwnedApplication,lookup,type Application} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
 import {getSeatHold,holdIsLive,latePaymentFor,refundsFor,requestRefund} from "./payment-lifecycle";
 
@@ -53,6 +53,8 @@ export async function submitOfflineProof(userId:string,applicationId:string,refe
  const row=await getOwnedApplication(applicationId,userId);
  if(!row)return bad("Application not found.",404);
  if(row.payment_state!=="unpaid"||row.review_state==="declined")return bad("This application is not waiting for a payment.",409);
+ const course=await lookup(row.slug);
+ if(course&&course.batch===row.batch&&course.intakeConstraint==="deadline")return bad("Applications for this batch are closed, so payment is no longer accepted.",409);
  const reference=referenceRaw.trim();
  if(!referencePattern.test(reference))return bad("Enter the bank or UPI reference (6 to 40 letters or digits).");
  if(!file||typeof file==="string"||file.size<=0)return bad("Attach your payment slip.");
