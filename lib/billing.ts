@@ -29,6 +29,7 @@ export async function checkoutStatus(row:Application){
  const amount=paymentAmount(row),mode=paymentMode();
  if(cDayNumber(row.slug))return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"Use the application for the complete course."};
  if(row.payment_state!=="unpaid")return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"This application already has a payment record."};
+ if(course&&course.batch===row.batch&&course.intakeConstraint==="deadline")return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"Applications for this batch are closed, so payment is no longer accepted."};
  if(!course||!applicationsOpen(course)||course.batch!==row.batch||row.review_state==="declined"||(await getBatchRules(row.slug,row.batch)).payment_paused)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"This batch is not accepting online payments right now."};
  if(!Number.isSafeInteger(amount)||amount<=0)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"The fee for this application could not be confirmed."};
  if(!mode)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"Online payments are not yet enabled. Your application is saved, and you can return to pay once checkout opens."};

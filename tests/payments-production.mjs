@@ -288,6 +288,13 @@ test("production payment lifecycle, duplicate/failed/refund/offline, test_paid l
   assert.match(pausedHtml, /Check again/);
   assert.match(pausedHtml, /href="\/contact"/);
   assert.match(pausedHtml, /href="\/help"/);
+
+  // Past the batch close date, a pending payment is refused too.
+  await db.prepare("UPDATE batch_rules SET payment_paused=0, closes_at='2020-01-01T00:00:00.000Z' WHERE slug='python-for-data-analytics' AND batch='batch-1'").run();
+  const closedHtml = await (await request("/apply/payment?ref=" + appWrong.id, { headers: { Cookie: appWrong.cookie } })).text();
+  assert.match(closedHtml, /closed, so payment is no longer accepted/);
+  const closedOrder = await request("/api/payments/order", { method: "POST", headers: json, body: JSON.stringify(appWrong.ref) });
+  assert.equal(closedOrder.status, 409);
  } finally {
   await mf.dispose();
   await fetchMock.close();
