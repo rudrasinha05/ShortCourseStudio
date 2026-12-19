@@ -1,4 +1,5 @@
 import {CRASH_TITLE} from "@/lib/courses";
+import {courseCardArtwork} from "@/lib/course-card-artwork";
 import {BatchCountdown} from "./batch-countdown";
 import {canApply,intakeStatus,applicationsStatus} from "@/lib/enrollment";
 import {ArrowRight,Award,CalendarDays,Clock3,Code2,Terminal} from "lucide-react";
@@ -77,7 +78,10 @@ function Banner({item,featured=false,now}:{item:Item;featured?:boolean;now:numbe
    </div>
   </div>
   <div className="upcoming-faculty">
-   <div className="subject-art" aria-hidden="true"><div className="subject-art-code"><strong>{item.tag}</strong><pre>{(motifs[item.tag]??motifs.C).join("\n")}</pre></div></div>
+   {(()=>{const photo=courseCardArtwork(item.slug,item.track);
+     // Every featured course shows its own square picture at the height of the card. Courses without one keep the code poster.
+     return photo?<div className="subject-art has-photo" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={photo} alt="" width={1200} height={1200} decoding="async"/></div>
+      :<div className="subject-art" aria-hidden="true"><div className="subject-art-code"><strong>{item.tag}</strong><pre>{(motifs[item.tag]??motifs.C).join("\n")}</pre></div></div>;})()}
     <div className="faculty-caption"><span>Course highlights</span><strong>Guided labs and projects</strong></div>
   </div>
  </article>;

@@ -32,6 +32,9 @@ test("globals.css preserves existing rules, appends polish block, and enforces d
   assert.match(css, /\.portal-blurb p\{[^}]*text-align:justify[^}]*-webkit-line-clamp:3/);
   assert.match(css, /\.portal-blurb p\.open\{[^}]*overflow:visible/);
 
+  // Featured banner: the course's own picture fills the right side at card height
+  assert.match(css, /\.subject-art\.has-photo\{[^}]*position:relative[^}]*overflow:hidden/);
+  assert.match(css, /\.subject-art\.has-photo img\{[^}]*object-fit:cover/);
   // Dark mode contrast fixes for secondary buttons, portal shells, subject posters, and login fields
   const polishSection = css.split("/* === ROUND 2 FRONTEND-POLISH === */")[1] ?? "";
   assert.match(polishSection, /html\[data-theme=dark\]\s+\.secondary\s*\{/);
