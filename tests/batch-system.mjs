@@ -33,7 +33,7 @@ test("batch system: auto-open, completed lock, late admission, transfer, waitlis
   assert.notEqual((await req("/admin/batches")).status,200);
   assert.equal((await form("/admin/batches/action",{op:"settings",slug:"dbms",batch:B})).status,403);
   const page=await html("/admin/batches?course=dbms",owner);
-  assert.match(page,/All batches/);assert.match(page,/Batch settings/);
+  assert.match(page,/All batches/);assert.match(page,/Settings and automation/);
 
   // 1. Not open yet; the opening time passes; admission opens by itself.
   assert.doesNotMatch(await html("/courses/dbms"),/Start application/);

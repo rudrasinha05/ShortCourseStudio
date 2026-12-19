@@ -452,9 +452,9 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
         selector: 'nav[aria-label="Admin sections"]',
       },
       {
-        path: "/admin?section=courses&view=batch&course=dbms",
+        path: "/admin/batches?course=dbms",
         headers: { ...adminHeaders, cookie: admCookie },
-        selector: "#launch-batch-form",
+        selector: "#launch-wizard",
       },
       {
         path: "/admin?section=courses&view=catalogue&course=dbms",

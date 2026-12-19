@@ -6,6 +6,8 @@ export const batchExtrasKey=(slug:string,batch:string)=>BATCH_EXTRAS_PREFIX+slug
 export const ARCHIVE_AFTER_DAYS=90;
 export const LATE_PASS_HOURS=48;
 export const WAITLIST_OFFER_HOURS=24;
+export const AUTO_COMPLETE_AFTER_HOURS=24;
+export const TICK_MINUTES=10;
 
 export type LatePass={h:string;email:string;exp:string;app?:string};
 export type BatchExtras={
@@ -16,9 +18,14 @@ export type BatchExtras={
  cancelledAt?:string;
  passes?:LatePass[];
  lateApps?:string[];    // Applications admitted after the deadline.
+ autoClose?:boolean;    // Close admission by itself when the batch starts.
+ autoComplete?:boolean; // Mark the batch completed a day after the last class.
+ confirmedAt?:string;   // Set once, when the paid count first reaches the minimum. Prevents a second "batch confirmed" email.
+ closedAtStart?:string; // Set once, when admission was closed by the start-time rule.
 };
 
 const iso=(v:unknown)=>typeof v==="string"&&Number.isFinite(Date.parse(v))?new Date(v).toISOString():undefined;
+const flag=(v:unknown)=>v===true?true:undefined;
 const pct=(v:unknown)=>typeof v==="number"&&Number.isInteger(v)&&v>=1&&v<=100?v:undefined;
 export function parseExtras(raw:string|null|undefined):BatchExtras{
  if(!raw)return {};
@@ -34,6 +41,10 @@ export function parseExtras(raw:string|null|undefined):BatchExtras{
   const q=p as Record<string,unknown>;
   return typeof q?.h==="string"&&typeof q.email==="string"&&iso(q.exp)?[{h:q.h,email:q.email,exp:iso(q.exp)!,...(typeof q.app==="string"?{app:q.app}:{})}]:[];
  }).slice(-200);
+ if(flag(j.autoClose))out.autoClose=true;
+ if(flag(j.autoComplete))out.autoComplete=true;
+ const cf=iso(j.confirmedAt);if(cf)out.confirmedAt=cf;
+ const cs=iso(j.closedAtStart);if(cs)out.closedAtStart=cs;
  if(Array.isArray(j.lateApps))out.lateApps=j.lateApps.filter((x):x is string=>typeof x==="string").slice(-500);
  return out;
 }
@@ -85,3 +96,36 @@ export function validPass(x:BatchExtras,hash:string,email:string,now:number){
  const p=x.passes?.find(p=>p.h===hash);
  return !!p&&!p.app&&p.email===email.trim().toLowerCase()&&Date.parse(p.exp)>now;
 }
+
+// ---- automatic steps (run by the lazy batch tick; pure so they are unit tested) ----
+// Admission closes by itself once the batch has started, but only when the admin asked for it.
+export const shouldAutoClose=(status:string,x:BatchExtras,startAt:number|undefined,now:number)=>
+ status==="open"&&!!x.autoClose&&!x.closedAtStart&&!x.completedAt&&!x.cancelledAt&&startAt!==undefined&&Number.isFinite(startAt)&&startAt<=now;
+// A batch completes by itself a set time after its last class ends.
+export const shouldAutoComplete=(x:BatchExtras,lastClassEnd:number|undefined,startAt:number|undefined,now:number)=>
+ !!x.autoComplete&&!x.completedAt&&!x.cancelledAt&&lastClassEnd!==undefined&&Number.isFinite(lastClassEnd)&&startAt!==undefined&&startAt<=now&&now>=lastClassEnd+AUTO_COMPLETE_AFTER_HOURS*3600000;
+// "Batch confirmed" goes out once, the first time the paid count reaches the minimum.
+export const justConfirmed=(x:BatchExtras,paid:number)=>!!x.minStudents&&paid>=x.minStudents&&!x.confirmedAt&&!x.completedAt&&!x.cancelledAt;
+// The tick runs at most once per window, so page loads never pile up work.
+export const tickDue=(last:number|undefined,now:number)=>last===undefined||!Number.isFinite(last)||now-last>=TICK_MINUTES*60000;
+
+// Plain-language steps of a batch life, for the timeline on the admin page.
+export type Stage={id:string;label:string;state:"done"|"now"|"next"};
+export function lifecycle(phase:Phase,admission:Admission):Stage[]{
+ const order=["draft","scheduled","open","running","completed","archived"];
+ const at=phase==="cancelled"?-1:phase==="draft"?0:phase==="archived"?5:phase==="completed"?4:phase==="running"?3:admission==="open"?2:1;
+ const names=["Draft","Announced","Admission open","Running","Completed","Archived"];
+ return order.map((id,i)=>({id,label:names[i],state:i<at?"done" as const:i===at?"now" as const:"next" as const}));
+}
+
+// Called after a class time changes. Only students of that batch hear about it, and only when a time really moved.
+export function describeTimeChange(before:{day:number;starts_at:string;ends_at:string}[],after:{day:number;starts_at:string;ends_at:string}[]){
+ const was=new Map(before.map(r=>[r.day,r.starts_at+"|"+r.ends_at])),out:string[]=[];
+ for(const r of after){
+  if(!r.starts_at)continue;
+  const now=r.starts_at+"|"+r.ends_at;
+  if(was.get(r.day)!==now&&was.has(r.day)&&was.get(r.day)!=="|")out.push("Day "+r.day+": "+r.starts_at.replace("T"," ")+" to "+r.ends_at.slice(11)+" IST");
+ }
+ return out;
+}
+

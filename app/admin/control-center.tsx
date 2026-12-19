@@ -13,9 +13,8 @@ import {DayTabs} from "@/app/day-tabs";
 import "@/app/test-builder.css";
 import {CurriculumFields} from "@/app/faculty/curriculum-fields";
 import {FINAL_DAY,dayList,daysFromDetails,finalMaterial} from "@/lib/course-days";
-import {batchCode,courseAndBatchIds,formatBatchCode,nextBatchKey} from "@/lib/ids";
+import {batchCode,courseAndBatchIds,formatBatchCode} from "@/lib/ids";
 import {adminDashboard} from "@/lib/portals";
-import {BatchScheduleFields,LaunchBatchChecklist} from "./batch-schedule-fields";
 import {FormHelpers,SaveBar} from "./form-helpers";
 import {Group} from "./admin-ui";
 
@@ -36,7 +35,6 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
  const rec=(day:number)=>sessionRows.find(x=>x.day===day)?.replay_url??"";
  const dayCount=daysFromDetails(c.teachingDetails),days=dayList(dayCount),finalRow=finalMaterial(materials,dayCount);
  const currentBatchId=currentBatchCode?.code??(courseId?formatBatchCode(courseId,c.batch,c.schedule):c.batch);
- const suggestedBatch=view==="batch"?nextBatchKey(courseId,[c.batch,...history.map(b=>b.batch)]):"";
  const activeFaculty=(portalData?.faculty??[]).filter(f=>f.active);
  const currentAssignment=portalData?.assignments.find(a=>a.slug===c.slug&&a.batch===c.batch);
  const assignedFaculty=portalData?.faculty.find(f=>f.id===currentAssignment?.faculty_id);
@@ -48,33 +46,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
     <span className="s3a-badge s3a-badge--mono">{currentBatchId}</span>
    </div>
    <div className="admin-grid">
-    <form id="launch-batch-form" action="/forms/admin/control/batch-switch" method="post" className="panel formpanel s3a-card">
-     <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-     <h3>Launch a batch</h3><p>Close the current batch first. Previous applications and student class access stay on their original batch.</p>
-     <dl className="batch-course-card" aria-label="Course for this batch"><div><dt>Course</dt><dd>{c.title}</dd></div><div><dt>Course ID</dt><dd><code>{courseId}</code></dd></div><div><dt>Current batch</dt><dd><code>{currentBatchId}</code> · {c.batch} · {c.status}</dd></div><div><dt>Default fee</dt><dd>{priceText(c.feePaise)}</dd></div></dl>
-     {c.status==="open"&&<p className="mutedbox s3a-callout s3a-callout--warn">Batch <code>{currentBatchId}</code> is currently open. <a className="textlink" href={adminTarget("enrollment-controls",{course:c.slug})}>Close applications</a> before launching or restoring another batch.</p>}
-     <fieldset className="admin-fieldset"><legend>Batch identity</legend>
-      <label>Action<select name="batchAction"><option value="new">Create new draft batch</option><option value="restore">Restore a previous batch</option></select></label>
-      <label>Batch ID<input name="nextBatch" list="prior-batches" pattern="[a-z0-9][a-z0-9\-]{0,29}" maxLength={30} defaultValue={suggestedBatch}/></label>
-      <p className="admin-field-hint">Suggested: <code>{suggestedBatch}</code> ({suggestedBatch.toUpperCase()}). Format: course ID, start month (YYMM), two-digit number. Leave blank to auto-generate, or choose a previous batch to restore.</p>
-      <datalist id="prior-batches">{history.filter(b=>b.batch!==c.batch).map(b=><option key={b.batch} value={b.batch}>{formatBatchCode(courseId,b.batch,b.schedule)} · {b.schedule||"No schedule"}</option>)}</datalist>
-     </fieldset>
-     <fieldset className="admin-fieldset"><legend>Schedule &amp; delivery</legend>
-      <BatchScheduleFields schedule="" mode=""/>
-     </fieldset>
-     <fieldset className="admin-fieldset"><legend>Fee, seats &amp; deadline</legend>
-      <label>Course fee (₹, blank uses default {priceText(c.feePaise)})<input type="number" name="fee" min={1} max={999999.99} step=".01" defaultValue=""/></label>
-      <label>Maximum applications (0 means unlimited)<input type="number" name="applicationLimit" min={0} max={100000} defaultValue={0}/></label>
-      <label>Application deadline (IST)<input type="datetime-local" name="closesAt" defaultValue=""/></label>
-      <label>New online checkout orders<select name="paymentPaused" defaultValue="no"><option value="no">Allow when checkout is configured</option><option value="yes">Pause new orders</option></select></label>
-     </fieldset>
-     <fieldset className="admin-fieldset"><legend>Faculty &amp; admissions</legend>
-      <label>Faculty for this batch<select name="faculty" defaultValue=""><option value="">Assign later</option>{activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select><small className="admin-field-hint">{activeFaculty.length?"Live active faculty only. You can also update this later under Open or close applications.":"No active faculty yet. Add one under Faculty first."}</small></label>
-      <label>Application status after launch<select name="openApplications" defaultValue="no"><option value="no">Save as draft · applications locked</option><option value="yes">Announce batch and open applications</option></select><small className="admin-field-hint">{c.visibility==="published"?"Requires schedule and delivery mode"+(c.needsInstructor?" plus faculty":"")+" to open immediately.":"Course visibility is "+c.visibility+" — publish under Catalogue before opening."}</small></label>
-     </fieldset>
-     <LaunchBatchChecklist formId="launch-batch-form" courseTitle={c.title} courseId={courseId} currentBatch={c.batch} currentBatchId={currentBatchId} visibility={c.visibility} currentStatus={c.status} suggestedBatch={suggestedBatch} defaultFeeText={priceText(c.feePaise)} needsInstructor={c.needsInstructor} activeFacultyCount={activeFaculty.length}/>
-     <button className="btn primary">Launch or restore batch</button>
-    </form>
+    <div className="panel formpanel s3a-card"><h3>Launch a batch</h3><p>Launching a new or restored batch now lives in the Batches section, with a step by step form, automatic admission close and completion.</p><a className="btn primary" href={"/admin/batches?course="+c.slug+"#launch"}>Open Batches to launch</a></div>
     {activeFaculty.length>0&&<form id="save-batch-faculty" action="/forms/admin/control/batch-faculty" method="post" hidden>
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
     </form>}

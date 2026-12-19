@@ -643,10 +643,10 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
     // Verify BOTH Launch-a-batch (v128 faculty dropdown) & Admissions faculty dropdown
     // show active Meera Kulkarni and exclude inactive Dormant QA Faculty.
     const launchHtml = await html(
-      `/admin?section=courses&view=batch&course=${j2Slug}`,
+      `/admin/batches?course=${j2Slug}`,
       ownerActor,
     );
-    assert.match(launchHtml, /id="launch-batch-form"/);
+    assert.match(launchHtml, /id="launch-wizard"/);
     assert.match(launchHtml, /Meera Kulkarni/);
     assert.doesNotMatch(launchHtml, /Dormant QA Faculty/);
 

@@ -77,10 +77,10 @@ test("admin UX: overview queues, course/batch IDs, unified launch-a-batch + both
   await db.prepare("INSERT INTO faculty_profiles(id,email,name,department,designation,active,created_at) VALUES (?,?,?,?,?,?,?)")
    .bind(fInactiveId,"inactive@example.invalid","Inactive Faculty","CSE","Prof",0,"2026-12-01T00:00:00Z").run();
 
-  const launchPage=await html("/admin?section=courses&view=batch&course=dbms");
-  assert.match(launchPage,/id="launch-batch-form"/);
-  assert.match(launchPage,/Launch readiness checklist/);
-  assert.match(launchPage,/Course ID<\/dt><dd><code>DDS<\/code>/);
+  const launchPage=await html("/admin/batches?course=dbms");
+  assert.match(launchPage,/id="launch-wizard"/);
+  assert.match(launchPage,/name="op" value="launch"/);
+  assert.match((await html("/admin?section=courses&view=batch&course=dbms")),/Open Batches to launch/);
   assert.match(launchPage,/Live Faculty One/);
   assert.doesNotMatch(launchPage,/Inactive Faculty/);
   assert.match(launchPage,/name="fee"/);
@@ -160,8 +160,9 @@ test("admin UX: overview queues, course/batch IDs, unified launch-a-batch + both
   assert.equal((await db.prepare("SELECT batch FROM course_settings WHERE slug='dbms'").first())?.batch,settings.batch);
 
   // 4. Persistent selected course/batch across /admin tabs + filter survival on audit restore + bulk scope confirmation.
-  assert.match(launchPage,/href="\/admin\?section=classes&amp;course=dbms"/);
-  assert.match(launchPage,/href="\/admin\?section=courses&amp;view=admissions&amp;course=dbms"/);
+  const tabsPage=await html("/admin?section=courses&view=batch&course=dbms");
+  assert.match(tabsPage,/href="\/admin\?section=classes&amp;course=dbms"/);
+  assert.match(tabsPage,/href="\/admin\?section=courses&amp;view=admissions&amp;course=dbms"/);
   const classesPage=await html("/admin?section=classes&course=dbms");
   assert.match(classesPage,/aria-label="Selected course and batch"/);
   assert.match(classesPage,/Database Design &amp; SQL Foundations(?:<!-- -->)? · Course ID: (?:<!-- -->)?<code>DDS<\/code>/);

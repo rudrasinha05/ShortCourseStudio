@@ -104,7 +104,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
    <div className="admin-workspace" id="admin-workspace">
     <div className="admin-section-head" style={{display:"flex",flexWrap:"wrap",alignItems:"flex-end",justifyContent:"space-between",gap:12}}>
      <div><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
-     {section==="overview"&&<a className="btn primary" href={adminTarget("batch-rules",{course:c.slug})}>Launch a batch</a>}{section==="overview"&&<a className="btn secondary" href="/admin/add-course">Add a course</a>}{section==="overview"&&<a className="btn secondary" href="/admin/data-reset">Data reset (owner)</a>}
+     {section==="overview"&&<a className="btn primary" href={"/admin/batches?course="+c.slug+"#launch"}>Launch a batch</a>}{section==="overview"&&<a className="btn secondary" href="/admin/add-course">Add a course</a>}{section==="overview"&&<a className="btn secondary" href="/admin/data-reset">Data reset (owner)</a>}
     </div>
     {views.length>0&&<nav aria-label={group.label+" tools"} className="admin-tabs">{views.map(([id,label])=><a key={id} aria-current={id===view?"page":undefined} href={adminUrl(section,{view:id,...navCourse})}>{label}</a>)}</nav>}
     <PortalNotice message={notice} ok={ok}/>
@@ -142,7 +142,7 @@ function SelectedContextBar({c,ids}:{c:Course;ids:IdMap}){
  return <section className="panel admin-status" aria-label="Selected course and batch">
   <div><strong>Selected course</strong><span>{c.title} · Course ID: <code>{id.courseId}</code></span></div>
   <div><strong>Active batch</strong><span>Batch ID: <code>{id.batchId}</code>{c.batch!==id.batchId.toLowerCase()?" ("+c.batch+")":""} · {c.status}</span></div>
-  <div><strong>Manage</strong><a className="textlink" href={adminTarget("batch-rules",{course:c.slug})}>Launch or configure batch</a></div>
+  <div><strong>Manage</strong><a className="textlink" href={"/admin/batches?course="+c.slug+"#launch"}>Launch a batch</a> <a className="textlink" href={adminTarget("batch-rules",{course:c.slug})}>Batch rules</a></div>
  </section>;
 }
 function CoursePicker({courses,selected,section,view,label,button,ids}:{courses:Course[];selected:Course;section:AdminSection;view:string;label:string;button:string;ids:IdMap}){

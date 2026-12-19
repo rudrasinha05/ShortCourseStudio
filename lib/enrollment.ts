@@ -93,6 +93,8 @@ export async function getCourses(){
     for(const r of opened)r.status="open";
    }
   }
+  // Lazy batch steps (close at start, auto-complete, confirmed notice, waitlist roll). Throttled inside.
+  await import("./batch-tick").then(m=>m.runBatchTick()).catch(()=>null);
   intakePaused=!!(controls.results[0] as {intake_paused:number}|undefined)?.intake_paused;
   // Explicit hosted launch only. A saved admin decision always wins, including close.
   if(builtin&&cfg.SCS_INITIAL_C_BATCH_OPEN==="1"&&!rows.some(row=>row.slug===CRASH_SLUG)){

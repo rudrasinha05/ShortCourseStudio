@@ -74,3 +74,42 @@ test("a late pass works once, for one email, before it expires",()=>{
  assert.equal(lateAdmitted({lateApps:["SCS-1"]},"SCS-1"),true);
  assert.equal(lateAdmitted({},"SCS-1"),false);
 });
+
+import {describeTimeChange,justConfirmed,lifecycle,shouldAutoClose,shouldAutoComplete,tickDue} from "../lib/batch-phase.ts";
+test("automatic steps only fire when asked and only once",()=>{
+ const start=Date.parse("2027-01-10T10:00:00+05:30");
+ assert.equal(shouldAutoClose("open",{autoClose:true},start,start+1),true);
+ assert.equal(shouldAutoClose("open",{autoClose:true},start,start-1),false,"not before the start");
+ assert.equal(shouldAutoClose("open",{},start,start+1),false,"off by default");
+ assert.equal(shouldAutoClose("closed",{autoClose:true},start,start+1),false);
+ assert.equal(shouldAutoClose("open",{autoClose:true,closedAtStart:"2027-01-10T05:00:00Z"},start,start+1),false,"never twice");
+ const end=Date.parse("2027-01-15T20:00:00+05:30");
+ assert.equal(shouldAutoComplete({autoComplete:true},end,start,end+23*3600000),false,"waits 24 hours");
+ assert.equal(shouldAutoComplete({autoComplete:true},end,start,end+24*3600000),true);
+ assert.equal(shouldAutoComplete({},end,start,end+99*3600000),false);
+ assert.equal(shouldAutoComplete({autoComplete:true,completedAt:"2027-01-16T00:00:00Z"},end,start,end+99*3600000),false);
+ assert.equal(shouldAutoComplete({autoComplete:true},undefined,start,end+99*3600000),false,"no classes, no auto completion");
+});
+test("batch confirmed fires once when the minimum is reached",()=>{
+ assert.equal(justConfirmed({minStudents:3},2),false);
+ assert.equal(justConfirmed({minStudents:3},3),true);
+ assert.equal(justConfirmed({minStudents:3,confirmedAt:"2027-01-01T00:00:00Z"},9),false);
+ assert.equal(justConfirmed({},9),false);
+ assert.equal(parseExtras(JSON.stringify({autoClose:true,autoComplete:"yes",confirmedAt:"2027-01-01T00:00:00Z"})).autoComplete,undefined);
+ assert.equal(parseExtras(JSON.stringify({autoClose:true})).autoClose,true);
+});
+test("the tick is throttled and the timeline marks the current stage",()=>{
+ assert.equal(tickDue(undefined,1e9),true);
+ assert.equal(tickDue(1e9,1e9+5*60000),false);
+ assert.equal(tickDue(1e9,1e9+10*60000),true);
+ const t=lifecycle("running","closed");
+ assert.deepEqual(t.map(s=>s.state),["done","done","done","now","next","next"]);
+ assert.equal(lifecycle("cancelled","closed").every(s=>s.state==="next"),true);
+});
+test("class time changes are described, new times are not 'changes'",()=>{
+ const a=[{day:1,starts_at:"2027-01-10T18:00",ends_at:"2027-01-10T19:00"},{day:2,starts_at:"",ends_at:""}];
+ const b=[{day:1,starts_at:"2027-01-10T19:00",ends_at:"2027-01-10T20:00"},{day:2,starts_at:"2027-01-11T18:00",ends_at:"2027-01-11T19:00"}];
+ const d=describeTimeChange(a,b);
+ assert.equal(d.length,1);assert.match(d[0],/Day 1/);
+ assert.deepEqual(describeTimeChange(a,a),[]);
+});
