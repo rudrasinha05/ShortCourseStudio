@@ -4,6 +4,7 @@ import {headers} from "next/headers";
 import {BrandMark,CertificatePreview,GlBajajAtAGlance,StudentReviews,SubjectTracks} from "./home-sections";
 import {CourseRail} from "./course-rail";
 import {CourseCardArtwork} from "./course-card-artwork";
+import {CourseDescription} from "./course-description";
 import {courseCardArtwork} from "@/lib/course-card-artwork";
 import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
@@ -106,7 +107,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     return <a className="card home-course-card" data-scs-course-card={artwork?"true":undefined} href={courseHref(c.slug)} key={c.slug}>
      {artwork&&<CourseCardArtwork src={artwork} status={status}/>}
      <div className="cardtop"><span className="course-code">{c.exclusive?"EXCLUSIVE":TRACK_DETAILS[c.track].tag}</span>{!artwork&&status}</div>
-     <h3>{publicCourseTitle(c)}</h3>{(()=>{const text=c.blurb,long=text.length>130,short=long?text.slice(0,130).replace(/\s+\S*$/,"").replace(/[\s,.;:–-]+$/,""):text;return <p className="home-course-summary-clamp">{short}{long&&<>… <span className="home-more" aria-hidden="true">more</span></>}</p>;})()}
+     <h3>{publicCourseTitle(c)}</h3><div className="home-card-overview"><CourseDescription text={c.blurb} always cue moreLabel="...more"/></div>
      <ul className="course-meta" aria-label="Popular course summary"><li>{c.level}</li><li>{priceText(c.feePaise)}</li><li>{durationText(c)}</li></ul>
      <span className="textlink">View syllabus <ArrowRight size={15} aria-hidden="true"/></span>
     </a>;
