@@ -5,11 +5,17 @@ import {courseCardArtwork} from "../lib/course-card-artwork.ts";
 
 test("SCS catalogue artwork is local, course-aware, and optimized",()=>{
  const samples=[
-  ["faculty-3d7f55c0-8cca-4909-bd92-0406d276a7d7","Computer Science and Engineering","aws"],
+  ["faculty-3d7f55c0-8cca-4909-bd92-0406d276a7d7","Computer Science and Engineering","aws-v2"],
+  ["studio-e6927401-243e-4fba-a7db-b077d84d8ee5","Computer Networks","networks-v2"],
+  ["studio-f377b64f-dd8f-43e9-a4f5-c5b793c933a8","Database Management Systems","sql-v2"],
+  ["faculty-df9102dc-34e4-48b4-adce-5efcf877b220","C Programming","programming-v2"],
+  ["generic-cloud","Computer Science and Engineering","programming"],
   ["network-builder","Computer Networks","networks"],
   ["sql-masterclass","Database Management Systems","sql"],
   ["c-unmasked","C Programming","programming"],
  ];
+ const liveArt=samples.slice(0,4).map(([slug,track])=>courseCardArtwork(slug,track));
+ assert.equal(new Set(liveArt).size,4,"each currently offered course has distinct blue artwork");
  for(const [slug,track,expected] of samples){
   const url=courseCardArtwork(slug,track);
   assert.equal(url,`/course-art/${expected}.webp`);
