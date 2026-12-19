@@ -1,0 +1,100 @@
+/* Approved SCS course-card treatment. Scoped: the original navigation, subject
+   groups, portals, course detail pages, cards without artwork, and data stay intact. */
+html body .course[data-scs-course-card],
+html body .home-course-card[data-scs-course-card] {
+  --scs-card-padding: 18px;
+  --scs-card-bg: var(--k-surface-2, var(--surface-2));
+  --scs-card-glow: color-mix(in srgb, #04bc90 24%, transparent);
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  padding: var(--scs-card-padding);
+  border: 1px solid transparent;
+  border-radius: 25px;
+  background: linear-gradient(var(--scs-card-bg), var(--scs-card-bg)) padding-box,
+              linear-gradient(135deg, #05c997, #bde7c9 44%, #11a7de 80%, #05ba8d) border-box;
+  box-shadow: 0 10px 28px var(--scs-card-glow), 0 0 14px color-mix(in srgb, #11a7de 10%, transparent);
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+html body .course[data-scs-course-card]:hover,
+html body .home-course-card[data-scs-course-card]:hover {
+  border-color: transparent;
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px color-mix(in srgb, #05ba8d 31%, transparent), 0 0 20px color-mix(in srgb, #11a7de 18%, transparent);
+}
+.scs-course-artwork {
+  position: relative;
+  flex: 0 0 auto;
+  aspect-ratio: 12 / 5;
+  overflow: hidden;
+  margin: calc(4px - var(--scs-card-padding)) calc(4px - var(--scs-card-padding)) 10px;
+  border-radius: 21px 21px 48% 48% / 21px 21px 12px 12px;
+  background: #09274b;
+}
+.scs-course-artwork img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .32s ease; }
+[data-scs-course-card]:hover .scs-course-artwork img { transform: scale(1.035); }
+.scs-course-artwork-status { position: absolute; inset: 12px 12px auto; display: flex; justify-content: flex-start; }
+html body .scs-course-artwork-status .badge {
+  max-width: 100%; white-space: normal; font-size: 12px; line-height: 1.35;
+  min-height: 27px; padding: 6px 11px; border: 0; border-radius: 999px;
+  background: var(--k-accent-dark, var(--accent-dark)); color: var(--k-on-accent, var(--on-accent));
+  box-shadow: 0 2px 9px #0003;
+}
+html body .scs-course-artwork-status .badge.open { background: #008d35; color: #fff; }
+html body .scs-course-artwork-status .badge.soon { background: #a76a0d; color: #fff; }
+html body .scs-course-artwork-status .badge.closed { background: #42505d; color: #fff; }
+html body .scs-course-artwork-status .badge i { background: currentColor; }
+html body [data-scs-course-card] .course-code {
+  color: var(--accent-dark); background: var(--accent-soft); border-radius: 8px;
+  padding: 5px 8px; font-size: 12px; font-weight: 700;
+}
+[data-scs-course-card] .scs-course-top { align-items: center; min-height: 44px; flex-wrap: nowrap; margin-bottom: 1px; }
+html body [data-scs-course-card] .scs-course-top .wishlist-button {
+  flex: 0 0 44px; width: 44px; min-height: 44px; padding: 0; justify-content: center;
+  border: 1px solid transparent; background: transparent; border-radius: 50%; color: var(--accent-dark);
+}
+.scs-course-top .wishlist-button span { display: none; }
+html body [data-scs-course-card] .scs-course-top .wishlist-button:hover,
+html body [data-scs-course-card] .scs-course-top .wishlist-button[aria-pressed="true"] {
+  background: var(--accent-soft); border-color: var(--line); color: var(--accent-dark);
+}
+html body .course[data-scs-course-card] h4, html body .home-course-card[data-scs-course-card] h3 {
+  color: var(--ink); font-family: var(--font-body); font-size: clamp(19px, 2vw, 23px);
+  line-height: 1.24; font-weight: 730; letter-spacing: -.02em; margin: 4px 0 9px;
+}
+html body [data-scs-course-card] p { color: var(--ink); font-size: 14px; line-height: 1.55; }
+html body [data-scs-course-card] .scs-course-prerequisite { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin-bottom: 13px; }
+.scs-course-prerequisite strong { color: var(--accent-dark); }
+html body [data-scs-course-card] .course-meta { margin: auto 0 10px; padding-top: 7px; gap: 7px; }
+html body [data-scs-course-card] .course-meta li {
+  color: var(--accent-dark); background: var(--accent-soft); border: 1px solid var(--line);
+  border-radius: 9px; padding: 6px 9px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere;
+}
+html body [data-scs-course-card] .scs-course-actions { margin-top: 0; border: 0; padding-top: 4px; align-items: center; gap: 8px; }
+html body [data-scs-course-card] .scs-course-actions > a:not(.wishlist-button) { color: var(--accent-dark); min-height: 44px; font-size: 14px; font-weight: 700; }
+html body [data-scs-course-card] .scs-course-actions > a.scs-explore-course {
+  padding: 10px 12px; gap: 6px; border-radius: 13px; background: var(--accent-dark); color: var(--on-accent);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--accent-dark) 15%, transparent);
+}
+html body [data-scs-course-card] .scs-course-actions > a.scs-explore-course:hover { background: var(--accent); text-decoration: none; }
+html body .home-course-card[data-scs-course-card] .textlink { color: var(--accent-dark); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
+/* Match the approved wider two-card presentation within each existing catalogue group. */
+.catalog .grid:has(> [data-scs-course-card]) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
+@media(max-width:660px) {
+  .catalog .grid:has(> [data-scs-course-card]) { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  html body .course[data-scs-course-card], html body .home-course-card[data-scs-course-card] { --scs-card-padding: 15px; }
+  .scs-course-artwork-status { inset: 10px 10px auto; }
+}
+html[data-theme="dark"] body [data-scs-course-card] .course-code,
+html[data-theme="dark"] body [data-scs-course-card] .course-meta li,
+html[data-theme="dark"] body [data-scs-course-card] .scs-course-prerequisite strong,
+html[data-theme="dark"] body [data-scs-course-card] .scs-course-top .wishlist-button,
+html[data-theme="dark"] body [data-scs-course-card] .scs-course-actions > a:not(.scs-explore-course),
+html[data-theme="dark"] body .home-course-card[data-scs-course-card] .textlink { color: var(--accent); }
+html[data-theme="dark"] body .course[data-scs-course-card],
+html[data-theme="dark"] body .home-course-card[data-scs-course-card] { --scs-card-glow: color-mix(in srgb,#04bc90 12%,transparent); }
+@media(prefers-reduced-motion:reduce) {
+  html body .course[data-scs-course-card], html body .home-course-card[data-scs-course-card],
+  html body .course[data-scs-course-card]:hover, html body .home-course-card[data-scs-course-card]:hover,
+  [data-scs-course-card] .scs-course-artwork img, [data-scs-course-card]:hover .scs-course-artwork img { transform: none; transition: none; }
+}
