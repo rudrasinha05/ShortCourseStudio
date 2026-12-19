@@ -31,6 +31,11 @@ try{
  const close=await post([["action","close-applications"],["slug","c-by-horesh-sir"],["slug","dbms"]]);
  assert.match(close.headers.get("location"),/courses-bulk-saved&count=1/);
  assert.equal(await status("c-by-horesh-sir"),"closed");
+ const reopen=await post([["action","open-applications"],["slug","c-by-horesh-sir"]]);
+ assert.match(reopen.headers.get("location"),/courses-bulk-saved&count=1/);
+ assert.equal(await status("c-by-horesh-sir"),"open");
+ await post([["action","close-applications"],["slug","c-by-horesh-sir"]]);
+ assert.equal(await status("c-by-horesh-sir"),"closed");
  const arch=await post([["action","archived"],["slug","dbms"],["slug","dbms"]]);
  assert.match(arch.headers.get("location"),/courses-bulk-saved&count=1/);
  assert.equal(await vis("dbms"),"archived");

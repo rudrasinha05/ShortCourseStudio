@@ -242,6 +242,13 @@ export async function closeCourseApplications(actor:string,slug:string){
  if(r.meta.changes)await audit(actor,"close applications",slug);
  return !!r.meta.changes;
 }
+/** Opens applications for the active batch of a published course that is not announced or is closed. Existing applications are untouched. */
+export async function openCourseApplications(actor:string,slug:string){
+ if(!auditKey.test(slug)||registrationSlug(slug)!==slug||!await lookup(slug))return false;
+ const r=await db().prepare("UPDATE course_settings SET status='open' WHERE slug=? AND status IN ('soon','closed') AND COALESCE((SELECT visibility FROM course_catalogue WHERE slug=?),'published')='published'").bind(slug,slug).run();
+ if(r.meta.changes)await audit(actor,"open applications",slug);
+ return !!r.meta.changes;
+}
 export async function switchBatch(actor:string,val:Reader){
  const slug=val("slug"),from=val("batch"),mode=val("batchAction");let to=val("nextBatch").trim();
  const structured=val("structuredSchedule")==="1";

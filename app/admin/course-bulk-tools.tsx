@@ -1,13 +1,15 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
+import {Archive,Copy,DoorClosed,DoorOpen,Download,FilePen,Rocket,Trash2,X} from "lucide-react";
 
 const cell=(v:string)=>{const t=/^[=+\-@\t\r]/.test(v)?"'"+v:v;return '"'+t.replace(/"/g,'""')+'"';};
 const ACTIONS=[
- {id:"published",label:"Publish",confirm:true},
- {id:"draft",label:"Move to draft",confirm:true},
- {id:"archived",label:"Archive",confirm:true},
- {id:"close-applications",label:"Close applications",confirm:true},
- {id:"deleted",label:"Delete",confirm:true},
+ {id:"published",label:"Publish",confirm:true,Icon:Rocket},
+ {id:"draft",label:"Move to draft",confirm:true,Icon:FilePen},
+ {id:"archived",label:"Archive",confirm:true,Icon:Archive},
+ {id:"open-applications",label:"Open applications",confirm:true,Icon:DoorOpen},
+ {id:"close-applications",label:"Close applications",confirm:true,Icon:DoorClosed},
+ {id:"deleted",label:"Delete",confirm:true,Icon:Trash2},
 ] as const;
 const MAX=60;
 
@@ -68,10 +70,10 @@ export function CourseBulkTools(){
   <strong className="bulk-count" aria-live="polite">{count?count+" selected":"None selected"}</strong>
   {ACTIONS.map(a=>pending===a.id
    ?<button key={a.id} type="button" className="btn secondary bulk-danger" onClick={()=>run(a.id,true)}>Confirm: {a.label} {count}</button>
-   :<button key={a.id} type="button" className="btn secondary" onClick={()=>run(a.id,a.confirm)} disabled={!count||(!!pending&&pending!==a.id)}>{a.label}</button>)}
-  <button type="button" className="btn secondary" onClick={copy} disabled={!count}>Copy course IDs</button>
-  <button type="button" className="btn secondary" onClick={csv} disabled={!count}>Download CSV</button>
-  {(count>0||pending)&&<button type="button" className="textlink" onClick={()=>{if(pending){setPending("");}else{rows().forEach(x=>{x.checked=false;});sync();setNote("");}}}>{pending?"Cancel":"Clear selection"}</button>}
+   :<button key={a.id} type="button" className={"btn secondary bulk-icon"+(a.id==="deleted"?" bulk-danger":"")} data-tip={a.label} aria-label={a.label} onClick={()=>run(a.id,a.confirm)} disabled={!count||(!!pending&&pending!==a.id)}><a.Icon size={18} aria-hidden="true"/></button>)}
+  <button type="button" className="btn secondary bulk-icon" data-tip="Copy course IDs" aria-label="Copy course IDs" onClick={copy} disabled={!count}><Copy size={18} aria-hidden="true"/></button>
+  <button type="button" className="btn secondary bulk-icon" data-tip="Download CSV" aria-label="Download CSV" onClick={csv} disabled={!count}><Download size={18} aria-hidden="true"/></button>
+  {(count>0||pending)&&<button type="button" className="textlink" onClick={()=>{if(pending){setPending("");}else{rows().forEach(x=>{x.checked=false;});sync();setNote("");}}}>{pending?"Cancel":<><X size={14} aria-hidden="true"/> Clear selection</>}</button>}
   {pending&&<span className="admin-field-hint" role="status">Scope ({count} course{count===1?"":"s"}): {scope.join(", ")}. {pending==="deleted"?"Delete hides these courses from the website, search and applications. Applications, students and payments are kept, and you can restore any course from Deleted courses below.":pending==="published"?"Publish makes these courses visible in the public catalogue (applications stay closed until opened).":pendingLabel+" updates these "+count+" selected course"+(count===1?"":"s")+". Hiding a course also closes its open applications; existing records are kept."}</span>}
   {note&&!pending&&<span className="admin-field-hint" role="status">{note}</span>}
  </div>;
