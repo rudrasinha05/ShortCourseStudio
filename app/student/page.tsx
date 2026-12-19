@@ -1,5 +1,5 @@
 import {wishlistStudentPath} from "@/lib/wishlist-path";
-import {WishlistButton,WishlistPanel} from "@/app/wishlist-client";
+import {WishlistPanel} from "@/app/wishlist-client";
 import {WishlistCourseCard} from "@/app/wishlist-course-card";
 import {courseHref,wishlistCourseSummary,wishlistStudentIdentity} from "@/lib/wishlist";
 import {loadReminderContact} from "@/lib/class-reminders";
@@ -24,6 +24,7 @@ import {canApply,db,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@
 import {getClassSessions,hasClassAccess,istNow} from "@/lib/class-sessions";
 import {buildTimeline,completedDays,courseProgress} from "@/lib/class-slides";
 import {CourseJourneyTimeline} from "./course-journey";
+import {CalendarPrompt} from "./calendar-prompt";
 import {getAssessments,getAttempts} from "@/lib/assessments";
 import {reviewLabels} from "@/lib/form-workflows";
 import {studentApplications} from "@/lib/portals";
@@ -175,6 +176,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
       {selectedEnrollment&&!!sdFlags?.calendar_ics&&sessions[i].length>0&&["paid","test_paid"].includes(r.payment_state)&&<a className="btn secondary" href={"/api/calendar/"+encodeURIComponent(r.slug)} download><CalendarPlus size={16} aria-hidden="true"/> Add to calendar</a>}
      </div>
      {selectedEnrollment?<>
+      {!!sdFlags?.calendar_ics&&sessions[i].length>0&&["paid","test_paid"].includes(r.payment_state)&&<CalendarPrompt slug={r.slug}/>}
       <CourseJourneyTimeline
        application={{...r,created_at:appMeta.get(r.id)?.created_at??"",amount:appMeta.get(r.id)?.amount??0}}
        courseId={ids?.courseId??r.slug}
@@ -194,7 +196,6 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
        withdrawEnabled={!!sdFlags?.student_withdraw}
        deviceCheckEnabled={!!sdFlags?.device_check}
       />
-      {courseMap.has(r.slug)&&publicCourses.some(c=>c.slug===r.slug)&&<WishlistButton student slug={r.slug} title={title}/>}
      </>:null}
     </article>;})}</div>:null}
    {!selectedEnrollment&&<div className="sd-groups">

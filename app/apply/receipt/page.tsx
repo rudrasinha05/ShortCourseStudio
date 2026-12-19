@@ -279,8 +279,8 @@ export default async function ApplicationReceiptPage({
         <div className="actions no-print" style={{ marginTop: 18 }}>
           <PrintButton label="Print receipt" variant="primary" />
           {enrolled && hasCalendar && (
-            <a className="btn secondary" href={"/api/calendar/" + encodeURIComponent(row.slug)}>
-              <Calendar size={16} aria-hidden="true" /> Download class calendar (.ics)
+            <a className="btn primary" href={"/api/calendar/" + encodeURIComponent(row.slug)} download>
+              <Calendar size={16} aria-hidden="true" /> Add to calendar
             </a>
           )}
           <a className="btn secondary" href={"/apply?ref=" + encodeURIComponent(row.id)}>

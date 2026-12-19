@@ -1,10 +1,7 @@
-import { buildCourseIcs, calendarFilename } from "@/lib/calendar-ics";
-import { getClassSessions } from "@/lib/class-sessions";
+import { courseCalendarFile } from "@/lib/course-calendar";
 import { cDayNumber, registrationSlug } from "@/lib/courses";
 import { db, lookup } from "@/lib/enrollment";
 import { flagEnabled } from "@/lib/feature-flags";
-import { publicCourseTitle } from "@/lib/programme";
-import { getSiteBaseUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -32,36 +29,20 @@ export async function GET(
     return Response.json({ error: "Course not found." }, { status: 404, headers: COMMON_HEADERS });
   }
 
-  // Only read dates/times — never leak private live_url or replay_url in public calendar files.
-  const sessions = await getClassSessions(course.slug, course.batch);
-  const publicSlots = sessions.map(({ day, starts_at, ends_at }) => ({ day, starts_at, ends_at }));
-  const baseUrl = await getSiteBaseUrl();
-  const origin = baseUrl?.origin ?? "https://www.shortcoursestudio.in";
-
-  const ics = buildCourseIcs({
-    slug: course.slug,
-    title: publicCourseTitle(course),
-    batch: course.batch,
-    schedule: course.schedule,
-    mode: course.mode,
-    days: course.days,
-    sessions: publicSlots,
-    portalUrl: `${origin}/student?view=courses`,
-  });
-
-  if (!ics) {
+  const file = await courseCalendarFile(course);
+  if (!file) {
     return Response.json(
       { error: "Class schedule has not been announced for this batch yet." },
       { status: 404, headers: COMMON_HEADERS },
     );
   }
 
-  return new Response(ics, {
+  return new Response(file.ics, {
     status: 200,
     headers: {
       ...COMMON_HEADERS,
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${calendarFilename(course.slug, course.batch)}"`,
+      "Content-Disposition": `attachment; filename="${file.filename}"`,
     },
   });
 }

@@ -54,6 +54,7 @@ test("transactional status emails respect the flag and configuration",async()=>{
   assert.deepEqual(sent[1].to,["mail-student-2@example.invalid"]);
   assert.match(sent[1].text,new RegExp(id));
   assert.match(sent[1].text,/pay_Mail2/);
+  assert.equal(sent[1].attachments,undefined,"no calendar file while calendar_ics is OFF");
   assert.match(sent[1].from,/status@example\.invalid/);
   // Repeating the same verification does not send a second receipt.
   const before=sent.length;
