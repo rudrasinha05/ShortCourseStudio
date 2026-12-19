@@ -18,7 +18,7 @@ import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList,Heart
 import {Badge,Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {CourseSlideshow} from "./course-slideshow";
-import {courseCardArtwork} from "@/lib/course-card-artwork";
+import {courseCardArtwork,courseCardImage} from "@/lib/course-card-artwork";
 import {CourseGroup,JourneyCard} from "./course-cards";
 import "./student-dash.css";
 import {canApply,db,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/lib/enrollment";
@@ -40,7 +40,7 @@ const paymentLabel=(state:string)=>state==="paid"?"Paid":state==="test_paid"?"Te
 
 function Suggestions({id,title,description,courses,reasons,empty}:{id:string;title:string;description:string;courses:Course[];reasons?:Map<string,string[]>;empty?:string}){
  return <section id={id} className="portal-section"><h2>{title}</h2><p>{description}</p>
-  {courses.length?<div className="grid">{courses.map(c=><WishlistCourseCard student key={c.slug} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus"><Badge status={intakeStatus(c)}/><h4>{publicCourseTitle(c)}</h4><p>{c.track}</p>{reasons?.has(c.slug)&&<ul className="course-match-reasons" aria-label="Why this course">{reasons.get(c.slug)!.map(reason=><li key={reason}>{reason}</li>)}</ul>}</WishlistCourseCard>)}</div>:<p className="mutedbox">{empty??"No additional courses to show here yet."}</p>}
+  {courses.length?<div className="grid">{courses.map(c=><WishlistCourseCard student key={c.slug} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus" image={courseCardImage(c.slug,c.track)}><Badge status={intakeStatus(c)}/><h4>{publicCourseTitle(c)}</h4><p>{c.track}</p>{reasons?.has(c.slug)&&<ul className="course-match-reasons" aria-label="Why this course">{reasons.get(c.slug)!.map(reason=><li key={reason}>{reason}</li>)}</ul>}</WishlistCourseCard>)}</div>:<p className="mutedbox">{empty??"No additional courses to show here yet."}</p>}
  </section>;
 }
 const studentSections=[

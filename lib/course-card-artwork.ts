@@ -29,3 +29,6 @@ export function courseCardArtwork(slug:string,track:Track):string|undefined {
  const key=Object.hasOwn(courseArt,slug)?courseArt[slug]:trackArt[track];
  return key?`/course-art/${key}.webp`:undefined;
 }
+
+// Every card shows a picture on its left. A course without its own artwork gets the SCS shield, shown plain on a soft background.
+export const courseCardImage=(slug:string,track:Track)=>courseCardArtwork(slug,track)??"/logo-shield.svg";

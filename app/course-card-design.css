@@ -124,3 +124,41 @@ html[data-theme="dark"] body .home-course-card[data-scs-course-card] { --scs-car
   html body .course[data-scs-course-card]:hover, html body .home-course-card[data-scs-course-card]:hover,
   [data-scs-course-card] .scs-course-artwork img, [data-scs-course-card]:hover .scs-course-artwork img { transform: none; transition: none; }
 }
+
+/* ===== One shape for every course card: picture on the left, fixed size, 3-line overview with "More…" ===== */
+.clamp{min-width:0}
+.clamp-text{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--clamp-lines,3);line-clamp:var(--clamp-lines,3);overflow:hidden;text-align:justify;hyphens:auto}
+.clamp-text.open{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
+.clamp-more{position:relative;z-index:3;margin:2px 0 0;padding:4px 0;min-height:32px;background:none;border:0;color:var(--accent-dark);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.clamp-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+html[data-theme="dark"] .clamp-more{color:var(--accent)}
+.clamp-pop{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:18px 20px 14px;background:var(--surface-2,var(--surface));border-radius:inherit;overflow:auto}
+.clamp-pop p{margin:0;text-align:justify;hyphens:auto;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.clamp-pop .clamp-more{align-self:flex-start;margin-top:auto}
+.scs-course-artwork.plain{background:var(--accent-soft)}
+.scs-course-artwork.plain img{object-fit:contain;padding:24%}
+html body [data-scs-course-card] .scs-card-body h3,html body [data-scs-course-card] .scs-card-body h4{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.home-card-link::after{content:"";position:absolute;inset:0;z-index:1}
+.home-card-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.scs-card-body{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.scs-card-body>.clamp{margin-bottom:6px}
+@media(min-width:661px){
+ html body .course[data-scs-course-card],html body .home-course-card[data-scs-course-card]{display:flex;flex-direction:row;align-items:stretch;gap:0;padding:0;height:var(--scs-card-h,376px);border-radius:25px}
+ html body [data-scs-course-card]>.scs-course-artwork{flex:0 0 38%;max-width:38%;margin:0;border-radius:0;clip-path:none;aspect-ratio:auto;height:auto}
+ html body [data-scs-course-card]>.scs-card-body{padding:16px 18px 14px 20px;overflow:hidden}
+ html body [data-scs-course-card] .scs-course-artwork-status{inset:12px auto auto 12px}
+ .catalog .grid:has(> [data-scs-course-card]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .course-rail-track>.home-course-card{flex:0 0 calc((100% - 18px)/2)}
+}
+@media(min-width:661px) and (max-width:1020px){
+ .catalog .grid:has(> [data-scs-course-card]){grid-template-columns:minmax(0,1fr)}
+ .course-rail-track>.home-course-card{flex:0 0 100%}
+}
+@media(max-width:660px){
+ html body .course[data-scs-course-card],html body .home-course-card[data-scs-course-card]{height:auto;min-height:480px;display:flex;flex-direction:column}
+ .course-rail-track>.home-course-card{flex:0 0 100%}
+}
+
+/* Dark banners: the More button follows the banner text colour */
+.upcoming-banner .clamp-more,.subject-poster .clamp-more{color:inherit}
+.subject-poster .clamp-text{max-width:60ch}
