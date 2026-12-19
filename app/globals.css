@@ -1717,3 +1717,13 @@ html[data-theme=dark] .admin-progress i,html[data-theme=dark] .course-rail-dots 
 .admin-sidebar a{min-height:var(--tap)}
 .portal-slide-controls button{min-width:var(--tap);min-height:var(--tap)}
 .formpanel input:not([type=checkbox]):not([type=radio]),.formpanel select,.formpanel textarea{min-height:var(--tap)}
+
+.row-editor{display:grid;gap:12px;margin:6px 0 18px}
+.row-editor-item{border:1px solid var(--admin-line,var(--line));border-radius:12px;padding:12px 14px;display:grid;gap:10px;min-width:0}
+.row-editor-item legend{color:var(--admin-muted);font-size:13px;padding:0 6px}
+.row-editor-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.row-editor-fields .row-wide{grid-column:1/-1}
+.row-editor-fields label{display:grid;gap:4px;min-width:0}
+.row-editor-fields label>span{font-size:13px;font-weight:600}
+.row-editor-actions{display:flex;flex-wrap:wrap;gap:8px}
+.admin-subhead{display:grid;gap:2px;margin-top:8px}

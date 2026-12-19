@@ -7,7 +7,7 @@ import {CourseCardArtwork} from "./course-card-artwork";
 import {courseCardArtwork} from "@/lib/course-card-artwork";
 import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
-import {getSiteContent,priceText} from "@/lib/admin-controls";
+import {getSiteContent,istToday,priceText} from "@/lib/admin-controls";
 import {HomeCourseDiscovery} from "./home-course-discovery";
 import {discoveryList} from "./catalogue";
 import {Hero3D} from "./hero-3d";
@@ -54,7 +54,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const picked=(content.recommendations??[]).map(s=>listed.find(c=>c.slug===s)).filter((c):c is typeof listed[number]=>!!c);
  const spread=[...new Map(listed.filter(c=>!c.exclusive).map(c=>[c.track,c])).values()];
  const spotlight=[...picked,...spread,...listed].filter((c,i,a)=>a.indexOf(c)===i).slice(0,9);
- const notices=[...(content.notices??[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ const todayIst=istToday();
+ const notices=[...(content.notices??[])].filter(n=>n.date<=todayIst).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
  const partners=content.partners?.length?content.partners:DEFAULT_PARTNERS;
  const stats=[[String(listed.length),"Courses"],["Instructor-led","Short courses"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
 

@@ -33,6 +33,7 @@ export const contentSchema=z.object({
  reviews:z.array(z.object({name:z.string().trim().min(2).max(60),course:z.string().trim().max(90),text:z.string().trim().min(10).max(400)})).max(6).default([]),
 });
 // "Title | 2026-12-05 | https://link" and "Name | Role | https://logo | https://site".
+export const istToday=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
 const lines=(text:string)=>text.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>l.split("|").map(x=>x.trim()));
 export const noticeLines=(n:{title:string;date:string;link:string}[])=>n.map(x=>[x.title,x.date,x.link].filter((v,i)=>v||i<2).join(" | ")).join("\n");
 export const partnerLines=(n:{name:string;role:string;logo:string;url:string}[])=>n.map(x=>[x.name,x.role,x.logo,x.url].join(" | ").replace(/( \|\s*)+$/,"")).join("\n");
@@ -101,7 +102,7 @@ async function saveConfig(actor:string,key:"content"|"notices",value:string){
 }
 export async function saveWebsite(actor:string,val:Reader){
  const readList=(name:string)=>[...new Set(val(name).split(/[,\n]/).map(s=>s.trim()).filter(Boolean))];
- const data=contentSchema.safeParse(Object.fromEntries(Object.keys(emptyContent).map(key=>[key,key==="slides"||key==="recommendations"?readList(key):key==="notices"?lines(val(key)).map(([title="",date="",link=""])=>({title,date,link})):key==="partners"?lines(val(key)).map(([name="",role="",logo="",url=""])=>({name,role,logo,url})):key==="reviews"?lines(val(key)).map(([name="",course="",...rest])=>({name,course,text:rest.join(" | ")})):val(key)])));
+ const data=contentSchema.safeParse(Object.fromEntries(Object.keys(emptyContent).map(key=>[key,key==="slides"||key==="recommendations"?readList(key):key==="notices"?lines(val(key)).map(([title="",date="",link=""])=>({title,date:date||istToday(),link})):key==="partners"?lines(val(key)).map(([name="",role="",logo="",url=""])=>({name,role,logo,url})):key==="reviews"?lines(val(key)).map(([name="",course="",...rest])=>({name,course,text:rest.join(" | ")})):val(key)])));
  if(!data.success)return false;
  const allowed=new Set((await getCourses()).filter(c=>registrationSlug(c.slug)===c.slug).map(c=>c.slug));
  if([...data.data.slides,...data.data.recommendations].some(s=>!allowed.has(s)))return false;

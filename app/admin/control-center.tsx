@@ -2,7 +2,8 @@ import "./s3-admin.css";
 import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
 import {getClassSessions} from "@/lib/class-sessions";
-import {batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,reviewLines,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
+import {RowListEditor} from "./row-list-editor";
+import {istToday,batchHistory,batchReports,formFields,getAudit,noticeLines,partnerLines,reviewLines,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
 import {CRASH_SLUG,TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
@@ -147,9 +148,12 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <label>FAQ and help text<textarea name="faq" maxLength={1800} defaultValue={content.faq}/></label>
     </Group></div>
     <div id="grp-sections"><Group title="Homepage sections" note="One entry per line. Use the “|” character between parts. Sections stay hidden while their box is empty (partners fall back to the defaults).">
-     <label>Homepage notices <span className="admin-field-hint">Title | YYYY-MM-DD | optional https link. The latest 8 are shown.</span><textarea name="notices" defaultValue={noticeLines(content.notices??[])} placeholder="Orientation moved | 2026-12-05 | https://…"/></label>
-     <label>Partner companies on the homepage <span className="admin-field-hint">Name | What they do | optional https logo | optional https website. Leave blank for the default CodeChef, Cisco Webex and GL Bajaj.</span><textarea name="partners" defaultValue={partnerLines(content.partners??[])}/></label>
-     <label>Student reviews on the homepage <span className="admin-field-hint">Student name | Course | Review (10 to 400 characters). Add only real reviews you have permission to publish, up to 6. The section stays hidden while this is empty.</span><textarea name="reviews" defaultValue={reviewLines(content.reviews??[])} placeholder="Student name | Course | What they said"/></label>
+     <div className="admin-subhead"><strong>Homepage notices</strong> <span className="admin-field-hint">Shown under “Latest updates”, newest first. Leave the date as today to show it now, or pick a future date to schedule it. Up to 8.</span></div>
+     <RowListEditor name="notices" maxRows={8} addLabel="Add a notice" today={istToday()} columns={[{key:"title",label:"Notice",max:140,required:true,placeholder:"Orientation moved to Saturday 11 AM"},{key:"date",label:"Show from",type:"date",required:true},{key:"link",label:"Link (optional)",type:"url",max:300,placeholder:"https://…"}]} initial={(content.notices??[]).map(n=>({title:n.title,date:n.date,link:n.link}))}/>
+     <div className="admin-subhead"><strong>Partner companies</strong> <span className="admin-field-hint">Leave empty to show the default CodeChef, Cisco Webex and GL Bajaj. Up to 12.</span></div>
+     <RowListEditor name="partners" maxRows={12} addLabel="Add a partner" columns={[{key:"name",label:"Name",max:60,required:true},{key:"role",label:"What they do",max:90},{key:"logo",label:"Logo link (HTTPS, optional)",type:"url",max:300},{key:"url",label:"Website (HTTPS, optional)",type:"url",max:300}]} initial={(content.partners??[]).map(n=>({name:n.name,role:n.role,logo:n.logo,url:n.url}))}/>
+     <div className="admin-subhead"><strong>Student reviews</strong> <span className="admin-field-hint">Add only real reviews you have permission to publish, up to 6. The section stays hidden while this is empty.</span></div>
+     <RowListEditor name="reviews" maxRows={6} addLabel="Add a review" columns={[{key:"name",label:"Student name",max:60,required:true},{key:"course",label:"Course",max:90},{key:"text",label:"What they said (10 to 400 characters)",type:"area",max:400,required:true}]} initial={(content.reviews??[]).map(n=>({name:n.name,course:n.course,text:n.text}))}/>
     </Group></div>
     <div id="grp-student"><Group title="Student dashboard" note="Choose which courses students see first. Use the course IDs listed below.">
      <label>Student slideshow course IDs <span className="admin-field-hint">Up to 6, one per line, in order.</span><textarea name="slides" defaultValue={content.slides.join("\n")}/></label>

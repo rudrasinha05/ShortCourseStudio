@@ -81,7 +81,10 @@ try{
  assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support",notices:"Orientation moved | 2026-12-05 | https://example.com/orientation\nPlain notice | 2026-12-01",partners:"Acme Labs | Lab partner | | https://example.com"}),/controlMessage=saved/);
  { const home=await html("/");
    assert.match(home,/Orientation moved/);assert.match(home,/href="https:\/\/example.com\/orientation"/);assert.match(home,/Plain notice/);assert.match(home,/Acme Labs/);assert.doesNotMatch(home,/partner-mark">Cisco Webex/);
-   assert.equal((await op("content",{notices:"No date here",partners:""})).includes("controlMessage=saved"),false); }
+   assert.equal((await op("content",{notices:"Bad link | 2026-12-01 | http://insecure.example",partners:""})).includes("controlMessage=saved"),false);
+   assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support",notices:"Undated notice\nScheduled later | 2999-01-01"}),/controlMessage=saved/);
+   const dated=await html("/");assert.match(dated,/Undated notice/);assert.doesNotMatch(dated,/Scheduled later/);
+   const adminPage=(await html("/admin?section=website&view=content",admin)).replaceAll("<!-- -->","");assert.match(adminPage,/Add a notice/); }
  { const none=await html("/");assert.doesNotMatch(none,/What students say/);assert.match(none,/What you take home/);assert.match(none,/sample-certificate\.webp/);
    assert.match(await op("content",{catalogue:"Training Catalogue QA",slides:slug,recommendations:slug,tagline:"Verified tagline",faq:"Contact course support",reviews:"Test Student | Data Analytics | Clear daily practice and a helpful instructor."}),/controlMessage=saved/);
    const withReview=await html("/");assert.match(withReview,/What students say/);assert.match(withReview,/Clear daily practice and a helpful instructor\./);
