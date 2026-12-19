@@ -1,7 +1,7 @@
 import {notify} from "./student-notifications";
 import {formFields,getBatchRules} from "./admin-controls";
+import {batchGate} from "./batch-gate";
 import {PAISE,registrationSlug} from "./courses";
-import {studentAccountId} from "./onboarding";
 import {applicationCountSql,applicationSchema,applicationsOpen,canApply,createRef,db,digest,editSchema,lookup,newToken} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
 import {sendTransactional,applicationReceivedEmail,applicationDecisionEmail} from "./transactional-email";
@@ -20,8 +20,8 @@ export async function createApplication(input:unknown,owner:{id:string;email:str
  // A matching email links the student dashboard. The authenticated submitter can also finish checkout.
  const studentUserId=owner.email===a.email?owner.id:null;
  const c=await lookup(a.slug);
- if(c?.intakePaused)return {error:"paused" as const,status:409};
- if(!c||!canApply(c)|| (a.batch&&a.batch!==c.batch))return {error:c?.status==="closed"?"closed" as const:"not-open" as const,status:409};
+ {const gate=batchGate(c,"apply",a.batch);if(!gate.ok)return {error:gate.code==="paused"?"paused" as const:gate.code==="closed"?"closed" as const:"not-open" as const,status:409};}
+ if(!c)return {error:"not-open" as const,status:409};
  const rules=await getBatchRules(a.slug,c.batch);
  const fields=formFields(rules);
  if((fields.length||p.data.formVersion!==undefined)&&(p.data.formVersion??-1)!==rules.form_version)return {error:"form-changed" as const,status:409};

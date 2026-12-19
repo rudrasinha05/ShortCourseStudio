@@ -21,9 +21,8 @@ export const applicationDetailsSchema=z.object({
 }).refine(data=>!data.whatsappReminders||!!data.phone&&/^(?:\+[1-9]\d{6,14}|[6-9]\d{9})$/.test(data.phone.replace(/[ ()-]/g,"")),{path:["phone"]});
 export const applicationSchema=z.object({slug:z.string().max(90),name:z.string().trim().min(2).max(100),email:z.string().trim().email().max(160).transform(x=>x.toLowerCase()),college:z.string().trim().min(2).max(140),consent:z.literal(true),privacyVersion:z.literal(STUDENT_PRIVACY_VERSION).optional(),details:applicationDetailsSchema.optional(),batch:z.string().regex(/^[a-z0-9][a-z0-9-]{0,29}$/).optional(),formVersion:z.number().int().min(0).optional(),answers:z.record(z.string().regex(/^field[1-5]$/),z.string().max(500)).optional()});
 export const applicationsStatus = (status:string) => status==="paused"?"Applications paused":status==="open"?"Applications open":status==="closed"?"Applications closed":"Batch announcement soon";
-export const applicationsOpen=(course:{status:string;schedule:string;mode:string}|null|undefined)=>
- !!(course?.status==="open"&&course.schedule.trim()&&course.mode.trim());
-export const canApply=(course:({status:string;schedule:string;mode:string;intakePaused?:boolean;visibility?:string;intakeConstraint?:string|null})|null|undefined)=>applicationsOpen(course)&&!course?.intakePaused&&(!course?.visibility||course.visibility==="published")&&!course?.intakeConstraint;
+import {applicationsOpen,canApply} from "./batch-gate";
+export {applicationsOpen,canApply};
 export const intakeStatus=(course:{status:string;intakePaused?:boolean;intakeConstraint?:string|null})=>course.status==="open"?(course.intakePaused?"paused":course.intakeConstraint?"closed":"open"):course.status;
 export const enrollmentUnavailable=(status:string|undefined)=>status==="paused"?"New applications are temporarily paused.":status==="closed"
  ?"This batch is no longer accepting applications."
