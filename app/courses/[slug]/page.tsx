@@ -9,7 +9,7 @@ import {priceText} from "@/lib/admin-controls";
 import {wishlistStudentIdentity} from "@/lib/wishlist";
 import {headers} from "next/headers";
 import {notFound} from "next/navigation";
-import {ArrowLeft,ArrowRight,ArrowDownToLine,Award,CalendarDays,Clock,Video} from "lucide-react";
+import {ArrowLeft,ArrowRight,ArrowDownToLine,CalendarPlus,Award,CalendarDays,Clock,Video} from "lucide-react";
 import {Badge,Facts,Frame} from "@/app/ui";
 import {getCourse,TRACK_DETAILS,CRASH_TITLE,cDayNumber,registrationSlug,isCShortCourse,C_DAY_SLUGS,regularModules} from "@/lib/courses";
 import {canApply,cfg,db,enrollmentUnavailable,intakeStatus,lookup,paymentMode} from "@/lib/enrollment";
@@ -163,8 +163,10 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
       <dt>Batch schedule</dt><dd>{regSchedule}</dd>
       <dt>Mode / venue</dt><dd>{regMode}</dd>
      </dl>
-     {canApply(registration)?<a className="btn primary" href={"/apply?course="+registrationSlug(c.slug)}>Start application <ArrowRight size={17}/></a>:<div className="mutedbox">{enrollmentUnavailable(regStatus)}</div>}
-     {showCalendarIcs&&<a className="btn secondary" href={"/api/calendar/"+registrationSlug(c.slug)}>Add batch to calendar (.ics) <ArrowDownToLine size={16} aria-hidden="true"/></a>}
+     <div className="apply-row">
+      {canApply(registration)?<a className="btn primary" href={"/apply?course="+registrationSlug(c.slug)}>Start application <ArrowRight size={17}/></a>:<div className="mutedbox">{enrollmentUnavailable(regStatus)}</div>}
+      {showCalendarIcs&&<a className="btn secondary cal-icon-btn" href={"/api/calendar/"+registrationSlug(c.slug)} aria-label="Add batch to calendar (.ics)" title="Add batch to calendar"><CalendarPlus size={20} aria-hidden="true"/></a>}
+     </div>
      <div className="course-detail-wishlist"><WishlistButton student={student} slug={c.slug} title={publicCourseTitle(c)}/></div>
      {canApply(registration)&&paymentMode()==="live"&&<small className="paymethods">Online payment options may include UPI, cards and net banking.</small>}
      <p style={{margin:"12px 0 0",fontSize:12.5,color:"var(--k-muted)"}}>You will sign in first. Your seat is confirmed after payment or college verification. <a href="/fee-policy" style={{textDecoration:"underline"}}>Fee policy</a></p>

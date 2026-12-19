@@ -684,3 +684,46 @@
  overflow: hidden;
  flex: none;
 }
+
+/* Home course cards: short overview (3 lines) with a "more" cue; the full overview is on the course page. */
+.home-course-card .home-course-summary-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.home-course-card .home-more {
+  margin-top: -4px;
+  color: var(--accent-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .home-course-card .home-more {
+  color: var(--accent);
+}
+
+/* Course page: Start application with a small calendar icon beside it */
+.apply-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.apply-row > .btn.primary,
+.apply-row > .mutedbox {
+  flex: 1 1 auto;
+}
+
+.apply-row .cal-icon-btn {
+  flex: 0 0 auto;
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-ctl);
+}
