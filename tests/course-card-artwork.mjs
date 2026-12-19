@@ -35,3 +35,15 @@ test("Illustrated cards preserve real status and link paths, accessible Wishlist
  assert.match(css,/prefers-reduced-motion:\s*reduce/);
  assert.match(css,/\.grid:has\(> \[data-scs-course-card\]\)/);
 });
+
+test("Artwork wave matches the approved asymmetric reference at all widths", ()=>{
+ const css=readFileSync("app/course-card-design.css","utf8");
+ assert.match(css,/border-radius: 21px 21px 0 0/);
+ assert.match(css,/clip-path: polygon\(/);
+ assert.match(css,/97\.5% 93\.2%/);
+ assert.match(css,/55% 100%/);
+ assert.match(css,/7\.5% 92\.8%/);
+ assert.match(css,/clip-path: shape\(/);
+ assert.match(css,/curve to 8% 92\.8%/);
+ assert.doesNotMatch(css,/48% 48%/);
+});
