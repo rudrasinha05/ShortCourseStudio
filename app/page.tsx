@@ -8,6 +8,9 @@ import {courseCardArtwork} from "@/lib/course-card-artwork";
 import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,istToday,priceText} from "@/lib/admin-controls";
+import {TipsSlideshow} from "./tips-slideshow";
+import {pickDailyTips,toSlides} from "@/lib/daily-tips";
+import {TIPS,TIP_CHAPTERS} from "@/lib/tips-data";
 import {HomeCourseDiscovery} from "./home-course-discovery";
 import {discoveryList} from "./catalogue";
 import {Hero3D} from "./hero-3d";
@@ -55,6 +58,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const spread=[...new Map(listed.filter(c=>!c.exclusive).map(c=>[c.track,c])).values()];
  const spotlight=[...picked,...spread,...listed].filter((c,i,a)=>a.indexOf(c)===i).slice(0,9);
  const todayIst=istToday();
+ const tipSlides=toSlides(pickDailyTips(TIPS.length,todayIst).map(i=>({n:i+1,text:TIPS[i][1],chapter:TIP_CHAPTERS[TIPS[i][0]]})));
  const notices=[...(content.notices??[])].filter(n=>n.date<=todayIst).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
  const partners=content.partners?.length?content.partners:DEFAULT_PARTNERS;
  const stats=[[String(listed.length),"Courses"],["Instructor-led","Short courses"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
@@ -83,6 +87,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   <section className="wrap home-section home-split" data-reveal>
    <div className="home-notices" id="notices"><div className="section-head"><div><span className="eyebrow">NOTICES</span><h2>Latest updates</h2></div></div>
     {notices.length?<ul className="notice-board">{notices.map(n=><li key={n.title+n.date}><span className="notice-date">{dateText(n.date)}</span><div><strong>{n.link?<a href={n.link}>{n.title}</a>:n.title}</strong></div></li>)}</ul>:<p className="mutedbox"><Megaphone size={16} aria-hidden="true"/> No new notices right now. New batches and announcements will appear here.</p>}
+    <TipsSlideshow slides={tipSlides}/>
    </div>
    <div className="home-notices"><div className="section-head"><div><span className="eyebrow">HOW IT WORKS</span><h2>Your learning journey</h2></div></div>
     <ol className="journey">{JOURNEY.map(({icon:Icon,title,text},i)=><li key={title}><span className="journey-icon"><Icon size={18} aria-hidden="true"/></span><div><strong>{i+1}. {title}</strong><p>{text}</p></div></li>)}</ol>

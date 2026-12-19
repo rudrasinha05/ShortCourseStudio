@@ -1727,3 +1727,28 @@ html[data-theme=dark] .admin-progress i,html[data-theme=dark] .course-rail-dots 
 .row-editor-fields label>span{font-size:13px;font-weight:600}
 .row-editor-actions{display:flex;flex-wrap:wrap;gap:8px}
 .admin-subhead{display:grid;gap:2px;margin-top:8px}
+
+/* Tips for the day (homepage, under notices) */
+.tips-box{position:relative;margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;box-shadow:var(--shadow);overflow:hidden}
+.tips-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tips-head h2{margin:2px 0 10px;font-size:20px}
+.tips-ctl{display:flex;gap:6px}
+.tips-ctl button,.tips-dots button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;cursor:pointer}
+.tips-ctl button{width:36px;height:36px;display:grid;place-items:center}
+.tips-ctl button:hover{border-color:var(--accent);color:var(--accent-dark)}
+.tips-stage{min-height:236px}
+.tips-slide{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tips-slide[hidden]{display:none}
+.tips-slide.on{animation:tips-in .35s ease}
+.tips-slide li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--surface-2);border-left:4px solid var(--accent)}
+.tips-no{flex:none;font-family:ui-monospace,monospace;font-size:12px;font-weight:700;color:var(--accent-dark);background:var(--accent-soft);border-radius:6px;padding:3px 7px;margin-top:1px}
+.tips-slide p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+.tips-slide small{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+.tips-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.tips-dots button{width:10px;height:10px;padding:0;min-width:10px}
+.tips-dots button.on{background:var(--accent);border-color:var(--accent)}
+.tips-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform-origin:left;animation:tips-bar linear forwards}
+@keyframes tips-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes tips-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.tips-slide.on{animation:none}.tips-bar{display:none}}
+@media (max-width:560px){.tips-stage{min-height:300px}}
