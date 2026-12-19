@@ -1,1 +1,0 @@
-export const STUDENT_PRIVACY_VERSION = "2026-12-02";

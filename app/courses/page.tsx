@@ -26,11 +26,15 @@ export default async function Courses(){
  // Server component rendered per request (force-dynamic), so reading the clock here is safe.
  // eslint-disable-next-line react-hooks/purity
  const now=Date.now();
- const slides=(await getUpcomingBanners(courses,now,true)).slice(0,5);
+ const courseBySlug=new Map(courses.map(course=>[course.slug,course]));
+ const slides=(await getUpcomingBanners(courses,now,true,true)).flatMap(item=>{
+  const course=courseBySlug.get(item.slug);
+  return course?[{id:item.slug,title:publicCourseTitle(course),content:<FeaturedBanner item={item} course={course} now={now}/>}]:[];
+ });
  return <Frame homeNavigation headerSearch={<HomeCourseDiscovery courses={discoveryList(courses)}/>}>
   <h1 className="sr-only">Course catalogue</h1>
-  {slides.length>0&&<section className="wrap home-section featured-batches s3-cat-featured" aria-label="Featured batches"><div className="section-head"><div><span className="eyebrow">FEATURED BATCHES</span><h2>Now opening</h2></div></div>
-   <HomeCarousel slides={slides.map(item=>({id:item.slug,title:publicCourseTitle(item),content:<FeaturedBanner item={item} now={now}/>}))}/>
+  {slides.length>0&&<section className="wrap home-section featured-batches s3-cat-featured" aria-label="Featured courses"><div className="section-head"><div><span className="eyebrow">FEATURED COURSES</span><h2>Course spotlight</h2></div></div>
+   <HomeCarousel slides={slides}/>
   </section>}
   <Catalogue courses={courses} content={content} student={student}/>
  </Frame>;

@@ -1766,7 +1766,5 @@ html[data-theme=dark] .portal-more{color:var(--accent)}
 .portal-slide .actions{margin-top:12px}
 @media(max-width:700px){.portal-slide{grid-template-columns:1fr}.portal-slide-art{aspect-ratio:16/8}}
 
-/* Featured course banner: the course's own picture fills the right side, full height of the card */
-.subject-art.has-photo{position:relative;padding:0;min-height:260px;overflow:hidden;background:var(--accent-soft)}
-.subject-art.has-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-@media(max-width:600px){.subject-art.has-photo{min-height:0;aspect-ratio:1/1}}
+.portal-blurb-mobile{display:none}
+@media(max-width:767px){.portal-blurb-desktop{display:none}.portal-blurb-mobile{display:block}.portal-blurb-mobile p{text-align:justify;hyphens:auto}}

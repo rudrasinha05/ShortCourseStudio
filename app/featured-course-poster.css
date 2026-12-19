@@ -1,0 +1,97 @@
+/* Scoped to the featured posters on /courses. Existing catalogue cards stay unchanged. */
+.scs-featured-poster {
+ position:relative; isolation:isolate; overflow:hidden;
+ display:grid; grid-template-columns:minmax(0,1.65fr) minmax(220px,.75fr);
+ gap:clamp(20px,4vw,52px); align-items:center;
+ padding:clamp(24px,4.5vw,56px); border-radius:20px; min-width:0;
+ background:#0a3c34; color:#fffdf3; border:1px solid #327668;
+ box-shadow:0 8px 24px rgba(13,62,48,.14);
+}
+.scs-poster-background,.scs-poster-shade {
+ position:absolute; inset:0; z-index:-1; pointer-events:none;
+}
+.scs-poster-background { background-size:cover; background-position:center; }
+.scs-poster-shade {
+ background:linear-gradient(90deg,rgba(5,40,34,.96) 0%,rgba(5,40,34,.88) 39%,rgba(5,40,34,.54) 70%,rgba(5,40,34,.38) 100%),linear-gradient(0deg,rgba(5,40,34,.38),transparent 55%);
+}
+.scs-poster-copy { min-width:0; display:grid; gap:12px; align-content:center; }
+.scs-poster-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.scs-featured-poster .scs-poster-label { color:#d9eee5; font-size:12px; font-weight:750; line-height:1.4; letter-spacing:.07em; text-transform:uppercase; }
+.scs-poster-status { border-radius:999px; background:#f5edcf; color:#664908; font-size:12px; font-weight:750; padding:5px 12px; line-height:1.35; }
+.scs-poster-status[data-status=open] { background:#d9f5e5; color:#075437; }
+.scs-poster-status[data-status=closed],.scs-poster-status[data-status=paused] { background:#e8ebea; color:#394b47; }
+html body .scs-featured-poster h2 { color:#fffdf3; font-size:clamp(28px,3.25vw,46px); line-height:1.1; letter-spacing:-.035em; margin:0; overflow-wrap:anywhere; }
+.scs-featured-poster .scs-course-description-text { color:#f1f7f3; font-size:16px; line-height:1.55; margin:0; max-width:72ch; }
+.scs-poster-highlights { display:flex; flex-wrap:wrap; gap:8px 16px; color:#eaf6ef; font-size:14px; font-weight:650; }
+.scs-poster-highlights>span { display:inline-flex; align-items:center; gap:6px; }
+.scs-poster-highlights svg,.scs-poster-time svg { flex:none; color:#c3ead9; }
+.scs-poster-time { display:flex; gap:10px; align-items:flex-start; color:#fffdf3; font-size:14px; line-height:1.45; }
+.scs-poster-time strong { display:block; }
+.scs-poster-time span { display:block; color:#e0ede6; }
+.scs-featured-poster .batch-countdown { margin:0; background:#0b3a31; max-width:100%; color:#fffdf3; }
+.scs-featured-poster .batch-countdown dl div { background:#0b3a31; }
+.scs-featured-poster .batch-countdown dd { color:#e4f1e8; }
+.scs-poster-actions { display:flex; gap:10px; flex-wrap:wrap; min-width:0; }
+.scs-poster-button { display:inline-flex; align-items:center; justify-content:center; text-align:center; padding:11px 17px; min-height:44px; font-size:14px; font-weight:750; line-height:1.3; border:1px solid #e9f5ed; border-radius:10px; transition:background .2s,color .2s; }
+.scs-poster-primary { background:#fffdf3; color:#0a483a; }
+.scs-poster-primary:hover { background:#d5eee0; color:#063c2f; }
+.scs-poster-secondary { background:rgba(5,40,34,.66); color:#fffdf3; }
+.scs-poster-secondary:hover { background:#206b59; color:white; }
+.scs-poster-faculty {
+ min-width:0; justify-self:end; width:100%; max-width:300px;
+ display:grid; justify-items:center; gap:14px; padding:clamp(18px,2.4vw,30px);
+ text-align:center; color:#fffdf3; background:rgba(5,40,34,.82);
+ border:1px solid rgba(232,255,241,.36); border-radius:18px;
+ box-shadow:0 8px 26px rgba(4,25,21,.18);
+}
+.scs-poster-portrait { display:grid; place-items:center; width:112px; aspect-ratio:1; border-radius:18px; overflow:hidden; background:#d8eee2; color:#0c5341; border:2px solid #f0f7ec; font-size:32px; font-weight:750; }
+.scs-poster-portrait img { display:block; }
+.scs-poster-faculty-copy { min-width:0; display:grid; gap:5px; line-height:1.35; overflow-wrap:anywhere; }
+.scs-poster-faculty-name { font-weight:760; font-size:20px; color:#fffdf3; text-decoration:none; }
+a.scs-poster-faculty-name:hover { text-decoration:underline; text-underline-offset:3px; }
+.scs-poster-faculty-copy p { font-size:14px; margin:0; color:#f0f5f0; }
+.scs-poster-faculty-copy .scs-poster-department { font-size:13px; color:#d9eee5; }
+.scs-featured-poster :is(a,button):focus-visible { outline:3px solid #f7d68a; outline-offset:3px; }
+.scs-poster-carousel .home-carousel-stage { touch-action:pan-y pinch-zoom; }
+.scs-poster-carousel .home-carousel-slide:not([hidden]) { animation:scs-poster-enter-next .38s ease-out both; }
+.scs-poster-carousel [data-direction=previous] .home-carousel-slide:not([hidden]) { animation-name:scs-poster-enter-previous; }
+@keyframes scs-poster-enter-next { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:translateX(0); } }
+@keyframes scs-poster-enter-previous { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
+.scs-poster-carousel .home-carousel-controls { gap:6px 10px; padding-top:9px; flex-wrap:wrap; }
+.scs-poster-carousel .home-carousel-counter { gap:8px; flex-wrap:nowrap; min-width:0; max-width:100%; }
+.scs-poster-dots { display:flex; align-items:center; flex-wrap:wrap; min-width:0; max-width:100%; }
+.scs-poster-dots button { display:grid; place-items:center; width:29px; height:44px; padding:0; border:0; background:transparent; cursor:pointer; }
+.scs-poster-dots button span { width:7px; height:7px; border-radius:999px; background:var(--muted); opacity:.55; transition:width .2s,opacity .2s; }
+.scs-poster-dots button[aria-current=true] span { width:20px; background:var(--accent); opacity:1; }
+.scs-poster-dots button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; border-radius:8px; }
+.scs-poster-carousel .home-carousel-buttons button { width:44px; height:44px; }
+@media(max-width:767px) {
+ .scs-featured-poster { grid-template-columns:minmax(0,1fr); gap:16px; padding:18px; border-radius:16px; }
+ .scs-poster-background { background-position:62% center; }
+ .scs-poster-shade { background:linear-gradient(180deg,rgba(5,40,34,.78),rgba(5,40,34,.85) 48%,rgba(5,40,34,.93)); }
+ .scs-poster-copy { gap:10px; }
+ html body .scs-featured-poster h2 { font-size:clamp(24px,6.8vw,34px); }
+ .scs-featured-poster .scs-course-description-text { font-size:15px; line-height:1.5; }
+ .scs-poster-highlights { gap:6px 12px; font-size:13px; }
+ .scs-poster-time { font-size:13px; }
+ .scs-poster-actions { gap:7px; }
+ .scs-poster-button { flex:1 1 110px; padding-inline:10px; }
+ .scs-poster-faculty { justify-self:stretch; max-width:none; grid-template-columns:72px minmax(0,1fr); align-items:center; justify-items:start; text-align:left; padding:12px; gap:12px; border-radius:12px; }
+ .scs-poster-portrait { width:72px; border-radius:11px; font-size:23px; }
+ .scs-poster-faculty-copy { gap:3px; }
+ .scs-poster-faculty-name { font-size:16px; }
+ .scs-poster-faculty-copy p { font-size:13px; }
+ .scs-poster-dots button { width:25px; }
+}
+@media(max-width:370px) {
+ .scs-featured-poster { padding:14px; }
+ .scs-poster-faculty { grid-template-columns:60px minmax(0,1fr); gap:9px; padding:10px; }
+ .scs-poster-portrait { width:60px; }
+ .scs-poster-carousel .home-carousel-counter { gap:4px; }
+ .scs-poster-dots button { width:22px; }
+ .scs-poster-carousel .home-carousel-buttons { gap:4px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .scs-poster-carousel .home-carousel-slide:not([hidden]) { animation:none; }
+ .scs-poster-dots button span,.scs-poster-button { transition:none; }
+}

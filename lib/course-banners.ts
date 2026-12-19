@@ -46,13 +46,13 @@ export async function saveBanner(slug:string,batch:string,val:(key:string)=>stri
  return true;
 }
 type Courses=Awaited<ReturnType<typeof getCourses>>;
-export async function getUpcomingBanners(courses:Courses,now=Date.now(),includeCatalogue=false){
+export async function getUpcomingBanners(courses:Courses,now=Date.now(),includeCatalogue=false,includePast=false){
  const [records,starts]=cfg.DB?await Promise.all([
   db().prepare("SELECT * FROM course_banners").all<BannerRecord>(),
   db().prepare("SELECT slug,batch,MIN(starts_at) AS starts_at FROM class_sessions WHERE starts_at <> '' GROUP BY slug,batch").all<SessionStart>()
  ]):[{results:[] as BannerRecord[]},{results:[] as SessionStart[]}];
  const cCourse=courses.find(c=>c.slug===CRASH_SLUG);
- const available=[...(cCourse?[{...crashCourse,title:cCourse.title,crash:true,status:cCourse?.status??"soon",mode:cCourse?.mode??"",schedule:cCourse?.schedule??"",intakePaused:cCourse.intakePaused,intakeConstraint:cCourse.intakeConstraint}]:[]),...courses.filter(c=>c.status!=="closed"&&!isCShortCourse(c.slug)).map(c=>({...c,crash:false}))];
+ const available=[...(cCourse?[{...crashCourse,title:cCourse.title,crash:true,status:cCourse?.status??"soon",mode:cCourse?.mode??"",schedule:cCourse?.schedule??"",intakePaused:cCourse.intakePaused,intakeConstraint:cCourse.intakeConstraint}]:[]),...courses.filter(c=>(includePast||c.status!=="closed")&&!isCShortCourse(c.slug)).map(c=>({...c,crash:false}))];
  const valid=available.flatMap(course=>{
   const saved=records.results.find(r=>r.slug===course.slug&&r.batch===course.batch);
   const f=bannerFields(course.slug,saved);
@@ -63,11 +63,14 @@ export async function getUpcomingBanners(courses:Courses,now=Date.now(),includeC
   if(start&&!dateIsValid(start))return [];
   // A batch that has already begun leaves the slideshow, except the launch course while it still takes applications.
   const started=!!start&&instant(start)<=now;
-  if(started&&!(course.crash&&canApply(original)))return [];
-  const spotlight=!start&&!course.crash&&!saved;
+  if(!includePast&&started&&!(course.crash&&canApply(original)))return [];
+  const spotlight=(includePast&&(original.status==="closed"||started&&!canApply(original)))||(!start&&!course.crash&&!saved);
   if(spotlight&&!includeCatalogue)return [];
   const data=TRACK_DETAILS[original.track];
-  return [{...course,...f,faculty:f.faculty||original.instructor||"",start,started,when:start?instant(start):Infinity,
+  const assigned=original.facultyProfile;
+  const changedInstructor=assigned&&f.faculty.trim()!==assigned.name.trim();
+  return [{...course,...f,faculty:assigned?.name||f.faculty||original.instructor||"",
+   ...(changedInstructor?{qualification:assigned.qualification,profile:"",photo:""}:{}),start,started,when:start?instant(start):Infinity,
    track:original.track,tag:data.tag,trackLabel:data.label,exclusive:!!original.exclusive,spotlight}];
  });
  const announcements=valid.filter(x=>!x.spotlight).sort((a,b)=>(a.when-b.when)||(Number(b.crash)-Number(a.crash))||a.title.localeCompare(b.title));
