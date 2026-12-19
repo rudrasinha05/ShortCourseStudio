@@ -134,6 +134,7 @@
 }
 
 .journey li {
+  padding: 14px 16px 14px 18px;
   align-items: center !important;
   background: var(--surface);
   border: 1px solid var(--line);
