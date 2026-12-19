@@ -1,4 +1,7 @@
 import {FacultyPortrait} from "@/app/faculty-portrait";
+import {AdminFacultyPhotoEditor} from "./faculty-photo-editor";
+import {facultyPhotoKey} from "@/lib/faculty-photo";
+import {cfg} from "@/lib/enrollment";
 import {CatalogueReviewFields} from "@/app/faculty/submission-fields";
 import {ProposalAttachments} from "@/app/faculty/proposal-attachments";
 import "./s3-admin.css";
@@ -19,6 +22,7 @@ function Stat({label,value,tone}:{label:string;value:string|number;tone?:"warn"}
 export async function AdminPortalPanel({courses,selected,view}:{courses:Course[];selected:Course;view:"directory"|"proposals"|"assignments"}){
  const {faculty,assignments,proposals,progress}=await adminDashboard();
  const byFaculty=new Map(faculty.map(f=>[f.id,f]));
+ const uploadedPhotos=new Map(view==="directory"?await Promise.all(faculty.map(async f=>[f.id,await cfg.BUCKET?.head(facultyPhotoKey(f.id))] as const)):[]);
  const current=assignments.find(a=>a.slug===selected.slug&&a.batch===selected.batch);
  const active=faculty.filter(f=>f.active);
  const totals=assignments.reduce((t,a)=>({earned:t.earned+a.earned,paid:t.paid+a.paid,pending:t.pending+Math.max(0,a.earned-a.paid)}),{earned:0,paid:0,pending:0});
@@ -37,11 +41,11 @@ export async function AdminPortalPanel({courses,selected,view}:{courses:Course[]
     const batches=assignments.filter(a=>a.faculty_id===f.id);
     const earned=batches.reduce((n,a)=>n+a.earned,0),paid=batches.reduce((n,a)=>n+a.paid,0);
     return <li key={f.id} id={"faculty-"+f.id} data-status={f.active?"active":"inactive"} data-q={[f.name,f.email,f.department,f.designation,f.qualification].join(" ").toLowerCase()} className="admin-faculty-card">
-     <div className="admin-faculty-head"><span className="admin-avatar" aria-hidden="true"><FacultyPortrait facultyId={f.id} fallback={initials(f.name)}/></span><div><strong>{f.name}</strong><span>{f.designation} · {f.department}{f.qualification?" · "+f.qualification:""}</span><a className="textlink" href={"mailto:"+f.email}>{f.email}</a></div><span className={"badge "+(f.active?"open":"closed")}><i/>{f.active?"Active":"Inactive"}</span></div>
+     <div className="admin-faculty-head"><span className="admin-avatar" aria-hidden="true"><FacultyPortrait facultyId={f.id} fallback={initials(f.name)} admin uploaded={!!uploadedPhotos.get(f.id)} photoVersion={uploadedPhotos.get(f.id)?.etag}/></span><div><strong>{f.name}</strong><span>{f.designation} · {f.department}{f.qualification?" · "+f.qualification:""}</span><a className="textlink" href={"mailto:"+f.email}>{f.email}</a></div><span className={"badge "+(f.active?"open":"closed")}><i/>{f.active?"Active":"Inactive"}</span></div>
      {f.bio&&<p className="admin-bio">{f.bio}</p>}
      <div className="admin-faculty-money"><span>{batches.length} assigned batch{batches.length===1?"":"es"}</span><span>{money(earned)} earned</span><span>{money(paid)} paid</span>{earned>paid&&<span className="admin-pending">{money(earned-paid)} pending</span>}<a className="textlink" href={adminTarget("permissions-dashboard",{permissionQ:f.email,permissionPortal:"faculty"})}>Manage access</a></div>
      {batches.length>0&&<details className="portal-details"><summary>Assigned batches ({batches.length})<ChevronDown size={16} aria-hidden="true"/></summary><ul className="admin-batch-list">{batches.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul></details>}
-     <details className="portal-details"><summary>Edit faculty profile<ChevronDown size={16} aria-hidden="true"/></summary><form className="formpanel admin-faculty-edit" method="post" action="/forms/admin/control/faculty-profile"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={f.id}/>
+     <details className="portal-details"><summary>Edit faculty profile<ChevronDown size={16} aria-hidden="true"/></summary><AdminFacultyPhotoEditor facultyId={f.id} name={f.name} initials={initials(f.name)} hasPhoto={!!uploadedPhotos.get(f.id)}/><form className="formpanel admin-faculty-edit" method="post" action="/forms/admin/control/faculty-profile"><input type="hidden" name="slug" value={selected.slug}/><input type="hidden" name="id" value={f.id}/>
       <input type="hidden" name="currentEmail" value={f.email}/>
       <label>Email ID<input name="email" type="email" required maxLength={160} autoComplete="off" defaultValue={f.email}/><small className="admin-field-hint">Faculty access follows this email. The faculty member must sign in with a verified account for the new address.</small></label>
       <label className="check"><input name="confirmEmailChange" type="checkbox" value="yes"/> I confirm the new email belongs to this faculty member.</label>
