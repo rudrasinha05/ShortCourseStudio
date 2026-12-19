@@ -159,20 +159,15 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
   })) {
    withIdForm.set(k, v);
   }
-  withIdForm.set("college_id", new File([png], "id.png", {type: "image/png"}));
   assert.equal((await uploadProfile(session, withIdForm)).status, 303);
-  assert.equal(
-   (await form("/admin/college-ids/" + studentId, {decision: "verify"}, ownerHeaders)).status,
-   303,
-  );
   const profileHtml = await html("/profile", {cookie: session});
-  assert.match(profileHtml, /Verified — ₹0 fee waiver active/);
+  assert.doesNotMatch(profileHtml, /fee waiver|college ID/i);
 
   // 2. Course ID and Batch ID shown on /apply form.
   const applyHtml = await html("/apply?course=dbms", {cookie: session});
   assert.match(applyHtml, /<dt>Course ID<\/dt><dd class="ref">DDS<\/dd>/);
   assert.match(applyHtml, /<dt>Batch ID<\/dt><dd class="ref">DDS-2612-01<\/dd>/);
-  assert.match(applyHtml, /₹0 — Verified GL Bajaj student/);
+  assert.doesNotMatch(applyHtml, /Verified GL Bajaj student|fee waiver/i);
 
   // Submit GL Bajaj waived application via /forms/apply -> receipt shows Course ID and Batch ID.
   const applied = await form(
@@ -193,9 +188,12 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
    {cookie: session},
   );
   assert.equal(applied.status, 303);
-  const receiptLoc = location(applied);
-  assert.match(receiptLoc, /^\/apply\?ref=SCS-/);
-  const appId = new URL(receiptLoc, O).searchParams.get("ref");
+  // Everyone, including GL Bajaj students, is sent on to billing and payment.
+  assert.match(location(applied), /^\/apply\/billing\?ref=SCS-/);
+  const appId = new URL(location(applied), O).searchParams.get("ref");
+  const receiptLoc = "/apply?ref=" + appId;
+  // Older waived records still exist; model one so the receipt and timeline below stay covered.
+  await db.prepare("UPDATE applications SET amount=0,payment_state='waived',review_state='accepted',class_access=1 WHERE id=?").bind(appId).run();
   const receiptCookie = appCookie(applied);
   assert.ok(receiptCookie);
 

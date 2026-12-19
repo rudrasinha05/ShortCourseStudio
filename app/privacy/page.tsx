@@ -26,7 +26,6 @@ export default async function Privacy() {
    <section className="s3-policy-block">
     <h2>Account and student profile</h2>
     <p>We use your name, username and email to create and identify your account. If you sign in with Google, we use your verified email and Google account identifier to sign you in. We use your mobile number for verification where available, and your college, programme and year of study to maintain your student profile.</p>
-    <p>GL Bajaj students may upload a college ID for fee-waiver review. Upload is optional. The document is stored privately and is available only to authorised administrators reviewing eligibility.</p>
    </section>
    <section className="s3-policy-block">
     <h2>Applications and course communication</h2>

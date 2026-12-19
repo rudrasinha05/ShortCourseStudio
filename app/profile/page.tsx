@@ -17,8 +17,6 @@ import {ArrowLeft,CheckCircle2,LogOut,ShieldCheck} from "lucide-react";
 export const dynamic="force-dynamic";
 export const metadata={title:"My profile",robots:{index:false,follow:false}};
 const googleMessages:Record<string,string>={linked:"Google sign-in is linked to this student account.","google-login-required":"Sign in to your student account and start again.","google-cancelled":"Google linking was cancelled.","google-denied":"Google could not verify this account.","google-link-conflict":"Use the Google account that matches your contact email and is not already linked to another student account.","google-failed":"Could not link Google. Please try again.","google-unavailable":"Google sign-in is not available yet.",rate:"Too many attempts. Try again in a few minutes."};
-const idStatusLabels:Record<string,string>={verified:"Verified — ₹0 fee waiver active",pending:"Pending administrator review",rejected:"Not approved — upload a replacement ID",none:"Not uploaded (optional)"};
-const idStatusTone=(status:string)=>status==="verified"?"k-pill":status==="pending"?"k-pill warn":status==="rejected"?"k-pill danger":"k-pill muted";
 export default async function Profile({searchParams}:{searchParams:Promise<{photo?:string;google?:string}>}){
  const user=await getSiteUser();if(!user)redirect(portalLoginPath("/profile"));
  const h=await headers(),contactOnly=h.has(studentContactHeader),studentId=contactOnly?studentAccountId(user.userId):"";
@@ -67,7 +65,7 @@ export default async function Profile({searchParams}:{searchParams:Promise<{phot
      <dl className="receipt-details s3-detail-grid">
       <dt>Name</dt><dd>{user.fullName??"Not provided by your sign-in account"}</dd>
       <dt>Email</dt><dd>{user.email}</dd>
-      {onboarding&&<><dt>College</dt><dd>{onboarding.college_name}</dd>{onboarding.college_address&&<><dt>College address</dt><dd>{onboarding.college_address}</dd></>}{onboarding.college_type==="glbajaj"&&<><dt>GL Bajaj ID status</dt><dd><span className={idStatusTone(onboarding.id_status)}>{idStatusLabels[onboarding.id_status]??onboarding.id_status}</span></dd></>}</>}
+      {onboarding&&<><dt>College</dt><dd>{onboarding.college_name}</dd>{onboarding.college_address&&<><dt>College address</dt><dd>{onboarding.college_address}</dd></>}</>}
       {faculty&&<><dt>Department</dt><dd>{faculty.department}</dd><dt>Designation</dt><dd>{faculty.designation}</dd></>}
      </dl>
      <p className="s3-muted">{contactOnly?"The email shown here is your application contact address. Sign in with your username.":"Your name and email come from your sign-in account. Faculty details are managed by the administrator."}</p>

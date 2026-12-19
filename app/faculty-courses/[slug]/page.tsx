@@ -1,5 +1,3 @@
-import {requestIdentity} from "@/lib/portals";
-import {eligibleForCollegeWaiver} from "@/lib/onboarding";
 import "@/app/public-restyle.css";
 import {WishlistButton} from "@/app/wishlist-client";
 import {BackLink} from "@/app/back-link";
@@ -36,8 +34,6 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  });
 }
 export default async function FacultyCourse({params}:{params:Promise<{slug:string}>}) {
- const waiverIdentity=requestIdentity(await headers());
- const waiverOk=!!waiverIdentity&&await eligibleForCollegeWaiver(waiverIdentity.id,waiverIdentity.email);
  const slug=(await params).slug;
  const template=facultyTemplates.find(course=>course.slug===slug);
  if(!template)notFound();
@@ -124,7 +120,6 @@ export default async function FacultyCourse({params}:{params:Promise<{slug:strin
       <span className="k-enroll-price">{priceText(c.feePaise)}</span>
       <span style={{fontSize:13.5,color:"var(--k-muted)"}}>course fee</span>
      </div>
-     {waiverOk&&<div className="k-enroll-waiver">Free (₹0) for verified students of GL Bajaj. <a href="/faq" style={{textDecoration:"underline"}}>How verification works</a></div>}
      <dl>
       <dt>Duration</dt><dd>{durationText(c)}</dd>
       <dt>Batch schedule</dt><dd>{regSchedule}</dd>

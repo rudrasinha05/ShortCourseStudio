@@ -38,9 +38,6 @@ export async function StudentDirectory({courses,params}:{courses:Course[];params
     <h2 id="student-directory-heading">Student directory</h2>
     <p>One row per application email. Open a student’s profile for their contact details and complete course history.</p>
    </div>
-   <div className="actions">
-    <a className="btn secondary" href="/admin/college-ids">Review GL Bajaj college ID requests</a>
-   </div>
   </div>
   <form className="panel formpanel student-directory-filters s3a-toolbar" action="/admin" method="get">
    <input type="hidden" name="section" value="students"/><input type="hidden" name="view" value="roster"/>

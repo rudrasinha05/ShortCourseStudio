@@ -114,7 +114,6 @@ test("CSS, footer/nav invariants, private route noindex, and legal copy checks",
     "app/admin/page.tsx",
     "app/admin/login/page.tsx",
     "app/admin/security/page.tsx",
-    "app/admin/college-ids/page.tsx",
     "app/admin/students/delete/page.tsx",
     "app/admin/students/delete/bulk/page.tsx",
   ];
@@ -318,7 +317,6 @@ test("SSR SEO metadata, sitemap.xml, robots.txt, noindex, and accessibility acro
       ["/admin?section=students&view=applications", admin],
       ["/admin?section=finance", admin],
       ["/admin?section=reports&view=audit", admin],
-      ["/admin/college-ids", admin],
       ["/admin/security", admin],
     ];
 

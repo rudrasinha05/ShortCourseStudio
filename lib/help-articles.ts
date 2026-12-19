@@ -23,28 +23,8 @@ export const FAQ_ITEMS: readonly (readonly [question: string, answer: string, ca
     "Applications & fees",
   ],
   [
-    "Are courses free for GL Bajaj students?",
-    "Yes, eligible GL Bajaj students can receive a ₹0 course fee after their college ID is reviewed and verified by an administrator. Simply choosing GL Bajaj or uploading an ID does not activate the waiver.",
-    "GL Bajaj waiver",
-  ],
-  [
-    "How do I upload my GL Bajaj college ID?",
-    "After student sign-up, select GL Bajaj in the Complete Profile popup and upload your current institutional ID (JPG, PNG, WebP or PDF, up to 4 MB). You can return to Edit your complete profile later.",
-    "GL Bajaj waiver",
-  ],
-  [
-    "What if my college ID is still pending or rejected?",
-    "A pending or rejected ID is not eligible for free enrollment. You can update the ID from your profile and request review again. The normal fee applies unless you have already been verified.",
-    "GL Bajaj waiver",
-  ],
-  [
-    "What happens after my college ID is approved?",
-    "When you apply to an open batch using the verified student account and matching email, the fee is ₹0. You skip billing and payment, receive an application record, and can open the course from My courses.",
-    "GL Bajaj waiver",
-  ],
-  [
-    "Do students from other colleges pay?",
-    "Yes. External students see the fee specified for each announced batch, and complete normal billing and Razorpay checkout when payment is enabled.",
+    "Do all students pay the same fee?",
+    "Yes. Every student, whichever college they study in, sees the fee specified for each announced batch and completes the same billing and Razorpay checkout when payment is enabled.",
     "Applications & fees",
   ],
   [
@@ -87,14 +67,12 @@ export const FAQ_ITEMS: readonly (readonly [question: string, answer: string, ca
 export type HelpCategory =
   | "Account & sign-in"
   | "Applications & fees"
-  | "GL Bajaj waiver"
   | "Courses & classes"
   | "Support";
 
 export const HELP_CATEGORIES: readonly HelpCategory[] = [
   "Account & sign-in",
   "Applications & fees",
-  "GL Bajaj waiver",
   "Courses & classes",
   "Support",
 ];

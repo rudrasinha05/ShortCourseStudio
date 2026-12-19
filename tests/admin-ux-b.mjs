@@ -13,7 +13,7 @@ const admissionsUser = { "oai-authenticated-user-id": "admissions", "oai-authent
 
 const ref = (n) => "SCS-" + n.toString(16).toUpperCase().padStart(20, "0");
 
-test("Admin UX-B: unified application view, disabled-with-reason, exception journeys, college IDs, bulk/delete scope, and permissions", async () => {
+test("Admin UX-B: unified application view, disabled-with-reason, exception journeys, bulk/delete scope, and permissions", async () => {
  const modules = ["index.js", ...(await readdir(root, { recursive: true })).filter(f => /\.m?js$/.test(f) && f !== "index.js")]
   .map(f => ({ type: "ESModule", path: root + "/" + f }));
  const mf = new Miniflare({
@@ -219,38 +219,8 @@ test("Admin UX-B: unified application view, disabled-with-reason, exception jour
   assert.match(deletableDeletePage, /Scope of records for (?:<!-- -->)?deletable@example\.invalid/);
   assert.match(deletableDeletePage, /Permanently delete student/);
 
-  // 6. College ID verification: filter tabs, search, disabled buttons with reason on non-pending IDs, and 409/403 enforcement.
-  const cidVerified = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1";
-  const cidPending = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2";
-  await db.prepare("INSERT INTO student_accounts(id,username,email,full_name,password,created_at) VALUES (?,?,?,?,?,?)")
-   .bind(cidVerified, "cidver", "cid.ver@glbajaj.invalid", "Verified GLB Student", "hash", Date.now()).run();
-  await db.prepare("INSERT INTO student_accounts(id,username,email,full_name,password,created_at) VALUES (?,?,?,?,?,?)")
-   .bind(cidPending, "cidpen", "cid.pen@glbajaj.invalid", "Pending GLB Student", "hash", Date.now()).run();
-  await bucket.put(`college-ids/${cidVerified}/id.png`, new Uint8Array([1, 2, 3]), { httpMetadata: { contentType: "image/png" } });
-  await bucket.put(`college-ids/${cidPending}/id.png`, new Uint8Array([1, 2, 3]), { httpMetadata: { contentType: "image/png" } });
-  const nowIso = new Date().toISOString();
-  await db.prepare("INSERT INTO student_onboarding(student_id,college_type,college_name,programme,academic_year,college_id_key,id_status,completed_at,reviewed_at) VALUES (?,?,?,?,?,?,?,?,?)")
-   .bind(cidVerified, "glbajaj", "GL Bajaj", "B.Tech CSE", "3", `college-ids/${cidVerified}/id.png`, "verified", nowIso, nowIso).run();
-  await db.prepare("INSERT INTO student_onboarding(student_id,college_type,college_name,programme,academic_year,college_id_key,id_status,completed_at) VALUES (?,?,?,?,?,?,?,?)")
-   .bind(cidPending, "glbajaj", "GL Bajaj", "MCA", "2", `college-ids/${cidPending}/id.png`, "pending", nowIso).run();
-
-  const cidAll = await html("/admin/college-ids");
-  assert.match(cidAll, /Pending \(1\)/);
-  assert.match(cidAll, /Verified \(1\)/);
-  assert.match(cidAll, /disabled=""[^>]*>Approve verified ID<\/button>/);
-  assert.match(cidAll, /This ID is already (?:<!-- -->)?verified/);
-
-  const cidFilterPending = await html("/admin/college-ids?filter=pending");
-  assert.match(cidFilterPending, /Pending GLB Student/);
-  assert.doesNotMatch(cidFilterPending, /Verified GLB Student/);
-
-  assert.equal((await req(`/admin/college-ids/${cidVerified}`, { decision: "reject" }, admin)).status, 409);
-  assert.equal((await req(`/admin/college-ids/${cidPending}`, { decision: "verify" }, financeUser)).status, 403);
-  const cidApprove = await req(`/admin/college-ids/${cidPending}`, { decision: "verify" }, admin);
-  assert.equal(cidApprove.status, 303);
-  assert.equal(cidApprove.headers.get("location"), "/admin/college-ids?status=verified");
-  const cidNoticeHtml = await html("/admin/college-ids?status=verified");
-  assert.match(cidNoticeHtml, /College ID marked as verified/);
+  // College ID verification was retired: the admin page no longer exists.
+  assert.equal((await mf.dispatchFetch(O+"/admin/college-ids",{headers:admin,redirect:"manual"})).status,404);
  } finally {
   await mf.dispose();
  }

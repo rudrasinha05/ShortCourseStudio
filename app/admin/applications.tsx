@@ -175,7 +175,7 @@ async function ApplicationDetail({reference,p,list,titles,courses}:{
   ?`Review status is currently ${reviewLabels[selected.review_state]??selected.review_state}. Accept the application in Review status above first.`
   :selected.payment_state==="test_paid"&&!isPaidState("test_paid")
    ?`This application only has a test-mode payment while checkout is in ${mode??"non-test"} mode. Complete a live payment or record a verified offline payment in Finance.`
-   :`The full C Programming course requires a verified payment or GL Bajaj fee waiver (current payment status: ${paymentLabel(selected.payment_state)}). Record a verified offline payment below or wait for online checkout.`;
+   :`The full C Programming course requires a verified payment (current payment status: ${paymentLabel(selected.payment_state)}). Record a verified offline payment below or wait for online checkout.`;
 
  const offlineDisabledReason=isDay
   ?"Individual C day plans do not collect separate fees. Manage payment on the student's full C Programming application."

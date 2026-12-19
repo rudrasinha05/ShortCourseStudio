@@ -23,7 +23,7 @@ type CourseOption={
  fields?:{key:string;label:string;required:boolean}[];
 };
 
-export default function ApplicationForm({courses,selected,mode,profile,onboarding}:{profile?:{name:string;email:string};onboarding?:{phone:string;programme:string;year:string;college:string;verification:string;rollNo?:string};courses:CourseOption[];selected:string;mode:"test"|"live"|null}){
+export default function ApplicationForm({courses,selected,mode,profile,onboarding}:{profile?:{name:string;email:string};onboarding?:{phone:string;programme:string;year:string;college:string;rollNo?:string};courses:CourseOption[];selected:string;mode:"test"|"live"|null}){
  const [slug,setSlug]=useState(selected||courses.find(c=>c.open)?.slug||"");
  const active=courses.find(c=>c.slug===slug);
  const filled=!!onboarding&&!!profile;
@@ -38,7 +38,7 @@ export default function ApplicationForm({courses,selected,mode,profile,onboardin
    <input type="hidden" name="batch" value={active.batch}/>
    <input type="hidden" name="detailed" value="yes"/>
    <dl className="apply-batch-facts"><div><dt>Course ID</dt><dd className="ref">{active.courseId}</dd></div><div><dt>Batch ID</dt><dd className="ref">{active.batchId}</dd></div><div><dt>Schedule</dt><dd>{active.schedule}</dd></div><div><dt>Mode / venue</dt><dd>{active.venue}</dd></div></dl>
-   <div className="mutedbox">Course fee <strong>{onboarding?.verification==="verified"?"₹0 — Verified GL Bajaj student":active.fee}</strong>{onboarding?.verification==="verified"?" · Payment is waived; submit to enroll directly.":onboarding?.verification==="pending"?" · College ID review is pending. A fee waiver is not active yet.":onboarding?.verification==="rejected"?" · Previous college ID was not approved. Replace it in your profile or continue with fee payment.":mode==="live"&&!active.checkoutPaused?" · Payment methods are shown in Razorpay checkout.":mode==="test"&&!active.checkoutPaused?" · Test checkout only.":" · Online payments are not enabled."} No payment is collected at submission. Billing address and payment are the next steps.</div>
+   <div className="mutedbox">Course fee <strong>{active.fee}</strong>{mode==="live"&&!active.checkoutPaused?" · Payment methods are shown in Razorpay checkout.":mode==="test"&&!active.checkoutPaused?" · Test checkout only.":" · Online payments are not enabled."} No payment is collected at submission. Billing address and payment are the next steps.</div>
    {filled&&<section className="apply-fieldset" aria-label="Your saved details"><h3>Your saved details</h3><p className="admin-field-hint">These come from your profile, so you do not need to type them again.</p>
     <dl className="receipt-details"><dt>Name</dt><dd>{profile?.name}</dd><dt>Email</dt><dd>{profile?.email}</dd><dt>Mobile</dt><dd>{onboarding?.phone}</dd><dt>College</dt><dd>{onboarding?.college}</dd><dt>Programme</dt><dd>{onboarding?.programme}</dd></dl>
     <a className="textlink" href={"/profile/complete?"+new URLSearchParams({role:"student",next:"/apply"+(slug?"?course="+encodeURIComponent(slug):"")})}>Edit my profile</a></section>}

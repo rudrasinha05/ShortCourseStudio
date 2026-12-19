@@ -97,7 +97,7 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
      <label>College roll number *<input name="roll_no" required minLength={3} maxLength={20} pattern="[A-Za-z0-9][A-Za-z0-9\/_\-]{2,19}" title="3 to 20 letters, numbers, slash, dash or underscore. No spaces." defaultValue={student?.roll_no??""}/></label>
      <label>Graduation year *<select name="graduation_year" required value={grad} onChange={e=>setGrad(e.target.value)}><option value="" disabled>{year?"Select graduation year":"Select academic year first"}</option>{[...new Set([...grads.map(String),...(grad&&!grads.map(String).includes(grad)?[grad]:[])])].map(g=><option key={g} value={g}>{g}</option>)}</select></label>
     </div>
-    {college==="glbajaj"&&<section className="panel onboarding-id"><h3>GL Bajaj college ID verification</h3><label>College ID <span className="apply-optional">Optional</span>{student?.college_id_key&&student.college_type==="glbajaj"?" — upload again only to replace":""}<input name="college_id" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"/><small>For free enrollment. JPG, PNG, WebP or PDF, max 4 MB. Only an administrator can view it, and the fee is waived only after it is verified.</small>{student?.college_type==="glbajaj"&&student.id_status!=="none"&&<p role="status">Verification: {student.id_status==="verified"?"Verified — eligible for fee waiver":student.id_status==="pending"?"Pending administrator review":"Not approved — replace your ID"}</p>}</label></section>}
+
    </div>
 
    <div {...p(2)}>
@@ -126,7 +126,7 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
    </div>
 
    <div {...p(5)}>
-    <StudentPrivacyConsent>I consent to Short Course Studio using my account and profile details to manage my student account and, if I upload a college ID, review my fee-waiver eligibility.</StudentPrivacyConsent>
+    <StudentPrivacyConsent>I consent to Short Course Studio using my account and profile details to manage my student account and my course applications.</StudentPrivacyConsent>
    </div>
 
    <div className="actions pw-actions">

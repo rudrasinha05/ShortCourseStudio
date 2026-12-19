@@ -1,7 +1,5 @@
 import {FacultyPortrait} from "@/app/faculty-portrait";
 import {JsonLd} from "@/app/json-ld";
-import {requestIdentity} from "@/lib/portals";
-import {eligibleForCollegeWaiver} from "@/lib/onboarding";
 import "@/app/public-restyle.css";
 import {WishlistButton} from "@/app/wishlist-client";
 import {BackLink} from "@/app/back-link";
@@ -31,8 +29,6 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  });
 }
 export default async function CoursePage({params,searchParams}:{params:Promise<{slug:string}>;searchParams?:Promise<{waitlist?:string}>}){
- const waiverIdentity=requestIdentity(await headers());
- const waiverOk=!!waiverIdentity&&await eligibleForCollegeWaiver(waiverIdentity.id,waiverIdentity.email);
  const c=await lookup((await params).slug);if(!c||c.visibility!=="published"||(cDayNumber(c.slug)&&(await lookup(registrationSlug(c.slug)))?.visibility!=="published"))notFound();
  // Rendered per request (force-dynamic), so reading the clock here is safe.
  // eslint-disable-next-line react-hooks/purity
@@ -142,7 +138,6 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <div className="k-faq-card">
       <div><strong>Can I change my course after paying?</strong><p>Fees are non-refundable. We can consider the application for alternate courses on the coordinator’s approval. <a className="textlink" style={{marginTop:0}} href="/fee-policy">Read the fee policy</a>.</p></div>
       <div><strong>What if I miss a live class?</strong><p>Recordings and lecture slides are posted in your Student Portal after the session ends so you can review and stay on track.</p></div>
-      {waiverOk&&<div><strong>Do GL Bajaj students pay a fee?</strong><p>Verified GL Bajaj students receive a 100% fee waiver (₹0) after submitting their college ID for verification. <a className="textlink" style={{marginTop:0}} href="/faq">Read all FAQs</a>.</p></div>}
      </div>
     </section>
    </div>
@@ -157,7 +152,6 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <div className="k-enroll-price-row">
       {exclusive?<span className="k-enroll-price" style={{fontSize:22}}>{priceText(registration?.feePaise)} course fee</span>:<><span className="k-enroll-price">{priceText(registration?.feePaise)}</span><span style={{fontSize:13.5,color:"var(--k-muted)"}}>per participant</span></>}
      </div>
-     {waiverOk&&<div className="k-enroll-waiver">Free (₹0) for verified students of GL Bajaj. <a href="/faq" style={{textDecoration:"underline"}}>How verification works</a></div>}
      <dl>
       <dt>Duration</dt><dd>{durationText(c)}</dd>
       <dt>Batch schedule</dt><dd>{regSchedule}</dd>

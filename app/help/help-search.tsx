@@ -35,7 +35,7 @@ export function HelpSearch({ articles }: { articles: readonly HelpArticle[] }) {
           id="help-search-input"
           type="search"
           className="k-help-search-input"
-          placeholder="Search by keyword (e.g. waiver, payment, Google, certificate)..."
+          placeholder="Search by keyword (e.g. payment, Google, certificate)..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

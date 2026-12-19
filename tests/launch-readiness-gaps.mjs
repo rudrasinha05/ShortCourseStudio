@@ -16,7 +16,7 @@ const png = Buffer.from(
  "base64",
 );
 
-test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject/reupload, and college switcher", async () => {
+test("launch readiness gaps: waived CRASH_SLUG records, YYMM-NN certs and the college switcher", async () => {
  const modules = [
   "index.js",
   ...(await readdir(root, {recursive: true}))
@@ -118,15 +118,7 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
    })) {
     fd.set(k, v);
    }
-   fd.set("college_id", new File([png], "id.png", {type: "image/png"}));
    assert.equal((await uploadProfile(session, fd)).status, 303);
-
-   const verifyRes = await form(
-    "/admin/college-ids/" + studentId,
-    {decision: "verify"},
-    ownerHeaders,
-   );
-   assert.equal(verifyRes.status, 303);
 
    const r = await req(
     "/api/applications",
@@ -145,7 +137,9 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
    );
    assert.equal(r.status, 201, await r.clone().text());
    const {id: appId, feeWaived} = await r.json();
-   assert.equal(feeWaived, true);
+   assert.ok(!feeWaived, "GL Bajaj students are treated like everyone else: no automatic waiver");
+   // Older waived records still exist; model one so the admin screens below keep being covered.
+   await db.prepare("UPDATE applications SET amount=0,payment_state='waived',review_state='accepted',class_access=1 WHERE id=?").bind(appId).run();
 
    const appRow = await db
     .prepare("SELECT slug,payment_state,review_state,class_access,amount FROM applications WHERE id=?")
@@ -291,6 +285,7 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
    );
    assert.equal(r.status, 201, await r.clone().text());
    const {id: dbmsAppId} = await r.json();
+   await db.prepare("UPDATE applications SET amount=0,payment_state='waived',review_state='accepted',class_access=1 WHERE id=?").bind(dbmsAppId).run();
 
    assert.match(
     location(
@@ -341,174 +336,6 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
      ),
     );
    }
-  }
-
-  // 3. College ID reject/reupload flow on /admin/college-ids and /profile/complete.
-  {
-   const signup = await form("/student/auth/signup", {
-    full_name: "Reject Reupload Student",
-    email: "reject@glbajaj.invalid",
-    username: "reject.reupload",
-    password: "Tq8$wLp3!zN7x",
-    return_to: "/student",
-   });
-   assert.equal(signup.status, 303);
-   const session = cookie(signup);
-   assert.ok(session);
-   const {id: studentId} = await db
-    .prepare("SELECT id FROM student_accounts WHERE username='reject.reupload'")
-    .first();
-
-   const fd1 = new FormData();
-   for (const [k, v] of Object.entries({
-    role: "student",
-    consent: "yes",
-    privacy_version: "2026-12-02",
-    next: "/student",
-    college_type: "glbajaj",
-    college_pick: "__glbajaj",
-    programme: "B.Tech CSE AI",
-    academic_year: "2",
-    phone: "+91 9822222222",
-   })) {
-    fd1.set(k, v);
-   }
-   fd1.set("college_id", new File([png], "blurry-id.png", {type: "image/png"}));
-   assert.equal((await uploadProfile(session, fd1)).status, 303);
-
-   const firstRecord = await db
-    .prepare("SELECT college_id_key,id_status FROM student_onboarding WHERE student_id=?")
-    .bind(studentId)
-    .first();
-   assert.equal(firstRecord.id_status, "pending");
-   assert.ok(await bucket.head(firstRecord.college_id_key));
-
-   const adminPendingHtml = await (await req("/admin/college-ids", ownerHeaders)).text();
-   assert.match(adminPendingHtml, /Reject Reupload Student/);
-   assert.match(adminPendingHtml, new RegExp(`/admin/college-ids/${studentId}`));
-   assert.match(adminPendingHtml, /value="reject"/);
-
-   const rejectRes = await form(
-    "/admin/college-ids/" + studentId,
-    {decision: "reject"},
-    ownerHeaders,
-   );
-   assert.equal(rejectRes.status, 303);
-   assert.equal(location(rejectRes), "/admin/college-ids?status=rejected");
-
-   const afterReject = await db
-    .prepare("SELECT id_status,reviewed_at FROM student_onboarding WHERE student_id=?")
-    .bind(studentId)
-    .first();
-   assert.equal(afterReject.id_status, "rejected");
-   assert.ok(afterReject.reviewed_at.length > 0);
-
-   // Non-pending IDs cannot be verified or rejected again.
-   assert.equal(
-    (await form("/admin/college-ids/" + studentId, {decision: "verify"}, ownerHeaders)).status,
-    409,
-   );
-
-   const adminRejectedHtml = await (await req("/admin/college-ids", ownerHeaders)).text();
-   assert.match(adminRejectedHtml, /Reject Reupload Student[\s\S]*Status: <strong>rejected<\/strong>/);
-
-   const completeAfterReject = await (
-    await req("/profile/complete?role=student", {cookie: session})
-   ).text();
-   assert.match(completeAfterReject, /Verification: (?:<!-- -->)?Not approved — replace your ID/);
-
-   // Applying while rejected must not waive the fee.
-   const unpaidAppId = await (async () => {
-    const r = await req(
-     "/api/applications",
-     {cookie: session},
-     {
-      method: "POST",
-      headers: {"content-type": "application/json"},
-      body: JSON.stringify({
-       slug: "python-for-data-analytics",
-       name: "Reject Reupload Student",
-       email: "reject@glbajaj.invalid",
-       college: "GL Bajaj Institute of Technology",
-       consent: true,
-      }),
-     },
-    );
-    assert.equal(r.status, 201);
-    return (await r.json()).id;
-   })();
-   const unpaidRow = await db
-    .prepare("SELECT payment_state,class_access,amount FROM applications WHERE id=?")
-    .bind(unpaidAppId)
-    .first();
-   assert.equal(unpaidRow.payment_state, "unpaid");
-   assert.equal(unpaidRow.class_access, 0);
-   assert.ok(unpaidRow.amount > 0);
-
-   // Student re-uploads a replacement college ID.
-   const fd2 = new FormData();
-   for (const [k, v] of Object.entries({
-    role: "student",
-    consent: "yes",
-    privacy_version: "2026-12-02",
-    next: "/student",
-    college_type: "glbajaj",
-    college_pick: "__glbajaj",
-    programme: "B.Tech CSE AI",
-    academic_year: "2",
-    phone: "+91 9822222222",
-   })) {
-    fd2.set(k, v);
-   }
-   fd2.set("college_id", new File([png], "clear-id.png", {type: "image/png"}));
-   assert.equal((await uploadProfile(session, fd2)).status, 303);
-
-   const afterReupload = await db
-    .prepare("SELECT college_id_key,id_status,reviewed_at FROM student_onboarding WHERE student_id=?")
-    .bind(studentId)
-    .first();
-   assert.equal(afterReupload.id_status, "pending");
-   assert.equal(afterReupload.reviewed_at, "");
-   assert.notEqual(afterReupload.college_id_key, firstRecord.college_id_key);
-   assert.equal(await bucket.head(firstRecord.college_id_key), null);
-   assert.ok(await bucket.head(afterReupload.college_id_key));
-
-   const completeAfterReupload = await (
-    await req("/profile/complete?role=student", {cookie: session})
-   ).text();
-   assert.match(completeAfterReupload, /Verification: (?:<!-- -->)?Pending administrator review/);
-
-   const approveReupload = await form(
-    "/admin/college-ids/" + studentId,
-    {decision: "verify"},
-    ownerHeaders,
-   );
-   assert.equal(approveReupload.status, 303);
-   assert.equal(location(approveReupload), "/admin/college-ids?status=verified");
-
-   const waivedAppRes = await req(
-    "/api/applications",
-    {cookie: session},
-    {
-     method: "POST",
-     headers: {"content-type": "application/json"},
-     body: JSON.stringify({
-      slug: "computer-networks",
-      name: "Reject Reupload Student",
-      email: "reject@glbajaj.invalid",
-      college: "GL Bajaj Institute of Technology",
-      consent: true,
-     }),
-    },
-   );
-   assert.equal(waivedAppRes.status, 201);
-   const {id: waivedAppId, feeWaived} = await waivedAppRes.json();
-   assert.equal(feeWaived, true);
-   const waivedRow = await db
-    .prepare("SELECT payment_state,class_access,amount FROM applications WHERE id=?")
-    .bind(waivedAppId)
-    .first();
-   assert.deepEqual(waivedRow, {payment_state: "waived", class_access: 1, amount: 0});
   }
 
   // 4. profile-modal.tsx college switcher behavior (SSR HTML + form round-trips + component wiring).
@@ -593,7 +420,7 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
    assert.match(customHtml, /<option value="__other" selected=""/);
    assert.match(customHtml, /<input[^>]*name="college_name"[^>]*value="Custom Tech Institute"/);
 
-   // Switch to GL Bajaj with college ID upload.
+   // Switch to GL Bajaj: no college ID is requested or stored any more.
    const fdGlb = new FormData();
    for (const [k, v] of Object.entries({
     role: "student",
@@ -608,36 +435,18 @@ test("launch readiness gaps: waived CRASH_SLUG, YYMM-NN certs, college ID reject
    })) {
     fdGlb.set(k, v);
    }
-   fdGlb.set("college_id", new File([png], "glb-id.png", {type: "image/png"}));
    assert.equal((await uploadProfile(session, fdGlb)).status, 303);
    const glbRow = await db
-    .prepare("SELECT college_type,college_name,college_id_key,id_status FROM student_onboarding WHERE student_id=?")
+    .prepare("SELECT college_type,college_id_key,id_status FROM student_onboarding WHERE student_id=?")
     .bind(studentId)
     .first();
-   assert.equal(glbRow.college_type, "glbajaj");
-   assert.equal(glbRow.id_status, "pending");
-   assert.ok(await bucket.head(glbRow.college_id_key));
-
+   assert.deepEqual(glbRow, {college_type: "glbajaj", college_id_key: "", id_status: "none"});
    const glbHtml = await (
     await req("/profile/complete?role=student", {cookie: session})
    ).text();
-   assert.equal((glbHtml.match(/<select\b[^>]*name="college_pick"/g) ?? []).length, 1);
    assert.match(glbHtml, /<input[^>]*type="hidden"[^>]*name="college_type"[^>]*value="glbajaj"/);
-   assert.match(glbHtml, /GL Bajaj college ID verification/);
-
-   // Switch back to another college: clears stored college ID key and R2 object.
-   assert.equal((await uploadProfile(session, fdListed)).status, 303);
-   const backToOther = await db
-    .prepare("SELECT college_type,college_name,college_id_key,id_status FROM student_onboarding WHERE student_id=?")
-    .bind(studentId)
-    .first();
-   assert.deepEqual(backToOther, {
-    college_type: "other",
-    college_name: "Bennett University",
-    college_id_key: "",
-    id_status: "none",
-   });
-   assert.equal(await bucket.head(glbRow.college_id_key), null);
+   assert.doesNotMatch(glbHtml, /college ID verification/i);
+   assert.doesNotMatch(glbHtml, /name="college_id"/);
   }
  } finally {
   await mf.dispose();

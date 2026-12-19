@@ -759,17 +759,10 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
         .first()
     ).id;
     await db.prepare("UPDATE student_onboarding SET email_verified_at=? WHERE student_id=?").bind(new Date().toISOString(), glStudentId).run();
-    const verifyCollegeIdRes = await form(
-      `/admin/college-ids/${glStudentId}`,
-      { decision: "verify" },
-      ownerActor,
-    );
-    assert.equal(verifyCollegeIdRes.status, 303);
-
     const glApplyPage = await html(`/apply?course=${j2Slug}`, {
       cookie: glSession,
     });
-    assert.match(glApplyPage, /₹0 — Verified GL Bajaj student/);
+    assert.doesNotMatch(glApplyPage, /Verified GL Bajaj student|fee waiver/i);
 
     const glApplied = await form(
       "/forms/apply",
@@ -789,9 +782,12 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
       { cookie: glSession },
     );
     assert.equal(glApplied.status, 303);
-    const glReceiptLoc = glApplied.headers.get("location");
-    assert.match(glReceiptLoc, /^\/apply\?ref=SCS-/);
-    const j2AppId = new URL(glReceiptLoc, ORIGIN).searchParams.get("ref");
+    // Everyone, including GL Bajaj students, is sent on to billing and payment.
+    assert.match(glApplied.headers.get("location"), /^\/apply\/billing\?ref=SCS-/);
+    const j2AppId = new URL(glApplied.headers.get("location"), ORIGIN).searchParams.get("ref");
+    const glReceiptLoc = "/apply?ref=" + j2AppId;
+    // Older waived records still exist; model one so the rest of the journey stays covered.
+    await db.prepare("UPDATE applications SET amount=0,payment_state='waived',review_state='accepted',class_access=1 WHERE id=?").bind(j2AppId).run();
     const glReceiptCookie = cookieOf(glApplied, "scs_application");
     const glReceiptHtml = await html(glReceiptLoc, {
       cookie: `${glSession}; ${glReceiptCookie}`,

@@ -159,7 +159,7 @@ const label=(s:string)=>s.replace(/_/g," ");
 async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:Course;ids:IdMap}){
  const overviewFlags=await readFlags(db()),oversightLinks={oversight:overviewFlags.admin_oversight,cases:overviewFlags.conduct_cases};
  const d=db(),mode=paymentMode();
- const [o,controls,exceptions,learningExceptions,pendingIds]=await Promise.all([
+ const [o,controls,exceptions,learningExceptions]=await Promise.all([
   overviewData(),
   getSiteControls(),
   d.prepare(`SELECT
@@ -169,7 +169,6 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
    COUNT(CASE WHEN review_state='declined' AND payment_state='test_paid' THEN 1 END) AS refundTestPaid
    FROM applications`).bind(mode??"").first<{awaitingOnline:number;wrongMode:number;refundPaid:number;refundTestPaid:number}>(),
   d.prepare(`SELECT COUNT(DISTINCT id) AS n FROM applications WHERE EXISTS(SELECT 1 FROM assessment_attempts t WHERE t.application_id=applications.id AND (t.violations>0 OR t.status IN ('terminated','expired'))) OR EXISTS(SELECT 1 FROM learning_records l WHERE l.application_id=applications.id AND (l.result='not_passed' OR (l.result='passed' AND l.certificate_id IS NULL)))`).first<{n:number}>(),
-  d.prepare("SELECT COUNT(*) AS n FROM student_onboarding WHERE college_type='glbajaj' AND id_status='pending' AND college_id_key<>''").first<{n:number}>(),
  ]);
  const t=o.totals,open=courses.filter(c=>!cDayNumber(c.slug)&&canApply(c)).length;
  const title=(slug:string)=>courses.find(c=>c.slug===slug)?.title??slug;
@@ -177,7 +176,7 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
  const ids=await Promise.all(snapshot.map(r=>batchCode(r.slug,r.batch,title(r.slug))));
  const awaitingOnline=exceptions?.awaitingOnline??0,wrongMode=exceptions?.wrongMode??0,refundPaid=exceptions?.refundPaid??0,refundTestPaid=exceptions?.refundTestPaid??0;
  const refundDue=refundPaid+refundTestPaid,paymentExceptions=awaitingOnline+refundDue;
- const learningExceptionsCount=learningExceptions?.n??0,pendingIdsCount=pendingIds?.n??0;
+ const learningExceptionsCount=learningExceptions?.n??0;
  const upcomingCount=o.live.length+o.today.length+o.week.length;
  const upcomingCourse=o.live[0]?.slug??o.today[0]?.slug??o.week[0]?.slug??selected.slug;
  const refundFilterUrl=adminTarget("applications",{review:"declined",payment:refundPaid>0?"paid":"test_paid"});
@@ -196,7 +195,6 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   {name:"Declined paid refunds",value:refundDue,detail:"Paid or test-paid applications declined during review",href:adminUrl("finance",{view:"finance-ledger",financeCheck:"refund-due"},"finance-workspace")},
   {name:"Learning & test exceptions",value:learningExceptionsCount,detail:"Proctoring violations, failed or expired day tests, results and certificates to issue",href:adminTarget("applications",{exception:"learning"})},
   {name:"Open support requests",value:t?.support??0,detail:"Student questions waiting for a reply",href:adminTarget("support-requests",{})},
-  {name:"GL Bajaj college IDs",value:pendingIdsCount,detail:"Submitted college IDs awaiting verification",href:"/admin/college-ids?filter=pending"},
  ] as const;
  const stats=[
   ["Open batches",open,"enrollment-controls",{}],["Applications",t?.applications??0,"applications",{}],["New this week",t?.newWeek??0,"applications",{}],
@@ -210,7 +208,6 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   refundDue?{text:refundDue+" declined paid application"+(refundDue===1?"":"s")+" needing refund review",href:refundFilterUrl}:null,
   learningExceptionsCount?{text:learningExceptionsCount+" attendance, test, or certificate exception"+(learningExceptionsCount===1?"":"s")+" to review",href:adminTarget("applications",{exception:"learning"})}:null,
   t?.support?{text:t.support+" open support request"+(t.support===1?"":"s"),href:adminTarget("support-requests",{})}:null,
-  pendingIdsCount?{text:pendingIdsCount+" GL Bajaj college ID"+(pendingIdsCount===1?"":"s")+" waiting for verification",href:"/admin/college-ids?filter=pending"}:null,
   o.proposals?{text:o.proposals+" course proposal"+(o.proposals===1?"":"s")+" to review",href:adminTarget("faculty-proposals",{})}:null,
   o.noLink.length?{text:o.noLink.length+" class"+(o.noLink.length===1?"":"es")+" in the next 7 days without a meeting link",href:adminTarget("class-schedule",{course:o.noLink[0].slug})}:null,
   o.noTest.length?{text:o.noTest.length+" upcoming class day"+(o.noTest.length===1?"":"s")+" without a test",href:adminTarget("learning-materials",{course:o.noTest[0].slug})}:null,
@@ -223,7 +220,6 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   {ok:!controls.intake_paused,text:controls.intake_paused?"New applications are paused site-wide":"New applications open for active batches",href:adminTarget("site-controls",{}),cta:"Site controls"},
   {ok:open>0,text:open>0?`${open} batch${open===1?" is":"es are"} accepting applications`:"No batches currently open for applications",href:adminTarget("enrollment-controls",{}),cta:"Open a batch"},
   {ok:paymentExceptions===0&&wrongMode===0,text:paymentExceptions===0&&wrongMode===0?"No unresolved payment exceptions":`${paymentExceptions+wrongMode} payment exception${paymentExceptions+wrongMode===1?"":"s"} need review`,href:paymentExceptionUrl,cta:"Review finance"},
-  {ok:pendingIdsCount===0,text:pendingIdsCount===0?"All submitted GL Bajaj IDs reviewed":`${pendingIdsCount} GL Bajaj college ID${pendingIdsCount===1?"":"s"} awaiting verification`,href:"/admin/college-ids?filter=pending",cta:"Verify IDs"},
  ];
  const readyCount=readinessItems.filter(r=>r.ok).length;
  return <div className="admin-overview">

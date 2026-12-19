@@ -30,12 +30,7 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
      <optgroup label="Other Greater Noida colleges">{GREATER_NOIDA_COLLEGES.filter(n=>!n.startsWith("GL Bajaj")).map(name=><option key={name} value={name}>{name}</option>)}</optgroup>
      <option value={OTHER_COLLEGE}>Other — my college is not listed</option></select></label>
     <input type="hidden" name="college_type" value={college}/>
-    {college==="glbajaj"?<section className="panel onboarding-id"><h3>GL Bajaj college ID verification</h3>
-     <p>Optional. Upload your college ID privately if you want free enrollment. An administrator must verify it first; uploading alone does not waive the fee. You can also add it later.</p>
-     <label>College ID (optional){student?.college_id_key&&student.college_type==="glbajaj"?" — upload again only to replace":""}<input name="college_id" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"/></label>
-     <small>JPG, PNG, WebP or PDF · max 4 MB. Only authorised administrators can view your ID.</small>
-     {student?.college_type==="glbajaj"&&<p role="status">Verification: {student.id_status==="verified"?"Verified — eligible for fee waiver":student.id_status==="pending"?"Pending administrator review":student.id_status==="rejected"?"Not approved — replace your ID":"No ID uploaded"}</p>}
-    </section>:pick===OTHER_COLLEGE&&<label>College or university name *<input name="college_name" required minLength={3} maxLength={140} defaultValue={saved&&!isListedCollege(saved)?saved:""}/></label>}
+    {pick===OTHER_COLLEGE&&<label>College or university name *<input name="college_name" required minLength={3} maxLength={140} defaultValue={saved&&!isListedCollege(saved)?saved:""}/></label>}
     <div className="portal-fields"><ProgrammeField saved={student?.programme??""}/>
     <label>Academic year *<select name="academic_year" defaultValue={student?.academic_year??""} required><option value="" disabled>Select year</option>{[["1","1st year"],["2","2nd year"],["3","3rd year"],["4","4th year"],["5+","5th year or above"],["graduate","Graduate"],["other","Other"]].map(([val,title])=><option key={val} value={val}>{title}</option>)}</select></label></div>
 
@@ -84,7 +79,7 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
     <label>Brief teaching/research bio (optional)<textarea name="bio" maxLength={300} rows={3} defaultValue={faculty?.bio??""}/></label>
     <p className="mutedbox">Verify your faculty email and complete this profile to open the Faculty Portal.</p>
    </>}
-   {role==="student"&&<StudentPrivacyConsent>I consent to Short Course Studio using my account and profile details to manage my student account and, if I upload a college ID, review my fee-waiver eligibility.</StudentPrivacyConsent>}
+   {role==="student"&&<StudentPrivacyConsent>I consent to Short Course Studio using my account and profile details to manage my student account and my course applications.</StudentPrivacyConsent>}
    <div className="actions"><button className="btn primary" type="submit">Save &amp; continue</button><a className="btn secondary" href={next.startsWith("/apply")?"/student":next}>Finish later</a></div>
   </form>
  </dialog></section>;
