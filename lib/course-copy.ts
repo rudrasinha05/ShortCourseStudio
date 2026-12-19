@@ -6,17 +6,13 @@ const C_UNMASKED = "faculty-df9102dc-34e4-48b4-adce-5efcf877b220";
 const AWS_CLOUD_SUMMARY = "Containerise an app with Docker. Automate its deployment with Jenkins and Terraform. Verify the release on AWS.";
 const C_UNMASKED_SUMMARY = "Trace pointers and inspect memory. Debug allocation errors. Verify how C programs behave with guided labs.";
 
-export const homeCourseSummaries: Readonly<Partial<Record<string,string>>> = {
- [AWS_CLOUD]: AWS_CLOUD_SUMMARY,
- [C_UNMASKED]: C_UNMASKED_SUMMARY,
-};
-
-export function applyCourseCopy<T extends Course>(course:T):T{
+export function applyCourseCopy<T extends Course>(course:T,savedIntroduction?:string|null):T{
+ // Legacy editorial copy is a default, never an override of a saved admin introduction.
  if(course.slug===AWS_CLOUD){
   return {
    ...course,
    title:course.title==="AWS Cloud & DevOps"?"AWS Cloud & DevOps: Build, Automate, Deploy":course.title,
-   blurb:AWS_CLOUD_SUMMARY,
+   blurb:savedIntroduction??AWS_CLOUD_SUMMARY,
    level:course.level.replace(/^Basic front-end technologies and a basic understanding of how AI works\.?$/i,"Familiarity with front-end technologies and core AI concepts"),
   };
  }
@@ -24,7 +20,7 @@ export function applyCourseCopy<T extends Course>(course:T):T{
   return {
    ...course,
    title:course.title.replace(/C Unmasked: C Programming Internals and Technical Interview Preparation/i,"C Unmasked: Trace, Debug and Understand C"),
-   blurb:C_UNMASKED_SUMMARY,
+   blurb:savedIntroduction??C_UNMASKED_SUMMARY,
   };
  }
  return course;

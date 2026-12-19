@@ -114,7 +114,7 @@ export async function getCourses(){
   // Older saved batches may still use the original display title. Keep other custom titles.
   const title=course.slug===CRASH_SLUG&&o?.title?.trim().toLowerCase()==="c by horesh sir"?CRASH_TITLE:o?.title??course.title;
   const visibility=catalogue.find(x=>x.slug===course.slug)?.visibility??"published";
-  return applyCourseCopy({...course,instructor,facultyProfile,teachingDetails,intakePaused,visibility,intakeConstraint:constraint,feePaise:rules?.fee_paise??PAISE,needsInstructor:!!course.exclusive&&!course.instructor,title,blurb:o?.blurb??course.blurb,outcome:o?.outcome??course.outcome,days:o?.days?JSON.parse(o.days) as Day[]:course.days,schedule:o?.schedule||"",mode:o?.mode||"",batch,status});
+  return applyCourseCopy({...course,instructor,facultyProfile,teachingDetails,intakePaused,visibility,intakeConstraint:constraint,feePaise:rules?.fee_paise??PAISE,needsInstructor:!!course.exclusive&&!course.instructor,title,blurb:o?.blurb??course.blurb,outcome:o?.outcome??course.outcome,days:o?.days?JSON.parse(o.days) as Day[]:course.days,schedule:o?.schedule||"",mode:o?.mode||"",batch,status},o?.blurb);
  });
 }
 export function publicCatalogue<T extends {slug:string;visibility?:string}>(courses:T[]){const bySlug=new Map(courses.map(c=>[c.slug,c]));return courses.filter(c=>c.visibility!=="draft"&&c.visibility!=="archived"&&c.visibility!=="deleted"&&(!cDayNumber(c.slug)||bySlug.get(CRASH_SLUG)?.visibility==="published"));}
