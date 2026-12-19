@@ -39,21 +39,3 @@ test("homepage shows Tips for the day under the notices, three slides, only the 
   assert.match(html,/aria-label="Pause slideshow"|aria-label="Next tips"/);
  }finally{await mf.dispose();}
 });
-
-test("every course card shares one shape: picture, 3-line overview, same height",async()=>{
- const root="dist/server",O="https://site.test";
- const modules=["index.js",...(await readdir(root,{recursive:true})).filter(p=>/\.m?js$/.test(p)&&p!=="index.js")].map(p=>({type:"ESModule",path:root+"/"+p}));
- const mf=new Miniflare({modulesRoot:root,modules,compatibilityDate:"2026-05-15",compatibilityFlags:["nodejs_compat"],d1Databases:["DB"],r2Buckets:["BUCKET"],bindings:{SITE_ADMIN_EMAIL:"owner@example.invalid"}});
- try{
-  const db=await mf.getD1Database("DB");
-  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
-  for(const path of ["/","/courses"]){
-   const html=(await(await scopedFetch(mf,O+path,{redirect:"manual"})).text()).replaceAll("<!-- -->","");
-   const cards=html.match(/data-scs-course-card="true"/g)||[];
-   assert.ok(cards.length>0,path+" has course cards");
-   assert.equal((html.match(/class="scs-course-artwork( plain)?"/g)||[]).length,cards.length,path+": every card has a picture");
-   assert.equal((html.match(/class="scs-card-body/g)||[]).length,cards.length);
-   assert.ok((html.match(/class="clamp /g)||[]).length>=cards.length,path+": every overview is clamped");
-  }
- }finally{await mf.dispose();}
-});

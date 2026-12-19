@@ -1,6 +1,5 @@
 import {CourseFormatFilter} from "./course-format-filter";
 import {WishlistCourseCard} from "./wishlist-course-card";
-import {ClampText} from "./clamp-text";
 import {courseHref} from "@/lib/wishlist";
 import {priceText} from "@/lib/admin-controls";
 import {Badge} from "./ui";
@@ -45,7 +44,7 @@ return <>
        const duration=durationText(c);
        return <WishlistCourseCard student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus" key={c.slug} illustrated={artwork?{artwork,code,status}:undefined}>
         {!artwork&&<div className="cardtop"><span className="course-code">{code}</span>{status}</div>}
-        <h4>{publicCourseTitle(c)}</h4><ClampText text={c.blurb}/>
+        <h4>{publicCourseTitle(c)}</h4><p>{c.blurb}</p>
         {artwork?<><p className="scs-course-prerequisite"><strong>Prerequisite:</strong> {c.level}</p><ul className="course-meta" aria-label="Course summary">{duration.split(" · ").map((part,index)=><li key={index}>{part}</li>)}<li>{priceText(c.feePaise)}</li></ul></>:<ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>{duration}</li><li>{priceText(c.feePaise)}</li></ul>}
        </WishlistCourseCard>;
       })}</div>
@@ -56,7 +55,7 @@ return <>
     {cCourse&&<section className="track exclusive-c-track" id="c-programming">
      <div className="track-heading"><div><h4><a href={courseHref(cCourse.slug)}>{publicCourseTitle(cCourse)}</a></h4><p>{durationText(cCourse)}</p></div><Badge status={intakeStatus(cCourse)}/></div>
      <div className="grid">{courses.filter(c=>cDayNumber(c.slug)).map(c=><WishlistCourseCard student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View day plan" key={c.slug}>
-      <div className="cardtop"><span className="course-code">Day {cDayNumber(c.slug)}</span></div><h4>{c.title}</h4><ClampText text={c.blurb}/>
+      <div className="cardtop"><span className="course-code">Day {cDayNumber(c.slug)}</span></div><h4>{c.title}</h4><p>{c.blurb}</p>
       <ul className="course-meta" aria-label="Course summary"><li>{c.level}</li><li>3 hours</li></ul>
      </WishlistCourseCard>)}</div>
     </section>}
@@ -67,7 +66,7 @@ return <>
      const duration=durationText(c);
      return <WishlistCourseCard id={c.track!==cCourse?.track&&firstExclusiveBySubject.get(c.track)===c.slug?exclusiveAnchor(c.track):undefined} student={student} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus" key={c.slug} illustrated={artwork?{artwork,code,status}:undefined}>
       {!artwork&&<div className="cardtop"><span className="course-code">{code}</span>{status}</div>}
-      <h4>{publicCourseTitle(c)}</h4><ClampText text={c.blurb}/>
+      <h4>{publicCourseTitle(c)}</h4><p>{c.blurb}</p>
       <ul className="course-meta" aria-label="Exclusive course summary">{(artwork?duration.split(" · "):[duration]).map((part,index)=><li key={index}>{part}</li>)}<li>{priceText(c.feePaise)}</li></ul>
      </WishlistCourseCard>;
     })}</div>

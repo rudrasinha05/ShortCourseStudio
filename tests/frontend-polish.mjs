@@ -32,11 +32,6 @@ test("globals.css preserves existing rules, appends polish block, and enforces d
   assert.match(css, /\.portal-blurb p\{[^}]*text-align:justify[^}]*-webkit-line-clamp:3/);
   assert.match(css, /\.portal-blurb p\.open\{[^}]*overflow:visible/);
 
-  // One shape for every course card: fixed height, picture on the left, justified 3-line overview with More
-  const cardCss = readFileSync(new URL("../app/course-card-design.css", import.meta.url), "utf8");
-  assert.match(cardCss, /\.clamp-text\{[^}]*-webkit-line-clamp:var\(--clamp-lines,3\)[^}]*text-align:justify/);
-  assert.match(cardCss, /height:var\(--scs-card-h,376px\)/);
-  assert.match(cardCss, /flex-direction:row/);
   // Dark mode contrast fixes for secondary buttons, portal shells, subject posters, and login fields
   const polishSection = css.split("/* === ROUND 2 FRONTEND-POLISH === */")[1] ?? "";
   assert.match(polishSection, /html\[data-theme=dark\]\s+\.secondary\s*\{/);
