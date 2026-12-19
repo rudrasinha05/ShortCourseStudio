@@ -1,3 +1,4 @@
+import {getExtras} from "@/lib/batch-extras";
 import "./result.css";
 import {headers} from "next/headers";
 import {notFound,redirect} from "next/navigation";
@@ -53,6 +54,7 @@ export default async function AssessmentResultPage({
 
  const {data}=lookup;
  const classDays=await courseDayCount(data.slug);
+ const attendanceRule=(await getExtras(data.slug,data.batch)).attendanceMin;
  const {attempt,test,certificate,nextStep}=data;
  const certChipClass=certificate.status==="issued"?"res-chip-pass":certificate.status==="held"||certificate.status==="not_eligible"?"res-chip-fail":"res-chip-warn";
 
@@ -188,7 +190,7 @@ export default async function AssessmentResultPage({
        <dt>Course ID</dt>
        <dd className="res-mono">{data.courseCode}</dd>
        <dt>Attendance</dt>
-       <dd>{data.hasLearningRecord?`${data.attendedDays.length} of ${classDays}`:"Not recorded yet"}</dd>
+       <dd>{data.hasLearningRecord?`${data.attendedDays.length} of ${classDays}`:"Not recorded yet"}{attendanceRule?` · certificate needs at least ${attendanceRule}%`:""}</dd>
        <dt>Tests passed</dt>
        <dd>{data.testsAvailableCount>0?`${data.testsPassedCount} of ${data.testsAvailableCount}`:"—"}</dd>
        <dt>Course result</dt>

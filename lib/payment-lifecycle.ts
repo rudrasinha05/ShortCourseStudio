@@ -1,6 +1,7 @@
 // Swarm 2 payment lifecycle: seat holds, late payments, refund approvals, chargebacks and webhook replay tracking.
 // Every entry point checks its feature flag first. With every flag OFF nothing here writes or changes behaviour.
 // Existing applications.payment_state values are never given new meanings; new states live in new tables.
+import {isLateAdmitted} from "./batch-extras";
 import {audit,certificateAction} from "./admin-controls";
 import {db,heldSeatCountSql,markPaid,markRefunded,paymentMode,type Application} from "./enrollment";
 import {flagEnabled,readFlags,type FeatureFlags} from "./feature-flags";
@@ -65,12 +66,12 @@ export async function bankDeclined(applicationId:string){
 // ---------------------------------------------------------------- late payments
 export type LatePayment={id:string;application_id:string;order_id:string|null;payment_id:string|null;amount:number;payment_mode:string;reason:string;status:string;target_batch:string|null;resolved_by:string|null;resolved_at:string|null;created_at:string};
 
-async function batchClosed(row:Pick<Application,"slug"|"batch">){
+async function batchClosed(row:Pick<Application,"id"|"slug"|"batch">){
  const now=iso();
  const r=await db().prepare(`SELECT
    EXISTS(SELECT 1 FROM batch_rules WHERE slug=? AND batch=? AND closes_at<>'' AND closes_at<=?) AS deadline,
    EXISTS(SELECT 1 FROM course_settings WHERE slug=? AND (status='closed' OR batch<>?)) AS closed`).bind(row.slug,row.batch,now,row.slug,row.batch).first<{deadline:number;closed:number}>();
- return !!(r?.deadline||r?.closed);
+ return !!((r?.deadline&&!await isLateAdmitted(row.slug,row.batch,row.id))||r?.closed);
 }
 
 // Why a captured payment must wait for an administrator, or null when it can be applied normally.

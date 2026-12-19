@@ -1,3 +1,4 @@
+import {checkLatePass} from "@/lib/batch-extras";
 import {getSiteUser,portalLoginPath} from "../site-auth";
 import {PaymentStatusCheck} from "./payment-status-check";
 import {checkoutStatus,checkoutUrl,getBillingAddress} from "@/lib/billing";
@@ -30,7 +31,7 @@ const errors:Record<string,string>={
  notfound:"That reference and tracking code did not match. Check both and try again.",
  retry:"The request could not be completed. Please try again."
 };
-export default async function Apply({searchParams}:{searchParams:Promise<{course?:string;ref?:string;error?:string}>}){
+export default async function Apply({searchParams}:{searchParams:Promise<{course?:string;ref?:string;error?:string;late?:string}>}){
  const [p,allCourses,controls]=await Promise.all([searchParams,getCourses(),getSiteControls()]);
  const courses=publicCatalogue(allCourses);
  const selectedSlug=registrationSlug(typeof p.course==="string"?p.course:"");
@@ -68,7 +69,9 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
  const storedBatchCodes=!row&&user?(await db().prepare("SELECT slug,batch,code FROM batch_codes").all<{slug:string;batch:string;code:string}>()).results:[];
  const storedBatchMap=new Map(storedBatchCodes.map(r=>[r.slug+":"+r.batch,r.code]));
  const options=row||!user?[]:await Promise.all(courses.filter(c=>!cDayNumber(c.slug)).map(async c=>{
-  const open=canApply(c),batchRules=open?await getBatchRules(c.slug,c.batch):null;
+  const lateToken=typeof p.late==="string"?p.late:"";
+  const lateOk=!!lateToken&&c.slug===selectedSlug&&c.status==="open"&&c.intakeConstraint==="deadline"&&!!user?.email&&await checkLatePass(c.slug,c.batch,lateToken,user.email);
+  const open=canApply(c)||lateOk,batchRules=open?await getBatchRules(c.slug,c.batch):null;
   const courseId=await courseIdFor(c.slug,c.title);
   let batchId=storedBatchMap.get(c.slug+":"+c.batch);
   if(!batchId){
@@ -80,7 +83,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
     batchId=courseId+"-"+start.slice(2,4)+start.slice(5,7)+"-B"+num;
    }
   }
-  return {slug:c.slug,title:publicCourseTitle(c),courseId,batchId,status:intakeStatus(c),batch:c.batch,schedule:c.schedule,venue:c.mode,open,fee:priceText(c.feePaise),
+  return {late:lateOk?lateToken:undefined,slug:c.slug,title:publicCourseTitle(c),courseId,batchId,status:intakeStatus(c),batch:c.batch,schedule:c.schedule,venue:c.mode,open,fee:priceText(c.feePaise),
    unavailable:c.intakeConstraint==="full"?"This batch has reached its application limit.":c.intakeConstraint==="deadline"?"The application deadline has passed.":c.status==="closed"?"Applications for this batch have closed.":enrollmentUnavailable(intakeStatus(c)),
    checkoutPaused:!!batchRules?.payment_paused,version:batchRules?.form_version,fields:batchRules?formFields(batchRules):undefined};
  }));

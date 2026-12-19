@@ -2,6 +2,7 @@
 // Every entry point is gated by a default-OFF flag. No new tables: reuses payment_refunds and offline_payment_proofs.
 import {audit} from "./admin-controls";
 import {batchGate} from "./batch-gate";
+import {isLateAdmitted} from "./batch-extras";
 import {cfg,db,getOwnedApplication,lookup,type Application} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
 import {getSeatHold,holdIsLive,latePaymentFor,refundsFor,requestRefund} from "./payment-lifecycle";
@@ -55,7 +56,7 @@ export async function submitOfflineProof(userId:string,applicationId:string,refe
  if(!row)return bad("Application not found.",404);
  if(row.payment_state!=="unpaid"||row.review_state==="declined")return bad("This application is not waiting for a payment.",409);
  const course=await lookup(row.slug);
- {const gate=batchGate(course,"slip",row.batch);if(!gate.ok)return bad(gate.message,409);}
+ {const gate=batchGate(course,"slip",row.batch,{latePass:await isLateAdmitted(row.slug,row.batch,row.id)});if(!gate.ok)return bad(gate.message,409);}
  const reference=referenceRaw.trim();
  if(!referencePattern.test(reference))return bad("Enter the bank or UPI reference (6 to 40 letters or digits).");
  if(!file||typeof file==="string"||file.size<=0)return bad("Attach your payment slip.");

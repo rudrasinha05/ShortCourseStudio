@@ -1,5 +1,7 @@
 // Swarm 2 G2: waitlist, batch postpone or cancel, bulk messages, meeting link history.
 // Every entry point checks its feature flag (default OFF). Callers check roles; functions here never authorize.
+import {getExtras,saveExtras} from "./batch-extras";
+import {requestRefund} from "./payment-lifecycle";
 import {db,digest,lookup,paidStatesSql} from "./enrollment";
 import {flagEnabled,type FlagName} from "./feature-flags";
 import {checkRateLimit} from "./rate-limit";
@@ -101,6 +103,14 @@ export async function applyLifecycle(actor:string,key:string,input:LifecycleInpu
   for(const part of chunks(linked))await d.batch(part.map(r=>d.prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),r.student as string,"batch",title,p.message.slice(0,400),"/student?view=courses",Date.now())));
   // Cancel never touches applications or payments. Paid students are only flagged for the refund queue.
   if(input.action==="cancel")for(const part of chunks(paid))await d.batch(part.map(r=>d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,next) VALUES(?,?,?,?,?)").bind(actor,"refund review needed",r.id,now,"batch cancelled "+slug+"/"+batch)));
+  if(input.action==="cancel"){
+   // Mark the batch cancelled and put every paid student in the refund queue (approval still needed).
+   await saveExtras(slug,batch,{...await getExtras(slug,batch),cancelledAt:now});
+   for(const r of paid){
+    const row=await d.prepare("SELECT amount FROM applications WHERE id=?").bind(r.id).first<{amount:number}>();
+    if(row&&row.amount>0)await requestRefund(actor,{id:r.id,amount:String(row.amount/100),reason:"Batch cancelled: "+reason,requestKey:key});
+   }
+  }
   return {ok:true,affected:linked.length,notified:linked.length,paid:input.action==="cancel"?paid.length:0};
 }
 export async function recentLifecycle(){

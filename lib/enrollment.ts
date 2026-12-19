@@ -19,9 +19,10 @@ export const applicationDetailsSchema=z.object({
  preferences:learningPreferencesSchema.optional(),
  whatsappReminders:z.boolean().optional(),
 }).refine(data=>!data.whatsappReminders||!!data.phone&&/^(?:\+[1-9]\d{6,14}|[6-9]\d{9})$/.test(data.phone.replace(/[ ()-]/g,"")),{path:["phone"]});
-export const applicationSchema=z.object({slug:z.string().max(90),name:z.string().trim().min(2).max(100),email:z.string().trim().email().max(160).transform(x=>x.toLowerCase()),college:z.string().trim().min(2).max(140),consent:z.literal(true),privacyVersion:z.literal(STUDENT_PRIVACY_VERSION).optional(),details:applicationDetailsSchema.optional(),batch:z.string().regex(/^[a-z0-9][a-z0-9-]{0,29}$/).optional(),formVersion:z.number().int().min(0).optional(),answers:z.record(z.string().regex(/^field[1-5]$/),z.string().max(500)).optional()});
+export const applicationSchema=z.object({slug:z.string().max(90),name:z.string().trim().min(2).max(100),email:z.string().trim().email().max(160).transform(x=>x.toLowerCase()),college:z.string().trim().min(2).max(140),consent:z.literal(true),privacyVersion:z.literal(STUDENT_PRIVACY_VERSION).optional(),details:applicationDetailsSchema.optional(),batch:z.string().regex(/^[a-z0-9][a-z0-9-]{0,29}$/).optional(),late:z.string().regex(/^[a-f0-9]{64}$/).optional(),formVersion:z.number().int().min(0).optional(),answers:z.record(z.string().regex(/^field[1-5]$/),z.string().max(500)).optional()});
 export const applicationsStatus = (status:string) => status==="paused"?"Applications paused":status==="open"?"Applications open":status==="closed"?"Applications closed":"Batch announcement soon";
 import {applicationsOpen,canApply} from "./batch-gate";
+import {autoOpens,batchExtrasKey,BATCH_EXTRAS_PREFIX,parseExtras} from "./batch-phase";
 export {applicationsOpen,canApply};
 export const intakeStatus=(course:{status:string;intakePaused?:boolean;intakeConstraint?:string|null})=>course.status==="open"?(course.intakePaused?"paused":course.intakeConstraint?"closed":"open"):course.status;
 export const enrollmentUnavailable=(status:string|undefined)=>status==="paused"?"New applications are temporarily paused.":status==="closed"
@@ -68,7 +69,7 @@ export async function getCourses(){
  let assignments:{slug:string;batch:string;profile:PublicFaculty}[]=[],details=new Map<string,string>();
  if(cfg.DB){
   const seatHold=await flagEnabled(db(),"seat_hold");
-   const [settings,banners,proposals,controls,catalogueRows,limitRows,assignedRows,detailRows]=await db().batch([
+   const [settings,banners,proposals,controls,catalogueRows,limitRows,assignedRows,detailRows,extrasRows]=await db().batch([
    db().prepare("SELECT * FROM course_settings"),
    db().prepare("SELECT slug,batch,faculty FROM course_banners WHERE faculty<>''"),
    db().prepare("SELECT p.id,p.title,p.track,p.format,p.summary,p.outcome,p.level,p.tools,p.days,f.name AS instructor,f.id AS faculty_id,f.qualification,f.department,f.designation,f.active AS faculty_active FROM faculty_proposals p JOIN faculty_profiles f ON p.faculty_id=f.id WHERE p.status='approved' ORDER BY p.created_at"),
@@ -77,10 +78,20 @@ export async function getCourses(){
    db().prepare("SELECT r.slug,r.batch,r.application_limit,r.closes_at,r.fee_paise,"+applicationCountSql("r",seatHold)+" AS applications FROM batch_rules r"),
    db().prepare("SELECT a.slug,a.batch,f.id,f.name,f.qualification,f.department,f.designation FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE f.active=1"),
    db().prepare("SELECT key,value FROM admin_settings WHERE key LIKE ?").bind(teachingDetailsPrefix+"%"),
+   db().prepare("SELECT key,value FROM admin_settings WHERE key LIKE ?").bind(BATCH_EXTRAS_PREFIX+"%"),
   ]);
   assignments=(assignedRows.results as (PublicFaculty&{slug:string;batch:string})[]).map(({slug,batch,...profile})=>({slug,batch,profile}));
   details=new Map((detailRows.results as {key:string;value:string}[]).map(row=>[row.key,row.value]));
   rows=settings.results as Overrides[]; catalogue=catalogueRows.results as typeof catalogue; limits=limitRows.results as typeof limits;
+  // Admission opens by itself at the saved opening time. The saved status is updated so every check agrees.
+  {
+   const extras=new Map((extrasRows.results as {key:string;value:string}[]).map(r=>[r.key,r.value])),nowMs=Date.now(),opened:Overrides[]=[];
+   for(const r of rows)if(r.status==="soon"&&r.schedule?.trim()&&r.mode?.trim()&&(catalogue.find(x=>x.slug===r.slug)?.visibility??"published")==="published"&&autoOpens(r.status,parseExtras(extras.get(batchExtrasKey(r.slug,r.batch))),nowMs))opened.push(r);
+   if(opened.length){
+    await db().batch(opened.map(r=>db().prepare("UPDATE course_settings SET status='open' WHERE slug=? AND batch=? AND status='soon'").bind(r.slug,r.batch)));
+    for(const r of opened)r.status="open";
+   }
+  }
   intakePaused=!!(controls.results[0] as {intake_paused:number}|undefined)?.intake_paused;
   // Explicit hosted launch only. A saved admin decision always wins, including close.
   if(builtin&&cfg.SCS_INITIAL_C_BATCH_OPEN==="1"&&!rows.some(row=>row.slug===CRASH_SLUG)){

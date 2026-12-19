@@ -1,0 +1,76 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {admissionState,attendanceEligibility,autoOpens,batchPhase,isLocked,lateAdmitted,minStudentsAlert,parseExtras,validPass} from "../lib/batch-phase.ts";
+
+const day=86400000,now=Date.parse("2027-01-10T00:00:00Z");
+const course=(o={})=>({status:"open",startAt:Date.parse("2027-01-20T10:00:00+05:30"),...o});
+
+test("settings JSON is parsed safely and bad values are dropped",()=>{
+ assert.deepEqual(parseExtras(null),{});
+ assert.deepEqual(parseExtras("not json"),{});
+ assert.deepEqual(parseExtras("[1,2]"),{});
+ const x=parseExtras(JSON.stringify({opensAt:"2027-01-01T00:00:00Z",minStudents:5,attendanceMin:75,completedAt:"nope",passes:[{h:"a",email:"x@y.z",exp:"2027-01-12T00:00:00Z"},{h:1}],lateApps:["SCS-1",2]}));
+ assert.equal(x.minStudents,5);assert.equal(x.attendanceMin,75);assert.equal(x.completedAt,undefined);
+ assert.equal(x.passes.length,1);assert.deepEqual(x.lateApps,["SCS-1"]);
+ assert.equal(parseExtras(JSON.stringify({minStudents:0,attendanceMin:150})).minStudents,undefined);
+ assert.equal(parseExtras(JSON.stringify({attendanceMin:150})).attendanceMin,undefined);
+});
+
+test("phase follows the batch life: scheduled, running, completed, archived, cancelled",()=>{
+ assert.equal(batchPhase(course(),{},now),"scheduled");
+ assert.equal(batchPhase(course({startAt:Date.parse("2027-01-05T10:00:00+05:30")}),{},now),"running");
+ assert.equal(batchPhase(course({visibility:"draft"}),{},now),"draft");
+ const done=new Date(now-10*day).toISOString();
+ assert.equal(batchPhase(course(),{completedAt:done},now),"completed");
+ assert.equal(batchPhase(course(),{completedAt:new Date(now-91*day).toISOString()},now),"archived");
+ assert.equal(batchPhase(course(),{cancelledAt:done,completedAt:done},now),"cancelled");
+ assert.equal(isLocked({completedAt:done}),true);assert.equal(isLocked({}),false);
+});
+
+test("admission state is a separate meter from the batch phase",()=>{
+ assert.equal(admissionState(course(),{}),"open");
+ assert.equal(admissionState(course({status:"soon"}),{}),"not-yet-open");
+ assert.equal(admissionState(course({status:"closed"}),{}),"closed");
+ assert.equal(admissionState(course({intakePaused:true}),{}),"paused");
+ assert.equal(admissionState(course({intakeConstraint:"deadline"}),{}),"closed");
+ assert.equal(admissionState(course({intakeConstraint:"full"}),{}),"full");
+ assert.equal(admissionState(course(),{completedAt:new Date(now).toISOString()}),"closed");
+});
+
+test("admission opens by itself only for a saved 'soon' batch whose time has come",()=>{
+ const past=new Date(now-day).toISOString(),future=new Date(now+day).toISOString();
+ assert.equal(autoOpens("soon",{opensAt:past},now),true);
+ assert.equal(autoOpens("soon",{opensAt:future},now),false);
+ assert.equal(autoOpens("soon",{},now),false);
+ assert.equal(autoOpens("closed",{opensAt:past},now),false,"never reopens a closed batch");
+ assert.equal(autoOpens("soon",{opensAt:past,completedAt:past},now),false);
+ assert.equal(autoOpens("soon",{opensAt:past,cancelledAt:past},now),false);
+});
+
+test("minimum students alert appears only close to or after the deadline",()=>{
+ const close=(d)=>new Date(now+d*day).toISOString();
+ assert.equal(minStudentsAlert({minStudents:10},4,close(10),now),null);
+ assert.equal(minStudentsAlert({minStudents:10},4,close(2),now),"deadline-near");
+ assert.equal(minStudentsAlert({minStudents:10},4,close(-1),now),"deadline-passed");
+ assert.equal(minStudentsAlert({minStudents:10},10,close(-1),now),null);
+ assert.equal(minStudentsAlert({},0,close(-1),now),null);
+ assert.equal(minStudentsAlert({minStudents:10},4,"",now),null);
+});
+
+test("attendance rule decides certificate eligibility",()=>{
+ assert.deepEqual(attendanceEligibility(3,5,undefined),{eligible:true,percent:60,min:0});
+ assert.equal(attendanceEligibility(3,5,75).eligible,false);
+ assert.equal(attendanceEligibility(4,5,75).eligible,true);
+ assert.equal(attendanceEligibility(0,0,75).eligible,true);
+});
+
+test("a late pass works once, for one email, before it expires",()=>{
+ const x={passes:[{h:"abc",email:"s@x.in",exp:new Date(now+day).toISOString()}]};
+ assert.equal(validPass(x,"abc","S@x.in",now),true);
+ assert.equal(validPass(x,"abc","other@x.in",now),false);
+ assert.equal(validPass(x,"zzz","s@x.in",now),false);
+ assert.equal(validPass(x,"abc","s@x.in",now+2*day),false);
+ assert.equal(validPass({passes:[{...x.passes[0],app:"SCS-1"}]},"abc","s@x.in",now),false,"already used");
+ assert.equal(lateAdmitted({lateApps:["SCS-1"]},"SCS-1"),true);
+ assert.equal(lateAdmitted({},"SCS-1"),false);
+});

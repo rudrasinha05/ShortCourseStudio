@@ -3,6 +3,7 @@ import {z} from "zod";
 import {applicationsOpen,db,getApplication,getOwnedApplication,lookup,paymentAmount,paymentMode,type Application} from "./enrollment";
 import {getBatchRules} from "./admin-controls"
 import {batchGate} from "./batch-gate";
+import {isLateAdmitted} from "./batch-extras";
 import {cDayNumber} from "./courses";
 
 export const billingSchema=z.object({
@@ -30,7 +31,7 @@ export async function checkoutStatus(row:Application){
  const amount=paymentAmount(row),mode=paymentMode();
  if(cDayNumber(row.slug))return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"Use the application for the complete course."};
  if(row.payment_state!=="unpaid")return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"This application already has a payment record."};
- {const gate=batchGate(course,"pay",row.batch);if(!gate.ok)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:gate.message};}
+ {const gate=batchGate(course,"pay",row.batch,{latePass:await isLateAdmitted(row.slug,row.batch,row.id)});if(!gate.ok)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:gate.message};}
  if(!course||!applicationsOpen(course)||course.batch!==row.batch||row.review_state==="declined"||(await getBatchRules(row.slug,row.batch)).payment_paused)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"This batch is not accepting online payments right now."};
  if(!Number.isSafeInteger(amount)||amount<=0)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"The fee for this application could not be confirmed."};
  if(!mode)return {course,amount,mode,available:false,wrongMode:false,orderMode:row.payment_order_mode,message:"Online payments are not yet enabled. Your application is saved, and you can return to pay once checkout opens."};

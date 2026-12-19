@@ -6,7 +6,7 @@ import {useState} from "react";
 import {LearningPreferenceFields} from "@/app/learning-preference-fields";
 import {ArrowRight} from "lucide-react";
 
-type CourseOption={
+type CourseOption={late?:string;
  slug:string;
  title:string;
  courseId:string;
@@ -36,6 +36,7 @@ export default function ApplicationForm({courses,selected,mode,profile,onboardin
   </select></label>
   {!active?.open?<><div className="mutedbox" role="status">{active&&<p>Course ID <strong>{active.courseId}</strong> · Batch ID <strong>{active.batchId}</strong></p>}<p>{active?.unavailable||"Applications will open after a batch is announced. No fee is collected before then."}</p></div><a className="btn secondary" href="/#courses">Browse course plans <ArrowRight size={16}/></a></>:<>
    <input type="hidden" name="batch" value={active.batch}/>
+   {active.late&&<input type="hidden" name="late" value={active.late}/>}
    <input type="hidden" name="detailed" value="yes"/>
    <dl className="apply-batch-facts"><div><dt>Course ID</dt><dd className="ref">{active.courseId}</dd></div><div><dt>Batch ID</dt><dd className="ref">{active.batchId}</dd></div><div><dt>Schedule</dt><dd>{active.schedule}</dd></div><div><dt>Mode / venue</dt><dd>{active.venue}</dd></div></dl>
    <div className="mutedbox">Course fee <strong>{active.fee}</strong>{mode==="live"&&!active.checkoutPaused?" · Payment methods are shown in Razorpay checkout.":mode==="test"&&!active.checkoutPaused?" · Test checkout only.":" · Online payments are not enabled."} No payment is collected at submission. Billing address and payment are the next steps.</div>

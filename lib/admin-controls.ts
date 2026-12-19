@@ -1,3 +1,5 @@
+import {batchLocked,getExtras} from "./batch-extras";
+import {attendanceEligibility} from "./batch-phase";
 import {removeSlides,storeSlides} from "./class-slide-files";
 import {safeUrl} from "./class-sessions";
 import {FINAL_DAY,LEGACY_FINAL_DAY,courseDayCount,dayList} from "./course-days";
@@ -119,6 +121,7 @@ export async function restoreSettings(actor:string,id:string){
 export async function saveBatchRules(actor:string,val:Reader){
  const slug=val("slug"),batch=val("batch"),c=await lookup(slug);
  if(!c||c.batch!==batch||registrationSlug(slug)!==slug)return false;
+ if(await batchLocked(slug,batch))return false;
  const limit=val("applicationLimit"),closed=val("closesAt"),paused=val("paymentPaused");
  if(!/^\d{1,6}$/.test(limit)||Number(limit)>100000||!["yes","no"].includes(paused))return false;
  let close="";
@@ -166,6 +169,15 @@ export async function certificateAction(actor:string,id:string,action:string){
  }else{
   if(!a)return false;
   const c=await lookup(a.slug);
+  {
+   // Optional rule: a student must attend at least this share of class days to earn the certificate.
+   const min=(await getExtras(a.slug,a.batch)).attendanceMin;
+   if(min){
+    const raw=await d.prepare("SELECT attendance FROM learning_records WHERE application_id=?").bind(id).first<string>("attendance");
+    let days:unknown[]=[];try{const p=JSON.parse(raw??"[]");if(Array.isArray(p))days=p;}catch{}
+    if(!attendanceEligibility(days.length,await courseDayCount(a.slug),min).eligible)return false;
+   }
+  }
   const ok=await d.prepare("SELECT 1 AS ok FROM learning_records WHERE application_id=? AND result='passed' AND certificate_id IS NULL").bind(id).first();
   if(!ok)return false;
   const cert=await nextCertificateNumber(a.slug,a.batch,c?.title??a.slug);

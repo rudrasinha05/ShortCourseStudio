@@ -1,8 +1,9 @@
 import {notify} from "./student-notifications";
 import {formFields,getBatchRules} from "./admin-controls";
 import {batchGate} from "./batch-gate";
+import {batchLocked,checkLatePass,consumeLatePass} from "./batch-extras";
 import {PAISE,registrationSlug} from "./courses";
-import {applicationCountSql,applicationSchema,applicationsOpen,canApply,createRef,db,digest,editSchema,lookup,newToken} from "./enrollment";
+import {applicationCountSql,applicationSchema,applicationsOpen,createRef,db,digest,editSchema,lookup,newToken} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
 import {sendTransactional,applicationReceivedEmail,applicationDecisionEmail} from "./transactional-email";
 
@@ -20,7 +21,8 @@ export async function createApplication(input:unknown,owner:{id:string;email:str
  // A matching email links the student dashboard. The authenticated submitter can also finish checkout.
  const studentUserId=owner.email===a.email?owner.id:null;
  const c=await lookup(a.slug);
- {const gate=batchGate(c,"apply",a.batch);if(!gate.ok)return {error:gate.code==="paused"?"paused" as const:gate.code==="closed"?"closed" as const:"not-open" as const,status:409};}
+ const latePass=!!(a.late&&c&&await checkLatePass(a.slug,c.batch,a.late,a.email));
+ {const gate=batchGate(c,"apply",a.batch,{latePass});if(!gate.ok)return {error:gate.code==="paused"?"paused" as const:gate.code==="closed"?"closed" as const:"not-open" as const,status:409};}
  if(!c)return {error:"not-open" as const,status:409};
  const rules=await getBatchRules(a.slug,c.batch);
  const fields=formFields(rules);
@@ -29,8 +31,9 @@ export async function createApplication(input:unknown,owner:{id:string;email:str
  if(answers.some((answer,i)=>fields[i].required&&!answer.value))return {error:"invalid" as const,status:400};
  const id=createRef(),token=newToken(),needsInstructor=c.needsInstructor?1:0,now=new Date().toISOString();
  const seatHold=await flagEnabled(db(),"seat_hold");
- const r=await db().prepare("INSERT INTO applications (id,token_hash,slug,batch,name,email,college,created_at,amount,student_user_id,submitted_by_user_id,form_answers,privacy_version) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE COALESCE((SELECT form_version FROM batch_rules WHERE slug=? AND batch=?),0)=? AND COALESCE((SELECT fee_paise FROM batch_rules WHERE slug=? AND batch=?),?)=? AND NOT EXISTS (SELECT 1 FROM site_controls WHERE id=1 AND intake_paused=1) AND NOT EXISTS (SELECT 1 FROM course_catalogue WHERE slug=? AND visibility<>'published') AND NOT EXISTS (SELECT 1 FROM batch_rules r WHERE r.slug=? AND r.batch=? AND ((r.closes_at<>'' AND r.closes_at<=?) OR (r.application_limit>0 AND "+applicationCountSql("r",seatHold)+">=r.application_limit))) AND EXISTS (SELECT 1 FROM course_settings WHERE slug=? AND batch=? AND status='open' AND trim(schedule)<>'' AND trim(mode)<>'' AND (?=0 OR EXISTS (SELECT 1 FROM course_banners AS banner WHERE banner.slug=course_settings.slug AND banner.batch=course_settings.batch AND trim(banner.faculty)<>''))) ON CONFLICT(slug,batch,email) DO NOTHING").bind(id,await digest(token),a.slug,c.batch,a.name,a.email,a.college,now,rules.fee_paise??PAISE,studentUserId,owner.id,JSON.stringify({version:rules.form_version,answers,...(p.data.details?{details:p.data.details}:{})}),p.data.privacyVersion??null,a.slug,c.batch,rules.form_version,a.slug,c.batch,PAISE,rules.fee_paise??PAISE,a.slug,a.slug,c.batch,now,a.slug,c.batch,needsInstructor).run();
- if(!r.meta.changes){const current=await lookup(a.slug);if(current?.intakePaused)return {error:"paused" as const,status:409};if(!canApply(current)||current?.batch!==c.batch)return {error:current?.status==="closed"?"closed" as const:"not-open" as const,status:409};const latest=await getBatchRules(a.slug,c.batch);if(latest.form_version!==rules.form_version||latest.fee_paise!==rules.fee_paise)return {error:"form-changed" as const,status:409};return {error:"duplicate" as const,status:409};}
+ const r=await db().prepare("INSERT INTO applications (id,token_hash,slug,batch,name,email,college,created_at,amount,student_user_id,submitted_by_user_id,form_answers,privacy_version) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE COALESCE((SELECT form_version FROM batch_rules WHERE slug=? AND batch=?),0)=? AND COALESCE((SELECT fee_paise FROM batch_rules WHERE slug=? AND batch=?),?)=? AND NOT EXISTS (SELECT 1 FROM site_controls WHERE id=1 AND intake_paused=1) AND NOT EXISTS (SELECT 1 FROM course_catalogue WHERE slug=? AND visibility<>'published') AND NOT EXISTS (SELECT 1 FROM batch_rules r WHERE r.slug=? AND r.batch=? AND ((r.closes_at<>'' AND r.closes_at<=?"+(latePass?" AND 0=1":"")+") OR (r.application_limit>0 AND "+applicationCountSql("r",seatHold)+">=r.application_limit))) AND EXISTS (SELECT 1 FROM course_settings WHERE slug=? AND batch=? AND status='open' AND trim(schedule)<>'' AND trim(mode)<>'' AND (?=0 OR EXISTS (SELECT 1 FROM course_banners AS banner WHERE banner.slug=course_settings.slug AND banner.batch=course_settings.batch AND trim(banner.faculty)<>''))) ON CONFLICT(slug,batch,email) DO NOTHING").bind(id,await digest(token),a.slug,c.batch,a.name,a.email,a.college,now,rules.fee_paise??PAISE,studentUserId,owner.id,JSON.stringify({version:rules.form_version,answers,...(p.data.details?{details:p.data.details}:{})}),p.data.privacyVersion??null,a.slug,c.batch,rules.form_version,a.slug,c.batch,PAISE,rules.fee_paise??PAISE,a.slug,a.slug,c.batch,now,a.slug,c.batch,needsInstructor).run();
+ if(!r.meta.changes){const current=await lookup(a.slug);if(current?.intakePaused)return {error:"paused" as const,status:409};if(!batchGate(current,"apply",undefined,{latePass}).ok||current?.batch!==c.batch)return {error:current?.status==="closed"?"closed" as const:"not-open" as const,status:409};const latest=await getBatchRules(a.slug,c.batch);if(latest.form_version!==rules.form_version||latest.fee_paise!==rules.fee_paise)return {error:"form-changed" as const,status:409};return {error:"duplicate" as const,status:409};}
+ if(latePass&&a.late)await consumeLatePass(a.slug,c.batch,a.late,id);
  const waived=false; // College ID fee waivers were retired: every student follows the same fee and review path.
  {const due=!waived&&!!await db().prepare("SELECT 1 AS ok FROM applications WHERE id=? AND amount>0 AND payment_state='unpaid'").bind(id).first();const m=applicationReceivedEmail({name:a.name,course:c.title,ref:id,paymentDue:due});await sendTransactional(a.email,m.subject,m.text);}
  return {id,token,status:201,waived};
@@ -43,6 +46,7 @@ export async function saveCourse(slug:string,input:unknown,expectedBatch?:string
  if(!course)return "invalid";
  const a=p.data;
  if(expectedBatch&&course.batch!==expectedBatch)return "course-batch-stale";
+ if(await batchLocked(slug,course.batch))return "batch-locked";
  if(a.status==="open"&&course.visibility!=="published")return "invalid";
  if(a.status==="open"&&registrationSlug(slug)!==slug)return "parent-course";
  if(a.status==="open"&&!applicationsOpen(a))return "schedule";
