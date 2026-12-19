@@ -1,0 +1,83 @@
+/* Only the regular and exclusive lists on /courses. No featured-poster,
+   course-detail, home-card or portal styling is changed. */
+html body .catalog .grid.scs-catalogue-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:22px;
+  margin-top:16px;
+}
+html body .catalog .scs-catalogue-grid > .course {
+  min-width:0;
+  scroll-margin-top:100px;
+}
+html body .catalog .scs-catalogue-grid > .course:target {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+html body .catalog .scs-catalogue-grid .scs-catalogue-subject {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:650;
+  line-height:1.4;
+  margin:0 0 3px;
+  overflow-wrap:anywhere;
+}
+html body .catalog .scs-catalogue-grid .scs-description-desktop { display:none; }
+html body .catalog .scs-catalogue-grid .scs-description-mobile { display:inline; }
+html body .catalog .scs-catalogue-grid .scs-course-description-text {
+  font-size:14px;
+  line-height:1.55;
+  text-align:justify;
+  text-justify:inter-word;
+  overflow-wrap:anywhere;
+  margin:0 0 12px;
+}
+html body .catalog .scs-catalogue-grid .scs-course-description-text[data-truncated=false][data-expanded=false]:not([data-measure]) {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+}
+html body .catalog .scs-catalogue-grid .scs-course-description-text[data-truncated=true]:not([data-measure]) {
+  text-align-last:justify;
+}
+html body .catalog .scs-catalogue-grid .scs-course-description-toggle {
+  display:inline-block;
+  position:relative;
+  z-index:2;
+  min-height:0;
+  padding:0;
+  margin:0;
+  border:0;
+  background:transparent;
+  color:var(--accent);
+  font:inherit;
+  font-weight:700;
+  line-height:inherit;
+  white-space:nowrap;
+  cursor:pointer;
+  vertical-align:baseline;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+html body .catalog .scs-catalogue-grid .scs-course-description-toggle:focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:2px;
+}
+html body .catalog .scs-catalogue-grid .scs-course-actions > a { white-space:normal; }
+@media(max-width:1023px) {
+  html body .catalog .grid.scs-catalogue-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+}
+@media(max-width:660px) {
+  html body .catalog .grid.scs-catalogue-grid { grid-template-columns:minmax(0,1fr); gap:18px; }
+}
+/* A stretched course-link hit area must never cover the inline disclosure. */
+html body .catalog .scs-catalogue-grid .cardbottom>a:not(.wishlist-button)::after {
+  content:none;
+}
+@media(min-width:1024px) {
+  html body .catalog .scs-catalogue-grid>.course[data-scs-course-card] h4 {
+    min-height:3.72em;
+  }
+}

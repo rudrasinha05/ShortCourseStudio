@@ -4,7 +4,7 @@ import {useEffect,useId,useRef,useState} from "react";
 const MOBILE="(max-width:767px)";
 
 /** Measure the actual paragraph width, including the inline disclosure itself. */
-export function CourseDescription({text,always=false}:{text:string;always?:boolean}){
+export function CourseDescription({text,always=false,moreLabel="more..."}:{text:string;always?:boolean;moreLabel?:string}){
  const id=useId(),ref=useRef<HTMLParagraphElement>(null);
  const [expanded,setExpanded]=useState(false);
  const [preview,setPreview]=useState<string|null>(null);
@@ -35,7 +35,7 @@ export function CourseDescription({text,always=false}:{text:string;always?:boole
     probe.textContent=text;
     if(fits()){setPreview(null);return;}
     const toggle=document.createElement("button");
-    toggle.type="button";toggle.className="scs-course-description-toggle";toggle.textContent="more...";
+    toggle.type="button";toggle.className="scs-course-description-toggle";toggle.textContent=moreLabel;
     const words=text.trim().split(/\s+/);
     const findPrefix=(tokens:string[],separator:string)=>{
      let low=0,high=tokens.length,best="";
@@ -54,10 +54,10 @@ export function CourseDescription({text,always=false}:{text:string;always?:boole
   observer.observe(node);media.addEventListener("change",measure);
   measure();document.fonts?.ready.then(measure);
   return ()=>{cancelled=true;observer.disconnect();media.removeEventListener("change",measure);};
- },[text,always]);
+ },[text,always,moreLabel]);
  const truncated=preview!==null&&!expanded;
  return <p id={id} ref={ref} className="scs-course-description-text" data-truncated={truncated} data-expanded={expanded}>
   <span className="scs-description-desktop">{text}</span>
-  <span className="scs-description-mobile">{truncated?preview:text}{preview!==null&&<>{" "}<button type="button" className="scs-course-description-toggle" aria-expanded={expanded} aria-controls={id} onClick={()=>setExpanded(v=>!v)}>{expanded?"less":"more..."}</button></>}</span>
+  <span className="scs-description-mobile">{truncated?preview:text}{preview!==null&&<>{" "}<button type="button" className="scs-course-description-toggle" aria-expanded={expanded} aria-controls={id} onClick={()=>setExpanded(v=>!v)}>{expanded?"less":moreLabel}</button></>}</span>
  </p>;
 }
