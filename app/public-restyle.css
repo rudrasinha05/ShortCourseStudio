@@ -730,6 +730,7 @@
 /* Home course cards: justified 3-line overview, "...more" cue right after the text (the whole card opens the course). */
 .home-course-card .home-card-overview .scs-course-description-text{margin:0;text-align:justify;hyphens:auto;overflow-wrap:anywhere}
 .home-course-card .home-card-overview .scs-course-description-text[data-truncated=false]:not([data-measure]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
-.home-course-card .home-card-overview .scs-description-desktop{display:none}
-.home-course-card .home-card-overview .scs-course-description-toggle{color:var(--accent-dark);font-weight:700;text-decoration:none;white-space:nowrap}
-:root[data-theme="dark"] .home-course-card .home-card-overview .scs-course-description-toggle{color:var(--accent)}
+html body .home-course-card .home-card-overview .scs-description-desktop{display:none}
+html body .home-course-card .home-card-overview .scs-description-mobile{display:inline}
+html body .home-course-card .home-card-overview .scs-course-description-toggle{display:inline;color:var(--accent-dark);font-weight:700;text-decoration:none;white-space:nowrap}
+:root[data-theme="dark"] html body .home-course-card .home-card-overview .scs-course-description-toggle{display:inline;color:var(--accent)}
