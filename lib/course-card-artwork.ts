@@ -25,7 +25,11 @@ const trackArt: Partial<Record<Track,string>> = {
  "Artificial Intelligence and Machine Learning":"programming",
 };
 
-export function courseCardArtwork(slug:string,track:Track):string|undefined {
+export function courseCardArtwork(slug:string,track:Track,uploaded?:string):string|undefined {
+ if(uploaded)return uploaded;
  const key=Object.hasOwn(courseArt,slug)?courseArt[slug]:trackArt[track];
  return key?`/course-art/${key}.webp`:undefined;
 }
+
+// Every card shows a picture on its left. A course without its own artwork gets the SCS shield, shown plain on a soft background.
+export const courseCardImage=(slug:string,track:Track,uploaded?:string)=>courseCardArtwork(slug,track,uploaded)??"/logo-shield.svg";

@@ -17,6 +17,10 @@ import {WaitlistSlot} from "@/app/waitlist-slot";
 import {courseBrief,DEPARTMENT,pythonDetails,publicCourseTitle} from "@/lib/programme";
 import {NOINDEX_ROBOTS,publicPageMetadata} from "@/lib/seo";
 import {durationText} from "@/lib/duration";
+import {PosterTheme} from "@/app/poster-theme";
+import {CourseDescription} from "@/app/course-description";
+import {courseCardImage} from "@/lib/course-card-artwork";
+import "@/app/detail-poster.css";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const course=await lookup((await params).slug);
@@ -53,8 +57,9 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
    provider:{"@type":"EducationalOrganization",name:"Short Course Studio",url:"https://www.shortcoursestudio.in/"},
    ...(c.feePaise>0?{offers:{"@type":"Offer",priceCurrency:"INR",price:c.feePaise/100,category:"Paid"}}:{}),
    hasCourseInstance:{"@type":"CourseInstance",courseMode:"online",...(hours?{courseWorkload:"PT"+hours+"H"}:{})}}}/>
-  <section className="detail-hero k-detail-hero">
-   <div className="wrap">
+  <PosterTheme className="detail-hero k-detail-hero scs-detail-poster" artwork={courseCardImage(c.slug,c.track,(c as {artwork?:string}).artwork)} hasFaculty={false}>
+   <div className="scs-detail-bg" aria-hidden="true" style={{backgroundImage:"url("+courseCardImage(c.slug,c.track,(c as {artwork?:string}).artwork)+")"}}/><div className="scs-detail-shade" aria-hidden="true"/>
+   <div className="wrap scs-detail-content">
     <p className="k-breadcrumb"><a href="/courses">Courses</a> / <a href={backHref}>{c.track}</a> / <span>{publicCourseTitle(c)}</span></p>
     <BackLink className="back" href={backHref}><ArrowLeft size={16}/> Back to {c.track}</BackLink>
     <div className="k-detail-chips">
@@ -63,7 +68,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <span className="k-pill muted">{day?(registration?publicCourseTitle(registration):CRASH_TITLE).toUpperCase()+" · DAY "+day:exclusive?"EXCLUSIVE SHORT-TERM COURSE":"REGULAR SHORT-TERM COURSE"}</span>
     </div>
     <h1>{publicCourseTitle(c)}</h1>
-    <p className="k-detail-subtitle">{c.blurb}</p>
+    <div className="k-detail-subtitle scs-detail-overview"><CourseDescription text={c.blurb} always/></div>
     <div className="k-detail-meta-row">
      <span className="k-detail-meta-item"><CalendarDays size={18} aria-hidden="true"/> {durationText(c)}</span>
      <span className="k-detail-meta-item"><Clock size={18} aria-hidden="true"/> {regSchedule}</span>
@@ -73,7 +78,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
     {!day&&!exclusive&&<div style={{marginTop:16}}><Facts fee={priceText(c.feePaise)}/></div>}
     {python&&<a className="textlink" href="/brochure.pdf" target="_blank" rel="noopener">Download the detailed brochure <ArrowDownToLine size={17}/></a>}
    </div>
-  </section>
+  </PosterTheme>
 
   <div className="wrap k-detail-body">
    <div className="k-detail-main">

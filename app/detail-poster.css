@@ -1,0 +1,15 @@
+/* Course page header: the course picture is the background, colours come from the picture. */
+html body .detail-hero.k-detail-hero.scs-detail-poster{position:relative;isolation:isolate;overflow:hidden;color:#fffaf5;background:rgb(var(--poster-dark));--ink:#fffaf5;--muted:rgb(var(--poster-light))}
+.scs-detail-bg,.scs-detail-shade{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.scs-detail-bg{background-size:cover;background-position:center}
+.scs-detail-shade{background:linear-gradient(90deg,rgb(var(--poster-dark) / .96) 0%,rgb(var(--poster-dark) / .90) 45%,rgb(var(--poster-dark) / .55) 100%)}
+html body .detail-hero.scs-detail-poster h1,html body .detail-hero.scs-detail-poster .k-breadcrumb,html body .detail-hero.scs-detail-poster .k-breadcrumb a,html body .detail-hero.scs-detail-poster .back,html body .detail-hero.scs-detail-poster .k-detail-meta-item,html body .detail-hero.scs-detail-poster .textlink{color:#fffaf5}
+html body .detail-hero.scs-detail-poster .k-breadcrumb span{color:rgb(var(--poster-light))}
+html body .detail-hero.scs-detail-poster .k-detail-meta-item svg{color:rgb(var(--poster-light))}
+html body .detail-hero.scs-detail-poster .k-pill{background:rgb(var(--poster-dark) / .7);color:#fffaf5;border-color:rgb(var(--poster-light) / .6)}
+html body .detail-hero.scs-detail-poster .k-detail-subtitle{max-width:72ch}
+html body .scs-detail-overview .scs-course-description-text{margin:0;color:#fffaf5;font-size:17px;line-height:1.6;text-align:justify;hyphens:auto}
+html body .scs-detail-overview .scs-description-desktop{display:none}
+html body .scs-detail-overview .scs-course-description-toggle{background:none;border:0;padding:0;font:inherit;font-weight:700;color:rgb(var(--poster-light));cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+html body .detail-hero.scs-detail-poster [class*=facts] *,html body .detail-hero.scs-detail-poster .facts *{color:#fffaf5}
+@media(max-width:767px){.scs-detail-shade{background:linear-gradient(180deg,rgb(var(--poster-dark) / .88),rgb(var(--poster-dark) / .94))}.scs-detail-overview .scs-course-description-text{font-size:15px}}
