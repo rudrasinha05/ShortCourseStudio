@@ -113,3 +113,11 @@ test("class time changes are described, new times are not 'changes'",()=>{
  assert.equal(d.length,1);assert.match(d[0],/Day 1/);
  assert.deepEqual(describeTimeChange(a,a),[]);
 });
+
+import {passGivesSeat} from "../lib/batch-phase.ts";
+test("only a pass issued with the seat option gives a seat",()=>{
+ const x=parseExtras(JSON.stringify({passes:[{h:"a",email:"a@b.c",exp:"2027-02-01T00:00:00Z",seat:true},{h:"b",email:"b@b.c",exp:"2027-02-01T00:00:00Z"}]}));
+ assert.equal(passGivesSeat(x,"a"),true);
+ assert.equal(passGivesSeat(x,"b"),false);
+ assert.equal(passGivesSeat(x,"zzz"),false);
+});

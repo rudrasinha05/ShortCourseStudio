@@ -1,4 +1,4 @@
-import {checkLatePass} from "@/lib/batch-extras";
+import {checkLatePass,latePassSeat} from "@/lib/batch-extras";
 import {getSiteUser,portalLoginPath} from "../site-auth";
 import {PaymentStatusCheck} from "./payment-status-check";
 import {checkoutStatus,checkoutUrl,getBillingAddress} from "@/lib/billing";
@@ -70,7 +70,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
  const storedBatchMap=new Map(storedBatchCodes.map(r=>[r.slug+":"+r.batch,r.code]));
  const options=row||!user?[]:await Promise.all(courses.filter(c=>!cDayNumber(c.slug)).map(async c=>{
   const lateToken=typeof p.late==="string"?p.late:"";
-  const lateOk=!!lateToken&&c.slug===selectedSlug&&c.status==="open"&&c.intakeConstraint==="deadline"&&!!user?.email&&await checkLatePass(c.slug,c.batch,lateToken,user.email);
+  const lateOk=!!lateToken&&c.slug===selectedSlug&&c.status==="open"&&(c.intakeConstraint==="deadline"||c.intakeConstraint==="full")&&!!user?.email&&await checkLatePass(c.slug,c.batch,lateToken,user.email)&&(c.intakeConstraint==="deadline"||await latePassSeat(c.slug,c.batch,lateToken,user.email));
   const open=canApply(c)||lateOk,batchRules=open?await getBatchRules(c.slug,c.batch):null;
   const courseId=await courseIdFor(c.slug,c.title);
   let batchId=storedBatchMap.get(c.slug+":"+c.batch);

@@ -22,7 +22,7 @@ export async function POST(req:Request){
     case "settings":r=await saveBatchSettings(actor,slug,batch,{opensAt:v("opensAt"),minStudents:v("minStudents"),attendanceMin:v("attendanceMin"),autoClose:v("autoClose"),autoComplete:v("autoComplete")});break;
     case "complete":r=await markCompleted(actor,slug,batch);break;
     case "reopen":r=await reopenCompleted(actor,slug,batch,v("reason"));break;
-    case "pass":r=await issueLatePass(actor,slug,batch,v("email"),origin);break;
+    case "pass":r=await issueLatePass(actor,slug,batch,v("email"),origin,v("seat")==="1");break;
     case "transfer":r=await transferApplication(actor,v("application").trim(),v("target"),v("reason"));break;
     case "waitlist":r=await rollWaitlist(actor,slug,batch);break;
     case "launch":r=await launchBatch(actor,slug,v);break;

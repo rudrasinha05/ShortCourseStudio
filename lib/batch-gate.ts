@@ -17,9 +17,9 @@ const deny=(code:GateCode,message:string):GateResult=>({ok:false,code,message});
 
 // `batch` is the batch the student applied to. For apply it must be the current batch (when given).
 // For pay and slip, only the applied batch matters: money for an older batch is handled by the late payment queue.
-export function batchGate(course0:GateCourse|null|undefined,action:GateAction,batch?:string,opts?:{latePass?:boolean}):GateResult{
+export function batchGate(course0:GateCourse|null|undefined,action:GateAction,batch?:string,opts?:{latePass?:boolean;seatPass?:boolean}):GateResult{
  // A late pass or a late-admitted application skips the deadline only. Seats, pause and status still apply.
- const course=opts?.latePass&&course0?.intakeConstraint==="deadline"?{...course0,intakeConstraint:null}:course0;
+ const course=(opts?.latePass&&course0?.intakeConstraint==="deadline")||(opts?.seatPass&&course0?.intakeConstraint==="full")?{...course0!,intakeConstraint:null}:course0;
  if(action==="apply"){
   if(course?.intakePaused)return deny("paused","New applications are temporarily paused.");
   if(!course||!canApply(course)||(batch&&batch!==course.batch)){

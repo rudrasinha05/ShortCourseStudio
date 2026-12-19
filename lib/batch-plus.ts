@@ -67,17 +67,17 @@ export async function reopenCompleted(actor:string,slug:string,batch:string,reas
 }
 
 // ---- late admission -----------------------------------------------------------
-export async function issueLatePass(actor:string,slug:string,batch:string,email:string,origin:string):Promise<Result>{
+export async function issueLatePass(actor:string,slug:string,batch:string,email:string,origin:string,seat=false):Promise<Result>{
  const c=await current(slug,batch);
  if(!c)return bad("That is not the current batch of this course.");
  if(c.status!=="open")return bad("Open applications first. A late pass only skips the deadline.");
- if(c.intakeConstraint!=="deadline")return bad("The deadline has not passed, so the student can apply normally.");
+ if(c.intakeConstraint!=="deadline"&&!(seat&&c.intakeConstraint==="full"))return bad(seat?"Neither the deadline has passed nor the batch is full, so the student can apply normally.":"The deadline has not passed, so the student can apply normally.");
  const mail=email.trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)||mail.length>160)return bad("Enter a valid student email.");
- const {token,expires}=await createLatePass(slug,batch,mail);
+ const {token,expires}=await createLatePass(slug,batch,mail,Date.now(),seat);
  const link=origin+"/apply?course="+encodeURIComponent(slug)+"&late="+token;
- await audit(actor,"late admission pass for "+mail,slug+"/"+batch);
- await sendTransactional(mail,"Late admission: "+c.title,"The admission deadline for "+c.title+" has passed, but our team has allowed you to apply. Use this personal link before "+new Date(expires).toUTCString()+" and sign in with this email address:\n\n"+link);
+ await audit(actor,"late admission pass for "+mail+(seat?" (with seat)":""),slug+"/"+batch);
+ await sendTransactional(mail,"Late admission: "+c.title,"The admission deadline for "+c.title+" has passed or its seats are full, but our team has allowed you to apply. Use this personal link before "+new Date(expires).toUTCString()+" and sign in with this email address:\n\n"+link);
  return okay("Pass created and emailed. It works once and expires in 48 hours.",link);
 }
 export const latePassValid=checkLatePass;

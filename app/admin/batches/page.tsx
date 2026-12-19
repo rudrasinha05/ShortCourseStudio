@@ -91,8 +91,9 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
     <form method="post" action="/admin/batches/action" className="formpanel"><input type="hidden" name="op" value="waitlist"/><input type="hidden" name="slug" value={sel.slug}/><input type="hidden" name="batch" value={sel.batch}/>
      <p>Offer free seats to the first people on the waitlist. An offer lasts {WAITLIST_OFFER_HOURS} hours, then it goes to the next person.</p><button className="btn secondary" type="submit">Offer seats to next in line</button></form>
     <form method="post" action="/admin/batches/action" className="formpanel"><input type="hidden" name="op" value="pass"/><input type="hidden" name="slug" value={sel.slug}/><input type="hidden" name="batch" value={sel.batch}/>
-     <p>Late admission: one named student can apply after the deadline. The link works once and expires in {LATE_PASS_HOURS} hours.</p>
-     <label>Student email<input type="email" name="email" required maxLength={160}/></label><button className="btn secondary" type="submit">Create and email pass</button></form>
+     <p>Late admission: one named student can apply after the deadline (or into a full batch, if you tick the box). The link works once and expires in {LATE_PASS_HOURS} hours.</p>
+     <label>Student email<input type="email" name="email" required maxLength={160}/></label>
+     <label className="bm-check"><input type="checkbox" name="seat" value="1"/> Also allow when the seat limit is full</label><button className="btn secondary" type="submit">Create and email pass</button></form>
     <form method="post" action="/admin/batches/action" className="formpanel"><input type="hidden" name="op" value="transfer"/><input type="hidden" name="slug" value={sel.slug}/><input type="hidden" name="batch" value={sel.batch}/>
      <p>Move one application to another batch of this course.</p>
      <label>Application reference<input name="application" required maxLength={40} placeholder="SCS-…"/></label><label>Target batch ID<input name="target" required maxLength={30}/></label><label>Reason<input name="reason" required maxLength={200}/></label>

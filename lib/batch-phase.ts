@@ -9,7 +9,7 @@ export const WAITLIST_OFFER_HOURS=24;
 export const AUTO_COMPLETE_AFTER_HOURS=24;
 export const TICK_MINUTES=10;
 
-export type LatePass={h:string;email:string;exp:string;app?:string};
+export type LatePass={h:string;email:string;exp:string;app?:string;seat?:boolean};
 export type BatchExtras={
  opensAt?:string;       // ISO time. Admission opens by itself at this time.
  minStudents?:number;   // Needed to run. Admin is alerted when the deadline is near and fewer are enrolled.
@@ -39,7 +39,7 @@ export function parseExtras(raw:string|null|undefined):BatchExtras{
  const x=iso(j.cancelledAt);if(x)out.cancelledAt=x;
  if(Array.isArray(j.passes))out.passes=j.passes.flatMap(p=>{
   const q=p as Record<string,unknown>;
-  return typeof q?.h==="string"&&typeof q.email==="string"&&iso(q.exp)?[{h:q.h,email:q.email,exp:iso(q.exp)!,...(typeof q.app==="string"?{app:q.app}:{})}]:[];
+  return typeof q?.h==="string"&&typeof q.email==="string"&&iso(q.exp)?[{h:q.h,email:q.email,exp:iso(q.exp)!,...(typeof q.app==="string"?{app:q.app}:{}),...(q.seat===true?{seat:true}:{})}]:[];
  }).slice(-200);
  if(flag(j.autoClose))out.autoClose=true;
  if(flag(j.autoComplete))out.autoComplete=true;
@@ -92,6 +92,8 @@ export function attendanceEligibility(attended:number,total:number,min?:number){
 }
 
 export const lateAdmitted=(x:BatchExtras,applicationId:string)=>!!x.lateApps?.includes(applicationId);
+// A pass issued with the seat option also lets the student in when the seat limit is reached.
+export const passGivesSeat=(x:BatchExtras,hash:string)=>!!x.passes?.find(p=>p.h===hash)?.seat;
 export function validPass(x:BatchExtras,hash:string,email:string,now:number){
  const p=x.passes?.find(p=>p.h===hash);
  return !!p&&!p.app&&p.email===email.trim().toLowerCase()&&Date.parse(p.exp)>now;

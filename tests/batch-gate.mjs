@@ -36,3 +36,13 @@ test("unpublished or incomplete batches are not open",()=>{
  assert.equal(applicationsOpen(as({schedule:" "})),false);
  assert.equal(applicationsOpen(as({mode:""})),false);
 });
+
+test("a seat pass lets one student into a full batch; a plain late pass does not",()=>{
+ const full={status:"open",schedule:"s",mode:"Online",intakeConstraint:"full",batch:"b1"};
+ assert.equal(batchGate(full,"apply","b1",{latePass:true}).ok,false);
+ assert.equal(batchGate(full,"apply","b1",{latePass:true,seatPass:true}).ok,true);
+ const paused={...full,intakePaused:true};
+ assert.equal(batchGate(paused,"apply","b1",{latePass:true,seatPass:true}).ok,false,"pause still wins");
+ const deadline={...full,intakeConstraint:"deadline"};
+ assert.equal(batchGate(deadline,"apply","b1",{seatPass:true}).ok,false,"seat pass does not skip the deadline");
+});
