@@ -5,7 +5,7 @@ import {ChevronLeft,ChevronRight,Pause,Play} from "lucide-react";
 export type Tip={n:number;text:string;chapter:string};
 // Slides change by themselves every few seconds. Hover, keyboard focus, a hidden tab, the pause button and
 // "reduce motion" all stop the movement, so nobody loses their place while reading.
-export function TipsSlideshow({slides,seconds=5}:{slides:Tip[][];seconds?:number}){
+export function TipsSlideshow({slides,seconds=15}:{slides:Tip[][];seconds?:number}){
  const [i,setI]=useState(0);
  const [paused,setPaused]=useState(false);
  const [hold,setHold]=useState(false);

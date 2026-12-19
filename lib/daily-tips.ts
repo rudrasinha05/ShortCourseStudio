@@ -2,7 +2,7 @@
 // a day never repeats a tip, and consecutive days do not repeat for about 250 days.
 export const TIPS_PER_DAY=12;
 export const TIPS_PER_SLIDE=4;
-export const SLIDE_SECONDS=5;
+export const SLIDE_SECONDS=15;
 const STRIDE=1243; // coprime with 3000, so the walk visits every tip before repeating, and neighbours come from different chapters
 
 export const dayNumber=(istDate:string)=>{const t=Date.parse(istDate+"T00:00:00Z");return Number.isFinite(t)?Math.floor(t/86400000):0;};

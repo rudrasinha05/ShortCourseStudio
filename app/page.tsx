@@ -9,7 +9,7 @@ import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDa
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,istToday,priceText} from "@/lib/admin-controls";
 import {TipsSlideshow} from "./tips-slideshow";
-import {pickDailyTips,toSlides} from "@/lib/daily-tips";
+import {pickDailyTips,toSlides,SLIDE_SECONDS} from "@/lib/daily-tips";
 import {TIPS,TIP_CHAPTERS} from "@/lib/tips-data";
 import {HomeCourseDiscovery} from "./home-course-discovery";
 import {discoveryList} from "./catalogue";
@@ -87,7 +87,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   <section className="wrap home-section home-split" data-reveal>
    <div className="home-notices" id="notices"><div className="section-head"><div><span className="eyebrow">NOTICES</span><h2>Latest updates</h2></div></div>
     {notices.length?<ul className="notice-board">{notices.map(n=><li key={n.title+n.date}><span className="notice-date">{dateText(n.date)}</span><div><strong>{n.link?<a href={n.link}>{n.title}</a>:n.title}</strong></div></li>)}</ul>:<p className="mutedbox"><Megaphone size={16} aria-hidden="true"/> No new notices right now. New batches and announcements will appear here.</p>}
-    <TipsSlideshow slides={tipSlides}/>
+    <TipsSlideshow slides={tipSlides} seconds={SLIDE_SECONDS}/>
    </div>
    <div className="home-notices"><div className="section-head"><div><span className="eyebrow">HOW IT WORKS</span><h2>Your learning journey</h2></div></div>
     <ol className="journey">{JOURNEY.map(({icon:Icon,title,text},i)=><li key={title}><span className="journey-icon"><Icon size={18} aria-hidden="true"/></span><div><strong>{i+1}. {title}</strong><p>{text}</p></div></li>)}</ol>
