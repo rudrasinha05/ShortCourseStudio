@@ -18,6 +18,7 @@ import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList,Heart
 import {Badge,Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {CourseSlideshow} from "./course-slideshow";
+import {courseCardArtwork} from "@/lib/course-card-artwork";
 import {CourseGroup,JourneyCard} from "./course-cards";
 import "./student-dash.css";
 import {canApply,db,getCourses,intakeStatus,isPaidState,publicCatalogue} from "@/lib/enrollment";
@@ -159,7 +160,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
       <CourseGroup title="Past courses" count={enrolled.filter(r=>isPast(r.id)).length} empty="Finished courses and certificates will appear here.">{enrolled.filter(r=>isPast(r.id)).map(r=>pastCard(r))}</CourseGroup>
      </div></section>}
      <a className="textlink" href="/guidelines/students">Read the student guidelines <ArrowRight size={15} aria-hidden="true"/></a>
-     <CourseSlideshow slides={slides.map(c=>({...c,title:publicCourseTitle(c)}))}/>
+     <CourseSlideshow slides={slides.map(c=>({...c,title:publicCourseTitle(c),art:courseCardArtwork(c.slug,c.track)}))}/>
     </>}
   {view==="courses"&&<section className="portal-section" id="enrolled">
    {selectedEnrollment?<a className="textlink" href={studentUrl("courses")}>← Back to My courses</a>:<h2>Enrolled courses</h2>}

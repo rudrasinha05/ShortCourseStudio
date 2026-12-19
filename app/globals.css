@@ -1752,3 +1752,16 @@ html[data-theme=dark] .admin-progress i,html[data-theme=dark] .course-rail-dots 
 @keyframes tips-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.tips-slide.on{animation:none}.tips-bar{display:none}}
 @media (max-width:560px){.tips-stage{min-height:300px}}
+
+/* Student featured-course slideshow: picture on the left, description limited to 3 lines with a More button */
+.portal-slide{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:clamp(14px,3vw,28px);align-items:center}
+.portal-slide-art{border-radius:12px;overflow:hidden;background:var(--accent-soft);border:1px solid var(--line);aspect-ratio:12/10}
+.portal-slide-art img{width:100%;height:100%;object-fit:cover;display:block}
+.portal-slide-art img.plain{object-fit:contain;padding:22%}
+.portal-slide-text{min-width:0}
+.portal-blurb p{margin:0;text-align:justify;hyphens:auto;max-width:70ch;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.portal-blurb p.open{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
+.portal-more{margin:4px 0 0;padding:4px 0;min-height:32px;background:none;border:0;color:var(--accent-dark);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+html[data-theme=dark] .portal-more{color:var(--accent)}
+.portal-slide .actions{margin-top:12px}
+@media(max-width:700px){.portal-slide{grid-template-columns:1fr}.portal-slide-art{aspect-ratio:16/8}}
