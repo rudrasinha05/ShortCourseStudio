@@ -1,0 +1,12 @@
+public/course-art/aws-pastel.webp
+public/course-art/aws-v2.webp
+public/course-art/aws.webp
+public/course-art/networks-pastel.webp
+public/course-art/networks-v2.webp
+public/course-art/networks.webp
+public/course-art/programming-pastel.webp
+public/course-art/programming-v2.webp
+public/course-art/programming.webp
+public/course-art/sql-pastel.webp
+public/course-art/sql-v2.webp
+public/course-art/sql.webp

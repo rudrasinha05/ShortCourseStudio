@@ -4,6 +4,7 @@ import {cfg} from "@/lib/enrollment";
 import {facultyPhotoKey} from "@/lib/faculty-photo";
 
 const facultyPhotos: Readonly<Record<string, string>> = {
+ "e685ba0b-afc7-427c-81af-4e7fb87ba5dd": "/faculty/horesh-kumar.webp",
  "33b28284-a465-40ad-ad68-e69dc0689ab0": "/faculty/vikul-kumar.webp",
 };
 

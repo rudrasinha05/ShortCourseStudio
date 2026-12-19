@@ -1,3 +1,4 @@
+import {StepIntroduction} from "./step-introduction";
 import "@/app/public-restyle.css";
 import {JsonLd} from "@/app/json-ld";
 import {headers} from "next/headers";
@@ -75,7 +76,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    <div className="home-hero-copy">
     <span className="eyebrow">GL Bajaj · CSE (AI) · Career Development Centre</span>
     <h1>{content.headline||"One skill. Proof you can show."}</h1>
-    <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Built by GL Bajaj for students who learn by doing."}</p>
+    {content.intro?<p className="step-introduction">{content.intro}</p>:<StepIntroduction/>}
     <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
     <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> Instructor-led format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
    </div>
@@ -101,7 +102,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   <section className="wrap home-section" data-reveal id="popular">
    <div className="section-head"><div><span className="eyebrow">COURSES</span><h2>Popular courses</h2></div><a className="textlink" href="/courses">View all courses <ArrowRight size={15} aria-hidden="true"/></a></div>
    <CourseRail label="Popular courses">{spotlight.map(c=>{
-    const artwork=courseCardArtwork(c.slug,c.track);
+    const artwork=courseCardArtwork(c.slug,c.track,c.artwork);
     const status=<Badge status={intakeStatus(c)}/>;
     return <a className="card home-course-card" data-scs-course-card={artwork?"true":undefined} href={courseHref(c.slug)} key={c.slug}>
      {artwork&&<CourseCardArtwork src={artwork} status={status}/>}
