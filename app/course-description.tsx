@@ -36,12 +36,13 @@ export function CourseDescription({text,always=false,moreLabel="more..."}:{text:
     if(fits()){setPreview(null);return;}
     const toggle=document.createElement("button");
     toggle.type="button";toggle.className="scs-course-description-toggle";toggle.textContent=moreLabel;
+    const gap=!moreLabel.startsWith("...");
     const words=text.trim().split(/\s+/);
     const findPrefix=(tokens:string[],separator:string)=>{
      let low=0,high=tokens.length,best="";
      while(low<=high){
       const mid=Math.floor((low+high)/2),candidate=tokens.slice(0,mid).join(separator);
-      probe.replaceChildren(document.createTextNode(candidate+(candidate?" ":"")),toggle);
+      probe.replaceChildren(document.createTextNode(candidate+(candidate&&gap?" ":"")),toggle);
       if(fits()){best=candidate;low=mid+1;}else high=mid-1;
      }
      return best;
@@ -58,6 +59,6 @@ export function CourseDescription({text,always=false,moreLabel="more..."}:{text:
  const truncated=preview!==null&&!expanded;
  return <p id={id} ref={ref} className="scs-course-description-text" data-truncated={truncated} data-expanded={expanded}>
   <span className="scs-description-desktop">{text}</span>
-  <span className="scs-description-mobile">{truncated?preview:text}{preview!==null&&<>{" "}<button type="button" className="scs-course-description-toggle" aria-expanded={expanded} aria-controls={id} onClick={()=>setExpanded(v=>!v)}>{expanded?"less":moreLabel}</button></>}</span>
+  <span className="scs-description-mobile">{truncated?preview:text}{preview!==null&&<>{moreLabel.startsWith("...")&&!expanded?"":" "}<button type="button" className="scs-course-description-toggle" aria-expanded={expanded} aria-controls={id} onClick={()=>setExpanded(v=>!v)}>{expanded?"less":moreLabel}</button></>}</span>
  </p>;
 }
