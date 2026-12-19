@@ -141,9 +141,9 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     return <article className="panel portal-panel faculty-batch-card" key={a.slug+"/"+a.batch}>
      <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:8,marginBottom:6}}>
       <span className="k-pill mono-outline">{ids?`${ids.courseId} · ${batchId}`:`Batch ${a.batch}`}</span>
-      <span className="k-pill">{done.size} of 5 days complete · {rosters[i].enrolled} enrolled</span>
+      <span className="k-pill">{done.size} of {dayN} days complete · {rosters[i].enrolled} enrolled</span>
      </div>
-     <h3>{c?.title??a.slug}</h3><p>{ids?<>Course ID <code>{ids.courseId}</code> · Batch ID <code>{batchId}</code> · </>:null}Batch {a.batch} · <strong>{percent}% complete</strong> · {5-done.size} classes remaining · {rosters[i].enrolled} enrolled student{rosters[i].enrolled===1?"":"s"}</p>
+     <h3>{c?.title??a.slug}</h3><p>{ids?<>Course ID <code>{ids.courseId}</code> · Batch ID <code>{batchId}</code> · </>:null}Batch {a.batch} · <strong>{percent}% complete</strong> · {Math.max(0,dayN-done.size)} classes remaining · {rosters[i].enrolled} enrolled student{rosters[i].enrolled===1?"":"s"}</p>
      <progress max={100} value={percent} aria-label={(c?.title??a.slug)+" completion"}/>
      <div className="panel" style={{padding:"14px 16px",margin:"12px 0",background:"var(--surface-2)"}} aria-label="Before you start checklist">
       <strong style={{display:"block",fontSize:13.5,marginBottom:8}}>Before you start</strong>

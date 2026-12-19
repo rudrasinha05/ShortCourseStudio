@@ -1,5 +1,5 @@
 import {CORE_TRACKS,GL_BAJAJ_TRACKS} from "@/lib/courses";
-import {teachingDays} from "@/lib/portals";
+import {CurriculumFields} from "./curriculum-fields";
 
 export function CourseIdentification(){
  return <div className="portal-fields">
@@ -12,17 +12,7 @@ export function CourseIdentification(){
  </div>;
 }
 
-export function CurriculumFields({hours=false}:{hours?:boolean}){
- return <div className="faculty-session-plan">{teachingDays.map(day=><fieldset key={day}>
-  <legend>Unit {["I","II","III","IV","V"][day-1]}</legend>
-  <label>Topics and subtopics<input name={"topic"+day} required minLength={2} maxLength={140}/></label>
-  <label>Practical or class activity<textarea name={"practical"+day} required minLength={2} maxLength={320} rows={2}/></label>
-  {hours&&<div className="portal-fields">
-   <label>Theory hours<input name={"theory"+day} type="number" min="0" max="500" step="0.25" required/></label>
-   <label>Practical hours<input name={"lab"+day} type="number" min="0" max="500" step="0.25" required/></label>
-  </div>}
- </fieldset>)}</div>;
-}
+export {CurriculumFields};
 
 export function CatalogueReviewFields(){
  return <fieldset className="faculty-proposal-part">
@@ -32,6 +22,6 @@ export function CatalogueReviewFields(){
   <label>Prerequisites<input name="level" required minLength={2} maxLength={80}/></label>
   <label>Expected final student deliverable<textarea name="outcome" required minLength={2} maxLength={300}/></label>
   <label>Software / tools<input name="tools" required minLength={2} maxLength={250}/></label>
-  <CurriculumFields/>
+  <CurriculumFields followName="lectureCount"/>
  </fieldset>;
 }

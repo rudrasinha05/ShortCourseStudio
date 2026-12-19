@@ -10,6 +10,7 @@ import {PenaltyField} from "@/app/penalty-field";
 import {TestBuilder} from "@/app/test-builder";
 import {DayTabs} from "@/app/day-tabs";
 import "@/app/test-builder.css";
+import {CurriculumFields} from "@/app/faculty/curriculum-fields";
 import {FINAL_DAY,dayList,daysFromDetails,finalMaterial} from "@/lib/course-days";
 import {batchCode,courseAndBatchIds,formatBatchCode,nextBatchKey} from "@/lib/ids";
 import {adminDashboard} from "@/lib/portals";
@@ -127,7 +128,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <label>Subject<select name="track">{Object.keys(TRACK_DETAILS).map(k=><option key={k}>{k}</option>)}</select></label>
      <label>Format<select name="format"><option value="regular">Regular</option><option value="exclusive">Exclusive</option></select></label>
      <label>Summary<textarea name="summary" maxLength={450} required/></label><Field name="outcome" label="Learning outcome" max={300}/><Field name="instructor" label="Instructor" max={100}/><Field name="tools" label="Tools" max={150}/>
-     {[0,1,2,3,4].map(i=><fieldset key={i}><legend>Day {i+1}</legend><Field name={"topic"+i} label="Topic" max={140}/><label>Practical<textarea name={"practical"+i} maxLength={320} required/></label></fieldset>)}
+     <CurriculumFields base={0} ownName="dayTotal" label="Day"/>
      <button className="btn primary">Create draft</button>
     </form>
    </details>

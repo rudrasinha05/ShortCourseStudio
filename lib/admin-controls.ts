@@ -204,7 +204,7 @@ export async function saveCatalogueCourse(actor:string,val:Reader){
  if(val("create")==="yes"){
   const {TRACK_DETAILS}=await import("./courses");
   const title=val("title").trim(),track=val("track"),summary=val("summary").trim(),outcome=val("outcome").trim(),format=val("format"),instructor=val("instructor").trim(),tools=val("tools").trim();
-  const days=Array.from({length:5},(_,i)=>[val("topic"+i).trim(),val("practical"+i).trim()]);
+  const dayTotal=Math.max(1,Math.min(60,Math.trunc(Number(val("dayTotal")))||5)),days=Array.from({length:dayTotal},(_,i)=>[val("topic"+i).trim(),val("practical"+i).trim()]);
   if(!slug.startsWith("studio-")||state!=="draft"||title.length<3||title.length>100||!Object.hasOwn(TRACK_DETAILS,track)||!["regular","exclusive"].includes(format)||summary.length<4||summary.length>450||outcome.length<4||outcome.length>300||instructor.length>100||tools.length>150||days.some(([a,b])=>a.length<2||a.length>140||b.length<2||b.length>320))return false;
   const r=await d.prepare("INSERT INTO course_catalogue(slug,visibility,definition) VALUES(?,'draft',?) ON CONFLICT(slug) DO NOTHING").bind(slug,JSON.stringify({slug,title,track,blurb:summary,outcome,days,level:"All levels",tools:tools||"To be announced",instructor:instructor||undefined,exclusive:format==="exclusive"||undefined})).run();
   if(r.meta.changes){

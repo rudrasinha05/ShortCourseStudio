@@ -290,7 +290,7 @@ export async function POST(req:Request){
    if(structured&&existing?.batch!==val("batch"))return admin("course-batch-stale");
    const schedule=readAdminSchedule(val,existing??{schedule:"",mode:""},structured);
    if(!schedule)return admin("schedule-invalid");
-   const error=await saveCourse(slug,{title:val("title"),blurb:val("blurb"),outcome:val("outcome"),days:Array.from({length:5},(_,i)=>[val("topic"+i),val("practical"+i)]),...schedule,batch:val("batch"),status:val("status")},structured?val("batch"):undefined);
+   const error=await saveCourse(slug,{title:val("title"),blurb:val("blurb"),outcome:val("outcome"),days:Array.from({length:Math.max(1,Math.min(60,Math.trunc(Number(val("dayTotal")))||5))},(_,i)=>[val("topic"+i),val("practical"+i)]),...schedule,batch:val("batch"),status:val("status")},structured?val("batch"):undefined);
    if(!error)await audit(actorFor(req),"edit course",slug);
    return admin(error??"saved");
   }

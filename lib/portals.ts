@@ -2,6 +2,7 @@ import {z} from "zod";
 import {parseTeachingDetails,teachingDetailsPrefix} from "./course-teaching-details";
 import {cfg,db,enrolledSql,getCourses} from "./enrollment";
 import {TRACKS,cDayNumber} from "./courses";
+import {MAX_COURSE_DAYS} from "./course-days";
 import {codePattern,refPattern} from "./form-workflows";
 import {getApplication} from "./enrollment";
 
@@ -16,7 +17,8 @@ export type Proposal={id:string;faculty_id:string;title:string;track:string;form
 export type Assignment={slug:string;batch:string;faculty_id:string;earned:number;paid:number};
 export type Progress={slug:string;batch:string;day:number};
 type StudentRow={id:string;slug:string;batch:string;review_state:string;payment_state:string;class_access:number};
-export const teachingDays=[1,2,3,4,5] as const;
+export const teachingDays=[1,2,3,4,5] as const; // course outcomes CO1..CO5 (not the class days)
+export const unitNumbers=(count:number)=>Array.from({length:Math.max(1,Math.min(MAX_COURSE_DAYS,Math.trunc(count)||0))},(_,i)=>i+1);
 export const proposalSlug=(id:string)=>"faculty-"+id;
 export const money=(paise:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(paise/100);
 const field=(max:number)=>z.string().trim().min(2).max(max);
@@ -25,7 +27,7 @@ const safeLink=z.string().trim().max(700).refine(s=>{
  try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}
 });
 const facultySchema=z.object({name:field(100),email:z.string().trim().email().max(160).transform(s=>s.toLowerCase()),department:field(100),designation:field(100),qualification:z.string().trim().max(150),bio:z.string().trim().max(300)});
-const proposalSchema=z.object({title:field(100),track:z.enum(TRACKS),format:z.enum(["regular","exclusive"]),summary:field(800),outcome:field(300),level:field(80),tools:field(250),syllabusUrl:safeLink,days:z.array(z.tuple([field(140),field(320)])).length(5)});
+const proposalSchema=z.object({title:field(100),track:z.enum(TRACKS),format:z.enum(["regular","exclusive"]),summary:field(800),outcome:field(300),level:field(80),tools:field(250),syllabusUrl:safeLink,days:z.array(z.tuple([field(140),field(320)])).min(1).max(MAX_COURSE_DAYS)});
 const uuid=z.string().uuid();
 
 export async function facultyFor(user:Identity){
@@ -72,20 +74,21 @@ export async function studentApplications(user:Identity){
 
 export const maxSyllabusBytes=2*1024*1024;
 export const syllabusKey=(id:string)=>"faculty-syllabi/"+id+".pdf";
-export const proposalDetailFields = [
+export const proposalDetailFieldsFor=(units:number)=>[
  ["assignmentDetails","Assignment details"],
  ["facultyName","Faculty name"], ["email","Email ID"], ["phone","Phone number"],
  ["employer","Currently working at"], ["qualification","Highest qualification"],
  ["hours","Total hours"], ["daysCount","Number of days"], ["delivery","Mode of delivery"],
  ...teachingDays.map(day=>["co"+day,"CO"+day]),
- ...teachingDays.flatMap(day=>[["theory"+day,"Unit "+day+" theory hours"],["lab"+day,"Unit "+day+" practical hours"]]),
+ ...unitNumbers(units).flatMap(day=>[["theory"+day,"Unit "+day+" theory hours"],["lab"+day,"Unit "+day+" practical hours"]]),
  ["hardware","Hardware / lab requirements"], ["activities","Hands-on activities"], ["project","Mini-project / case study"],
  ["resources","Learning resources"], ["work","Relevant project or previous work"], ["portfolio","GitHub / portfolio / demonstration"],
  ["credential","Relevant publication or certification"], ["signedBy","Submitted by"], ["signedOn","Submission date"],
 ] as const;
+export const proposalDetailFields=proposalDetailFieldsFor(5);
 const submissionMetadata=z.object({title:field(100),track:z.enum(TRACKS),format:z.enum(["regular","exclusive"])});
-function proposalFields(val:(name:string)=>string){
- return proposalSchema.safeParse({title:val("title"),track:val("track"),format:val("format"),summary:val("summary"),outcome:val("outcome"),level:val("level"),tools:val("tools"),syllabusUrl:val("syllabusUrl"),days:teachingDays.map(d=>[val("topic"+d),val("practical"+d)])});
+function proposalFields(val:(name:string)=>string,units=5){
+ return proposalSchema.safeParse({title:val("title"),track:val("track"),format:val("format"),summary:val("summary"),outcome:val("outcome"),level:val("level"),tools:val("tools"),syllabusUrl:val("syllabusUrl"),days:unitNumbers(units).map(d=>[val("topic"+d),val("practical"+d)])});
 }
 export const proposalAttachmentUrl=(id:string,kind:"form"|"assignments"|"details")=>"/api/faculty-syllabus?id="+id+"&kind="+kind;
 const documentKey=(id:string,kind:string)=>kind==="syllabus"?syllabusKey(id):"faculty-syllabi/"+id+"/"+kind+(kind==="details"?".txt":".pdf");
@@ -103,7 +106,7 @@ export async function submitProposal(faculty:Faculty,val:(name:string)=>string,s
  if(mode&&mode!=="online"&&!upload)return false;
  if(upload&&!form)return false;
  const metadata=submissionMetadata.safeParse({title:val("title"),track:val("track"),format:val("format")});
- const online=proposalFields(val);
+ const units=Number(val("daysCount")),online=proposalFields(val,Number.isInteger(units)?units:5);
  if(!metadata.success||(!upload&&!online.success))return false;
  const x=!upload&&online.success?online.data:null;
  const files=[["syllabus",syllabus],["form",form],["assignments",assignments]] as const;
@@ -111,15 +114,15 @@ export async function submitProposal(faculty:Faculty,val:(name:string)=>string,s
   if(file&&(file.size<5||file.size>maxSyllabusBytes||file.type!=="application/pdf"||await file.slice(0,5).text()!=="%PDF-"))return false;
  }
  if(mode==="online"){
-  const counts=teachingDays.flatMap(day=>[val("theory"+day),val("lab"+day)]);
+  const counts=unitNumbers(units).flatMap(day=>[val("theory"+day),val("lab"+day)]);
   const hours=Number(val("hours")), days=Number(val("daysCount"));
   if(counts.some(v=>!/^\d+(?:\.\d{1,2})?$/.test(v)||Number(v)>500||!Number.isInteger(Number(v)*4))||
    !Number.isInteger(hours*4)||hours<=0||hours>500||counts.reduce((sum,value)=>sum+Number(value),0)!==hours||
-   !Number.isInteger(days)||days<1||days>365||!["Online","Offline","Hybrid"].includes(val("delivery"))||
+   !Number.isInteger(days)||days<1||days>MAX_COURSE_DAYS||!["Online","Offline","Hybrid"].includes(val("delivery"))||
    !val("facultyName").trim()||!z.string().email().safeParse(val("email")).success||
    !teachingDays.every(day=>val("co"+day).trim())||!val("signedBy").trim()||!/^\d{4}-\d{2}-\d{2}$/.test(val("signedOn")))return false;
  }
- const details=mode==="online"?proposalDetailFields.map(([key,label])=>[label,val(key).trim()] as const).filter(([,value])=>value):[];
+ const details=mode==="online"?proposalDetailFieldsFor(units).map(([key,label])=>[label,val(key).trim()] as const).filter(([,value])=>value):[];
  if(details.some(([,value])=>value.length>800))return false;
  const id=crypto.randomUUID(),bucket=cfg.BUCKET,keys:string[]=[];
  if(!bucket&&(files.some(([,file])=>file)||details.length))return false;
@@ -161,10 +164,11 @@ export async function reviewProposal(id:string,decision:string,val?:(name:string
  if(decision==="declined")return !!(await d.prepare("UPDATE faculty_proposals SET status='declined' WHERE id=? AND status='submitted'").bind(id).run()).meta.changes;
  const pending=await d.prepare("SELECT title,track,format,days,faculty_id FROM faculty_proposals WHERE id=? AND "+guard).bind(id).first<Pick<Proposal,"title"|"track"|"format"|"days"|"faculty_id">>();
  if(!pending)return false;
- const catalogue=pdfProposal(pending)&&val?proposalFields(key=>key==="title"||key==="track"||key==="format"?pending[key]:val(key)):null;
+ const lectures=pdfProposal(pending)?Number(val?.("lectureCount")):(JSON.parse(pending.days) as unknown[]).length;
+ const catalogue=pdfProposal(pending)&&val?proposalFields(key=>key==="title"||key==="track"||key==="format"?pending[key]:val(key),Number.isInteger(lectures)?lectures:5):null;
  if(pdfProposal(pending)&&!catalogue?.success)return false;
  const x=catalogue?.success?catalogue.data:null;
- const timing=val?parseTeachingDetails(val("hours"),val("lectureCount")):undefined;
+ const timing=val?parseTeachingDetails(val("hours"),String(lectures)):undefined;
  const qualification=val?.("qualification").trim();
  if((pdfProposal(pending)&&!qualification)||(qualification&&qualification.length>150))return false;
  const teachingDetails=timing?{...timing,facultyId:pending.faculty_id,qualification:qualification||undefined}:undefined;

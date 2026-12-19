@@ -1,3 +1,4 @@
+import {courseDayCount} from "./course-days";
 // Swarm 2 G5: reconciliation, payout statements with TDS, funnel insights and batch completion checklists.
 // Every function takes the D1 binding so tests and routes share one code path. Callers check flags and roles first.
 import {csvCell} from "./form-workflows";
@@ -150,10 +151,10 @@ export const CHECKLIST_ITEMS=[
 ] as const;
 export type ChecklistKey=typeof CHECKLIST_ITEMS[number]["key"];
 export type ChecklistItem={key:ChecklistKey;label:string;auto:boolean;computed:boolean;signed:boolean;done:boolean;detail:string};
-export const CLASS_DAYS=5;
 
 export async function checklist(d:Db,slug:string,batch:string):Promise<{items:ChecklistItem[];complete:boolean}>{
  const one=async<T>(sql:string,...args:unknown[])=>(await d.prepare(sql).bind(...args).first<T>());
+ const CLASS_DAYS=await courseDayCount(slug);
  const days=(await one<{n:number}>("SELECT COUNT(*) AS n FROM faculty_progress WHERE slug=? AND batch=? AND day BETWEEN 1 AND ?",slug,batch,CLASS_DAYS))?.n??0;
  const tests=(await one<{n:number;attempted:number}>("SELECT COUNT(*) AS n,SUM(CASE WHEN EXISTS (SELECT 1 FROM assessment_attempts t WHERE t.slug=s.slug AND t.batch=s.batch AND t.day=s.day AND t.status='submitted') THEN 1 ELSE 0 END) AS attempted FROM assessments s WHERE s.slug=? AND s.batch=?",slug,batch))??{n:0,attempted:0};
  const people=(await one<{n:number;entered:number;passed:number;certified:number}>("SELECT COUNT(*) AS n,SUM(CASE WHEN l.result IN ('passed','not_passed') THEN 1 ELSE 0 END) AS entered,SUM(CASE WHEN l.result='passed' THEN 1 ELSE 0 END) AS passed,SUM(CASE WHEN l.result='passed' AND l.certificate_id IS NOT NULL THEN 1 ELSE 0 END) AS certified FROM applications a LEFT JOIN learning_records l ON l.application_id=a.id WHERE a.slug=? AND a.batch=? AND a.review_state='accepted' AND a.class_access=1",slug,batch))??{n:0,entered:0,passed:0,certified:0};

@@ -11,7 +11,7 @@ import {sendTransactional,paymentReceiptEmail} from "./transactional-email";
 export const cfg=env as Cloudflare.Env;
 export const validStatus=z.enum(["soon","open","closed"]);
 const day=z.tuple([z.string().trim().min(2).max(140),z.string().trim().min(2).max(320)]);
-export const editSchema=z.object({title:z.string().trim().min(3).max(100),blurb:z.string().trim().min(4).max(450),outcome:z.string().trim().min(4).max(300),days:z.array(day).length(5),schedule:z.string().trim().max(150),mode:z.string().trim().max(100),batch:z.string().trim().regex(/^[a-z0-9][a-z0-9-]{0,29}$/),status:validStatus});
+export const editSchema=z.object({title:z.string().trim().min(3).max(100),blurb:z.string().trim().min(4).max(450),outcome:z.string().trim().min(4).max(300),days:z.array(day).min(1).max(60),schedule:z.string().trim().max(150),mode:z.string().trim().max(100),batch:z.string().trim().regex(/^[a-z0-9][a-z0-9-]{0,29}$/),status:validStatus});
 export const applicationDetailsSchema=z.object({
  phone:z.string().trim().max(24).refine(v=>!v||/^[+0-9 ()-]+$/.test(v)&&v.replace(/\D/g,"").length>=7&&v.replace(/\D/g,"").length<=15).default(""),
  programme:z.string().trim().min(2).max(100),

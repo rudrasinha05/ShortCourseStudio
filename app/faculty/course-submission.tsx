@@ -46,7 +46,7 @@ export function CourseSubmission({faculty}:{faculty:Faculty}){
      {teachingDays.map(day=><label key={day}>CO{day}<textarea name={"co"+day} rows={2} maxLength={350} required/></label>)}
     </section>
     <section className="faculty-proposal-part"><h4>04 Detailed course curriculum</h4>
-     <p>Enter theory and practical hours for each unit. Together they must equal the course total.</p><CurriculumFields hours/>
+     <p>Enter theory and practical hours for each unit. Together they must equal the course total.</p><CurriculumFields hours followName="daysCount"/>
     </section>
     <section className="faculty-proposal-part"><h4>05 Practical implementation and deliverables</h4>
      <label>Software / tools required<input name="tools" required minLength={2} maxLength={250}/></label>

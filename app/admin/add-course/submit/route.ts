@@ -11,7 +11,7 @@ export async function POST(req:Request){
  if(!approvedFormOrigin(req)||!await authorizedAdmin(req))return new Response("Administrator access is required.",{status:403});
  let f:FormData;
  try{f=await req.formData();}catch{return go("/admin/add-course?status=invalid");}
- const val=(k:string)=>{const v=f.get(k);return typeof v==="string"?v:"";};
+ const val=(k:string)=>{const v=f.get(k==="lectureCount"?"daysCount":k);return typeof v==="string"?v:"";};
  const file=(k:string)=>{const v=f.get(k);return v instanceof File&&v.size>0?v:undefined;};
  const email=val("email").trim().toLowerCase(),name=val("facultyName").trim();
  if(!/^[^@\s]+@[^@\s]+$/.test(email)||!name)return go("/admin/add-course?status=invalid");

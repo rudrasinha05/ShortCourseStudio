@@ -4,6 +4,7 @@ import {notFound,redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
 import {wishlistStudentIdentity} from "@/lib/wishlist";
 import {loadStudentAssessmentResult} from "@/lib/assessment-result";
+import {courseDayCount} from "@/lib/course-days";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Assessment result",robots:{index:false,follow:false}};
@@ -51,6 +52,7 @@ export default async function AssessmentResultPage({
  }
 
  const {data}=lookup;
+ const classDays=await courseDayCount(data.slug);
  const {attempt,test,certificate,nextStep}=data;
  const certChipClass=certificate.status==="issued"?"res-chip-pass":certificate.status==="held"||certificate.status==="not_eligible"?"res-chip-fail":"res-chip-warn";
 
@@ -186,7 +188,7 @@ export default async function AssessmentResultPage({
        <dt>Course ID</dt>
        <dd className="res-mono">{data.courseCode}</dd>
        <dt>Attendance</dt>
-       <dd>{data.hasLearningRecord?`${data.attendedDays.length} of 5`:"Not recorded yet"}</dd>
+       <dd>{data.hasLearningRecord?`${data.attendedDays.length} of ${classDays}`:"Not recorded yet"}</dd>
        <dt>Tests passed</dt>
        <dd>{data.testsAvailableCount>0?`${data.testsPassedCount} of ${data.testsAvailableCount}`:"—"}</dd>
        <dt>Course result</dt>
