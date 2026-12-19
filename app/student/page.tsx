@@ -14,7 +14,7 @@ import {batchCode,courseIdFor} from "@/lib/ids";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {portalLoginPath} from "@/app/site-auth";
-import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList,Heart} from "lucide-react";
+import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList,Heart,CalendarPlus} from "lucide-react";
 import {Badge,Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice} from "@/app/portal-ui";
 import {CourseSlideshow} from "./course-slideshow";
@@ -170,7 +170,10 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
     const href=studentUrl("courses")+"&course="+encodeURIComponent(r.id);
     const ids=courseBatchIds.get(r.id);
     return <article className="panel portal-panel" key={r.id}>
-     <h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>{/^batch[- ]/i.test(r.batch)?r.batch.replace(/^batch[- ]/i,"Batch "):"Batch "+r.batch}{ids?` · Course ID ${ids.courseId} · Batch ID ${ids.batchId}`:""} · {paymentLabel(r.payment_state)}</p>
+     <div className="portal-panel-head" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"flex-start",justifyContent:"space-between"}}>
+      <div><h3>{selectedEnrollment?title:<a className="textlink" href={href}>{title}</a>}</h3><p>{/^batch[- ]/i.test(r.batch)?r.batch.replace(/^batch[- ]/i,"Batch "):"Batch "+r.batch}{ids?` · Course ID ${ids.courseId} · Batch ID ${ids.batchId}`:""} · {paymentLabel(r.payment_state)}</p></div>
+      {selectedEnrollment&&!!sdFlags?.calendar_ics&&sessions[i].length>0&&["paid","test_paid"].includes(r.payment_state)&&<a className="btn secondary" href={"/api/calendar/"+encodeURIComponent(r.slug)} download><CalendarPlus size={16} aria-hidden="true"/> Add to calendar</a>}
+     </div>
      {selectedEnrollment?<>
       <CourseJourneyTimeline
        application={{...r,created_at:appMeta.get(r.id)?.created_at??"",amount:appMeta.get(r.id)?.amount??0}}
