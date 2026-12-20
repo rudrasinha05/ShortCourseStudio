@@ -73,10 +73,10 @@ export function StudentSidebar({view,email}:{view:StudentView;email:string}){
    </a>)}
   </div>
   <div className="scs-sidebar-account">
-   <div className="scs-sidebar-identity">
+   <a className="scs-sidebar-identity" href="/profile" aria-label="My profile" title="My profile">
     <span className="scs-sidebar-avatar"><UserRound size={17} aria-hidden="true"/></span>
     <span className="scs-sidebar-identity-text" title={email}><small>Signed in as</small><strong>{email}</strong></span>
-   </div>
+   </a>
    <form action="/session/logout" method="post" target="_top">
     <button className="scs-sidebar-signout" type="submit" aria-label="Sign out" title="Sign out"><LogOut size={17} aria-hidden="true"/><span className="scs-sidebar-label">Sign out</span></button>
    </form>
