@@ -1785,14 +1785,3 @@ html body .badge.closed i{background:#c0392b}
 html body .badge.soon i,html body .badge.paused i{background:#c98a0b}
 html[data-theme=dark] body .badge.open i{background:#4cd27e}
 html[data-theme=dark] body .badge.closed i{background:#ff7a6b}
-/* On posters and banners (image or dark background) the badge is a solid pill with white text, so it is always visible. */
-html body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge{border:0;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-html body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.open{background:#0e7a36}
-html body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.closed{background:#a8322a}
-html body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.soon,html body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.paused{background:#a76a0d}
-html body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge i{background:#fff}
-html body .upcoming-banner .poster-status{margin:10px 0 2px;display:flex}
-html body .upcoming-banner .poster-status .badge{font-size:12px;padding:5px 12px}
-html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge{color:#fff}
-html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge i{background:#fff}
-html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.open,html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.closed,html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.soon{color:#fff}
