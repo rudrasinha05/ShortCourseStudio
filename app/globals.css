@@ -1777,3 +1777,15 @@ html[data-theme=dark] .portal-more{color:var(--accent)}
 .bulk-bar .bulk-icon[data-tip]:hover::after,.bulk-bar .bulk-icon[data-tip]:focus-visible::after{opacity:1;visibility:visible}
 .bulk-bar .bulk-icon:disabled[data-tip]:hover::after{opacity:1;visibility:visible}
 .bulk-bar .textlink{display:inline-flex;align-items:center;gap:4px}
+
+/* Status dots: the colour of the dot must match the word (open = green, closed = red, soon/paused = amber). */
+html body .badge i{background:#b8860b}
+html body .badge.open i{background:#1a9b4a}
+html body .badge.closed i{background:#c0392b}
+html body .badge.soon i,html body .badge.paused i{background:#c98a0b}
+html body .badge.open{color:#0b6b32}
+html body .badge.closed{color:#8f2a20}
+html[data-theme=dark] body .badge.open i{background:#4cd27e}
+html[data-theme=dark] body .badge.closed i{background:#ff7a6b}
+html[data-theme=dark] body .badge.open{color:#7fe0a3}
+html[data-theme=dark] body .badge.closed{color:#ffa89d}
