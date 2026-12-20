@@ -1,5 +1,4 @@
 import "@/app/public-restyle.css";
-import {CRASH_TITLE} from "@/lib/courses";
 import {Frame} from "@/app/ui";
 import {verifyCertificate,verifyCertificateRevocation} from "@/lib/admin-controls";
 import {db} from "@/lib/enrollment";
@@ -27,10 +26,10 @@ export default async function Certificate({searchParams}:{searchParams:Promise<{
   {revoked?<div className="panel formpanel" role="alert"><h2>Certificate revoked</h2><p>No valid certificate found for <strong>{id}</strong>. This certificate was revoked on {revoked.created_at.slice(0,10)}.</p>{parts&&<p>Course ID <strong>{parts[1]}</strong> · Batch ID <strong>{parts[1]}-{parts[2]}</strong></p>}</div>:id&&<p role="alert" className="error">No valid certificate found for this ID.{parts&&<> Course ID <strong>{parts[1]}</strong> · Batch ID <strong>{parts[1]}-{parts[2]}</strong>.</>}</p>}
   <form className="panel formpanel" method="get"><label>Certificate ID<input name="id" required maxLength={40} defaultValue={id}/></label><button className="btn primary">Verify certificate</button></form>
  </>}
- <section className="panel formpanel" aria-labelledby="sample-certificate-heading">
+ <section className="panel formpanel cs-sample-panel" aria-labelledby="sample-certificate-heading">
   <h2 id="sample-certificate-heading">Sample completion certificate</h2>
-  <p>See the certificate layout for {CRASH_TITLE}. The sample includes the department and signature lines for the Head of CDC, the Head of CSE (AI), and the Director of GL Bajaj. The sample below uses a demo name and is not a verified credential.</p>
-  <CertificateSheet sample name="Demo Student" course="[Course Name]" issuedOn="DD Month YYYY" certId="SCS-XXXX-2026-B1-0001" courseId="XXXX" batchId="XXXX-2026-B1"/><div className="actions"><a className="btn secondary" href="/sample-certificate.pdf?v=signatories" target="_blank" rel="noopener">View sample certificate (PDF)</a></div>
+  <p>See the standard certificate layout for Short Course Studio courses. The sample includes the department and signature lines for the Head of CDC, the Head of CSE (AI), and the Director of GL Bajaj. The sample below uses a demo name and is not a verified credential.</p>
+  <CertificateSheet sample name="Demo Student" course="[Course Title]"/><div className="actions"><a className="btn secondary" href="/sample-certificate.pdf?v=certificate-redesign" target="_blank" rel="noopener">View sample certificate (PDF)</a></div>
  </section>
  </section></Frame>;
 }
