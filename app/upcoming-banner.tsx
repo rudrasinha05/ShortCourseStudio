@@ -2,6 +2,7 @@ import {CRASH_TITLE} from "@/lib/courses";
 import {courseCardArtwork} from "@/lib/course-card-artwork";
 import {BatchCountdown} from "./batch-countdown";
 import {canApply,intakeStatus,applicationsStatus} from "@/lib/enrollment";
+import {Badge} from "./ui";
 import {ArrowRight,Award,CalendarDays,Clock3,Code2,Terminal} from "lucide-react";
 import {publicCourseTitle} from "@/lib/programme";
 import {bannerStart,getUpcomingBanners} from "@/lib/course-banners";
@@ -30,7 +31,7 @@ function CoursePoster({item,featured,now}:{item:Item;featured:boolean;now:number
   <div className="upcoming-copy">
    <pre className="c-code-motif" aria-hidden="true">{cSnippet}</pre>
    <div className="upcoming-content">
-    <span className="poster-kicker"><Terminal size={15} aria-hidden="true"/> Exclusive Short-Term Course</span>
+    <span className="poster-kicker"><Terminal size={15} aria-hidden="true"/> Exclusive Short-Term Course</span><div className="poster-status"><Badge status={intakeStatus(item)}/></div>
     <h2 className="poster-title">{item.title===CRASH_TITLE?<><span className="poster-letter">C</span>{" "}<span className="poster-name">{CRASH_TITLE.slice(2)}</span></>:<span className="poster-name">{publicCourseTitle(item)}</span>}</h2>
     <p className="poster-deck">Go from your first compile to <strong>pointers, memory and data structures.</strong></p>
     <BatchTime item={item}/>
@@ -66,7 +67,7 @@ function Banner({item,featured=false,now}:{item:Item;featured?:boolean;now:numbe
  return <article className={(featured?"upcoming-banner featured":"upcoming-banner secondary-banner")+" subject-poster"} data-track={item.tag}>
   <div className="upcoming-copy">
    <div className="upcoming-content">
-    <span className="poster-kicker"><Terminal size={15} aria-hidden="true"/> {item.exclusive?"Exclusive Short-Term Course":item.trackLabel}</span>
+    <span className="poster-kicker"><Terminal size={15} aria-hidden="true"/> {item.exclusive?"Exclusive Short-Term Course":item.trackLabel}</span><div className="poster-status"><Badge status={intakeStatus(item)}/></div>
     <h2>{publicCourseTitle(item)}</h2><p>{item.blurb}</p>
     <div className="subject-poster-facts"><span><Clock3 size={16} aria-hidden="true"/> Instructor-led</span><span><Code2 size={16} aria-hidden="true"/> Guided labs</span></div>
     {item.start||item.timing||item.mode?<BatchTime item={item}/>:<p className="poster-intake-status">{applicationsStatus(status)}</p>}
