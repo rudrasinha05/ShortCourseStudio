@@ -21,10 +21,17 @@ html body .student-shell > .admin-layout > .scs-student-sidebar {
 }
 .scs-student-sidebar .scs-sidebar-collapse {
  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;
- border:1px solid var(--sidebar-line);border-radius:10px;color:var(--sidebar-green);
- background:var(--surface-2);cursor:pointer;transition:background .18s;
+ border:1px solid color-mix(in srgb,var(--sidebar-green) 38%,var(--sidebar-line));border-radius:10px;color:var(--sidebar-green);
+ background:var(--sidebar-soft);box-shadow:0 2px 5px color-mix(in srgb,var(--sidebar-green) 14%,transparent);
+ cursor:pointer;transition:background .18s,color .18s,border-color .18s,box-shadow .2s,transform .18s;
 }
-.scs-student-sidebar .scs-sidebar-collapse:hover {background:var(--sidebar-soft)}
+.scs-student-sidebar .scs-sidebar-collapse:is(:hover,:focus-visible) {
+ background:var(--sidebar-green);color:var(--sidebar-surface);border-color:var(--sidebar-green);
+ box-shadow:0 3px 10px color-mix(in srgb,var(--sidebar-green) 30%,transparent);transform:translateY(-1px);
+}
+.scs-student-sidebar .scs-sidebar-collapse:active {
+ transform:scale(.94);box-shadow:0 1px 3px color-mix(in srgb,var(--sidebar-green) 18%,transparent);
+}
 .scs-student-sidebar .scs-sidebar-collapse svg {transition:transform .3s}
 .scs-student-sidebar .scs-sidebar-nav {
  position:relative;isolation:isolate;min-width:0;display:grid;
@@ -150,4 +157,5 @@ html body .student-shell .scs-student-sidebar a.scs-sidebar-identity svg {color:
 }
 @media(prefers-reduced-motion:reduce) {
  html body .student-shell > .admin-layout:has(> .scs-student-sidebar),.scs-student-sidebar,.scs-student-sidebar * {transition:none!important}
+ .scs-student-sidebar .scs-sidebar-collapse:is(:hover,:focus-visible,:active) {transform:none}
 }
