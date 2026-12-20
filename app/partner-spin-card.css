@@ -1,0 +1,31 @@
+/* Homepage partner cards only: preserve the existing plaquettes, text, dimensions and links. */
+.home-partners .partner-spin-card {
+ display:block;min-width:0;position:relative;perspective:950px;
+ border-radius:14px;color:inherit;text-decoration:none;
+}
+.home-partners a.partner-spin-card {cursor:pointer}
+.home-partners a.partner-spin-card:focus-visible {outline:2px solid var(--accent);outline-offset:5px}
+.home-partners .partner-spin-rotator {position:relative;display:grid;transform-style:preserve-3d}
+.home-partners .partner-spin-face {
+ grid-area:1/1;min-width:0;backface-visibility:hidden;
+ transition:box-shadow .25s ease,border-color .25s ease;
+}
+.home-partners .partner-spin-rear {transform:rotateY(180deg)}
+.home-partners .partner-spin-card:is(:hover,:focus-visible,[data-spinning=true]) .partner-spin-face {
+ border-color:var(--accent);box-shadow:0 9px 22px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.home-partners .partner-spin-card[data-spinning=true] .partner-spin-rotator {
+ animation:scs-partner-spin 1s cubic-bezier(.45,.05,.3,1) forwards;
+}
+@keyframes scs-partner-spin {
+ 0% {transform:translateY(0) rotateY(0)}
+ 45% {transform:translateY(-9px) rotateY(175deg)}
+ 100% {transform:translateY(0) rotateY(360deg)}
+}
+@media(prefers-reduced-motion:reduce) {
+ .home-partners .partner-spin-card[data-spinning=true] .partner-spin-rotator {animation:none}
+ .home-partners .partner-spin-face {transition:none}
+ /* The global reduced-motion styles remove transforms from .partner-card;
+    hide the extra face in this mode and keep a single readable card. */
+ .home-partners .partner-spin-rear {display:none}
+}
