@@ -216,11 +216,8 @@ try{
  const other=state.courses[1];
  const intensive=state.courses.find(item=>item.slug==="data-analytics-anant-verma");
  const unnamed=state.courses.find(item=>item.slug==="dbms-faculty-template-01");
- assert.match((await req("/forms/admin/course",editFor(unnamed),admin)).headers.get("Location"),/message=instructor/);
- assert.match((await updateBanner(unnamed.slug,unnamed.batch,{faculty:"Test Instructor"})).headers.get("Location"),/message=banner-saved/);
+ // Applications can be opened with or without a named instructor.
  assert.match((await req("/forms/admin/course",editFor(unnamed),admin)).headers.get("Location"),/message=saved/);
- assert.match((await updateBanner(unnamed.slug,unnamed.batch,{faculty:""})).headers.get("Location"),/message=banner-saved/);
- assert.equal((await jsonPost("/api/applications",{...form,slug:unnamed.slug,consent:true})).status,409);
  assert.match((await req("/forms/admin/course",editFor(intensive),admin)).headers.get("Location"),/message=saved/);
  assert.equal((await jsonPost("/api/applications",{...form,slug:intensive.slug,consent:true})).status,201);
  assert.doesNotMatch(await(await req("/apply?course="+c.slug)).text(),/action="\/forms\/apply"/);

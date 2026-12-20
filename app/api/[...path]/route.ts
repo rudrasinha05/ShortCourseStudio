@@ -176,7 +176,7 @@ export async function POST(req:Request){
    const slug=data&&typeof data==="object"&&"slug" in data&&typeof data.slug==="string"?data.slug:"";
    const error=await saveCourse(slug,data);
    if(!error)await audit(actorFor(req),"edit course",slug);
-   return error?fail(error==="schedule"?"Add a schedule and delivery mode before opening applications.":error==="instructor"?"Assign one instructor before opening this exclusive batch.":error==="parent-course"?"Open applications on the full C course, not on a day plan.":"Check the five day entries and batch fields.",400):reply({ok:true});
+   return error?fail(error==="schedule"?"Add a schedule and delivery mode before opening applications.": error==="parent-course"?"Open applications on the full C course, not on a day plan.":"Check the five day entries and batch fields.",400):reply({ok:true});
  }
  if(path==="/api/applications"){
    const student=requestIdentity(req.headers);

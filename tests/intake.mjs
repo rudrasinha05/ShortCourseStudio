@@ -59,11 +59,12 @@ try{
   assert.match((await req("/forms/admin/intake",{...structured,faculty:""},admin)).headers.get("Location"),/intake-saved/);
   assert.equal((await db.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch='batch-1'").bind(slug).first()).faculty_id,fid);
 
- // A course that needs an instructor can be opened in one save when a faculty is chosen in the same form (or already assigned).
+ // Opening needs no instructor, and a deadline that already passed no longer keeps an opened batch closed.
  const tpl="dbms-faculty-template-01",tplEdit={slug:tpl,batch:"batch-1",schedule:"26 November 2026 at 8:00 PM IST",mode:"Online",status:"open"};
- assert.match((await req("/forms/admin/intake",tplEdit,admin)).headers.get("Location"),/intakeMessage=instructor/);
- assert.match((await req("/forms/admin/intake",{...tplEdit,faculty:fid},admin)).headers.get("Location"),/intake-faculty-saved/);
+ await db.prepare("INSERT INTO batch_rules(slug,batch,application_limit,closes_at,payment_paused,fee_paise,form_fields,form_version) VALUES(?,?,0,?,0,NULL,'[]',0) ON CONFLICT(slug,batch) DO UPDATE SET closes_at=excluded.closes_at").bind(tpl,"batch-1","2020-01-01T00:00:00.000Z").run();
+ assert.match((await req("/forms/admin/intake",tplEdit,admin)).headers.get("Location"),/intake-saved/);
  assert.equal((await db.prepare("SELECT status FROM course_settings WHERE slug=?").bind(tpl).first()).status,"open");
+ assert.equal((await db.prepare("SELECT closes_at FROM batch_rules WHERE slug=?").bind(tpl).first()).closes_at,"");
   assert.match(await html("/admin?section=courses&view=admissions&course="+slug,admin),/Faculty for this batch/);
  }
  assert.match(await html(apply),/Starts 12 December 2026 at 7:15 PM IST/);

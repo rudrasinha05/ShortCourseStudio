@@ -246,12 +246,11 @@ export async function closeCourseApplications(actor:string,slug:string){
 export async function openCourseApplications(actor:string,slug:string){
  const c=auditKey.test(slug)&&registrationSlug(slug)===slug?await lookup(slug):null;
  if(!c)return false;
- if(c.needsInstructor){
-  const ok=await db().prepare("SELECT 1 AS ok WHERE EXISTS (SELECT 1 FROM course_banners WHERE slug=? AND batch=? AND trim(faculty)<>'') OR EXISTS (SELECT 1 FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE a.slug=? AND a.batch=? AND f.active=1)").bind(slug,c.batch,slug,c.batch).first();
-  if(!ok)return false;
- }
  const r=await db().prepare("UPDATE course_settings SET status='open' WHERE slug=? AND status IN ('soon','closed') AND COALESCE((SELECT visibility FROM course_catalogue WHERE slug=?),'published')='published'").bind(slug,slug).run();
- if(r.meta.changes)await audit(actor,"open applications",slug);
+ if(r.meta.changes){
+  await db().prepare("UPDATE batch_rules SET closes_at='' WHERE slug=? AND batch=? AND closes_at<>'' AND closes_at<=?").bind(slug,c.batch,new Date().toISOString()).run();
+  await audit(actor,"open applications",slug);
+ }
  return !!r.meta.changes;
 }
 export async function switchBatch(actor:string,val:Reader){
@@ -297,7 +296,6 @@ export async function switchBatch(actor:string,val:Reader){
  const bannerFaculty=c.needsInstructor?await d.prepare("SELECT faculty FROM course_banners WHERE slug=? AND batch=? AND trim(faculty)<>''").bind(slug,to).first<{faculty:string}>():null;
  if(openWanted){
   if(c.visibility!=="published"||!finalSchedule.trim()||!finalMode.trim())return false;
-  if(c.needsInstructor&&!facultyProfile&&!bannerFaculty)return false;
  }
  const targetStatus=openWanted?"open":"soon";
  const hasRuleUpdate=!!(rawLimit||rawClosed||rawFee||rawPaused);

@@ -121,7 +121,7 @@ export async function getCourses(){
    {...assignedFaculty,qualification:teachingDetails.qualification}:assignedFaculty;
   const instructor=facultyProfile?.name||faculty.find(x=>x.slug===course.slug&&x.batch===(course.slug===CRASH_SLUG?"launch":batch))?.faculty.trim()||course.instructor;
   const savedStatus=validStatus.safeParse(o?.status).data??"soon";
-  const status=savedStatus==="open"&&(!applicationsOpen({status:savedStatus,schedule:o?.schedule??"",mode:o?.mode??""})||(course.exclusive&&!instructor))?"soon":savedStatus;
+  const status=savedStatus==="open"&&!applicationsOpen({status:savedStatus,schedule:o?.schedule??"",mode:o?.mode??""})?"soon":savedStatus;
   const rules=limits.find(r=>r.slug===course.slug&&r.batch===batch);
   const constraint=rules?.closes_at&&rules.closes_at<=now?"deadline":rules?.application_limit&&rules.applications>=rules.application_limit?"full":null;
   // Older saved batches may still use the original display title. Keep other custom titles.
