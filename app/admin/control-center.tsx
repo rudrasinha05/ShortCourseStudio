@@ -14,7 +14,7 @@ import "@/app/test-builder.css";
 import {CurriculumFields} from "@/app/faculty/curriculum-fields";
 import {FINAL_DAY,dayList,daysFromDetails,finalMaterial} from "@/lib/course-days";
 import {batchCode,courseAndBatchIds,formatBatchCode} from "@/lib/ids";
-import {adminDashboard} from "@/lib/portals";
+import {adminDashboard,FACULTY_NOT_ASSIGNED} from "@/lib/portals";
 import {FormHelpers,SaveBar} from "./form-helpers";
 import {Group} from "./admin-ui";
 
@@ -47,9 +47,9 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
    </div>
    <div className="admin-grid">
     <div className="panel formpanel s3a-card"><h3>Launch a batch</h3><p>Launching a new or restored batch now lives in the Batches section, with a step by step form, automatic admission close and completion.</p><a className="btn primary" href={"/admin/batches?course="+c.slug+"#launch"}>Open Batches to launch</a></div>
-    {activeFaculty.length>0&&<form id="save-batch-faculty" action="/forms/admin/control/batch-faculty" method="post" hidden>
+    <form id="save-batch-faculty" action="/forms/admin/control/batch-faculty" method="post" hidden>
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
-    </form>}
+    </form>
     <form action="/forms/admin/control/batch-rules" method="post" className="panel formpanel s3a-card">
      <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
      <h3>Edit current batch rules</h3><p>{c.title} · Active batch <code>{currentBatchId}</code> ({c.batch}).</p>
@@ -64,11 +64,12 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      </fieldset>
      <fieldset id="batch-faculty" className="admin-fieldset"><legend>Assign faculty to this batch</legend>
      <p>{assignedFaculty?<>Currently assigned: {assignedFaculty.name}{assignedFaculty.active?"":" (inactive)"}.</>:"No faculty assigned yet."}</p>
-     {activeFaculty.length>0?<><label>Faculty for batch {currentBatchId}<select form="save-batch-faculty" required name="faculty" defaultValue={assignedFaculty?.active?assignedFaculty.id:""}>
-      <option value="">Select a faculty member</option>
+     <label>Faculty for batch {currentBatchId}<select form="save-batch-faculty" required name="faculty" defaultValue={assignedFaculty?.active?assignedFaculty.id:assignedFaculty?"":FACULTY_NOT_ASSIGNED}>
+      <option value="" disabled>Select a faculty option</option>
+      <option value={FACULTY_NOT_ASSIGNED}>Faculty not assigned</option>
       {activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}
-     </select></label><p className="admin-field-hint">A batch with recorded income or completed classes cannot be reassigned.</p>
-     <button type="submit" form="save-batch-faculty" className="btn secondary">Save faculty assignment</button></>:<p className="admin-field-hint">Activate a faculty profile under <a className="textlink" href={adminTarget("faculty-directory")}>Faculty Directory</a> to assign them.</p>}
+     </select></label><p className="admin-field-hint">Removing faculty keeps completed classes and records their balance in payout history.</p>
+     <button type="submit" form="save-batch-faculty" className="btn secondary">Save faculty assignment</button>{activeFaculty.length===0&&<p className="admin-field-hint">Activate a faculty profile under <a className="textlink" href={adminTarget("faculty-directory")}>Faculty Directory</a> to assign them.</p>}
      </fieldset>
      <fieldset className="admin-fieldset"><legend>Application form</legend>
       <label>Extra application fields (optional, one label per line)<textarea name="customFields" maxLength={410} defaultValue={formFields(rules).map(f=>(f.required?"*":"")+f.label).join("\n")}/></label>

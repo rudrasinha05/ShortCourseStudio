@@ -78,7 +78,7 @@ export async function getCourses(){
    db().prepare("SELECT * FROM course_catalogue"),
    db().prepare("SELECT r.slug,r.batch,r.application_limit,r.closes_at,r.fee_paise,"+applicationCountSql("r",seatHold)+" AS applications FROM batch_rules r"),
    db().prepare("SELECT a.slug,a.batch,f.id,f.name,f.qualification,f.department,f.designation FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE f.active=1"),
-   db().prepare("SELECT key,value FROM admin_settings WHERE key LIKE ?").bind(teachingDetailsPrefix+"%"),
+   db().prepare("SELECT key,value FROM admin_settings WHERE key LIKE ? OR key LIKE ?").bind(teachingDetailsPrefix+"%","batch_faculty_unassigned:%"),
    db().prepare("SELECT key,value FROM admin_settings WHERE key LIKE ?").bind(BATCH_EXTRAS_PREFIX+"%"),
   ]);
   assignments=(assignedRows.results as (PublicFaculty&{slug:string;batch:string})[]).map(({slug,batch,...profile})=>({slug,batch,profile}));
@@ -115,13 +115,16 @@ export async function getCourses(){
  return [...(builtin?COURSES:[]),...uploaded,...custom].map(course=>{
   const o=rows.find(x=>x.slug===course.slug);
   const batch=o?.batch||"batch-1";
-  const assignedFaculty=assignments.find(x=>x.slug===course.slug&&x.batch===batch)?.profile??previousFaculty.get(course.slug);
+  const batchFaculty=assignments.find(x=>x.slug===course.slug&&x.batch===batch)?.profile;
+  const facultyUnassigned=!batchFaculty&&details.has("batch_faculty_unassigned:"+course.slug+"/"+batch);
+  const assignedFaculty=batchFaculty??(facultyUnassigned?undefined:previousFaculty.get(course.slug));
   const teachingDetails=readTeachingDetails(details.get(teachingDetailsPrefix+course.slug))??existingTeachingDetails[course.slug];
   const facultyProfile=assignedFaculty&&teachingDetails?.facultyId===assignedFaculty.id&&teachingDetails.qualification?
    {...assignedFaculty,qualification:teachingDetails.qualification}:assignedFaculty;
-  const instructor=facultyProfile?.name||faculty.find(x=>x.slug===course.slug&&x.batch===(course.slug===CRASH_SLUG?"launch":batch))?.faculty.trim()||course.instructor;
+  const existingInstructor=facultyProfile?.name||faculty.find(x=>x.slug===course.slug&&x.batch===(course.slug===CRASH_SLUG?"launch":batch))?.faculty.trim()||course.instructor;
+  const instructor=facultyUnassigned?undefined:existingInstructor;
   const savedStatus=validStatus.safeParse(o?.status).data??"soon";
-  const status=savedStatus==="open"&&(!applicationsOpen({status:savedStatus,schedule:o?.schedule??"",mode:o?.mode??""})||(course.exclusive&&!instructor))?"soon":savedStatus;
+  const status=savedStatus==="open"&&(!applicationsOpen({status:savedStatus,schedule:o?.schedule??"",mode:o?.mode??""})||(course.exclusive&&!existingInstructor))?"soon":savedStatus;
   const rules=limits.find(r=>r.slug===course.slug&&r.batch===batch);
   const constraint=rules?.closes_at&&rules.closes_at<=now?"deadline":rules?.application_limit&&rules.applications>=rules.application_limit?"full":null;
   // Older saved batches may still use the original display title. Keep other custom titles.

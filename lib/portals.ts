@@ -1,6 +1,6 @@
 import {z} from "zod";
 import {parseTeachingDetails,teachingDetailsPrefix} from "./course-teaching-details";
-import {cfg,db,enrolledSql,getCourses} from "./enrollment";
+import {cfg,db,enrolledSql,getCourses,lookup} from "./enrollment";
 import {TRACKS,cDayNumber} from "./courses";
 import {MAX_COURSE_DAYS} from "./course-days";
 import {codePattern,refPattern} from "./form-workflows";
@@ -225,6 +225,26 @@ export async function assignFacultyToBatch(slug:string,batch:string,faculty:stri
  return ok?"saved" as const:"blocked" as const;
 }
 
+export const FACULTY_NOT_ASSIGNED="unassigned";
+
+export async function unassignBatchFaculty(slug:string,batch:string,actor:string){
+ if(cDayNumber(slug)||(await lookup(slug))?.batch!==batch)return false;
+ const d=db(),now=new Date().toISOString();
+ const current="COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=?";
+ const [marker]=await d.batch([
+  d.prepare(`INSERT INTO admin_settings(key,value,updated_at)
+   SELECT ?,'1',? WHERE ${current}
+   ON CONFLICT(key) DO UPDATE SET updated_at=excluded.updated_at`).bind("batch_faculty_unassigned:"+slug+"/"+batch,now,slug,batch),
+  d.prepare(`INSERT INTO faculty_payout_log(slug,batch,faculty_id,actor,created_at,earned_before,earned_after,paid_before,paid_after)
+   SELECT slug,batch,faculty_id,?,?,earned,earned,paid,paid FROM faculty_assignments
+   WHERE slug=? AND batch=? AND (earned<>0 OR paid<>0) AND ${current}`).bind(actor,now,slug,batch,slug,batch),
+  d.prepare(`DELETE FROM faculty_assignments WHERE slug=? AND batch=? AND ${current}`).bind(slug,batch,slug,batch),
+  d.prepare(`INSERT INTO admin_audit(actor,action,target,created_at,next)
+   SELECT ?,'change batch faculty',?,?,? WHERE changes()>0`).bind(actor,slug+"/"+batch,now,FACULTY_NOT_ASSIGNED),
+ ]);
+ return !!marker.meta.changes;
+}
+
 export async function setProgress(faculty:Faculty,slug:string,batch:string,day:string,done:string){
  if(!/^[1-5]$/.test(day)||!["yes","no"].includes(done)||slug.length>90||batch.length>30)return false;
  const args=[slug,batch,Number(day)] as const;
@@ -236,13 +256,20 @@ export async function setProgress(faculty:Faculty,slug:string,batch:string,day:s
 
 export async function facultyDashboard(faculty:Faculty){
  const d=db();
- const [assignments,proposals,progress,payouts]=await d.batch([
+ const [assignments,proposals,progress,payouts,income]=await d.batch([
   d.prepare("SELECT slug,batch,faculty_id,earned,paid FROM faculty_assignments WHERE faculty_id=? ORDER BY slug,batch").bind(faculty.id),
   d.prepare("SELECT p.*, r.note AS revision_note FROM faculty_proposals p LEFT JOIN faculty_proposal_review r ON r.proposal_id=p.id WHERE p.faculty_id=? ORDER BY p.created_at DESC").bind(faculty.id),
   d.prepare("SELECT p.slug,p.batch,p.day FROM faculty_progress p JOIN faculty_assignments a ON p.slug=a.slug AND p.batch=a.batch WHERE a.faculty_id=? ORDER BY p.day").bind(faculty.id),
-  d.prepare("SELECT slug,batch,created_at,earned_before,earned_after,paid_before,paid_after FROM faculty_payout_log WHERE faculty_id=? ORDER BY id DESC LIMIT 50").bind(faculty.id)
+  d.prepare("SELECT slug,batch,created_at,earned_before,earned_after,paid_before,paid_after FROM faculty_payout_log WHERE faculty_id=? ORDER BY id DESC LIMIT 50").bind(faculty.id),
+  d.prepare(`SELECT slug,batch,faculty_id,earned,paid FROM faculty_assignments WHERE faculty_id=?
+   UNION ALL
+   SELECT p.slug,p.batch,p.faculty_id,p.earned_after,p.paid_after FROM faculty_payout_log p
+   WHERE p.faculty_id=? AND (p.earned_after<>0 OR p.paid_after<>0)
+   AND p.id=(SELECT max(last.id) FROM faculty_payout_log last WHERE last.slug=p.slug AND last.batch=p.batch AND last.faculty_id=p.faculty_id)
+   AND NOT EXISTS(SELECT 1 FROM faculty_assignments a WHERE a.slug=p.slug AND a.batch=p.batch AND a.faculty_id=p.faculty_id)
+   ORDER BY slug,batch`).bind(faculty.id,faculty.id)
  ]);
- return {assignments:assignments.results as Assignment[],proposals:proposals.results as Proposal[],progress:progress.results as Progress[],payouts:payouts.results as Payout[]};
+ return {assignments:assignments.results as Assignment[],proposals:proposals.results as Proposal[],progress:progress.results as Progress[],payouts:payouts.results as Payout[],income:income.results as Assignment[]};
 }
 
 export type Payout={slug:string;batch:string;created_at:string;earned_before:number;earned_after:number;paid_before:number;paid_after:number};

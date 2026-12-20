@@ -89,13 +89,14 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  const notice=p.message?messages[p.message]:p.portalMessage?facultyMessages[p.portalMessage]:p.intakeMessage?intakeMessages[p.intakeMessage]:p.controlMessage?({
   saved:"Changes saved.",invalid:"Nothing was saved. Check the fields and try again.",
   "faculty-updated":"Faculty profile updated.",
+  "batch-faculty-unassigned":"No faculty is assigned to this batch.",
   "batch-faculty-saved":"Batch faculty assignment saved.",
   "batch-faculty-blocked":"Could not assign faculty. Check that the faculty profile and batch are active. A batch with recorded income or completed classes cannot be reassigned.",
   "faculty-email-in-use":"That email is already used by another faculty profile.",
   "faculty-email-confirm":"Confirm the new email belongs to this faculty member before saving.",
   "faculty-profile-stale":"This faculty profile changed. Review the current email and try again.",
  } as Record<string,string>)[p.controlMessage]:undefined;
- const ok=["courses-bulk-deleted","courses-bulk-restored","saved","reviewed","reviewed-refund","classes-saved","access-saved","banner-saved","faculty-added","faculty-updated","assignment-saved","proposal-reviewed","account-verified","account-removed","student-deleted","courses-bulk-saved","intake-saved","intake-faculty-saved","batch-faculty-saved","site-saved"].includes(p.message??p.portalMessage??p.intakeMessage??p.controlMessage??"");
+ const ok=["courses-bulk-deleted","courses-bulk-restored","saved","reviewed","reviewed-refund","classes-saved","access-saved","banner-saved","faculty-added","faculty-updated","assignment-saved","proposal-reviewed","account-verified","account-removed","student-deleted","courses-bulk-saved","intake-saved","intake-faculty-saved","batch-faculty-saved","batch-faculty-unassigned","site-saved"].includes(p.message??p.portalMessage??p.intakeMessage??p.controlMessage??"");
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal admin-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Admin Portal</h1><p>Manage courses, students and the website from one place.</p></div><div className="admin-header-account"><PortalAccount email={user.email} path="/admin" actions={<><a className="admin-site-link" href={adminTarget("administrator-access")}>Manage admins</a>{owner&&<a className="admin-site-link" href="/admin/security">Admin security</a>}</>}/></div></header>
    <AcademicLink kind="admin"/>

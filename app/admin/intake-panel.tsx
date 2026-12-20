@@ -8,12 +8,13 @@ import {Group,StatusTile} from "./admin-ui";
 import {canApply,getCourses,getSiteControls,intakeStatus,paymentMode} from "@/lib/enrollment";
 import {cDayNumber} from "@/lib/courses";
 import {courseAndBatchIds} from "@/lib/ids";
-import {adminDashboard} from "@/lib/portals";
+import {adminDashboard,FACULTY_NOT_ASSIGNED} from "@/lib/portals";
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 type IdMap=Map<string,{courseId:string;batchId:string}>;
 export const intakeMessages:Record<string,string>={
  "intake-saved":"Batch admissions settings saved.",
+ "intake-faculty-unassigned":"Batch admissions settings saved. No faculty is assigned to this batch.",
  "intake-faculty-saved":"Batch admissions settings and faculty assignment saved.",
  "intake-faculty-blocked":"Admissions settings saved, but the faculty was not changed. A batch that already has income or completed classes cannot be reassigned, and the faculty must be active.",
  "intake-stale":"The selected batch changed. Reload the batch and try again.",
@@ -54,7 +55,7 @@ export async function IntakePanel({courses,selected,ids}:{courses:Course[];selec
    <div className="admin-panel-line s3a-card-head"><div><h3>{c.title}</h3><p>Course ID: <code>{idMap.get(c.slug)?.courseId}</code> · Batch ID: <code>{idMap.get(c.slug)?.batchId}</code>{c.batch!==(idMap.get(c.slug)?.batchId??"").toLowerCase()&&<> ({c.batch})</>}</p></div><Badge status={intakeStatus(c)}/></div>
    <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
    <BatchScheduleFields schedule={c.schedule} mode={c.mode}/>
-   {(()=>{const current=assignments.find(x=>x.slug===c.slug&&x.batch===c.batch);return <label>Faculty for this batch<select name="faculty" defaultValue={current?.faculty_id??""}><option value="">{current?"Keep current faculty":"Assign later"}</option>{activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email}){current?.faculty_id===f.id?" · assigned":""}</option>)}</select><small className="admin-field-hint">{activeFaculty.length?(current?"Currently assigned: "+(faculty.find(f=>f.id===current.faculty_id)?.name??"faculty")+". A batch that already has income or completed classes cannot be reassigned.":"Choose who teaches this batch. You can also do this later under Faculty → Assignments."):"No active faculty yet. Add one under Faculty first."}</small></label>;})()}
+   {(()=>{const current=assignments.find(x=>x.slug===c.slug&&x.batch===c.batch);return <label>Faculty for this batch<select name="faculty" defaultValue={current?.faculty_id??""}><option value="">{current?"Keep current faculty":"Assign later"}</option><option value={FACULTY_NOT_ASSIGNED}>Faculty not assigned</option>{activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email}){current?.faculty_id===f.id?" · assigned":""}</option>)}</select><small className="admin-field-hint">{activeFaculty.length?(current?"Currently assigned: "+(faculty.find(f=>f.id===current.faculty_id)?.name??"faculty")+". A batch that already has income or completed classes cannot be reassigned.":"Choose who teaches this batch. You can also do this later under Faculty → Assignments."):"No active faculty yet. Add one under Faculty first."}</small></label>;})()}
    <label>Application status<select name="status" defaultValue={c.status}><option value="soon">Not announced · no applications</option><option value="open">Announce and open applications</option><option value="closed">Close applications</option></select></label>
    <div className="actions"><button className="btn primary">Save admissions settings</button><a className="btn secondary" href={"/admin/batches?course="+c.slug+"#launch"}>Launch or configure batch</a><a className="btn secondary" href={adminTarget("applications",{course:c.slug,filter:c.slug})}>Review applicants</a><a className="textlink" href={canApply(c)?"/apply?course="+c.slug:"/courses/"+c.slug}>{canApply(c)?"View application form":"View course page"}</a></div>
   </form>}

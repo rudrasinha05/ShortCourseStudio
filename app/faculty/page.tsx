@@ -77,11 +77,11 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    </div></div>
   </div></Frame>;
  }
- const [{assignments,proposals,progress,payouts},courses]=await Promise.all([facultyDashboard(faculty),view==="teaching"||view==="proposals"||view==="income"?getCourses():[]]);
+ const [{assignments,proposals,progress,payouts,income:incomeRows},courses]=await Promise.all([facultyDashboard(faculty),view==="teaching"||view==="proposals"||view==="income"?getCourses():[]]);
  const reminderContact=view==="profile"?await loadReminderContact("faculty:"+faculty.id):null;
  const sessions=view==="teaching"?await Promise.all(assignments.map(a=>getClassSessions(a.slug,a.batch))):[];
  const [materials,rosters,tests,perf,studentLearning,idMap]=view==="teaching"?await Promise.all([Promise.all(assignments.map(a=>getMaterials(a.slug,a.batch))),Promise.all(assignments.map(a=>batchRoster(a.slug,a.batch))),Promise.all(assignments.map(a=>getAssessments(a.slug,a.batch))),Promise.all(assignments.map(a=>batchPerformance(a.slug,a.batch))),Promise.all(assignments.map(a=>batchStudentLearning(a.slug,a.batch))),courseAndBatchIds(courses)]):[[],[],[],[],[],null];
- const income=assignments.reduce((n,a)=>n+a.earned,0),paid=assignments.reduce((n,a)=>n+a.paid,0);
+ const income=incomeRows.reduce((n,a)=>n+a.earned,0),paid=incomeRows.reduce((n,a)=>n+a.paid,0);
  const revisions=proposals.filter(x=>x.status==="revision_requested");
  const stats=[["Assigned batches",assignments.length,"teaching"],["Completed classes",progress.length,"teaching"],["Awaiting review",proposals.filter(x=>x.status==="submitted").length,"proposals"]] as const;
  const actions=[
@@ -215,7 +215,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    <Stats items={[["Earned",money(income)],["Paid",money(paid)],["Outstanding",money(income-paid)]]}/>
    <FacultyPayoutBank id={faculty.id} status={p.bankStatus}/>
    {await (await import("@/app/admin/reports-link")).PayoutStatementLink()}
-   {assignments.length>0?<ul className="panel portal-checklist faculty-ledger-list">{assignments.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul>:<p className="mutedbox">No assigned batches with recorded income yet.</p>}
+   {incomeRows.length>0?<ul className="panel portal-checklist faculty-ledger-list">{incomeRows.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul>:<p className="mutedbox">No assigned batches with recorded income yet.</p>}
    <h3>Income record history</h3>
    {payouts.length>0?<ul className="panel portal-checklist faculty-ledger-list">{payouts.map((entry,i)=><li key={entry.created_at+"-"+i}><strong>{courses.find(c=>c.slug===entry.slug)?.title??entry.slug} · {entry.batch}</strong><span>{entry.created_at.slice(0,10)} · Earned {money(entry.earned_before)} → {money(entry.earned_after)} · Paid {money(entry.paid_before)} → {money(entry.paid_after)}</span></li>)}</ul>:<p className="mutedbox">No income updates recorded yet.</p>}
   </section>}

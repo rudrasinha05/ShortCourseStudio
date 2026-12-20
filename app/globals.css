@@ -1736,7 +1736,6 @@ html[data-theme=dark] .admin-progress i,html[data-theme=dark] .course-rail-dots 
 .tips-ctl button,.tips-dots button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;cursor:pointer}
 .tips-ctl button{width:36px;height:36px;display:grid;place-items:center}
 .tips-ctl button:hover{border-color:var(--accent);color:var(--accent-dark)}
-.tips-stage{min-height:236px}
 .tips-slide{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tips-slide[hidden]{display:none}
 .tips-slide.on{animation:tips-in .35s ease}
@@ -1751,7 +1750,6 @@ html[data-theme=dark] .admin-progress i,html[data-theme=dark] .course-rail-dots 
 @keyframes tips-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes tips-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.tips-slide.on{animation:none}.tips-bar{display:none}}
-@media (max-width:560px){.tips-stage{min-height:300px}}
 
 /* Student featured-course slideshow: picture on the left, description limited to 3 lines with a More button */
 .portal-slide{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:clamp(14px,3vw,28px);align-items:center}

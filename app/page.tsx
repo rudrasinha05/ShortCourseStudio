@@ -9,7 +9,7 @@ import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDa
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,istToday,priceText} from "@/lib/admin-controls";
 import {TipsSlideshow} from "./tips-slideshow";
-import {pickDailyTips,toSlides,SLIDE_SECONDS} from "@/lib/daily-tips";
+import {dayNumber,pickDailyTips,toSlides,SLIDE_SECONDS} from "@/lib/daily-tips";
 import {TIPS,TIP_CHAPTERS} from "@/lib/tips-data";
 import {HomeCourseDiscovery} from "./home-course-discovery";
 import {discoveryList} from "./catalogue";
@@ -61,7 +61,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const tipSlides=toSlides(pickDailyTips(TIPS.length,todayIst).map(i=>({n:i+1,text:TIPS[i][1],chapter:TIP_CHAPTERS[TIPS[i][0]]})));
  const notices=[...(content.notices??[])].filter(n=>n.date<=todayIst).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
  const partners=content.partners?.length?content.partners:DEFAULT_PARTNERS;
- const stats=[[String(listed.length),"Courses"],["Instructor-led","Short courses"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
+ const stats=[[String(listed.length),"Courses"],["Instructor Guided","Short courses"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
 
  return <Frame homeNavigation headerSearch={<HomeCourseDiscovery courses={discoveryList(courses)}/>}>
   <JsonLd data={{"@context":"https://schema.org","@graph":[
@@ -75,7 +75,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    <div className="home-hero-copy">
     <span className="eyebrow">GL Bajaj · CSE (AI) · Career Development Centre</span>
     <h1>{content.headline||"One skill. Proof you can show."}</h1>
-    <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Built by GL Bajaj for students who learn by doing."}</p>
+    <p className="step-introduction">{content.intro||<>The <strong>Skill Training and Enhancement Program (STEP)</strong> by GL Bajaj Institute of Technology &amp; Management empowers students through faculty-led, industry-aligned certification courses that bridge academic learning and real-world application.<br/>Through hands-on training and CodeChef-verified assessments, STEP strengthens technical expertise, validates competencies and enhances career readiness.</>}</p>
     <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
     <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> Instructor-led format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
    </div>
@@ -86,7 +86,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
 
   <section className="wrap home-section home-split" data-reveal>
    <div className="home-notices" id="notices"><div className="section-head"><div><span className="eyebrow">NOTICES</span><h2>Latest updates</h2></div></div>
-    {notices.length?<ul className="notice-board">{notices.map(n=><li key={n.title+n.date}><span className="notice-date">{dateText(n.date)}</span><div><strong>{n.link?<a href={n.link}>{n.title}</a>:n.title}</strong></div></li>)}</ul>:<p className="mutedbox"><Megaphone size={16} aria-hidden="true"/> No new notices right now. New batches and announcements will appear here.</p>}
+    {notices.length?<ul className="notice-board">{notices.map(n=><li key={n.title+n.date}><span className="notice-date">{dateText(n.date)}{dayNumber(todayIst)-dayNumber(n.date)<7&&<span className="notice-new">New</span>}</span><div><strong>{n.link?<a href={n.link}>{n.title}</a>:n.title}</strong></div></li>)}</ul>:<p className="mutedbox"><Megaphone size={16} aria-hidden="true"/> No new notices right now. New batches and announcements will appear here.</p>}
     <TipsSlideshow slides={tipSlides} seconds={SLIDE_SECONDS}/>
    </div>
    <div className="home-notices"><div className="section-head"><div><span className="eyebrow">HOW IT WORKS</span><h2>Your learning journey</h2></div></div>
