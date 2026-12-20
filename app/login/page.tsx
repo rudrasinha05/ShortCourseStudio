@@ -1,4 +1,5 @@
 import "@/app/public-restyle.css";
+import {StudentAuthTabs} from "./student-auth-tabs";
 import {UsernameField} from "@/app/username-field";
 import {ArrowRight,Bookmark,BookOpen,ClipboardList,GraduationCap,KeyRound,LifeBuoy,Mail,ShieldCheck,UserRound} from "lucide-react";
 import {redirect} from "next/navigation";
@@ -25,7 +26,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
   <h1>{staff?"Staff sign in":signup?"Create student account":"Student sign in"}</h1>
   <p>{staff?"Use the verified faculty account your administrator approved for staff access.":signup?"Choose a username and add the contact email you’ll use on course applications.":"Sign in to your Short Course Studio account."}</p>
   {p.error&&Object.hasOwn(errors,p.error)&&<p className="error" role="alert">{errors[p.error]}</p>}
-  {!staff&&<nav className="faculty-auth-tabs" aria-label="Student account options"><a href={modePath("signin")} aria-current={!signup?"page":undefined}>Sign in</a><a href={modePath("signup")} aria-current={signup?"page":undefined}>Create account</a></nav>}
+  {!staff&&<StudentAuthTabs signup={signup} signInHref={modePath("signin")} signUpHref={modePath("signup")}/>}
   <form className="admin-credentials" method="post" action={"/student/auth/"+(staff?"staff":signup?"signup":"signin")} target="_top">
    <input type="hidden" name="return_to" value={path}/>
    {signup&&<label>Full name<span><UserRound size={17} aria-hidden="true"/><input name="full_name" autoComplete="name" minLength={2} maxLength={100} pattern="[\p{L}][\p{L}\p{M} .'\-]*" title="Letters only. Spaces, dot, apostrophe and dash are allowed." required/></span></label>}

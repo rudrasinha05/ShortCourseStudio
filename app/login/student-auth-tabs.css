@@ -1,0 +1,54 @@
+/* Student login only: rounded, two-position animated mode selector. */
+.scs-student-auth-switch {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin:1.25rem 0 1rem;
+  padding:4px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--surface-2);
+}
+.scs-student-auth-switch .scs-student-auth-slider {
+  position:absolute;
+  inset:4px auto 4px 4px;
+  width:calc((100% - 8px) / 2);
+  border-radius:999px;
+  background:var(--accent);
+  pointer-events:none;
+  box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 20%,transparent);
+  transition:transform 240ms cubic-bezier(.25,.8,.25,1);
+}
+.scs-student-auth-switch[data-selected="signup"] .scs-student-auth-slider {
+  transform:translateX(100%);
+}
+.scs-student-auth-switch a {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:44px;
+  padding:8px 10px;
+  border-radius:999px;
+  color:var(--ink);
+  font-size:.875rem;
+  font-weight:700;
+  line-height:1.25;
+  text-align:center;
+  text-decoration:none;
+  transition:color 180ms ease;
+}
+.scs-student-auth-switch[data-selected="signin"] a[data-mode="signin"],
+.scs-student-auth-switch[data-selected="signup"] a[data-mode="signup"] {
+  color:var(--on-accent);
+}
+.scs-student-auth-switch a:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .scs-student-auth-switch .scs-student-auth-slider,
+  .scs-student-auth-switch a { transition:none; }
+}
