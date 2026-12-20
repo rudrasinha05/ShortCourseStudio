@@ -14,9 +14,11 @@ import {batchCode,courseIdFor} from "@/lib/ids";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {portalLoginPath} from "@/app/site-auth";
-import {ArrowRight,BookOpen,Compass,LayoutDashboard,LifeBuoy,ClipboardList,Heart,CalendarPlus} from "lucide-react";
+import {ArrowRight,BookOpen,ClipboardList,CalendarPlus} from "lucide-react";
+import {studentSections,studentUrl} from "./sections";
 import {Badge,Frame} from "@/app/ui";
-import {PortalAccount,PortalNotice} from "@/app/portal-ui";
+import {PortalNotice} from "@/app/portal-ui";
+import {StudentSidebar} from "./student-sidebar";
 import {CourseSlideshow} from "./course-slideshow";
 import {courseCardArtwork} from "@/lib/course-card-artwork";
 import {CourseGroup,JourneyCard} from "./course-cards";
@@ -43,16 +45,6 @@ function Suggestions({id,title,description,courses,reasons,empty}:{id:string;tit
   {courses.length?<div className="grid">{courses.map(c=><WishlistCourseCard student key={c.slug} slug={c.slug} title={publicCourseTitle(c)} href={courseHref(c.slug)} label="View syllabus"><Badge status={intakeStatus(c)}/><h4>{publicCourseTitle(c)}</h4><p>{c.track}</p>{reasons?.has(c.slug)&&<ul className="course-match-reasons" aria-label="Why this course">{reasons.get(c.slug)!.map(reason=><li key={reason}>{reason}</li>)}</ul>}</WishlistCourseCard>)}</div>:<p className="mutedbox">{empty??"No additional courses to show here yet."}</p>}
  </section>;
 }
-const studentSections=[
- {id:"overview",label:"Overview",description:"Your learning progress and next steps.",icon:LayoutDashboard},
- {id:"courses",label:"My courses",description:"Class links, materials and certificates for your enrolled courses.",icon:BookOpen},
- {id:"applications",label:"Applications",description:"Manage applications and check payment status.",icon:ClipboardList},
- {id:"explore",label:"Explore courses",description:"Find related courses and recommended next steps.",icon:Compass},
- {id:"wishlist",label:"Wishlist",description:"Find the courses you saved for later.",icon:Heart},
- {id:"support",label:"Help & support",description:"Send a question about your application to the organiser.",icon:LifeBuoy},
-] as const;
-type StudentView=typeof studentSections[number]["id"];
-const studentUrl=(view:StudentView)=>view==="overview"?"/student":"/student?view="+view;
 export default async function Student({searchParams}:{searchParams:Promise<{message?:string;view?:string;course?:string}>}){
  const user=wishlistStudentIdentity(await headers());
  const p=await searchParams;
@@ -114,7 +106,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
   <h1 className="sr-only">Student Portal</h1>
   <div className="admin-layout">
-   <nav className="admin-sidebar" aria-label="Student sections"><p className="admin-nav-label">Workspace</p>{studentSections.map(({id,label,icon:Icon})=><a href={studentUrl(id)} aria-current={id===view?"page":undefined} key={id}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}<div className="student-account-foot"><PortalAccount email={user.email} path={studentUrl(view)}/></div></nav>
+   <StudentSidebar view={view} email={user.email}/>
    <div className="admin-workspace">
     <div className="admin-section-head"><p className="admin-kicker">Workspace / {group.label}</p><h2>{group.label}</h2><p>{group.description}</p></div>
     {view!=="support"&&<PortalNotice ok={p.message==="linked"||p.message==="preferences-saved"} message={p.message?portalNotices[p.message]:undefined}/>}
