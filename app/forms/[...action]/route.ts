@@ -247,7 +247,7 @@ export async function POST(req:Request){
    const structured=isIntake&&val("structuredSchedule")==="1";
    const existing=structured?await lookup(slug):null;
    const schedule=isIntake?readAdminSchedule(val,existing??{schedule:"",mode:""},structured):null;
-   const intakeMessage=isIntake?(schedule?await setBatchIntake(slug,{batch:val("batch"),...schedule,status:val("status")}):"schedule-invalid"):(await setSiteControls(val("paused"),val("announcement"))?"site-saved":"site-invalid");
+   const intakeMessage=isIntake?(schedule?await setBatchIntake(slug,{batch:val("batch"),...schedule,status:val("status")},val("faculty")):"schedule-invalid"):(await setSiteControls(val("paused"),val("announcement"))?"site-saved":"site-invalid");
    if(["intake-saved","site-saved"].includes(intakeMessage))await audit(actorFor(req),path.split("/").at(-1)??"intake",path.endsWith("/intake")?slug+"/"+val("batch"):"site");
    let finalMessage=intakeMessage;
    if(isIntake&&intakeMessage==="intake-saved"){

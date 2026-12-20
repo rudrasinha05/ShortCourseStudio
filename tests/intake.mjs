@@ -58,6 +58,12 @@ try{
   assert.equal((await db.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch='batch-1'").bind(slug).first()).faculty_id,fid);
   assert.match((await req("/forms/admin/intake",{...structured,faculty:""},admin)).headers.get("Location"),/intake-saved/);
   assert.equal((await db.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch='batch-1'").bind(slug).first()).faculty_id,fid);
+
+ // A course that needs an instructor can be opened in one save when a faculty is chosen in the same form (or already assigned).
+ const tpl="dbms-faculty-template-01",tplEdit={slug:tpl,batch:"batch-1",schedule:"26 November 2026 at 8:00 PM IST",mode:"Online",status:"open"};
+ assert.match((await req("/forms/admin/intake",tplEdit,admin)).headers.get("Location"),/intakeMessage=instructor/);
+ assert.match((await req("/forms/admin/intake",{...tplEdit,faculty:fid},admin)).headers.get("Location"),/intake-faculty-saved/);
+ assert.equal((await db.prepare("SELECT status FROM course_settings WHERE slug=?").bind(tpl).first()).status,"open");
   assert.match(await html("/admin?section=courses&view=admissions&course="+slug,admin),/Faculty for this batch/);
  }
  assert.match(await html(apply),/Starts 12 December 2026 at 7:15 PM IST/);

@@ -22,7 +22,7 @@ export const intakeMessages:Record<string,string>={
  "site-saved":"Website-wide settings saved.",
  "site-invalid":"Check the pause setting and announcement length.",
  schedule:"Enter a schedule and delivery mode before opening the batch.",
- instructor:"Add an instructor in Website → Course banners before opening applications."
+ instructor:"Assign a faculty to this batch (or add an instructor in Website → Course banners) before opening applications."
 };
 export async function IntakePanel({courses,selected,ids}:{courses:Course[];selected?:Course;ids?:IdMap}){
  const [{faculty,assignments},idMap]=await Promise.all([adminDashboard(),ids??courseAndBatchIds(courses)]);
