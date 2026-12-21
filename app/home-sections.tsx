@@ -48,7 +48,7 @@ export function SubjectTracks({courses}:{courses:Listed[]}){
 export function GlBajajAtAGlance(){
  return <section className="home-glb" data-reveal id="gl-bajaj" aria-labelledby="glb-title"><div className="wrap">
   <div className="section-head"><div><span className="eyebrow">YOUR INSTITUTE</span><h2 id="glb-title">About GL Bajaj</h2></div><a className="textlink" href={GLB_SITE} target="_blank" rel="noopener noreferrer">Visit glbitm.org <ExternalLink size={14} aria-hidden="true"/></a></div>
-  <p className="home-glb-intro">{INSTITUTE} is in Knowledge Park 3, Greater Noida. These short courses are offered with its Department of Computer Science and Engineering (Artificial Intelligence) and the Career Development Centre.</p>
+  <p className="home-glb-intro">{INSTITUTE} is in Knowledge Park 3, Greater Noida. These short courses are offered with its Department of Computer Science and Engineering (Artificial Intelligence) and the Career Development Cell.</p>
   <ul className="home-glb-badges" aria-label="Recognition">{GLB_RECOGNITION.map(([big,title,note])=><li key={title}><strong>{big}</strong><span>{title}</span><small>{note}</small></li>)}</ul>
   <div className="home-glb-grid">
    <div className="panel home-glb-card"><h3><Building2 size={18} aria-hidden="true"/> Programmes</h3>
@@ -73,8 +73,8 @@ export function CertificatePreview(){
    <div><span className="eyebrow">CERTIFICATE</span><h2 id="cert-title">What you take home</h2>
     <p>Finish a course and you receive a Certificate of Completion with the GL Bajaj and CodeChef marks and signature lines for the Head of CDC, the Head of CSE (AI), and the Director of GL Bajaj. Every certificate gets its own ID that anyone can verify on this site.</p>
     <ul className="home-cert-points"><li>Issued after the course and the final assessment</li><li>Unique certificate ID you can verify online</li><li>The picture is a design sample; no credential has been issued</li></ul>
-    <div className="home-cert-actions"><a className="btn primary" href="/sample-certificate.pdf?v=certificate-redesign" target="_blank" rel="noopener"><FileText size={16} aria-hidden="true"/> Open sample (PDF)</a><a className="btn secondary" href="/certificate">Verify a certificate</a></div></div>
-   <a className="home-cert-frame" href="/sample-certificate.pdf?v=certificate-redesign" target="_blank" rel="noopener" aria-label="Open the sample certificate as a PDF"><img src="/sample-certificate.webp?v=certificate-redesign" alt="Sample Certificate of Completion, marked sample and not issued" width={1500} height={1061} loading="lazy"/></a>
+    <div className="home-cert-actions"><a className="btn primary" href="/sample-certificate.pdf?v=cdc-cell" target="_blank" rel="noopener"><FileText size={16} aria-hidden="true"/> Open sample (PDF)</a><a className="btn secondary" href="/certificate">Verify a certificate</a></div></div>
+   <a className="home-cert-frame" href="/sample-certificate.pdf?v=cdc-cell" target="_blank" rel="noopener" aria-label="Open the sample certificate as a PDF"><img src="/sample-certificate.webp?v=cdc-cell" alt="Sample Certificate of Completion, marked sample and not issued" width={1500} height={1061} loading="lazy"/></a>
   </div>
  </section>;
 }

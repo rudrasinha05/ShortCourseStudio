@@ -37,7 +37,7 @@ export function CertificateSheet({name,course,issuedOn,certId,duration,coursePer
     <div className="cs-brand cs-brand-center"><img src="/logo-shield.svg" alt="Short Course Studio shield" width="64" height="64"/><strong>Short Course Studio</strong><span>Classroom to career-ready skills</span></div>
     <div className="cs-brand cs-brand-codechef"><img src="/certificate-codechef.webp" alt="CodeChef" width="258" height="100"/></div>
    </header>
-   <p className="cs-depts">Department of Computer Science and Engineering (Artificial Intelligence)<br/>Career Development Centre (CDC)</p>
+   <p className="cs-depts">Department of Computer Science and Engineering (Artificial Intelligence)<br/>Career Development Cell (CDC)</p>
    <p className="cs-program">Skill Training and Enhancement Program (STEP)</p>
    <h2 className="cs-title">Certificate of Completion</h2>
    <div className="cs-title-rule" aria-hidden="true"><span/></div>

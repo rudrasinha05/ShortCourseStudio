@@ -41,7 +41,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
      :<span className="crest3d"><img className="crest-emblem" src="/gl-bajaj-emblem.png" alt="" aria-hidden="true" width={420} height={423}/><img className="crest-ribbon" src="/gl-bajaj-ribbon.png" alt="" aria-hidden="true" width={420} height={108}/></span>}
     <div><span>Powered by</span><strong>GL Bajaj</strong></div>
    </a>
-   <ul className="institution-departments" aria-label="Departments"><li>{DEPARTMENT}</li><li>Career Development Centre</li></ul>
+   <ul className="institution-departments" aria-label="Departments"><li>{DEPARTMENT}</li><li>Career Development Cell</li></ul>
   </div></div>
  </header>;
 }
@@ -71,7 +71,7 @@ export async function Footer(){
   {title:"Portals",links:[["Student Portal","/student"],["Faculty Portal","/faculty"],["Staff Portal","/staff"],["Admin Portal","/admin"]]},
  ];
  return <footer className="site-footer"><div className="wrap footer-directory">
-  <section className="footer-identity"><strong>{SITE_NAME}</strong><p>{POWERED_BY}</p><p>{INSTITUTE} · Greater Noida</p><p>{DEPARTMENT}</p><p>Career Development Centre</p><FooterSocialLinks/></section>
+  <section className="footer-identity"><strong>{SITE_NAME}</strong><p>{POWERED_BY}</p><p>{INSTITUTE} · Greater Noida</p><p>{DEPARTMENT}</p><p>Career Development Cell</p><FooterSocialLinks/></section>
   {groups.map(({title,links})=><nav aria-label={title} id={title==="Portals"?"site-portals":undefined} className="footer-links" key={title}><strong>{title}</strong>{links.map(([label,href])=><a key={label} href={href}>{label}</a>)}</nav>)}
   <small className="footer-status">Independently organised · Private review draft</small>
  </div></footer>;

@@ -88,10 +88,10 @@ try{
  const featured=catalog.indexOf('class="upcoming-banner featured crash-banner"');
  assert.ok(featured>=0);
  assert.doesNotMatch(catalog,/One faculty member teaches the five modules/);
-  assert.match(catalog,/Career Development Centre/);
+  assert.match(catalog,/Career Development Cell/);
   assert.doesNotMatch(catalog,/<p class="course-instructor">|Course instructor/);
  const aboutPage=await(await req("/about")).text();
-  assert.match(aboutPage,/Career Development Centre/);
+  assert.match(aboutPage,/Career Development Cell/);
  assert.match(aboutPage,/Organising department/);
  assert.match(aboutPage,/cse-artificial-intelligence/);
  const coursesForBanners=state.courses.slice(0,2);
@@ -125,7 +125,7 @@ try{
  assert.doesNotMatch(catalog,/founders-heading|class="wrap founders"/i);
  assert.equal((catalog.match(/aria-label="Course summary"/g)||[]).length,30);
  assert.equal((catalog.match(/<li>Duration set by instructor<\/li><li>₹2,500<\/li>/g)||[]).length,30);
-  assert.match(catalog,/<li>Department of Computer Science and Engineering \(Artificial Intelligence\)<\/li><li>Career Development Centre<\/li><\/ul>/);
+  assert.match(catalog,/<li>Department of Computer Science and Engineering \(Artificial Intelligence\)<\/li><li>Career Development Cell<\/li><\/ul>/);
  assert.match(catalog,/GL Bajaj Institute of Technology/);
  for(const track of ["Data Analytics","Database Management Systems","Computer Networks","Computer Organisation & Architecture","Theory of Computation","C Programming"]){
   assert.equal(state.courses.filter(c=>c.track===track&&(!c.exclusive||track==="C Programming")).length,track==="C Programming"?6:5);

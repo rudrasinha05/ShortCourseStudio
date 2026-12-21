@@ -27,7 +27,7 @@ export async function sendTransactional(to:string|null|undefined,subject:string,
  }catch{return false;}
 }
 
-const footer="\n\nShort Course Studio, GL Bajaj CSE (AI) Career Development Centre\n"+SITE_FALLBACK;
+const footer="\n\nShort Course Studio, GL Bajaj CSE (AI) Career Development Cell\n"+SITE_FALLBACK;
 const hello=(name:string)=>"Hello "+(clean(name||"",80).trim()||"student")+",\n\n";
 
 export const paymentReceiptEmail=(i:{name:string;course:string;ref:string;paymentId:string;amountPaise:number;calendar?:boolean})=>({

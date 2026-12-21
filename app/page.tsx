@@ -75,7 +75,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
   <section className="home-hero"><div className="wrap home-hero-grid">
    <div className="home-hero-copy">
-    <span className="eyebrow">GL Bajaj · CSE (AI) · Career Development Centre</span>
+    <span className="eyebrow">GL Bajaj · CSE (AI) · Career Development Cell</span>
     <h1>{content.headline||"One skill. Proof you can show."}</h1>
     <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Built by GL Bajaj for students who learn by doing."}</p>
     <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>

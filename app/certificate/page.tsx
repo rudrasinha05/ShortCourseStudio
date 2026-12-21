@@ -29,7 +29,7 @@ export default async function Certificate({searchParams}:{searchParams:Promise<{
  <section className="panel formpanel cs-sample-panel" aria-labelledby="sample-certificate-heading">
   <h2 id="sample-certificate-heading">Sample completion certificate</h2>
   <p>See the standard certificate layout for Short Course Studio courses. The sample includes the department and signature lines for the Head of CDC, the Head of CSE (AI), and the Director of GL Bajaj. The sample below uses a demo name and is not a verified credential.</p>
-  <CertificateSheet sample name="Demo Student" course="[Course Title]"/><div className="actions"><a className="btn secondary" href="/sample-certificate.pdf?v=certificate-redesign" target="_blank" rel="noopener">View sample certificate (PDF)</a></div>
+  <CertificateSheet sample name="Demo Student" course="[Course Title]"/><div className="actions"><a className="btn secondary" href="/sample-certificate.pdf?v=cdc-cell" target="_blank" rel="noopener">View sample certificate (PDF)</a></div>
  </section>
  </section></Frame>;
 }

@@ -52,7 +52,7 @@ export async function sendMail(i:SendInput):Promise<{sent:number;failed:number;e
   const chunk=i.recipients.slice(n,n+100);
   const body=chunk.map(r=>{
    const v={name:one(r.name,80)||"student",course:one(r.course,100),batch:one(r.batch,40),message:i.message};
-   return {from,to:[r.email],subject:one(fill(i.subject,v),200),text:fill(i.template.body,v)+"\n\n--\nShort Course Studio, GL Bajaj CSE (AI) Career Development Centre",...(reply?{reply_to:reply}:{})};
+   return {from,to:[r.email],subject:one(fill(i.subject,v),200),text:fill(i.template.body,v)+"\n\n--\nShort Course Studio, GL Bajaj CSE (AI) Career Development Cell",...(reply?{reply_to:reply}:{})};
   });
   try{
    const res=await fetch("https://api.resend.com/emails/batch",{method:"POST",redirect:"manual",signal:AbortSignal.timeout(15000),headers:{authorization:"Bearer "+key(),"content-type":"application/json"},body:JSON.stringify(body)});

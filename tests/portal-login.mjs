@@ -41,7 +41,7 @@ try{
  // No popup: the header button is a plain link straight to the student login page.
  assert.doesNotMatch(homepage,/home-student-login|Close student login/);
  assert.match(homepage,/<a class="navbutton portal-auth-link" href="\/login\?return_to=%2Fstudent" target="_top">.*?Sign in \/ Sign up<\/a>/s);
- assert.match(homepage.match(/<footer[\s\S]*?<\/footer>/)?.[0]??"",/Career Development Centre/);
+ assert.match(homepage.match(/<footer[\s\S]*?<\/footer>/)?.[0]??"",/Career Development Cell/);
  assert.doesNotMatch(homepage,/Choose your portal|id="portals"/);
  for(const p of ["/student","/faculty","/admin"])assert.ok(homepage.includes('href="'+p+'"'));
  const unenteredOwner={...owner,"scs-active-portal":"admin"};
