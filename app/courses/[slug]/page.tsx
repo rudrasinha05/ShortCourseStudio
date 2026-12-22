@@ -76,7 +76,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <span className="k-detail-meta-item"><Award size={18} aria-hidden="true"/> Certificate anyone can verify</span>
     </div>
     {!day&&!exclusive&&<div style={{marginTop:16}}><Facts fee={priceText(c.feePaise)}/></div>}
-    {python&&<a className="textlink" href="/brochure.pdf" target="_blank" rel="noopener">Download the detailed brochure <ArrowDownToLine size={17}/></a>}
+    {python&&<a className="textlink" href="/brochure.pdf?v=network-builder-20261222" target="_blank" rel="noopener">Download the detailed brochure <ArrowDownToLine size={17}/></a>}
    </div>
   </PosterTheme>
 

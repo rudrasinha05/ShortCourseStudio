@@ -65,7 +65,7 @@ function FooterSocialLinks(){
 export async function Footer(){
  const content=await getSiteContent();
  const groups=[
-  {title:"Explore",links:[["About us","/about"],["Course catalogue","/courses"],["Programme brochure",content.brochure||"/brochure.pdf"],["Department website",DEPARTMENT_URL],["CDC overview",CAREER_DEPARTMENT_URL]]},
+  {title:"Explore",links:[["About us","/about"],["Course catalogue","/courses"],["Programme brochure",content.brochure||"/brochure.pdf?v=network-builder-20261222"],["Department website",DEPARTMENT_URL],["CDC overview",CAREER_DEPARTMENT_URL]]},
   {title:"Support",links:[["Student guidelines","/guidelines/students"],["FAQ","/faq"],["Help & support","/help"],["Contact us","/contact"],["Verify a certificate","/certificate"]]},
   {title:"Policies",links:[["Terms & conditions","/terms"],["Fee policy","/fee-policy"],["Privacy notice","/privacy"]]},
   {title:"Portals",links:[["Student Portal","/student"],["Faculty Portal","/faculty"],["Staff Portal","/staff"],["Admin Portal","/admin"]]},
