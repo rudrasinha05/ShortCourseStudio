@@ -31,6 +31,6 @@ export default async function About(){
     <div className="s3-subcard"><h3>{CAREER_DEPARTMENT}</h3><p>{CAREER_DEPARTMENT_ABOUT}</p><p><a className="textlink" href={CAREER_DEPARTMENT_URL} target="_blank" rel="noopener noreferrer">CDC overview</a></p></div>
    </div>
   </div>
-  <div className="portal-links"><a className="btn primary" href="/courses">Browse course catalogue</a><a className="btn secondary" href={content.brochure||"/brochure.pdf?v=network-builder-20261222"}>Programme brochure</a><a className="btn secondary" href="/contact">Contact us</a></div>
+  <div className="portal-links"><a className="btn primary" href="/courses">Browse course catalogue</a><a className="btn secondary" href={content.brochure||"/brochure.pdf?v=network-builder-final-20261222"}>Programme brochure</a><a className="btn secondary" href="/contact">Contact us</a></div>
  </section></Frame>;
 }
