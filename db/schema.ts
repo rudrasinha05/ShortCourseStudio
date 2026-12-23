@@ -1,4 +1,4 @@
-import {sqliteTable,text,integer,real,uniqueIndex,primaryKey,index} from "drizzle-orm/sqlite-core";
+import {sqliteTable,text,integer,real,blob,uniqueIndex,primaryKey,index} from "drizzle-orm/sqlite-core";
 export const settings = sqliteTable("course_settings",{
  slug:text().primaryKey(), title:text(), blurb:text(), outcome:text(), days:text(), schedule:text().notNull().default(""), mode:text().notNull().default(""), batch:text().notNull().default("batch-1"), status:text().notNull().default("soon")
 });
@@ -407,3 +407,8 @@ export const conductCases=sqliteTable("conduct_cases",{
  status:text().notNull().default("open"),outcome:text().notNull().default(""),openedBy:text("opened_by").notNull(),
  createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
 },t=>[index("conduct_cases_status_idx").on(t.status,t.createdAt)]);
+
+export const studentProfileResumes=sqliteTable("student_profile_resumes",{
+ studentId:text("student_id").primaryKey().references(()=>studentAccounts.id,{onDelete:"cascade"}),
+ content:blob("content",{mode:"buffer"}).notNull(),updatedAt:text("updated_at").notNull(),
+});

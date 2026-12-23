@@ -23,11 +23,11 @@ export const academicSession=(now=new Date())=>{const ist=new Date(now.getTime()
 export const semesterChoices=(year:number)=>year>0?[year*2-1,year*2]:[];
 export const expectedGraduation=(duration:number,year:number,session=academicSession())=>session+duration-year+1;
 export const scoreMaximum=(scale:string)=>scale==="Percentage"?100:scale==="CGPA / 4"?4:10;
-export type ProfileDetails={revision:string;status:string;degree:string;branch:string;specialisation:string;duration:string;system:string;semester:string;session:string;nationality:string;collegeEmail:string;affiliatedUniversity:string;country:string;codechefEmail:string;gradingScale:string;programmingExperience:string;internship:string;workExperience:string;reason:string;mode:string;timing:string;referral:string;marketing:boolean;consentedAt:string;resumeName:string};
+export type ProfileDetails={revision:string;status:string;degree:string;branch:string;specialisation:string;duration:string;system:string;semester:string;session:string;nationality:string;collegeEmail:string;affiliatedUniversity:string;country:string;codechefEmail:string;gradingScale:string;programmingExperience:string;internship:string;workExperience:string;reason:string;mode:string;timing:string;referral:string;marketing:boolean;consentedAt:string;resumeName:string;completionDelay:string};
 export function profileDetails(raw?:string):Partial<ProfileDetails>{
  try{const v=JSON.parse(raw||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}catch{return {};}
 }
 export function legacyDegree(programme:string){
  return Object.keys(PROGRAMMES).filter(k=>k!=="Other").sort((a,b)=>b.length-a.length).find(k=>programme.startsWith(k))||(programme?"Other":"");
 }
-export const profileEmailOk=(v:string)=>v.length<=160&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+export const profileEmailOk=(v:string)=>v.length<=160&&/^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v);

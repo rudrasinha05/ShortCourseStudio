@@ -82,7 +82,9 @@ export async function POST(req:Request){
   const sem=studying&&system==="Semester"?Number(value(f,"semester")):0;
   if(studying&&system==="Semester"&&!semesterChoices(year).includes(sem))return bad("academic","semester","Semester must match the selected academic year.");
   const academicYear=studying?String(year):applicant==="Graduate"?"graduate":"other";
-  const gradYear=studying?String(expectedGraduation(duration,year)):"";
+  const delay=studying?value(f,"completion_delay")||"0":"0";
+  if(!["0","1","2","3"].includes(delay))return bad("academic","completion_delay","Select valid additional time.");
+  const gradYear=studying?String(expectedGraduation(duration,year)+Number(delay)):"";
   const rollNo=existing0?.roll_no||"",city=value(f,"city"),state=value(f,"state"),linkedin=value(f,"linkedin_url"),whatsapp=value(f,"whatsapp_reminders")==="yes"?1:0;
   const countryPick=value(f,"country"),country=countryPick==="Other"?value(f,"custom_country"):countryPick;
   if(country.length<2||country.length>80)return bad("location","country","Enter your country.");
@@ -107,7 +109,7 @@ export async function POST(req:Request){
   if(!githubOk(github))return bad("personal","github_url","Enter a valid GitHub profile link.");
   if(goal&&!oneOf(goal,CAREER_GOALS))return bad("personal","career_goal","Select a valid career goal.");
   if(heard&&!oneOf(heard,HEARD_FROM))return bad("personal","heard_from","Select a valid source.");
-  const extra:ProfileDetails={revision:PROFILE_REVISION,status:applicant,degree:degree==="Other"?customDegree:degree,branch,specialisation:value(f,"specialisation"),duration:studying?String(duration):"",system,semester:sem?String(sem):"",session:studying?String(academicSession()):"",nationality:value(f,"nationality"),collegeEmail,affiliatedUniversity:value(f,"affiliated_university"),country,codechefEmail:chefEmail,gradingScale:scale,programmingExperience:value(f,"programming_experience"),internship:value(f,"internship"),workExperience:value(f,"work_experience"),reason:value(f,"reason"),mode:value(f,"learning_mode"),timing:value(f,"preferred_timing"),referral:value(f,"referral"),marketing:value(f,"marketing")==="yes",consentedAt:new Date().toISOString(),resumeName:prev.resumeName||""};
+  const extra:ProfileDetails={revision:PROFILE_REVISION,status:applicant,degree:degree==="Other"?customDegree:degree,branch,specialisation:value(f,"specialisation"),duration:studying?String(duration):"",system,semester:sem?String(sem):"",session:studying?String(academicSession()):"",nationality:value(f,"nationality"),collegeEmail,affiliatedUniversity:value(f,"affiliated_university"),country,codechefEmail:chefEmail,gradingScale:scale,programmingExperience:value(f,"programming_experience"),internship:value(f,"internship"),workExperience:value(f,"work_experience"),reason:value(f,"reason"),mode:value(f,"learning_mode"),timing:value(f,"preferred_timing"),referral:value(f,"referral"),marketing:value(f,"marketing")==="yes",consentedAt:new Date().toISOString(),resumeName:prev.resumeName||"",completionDelay:delay};
   for(const [field,limit] of Object.entries({specialisation:100,nationality:80,affiliated_university:140,programming_experience:80,internship:500,work_experience:500,reason:500,learning_mode:40,preferred_timing:40,referral:40})){if(value(f,field).length>limit)return bad("personal",field,"This value is too long.");}
   const resume=f.get("resume"),removeResume=value(f,"remove_resume")==="yes";
   let resumeBytes:ArrayBuffer|null=null;

@@ -13,6 +13,7 @@ import {INDIAN_STATES,MOBILE_PATTERN,GENDERS,CAREER_GOALS,HEARD_FROM} from "@/li
 import {GLBAJAJ,GREATER_NOIDA_COLLEGES,INDIA_COLLEGES,OTHER_COLLEGE,isListedCollege,collegeAddressFor,BAJAJ_ADDRESS} from "@/lib/colleges";
 
 
+import {statesForPin} from "@/lib/pin-state";
 import "./profile-wizard.css";
 
 const STEPS=[["Personal","About you"],["Contact","How we reach you"],["Academic","Where you study"],["Address","Where you live"],["Technical","Your skills and profiles"],["Preferences","Your learning preferences"],["Declaration","Consent and save"]] as const;
@@ -37,10 +38,13 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
  const [branch,setBranch]=useState(priorBranch?(branchChoices(initialDegree).includes(priorBranch)?priorBranch:"Other"):"");
  const [country,setCountry]=useState(old.country&& !["India","Nepal","Bhutan","Bangladesh","Sri Lanka","United States","United Kingdom"].includes(old.country)?"Other":old.country||"India");
  const [stateSel,setStateSel]=useState(student?.state||"");
+ const [pin,setPin]=useState(student?.pincode||"");
+ const pinStates=country==="India"?statesForPin(pin):[];
+ const [completionDelay,setCompletionDelay]=useState(old.completionDelay||"0");
  const [scale,setScale]=useState(old.gradingScale||(Number(student?.cgpa)>10?"Percentage":"CGPA / 10"));
  const [score,setScore]=useState(student?.cgpa||"");
  const session=academicSession(),isStudent=studentStatus==="Student";
- const grad=year&&duration?String(expectedGraduation(Number(duration),Number(year),session)):"";
+ const grad=year&&duration?String(expectedGraduation(Number(duration),Number(year),session)+Number(completionDelay)):"";
  const branches=branchChoices(degree);
  const durations=PROGRAMMES[degree]||[];
  const [collegeQuery,setCollegeQuery]=useState("");
@@ -59,6 +63,8 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
  const forward=()=>{if(valid(step))go(Math.min(step+1,last));};
  const submit=async(e:React.FormEvent<HTMLFormElement>)=>{
   e.preventDefault();if(busy)return;
+  const invalid=Array.from(e.currentTarget.querySelectorAll<HTMLInputElement>("input,select,textarea")).find(el=>!el.checkValidity());
+  if(invalid){const panel=invalid.closest<HTMLElement>("[data-step]");if(panel)setStep(Number(panel.dataset.step));setTimeout(()=>invalid.reportValidity(),80);return;}
   setBusy(true);setMsg("");
   try{
    const r=await fetch("/profile/complete/save",{method:"POST",body:new FormData(e.currentTarget),headers:{"x-requested-with":"fetch"}});
@@ -72,13 +78,13 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
   finally{setBusy(false);}
  };
  const p=(n:number)=>({"data-step":n,hidden:step!==n,className:"pw-panel"});
- const changeDegree=(v:string)=>{setDegree(v);setDuration(String(PROGRAMMES[v]?.[0]||""));setBranch("");setYear("");setSemester("");setSystem(v==="Ph.D."?"Research":"Semester");};
+ const changeDegree=(v:string)=>{setDegree(v);setDuration(String(PROGRAMMES[v]?.[0]||""));setBranch("");setYear("");setSemester("");setSystem(v==="Ph.D."?"Research":"Semester");setCompletionDelay("0");};
  const choose=(name:string,label:string,options:readonly string[],saved="",required=false)=><label>{label}{required?" *":" (optional)"}<select name={name} defaultValue={saved} required={required}><option value="">Select</option>{options.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
  return <section className="wrap onboarding-page pw-page">
   <p className="eyebrow">SHORT COURSE STUDIO</p><h1 id="onboarding-title">Complete your student profile</h1>
   <p className="pw-lead">Save your details once to fill future course applications automatically.</p>
   <ol className="pw-steps" aria-label="Profile steps">{STEPS.map(([t],i)=><li key={t} data-state={i===step?"current":i<step?"done":"todo"}><button type="button" disabled={i>step} onClick={()=>go(i)} aria-current={i===step?"step":undefined}><span className="pw-num">{i<step?"✓":i+1}</span><span className="pw-name">{t}</span></button></li>)}</ol>
-  <form ref={form} onSubmit={submit} method="post" action="/profile/complete/save" encType="multipart/form-data" className="formpanel pw-form" onInvalidCapture={e=>{const el=(e.target as HTMLElement).closest("[data-step]");if(el)setStep(Number((el as HTMLElement).dataset.step));}}>
+  <form ref={form} noValidate onSubmit={submit} method="post" action="/profile/complete/save" encType="multipart/form-data" className="formpanel pw-form" onInvalidCapture={e=>{const el=(e.target as HTMLElement).closest("[data-step]");if(el)setStep(Number((el as HTMLElement).dataset.step));}}>
    {msg&&<p className="error" role="alert">{msg}</p>}
    <input type="hidden" name="role" value="student"/><input type="hidden" name="next" value={next}/>
    <p className="pw-sub">Step {step+1} of {STEPS.length} · {STEPS[step][1]}</p>
@@ -111,23 +117,23 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
     {pick&&<><label>Affiliated university (if applicable)<input name="affiliated_university" maxLength={140} defaultValue={old.affiliatedUniversity||""}/></label><label>College address {isStudent?"*":"(optional)"}<textarea name="college_address" required={isStudent} minLength={10} maxLength={250} rows={2} value={collegeAddr} onChange={e=>setCollegeAddr(e.target.value)}/><small>Filled from the institution directory where available; you can correct it.</small></label></>}
     <label>{isStudent?"Degree / Programme":"Highest educational qualification"} *<select name="degree" required value={degree} onChange={e=>changeDegree(e.target.value)}><option value="">Select programme</option>{Object.keys(PROGRAMMES).map(v=><option key={v}>{v}</option>)}</select></label>
     {degree==="Other"&&<label>Programme name *<input name="custom_degree" required maxLength={60} defaultValue={initialDegree==="Other"?old.degree||student?.programme||"":""}/></label>}
-    {isStudent&&degree&&<label>Programme duration *<select name="duration" value={duration} required onChange={e=>{setDuration(e.target.value);setYear("");setSemester("");}}>{durations.map(v=><option key={v} value={v}>{v} years</option>)}</select></label>}
+    {isStudent&&degree&&<label>Programme duration *<select name="duration" value={duration} required onChange={e=>{setDuration(e.target.value);setYear("");setSemester("");setCompletionDelay("0");}}>{durations.map(v=><option key={v} value={v}>{v} years</option>)}</select></label>}
     <label>Department / Branch {isStudent?"*":"(optional)"}<select name="branch" value={branch} required={isStudent} onChange={e=>setBranch(e.target.value)}><option value="">Select branch</option>{branches.map(v=><option key={v}>{v}</option>)}</select></label>
     {branch==="Other"&&<label>Enter branch *<input name="custom_branch" required maxLength={70} defaultValue={priorBranch==="Other"?"":priorBranch}/></label>}
     <label>Specialisation (if applicable)<input name="specialisation" maxLength={100} defaultValue={old.specialisation||""}/></label>
     {isStudent&&<><label>Academic system *<select name="academic_system" value={system} onChange={e=>{setSystem(e.target.value);setSemester("");}}>{SYSTEMS.map(v=><option key={v}>{v}</option>)}</select></label>
      <p className="pw-who"><span>Current academic session (July–June)</span><strong>{session}–{session+1}</strong></p>
-     <div className="portal-fields"><label>Academic year *<select name="academic_year" value={year} required onChange={e=>{setYear(e.target.value);setSemester("");}}><option value="">Select year</option>{Array.from({length:Number(duration)||0},(_,i)=><option key={i+1} value={i+1}>Year {i+1}</option>)}</select></label>
+     <div className="portal-fields"><label>Academic year *<select name="academic_year" value={year} required onChange={e=>{setYear(e.target.value);setSemester("");setCompletionDelay("0");}}><option value="">Select year</option>{Array.from({length:Number(duration)||0},(_,i)=><option key={i+1} value={i+1}>Year {i+1}</option>)}</select></label>
      {system==="Semester"&&<label>Current semester *<select name="semester" required value={semester} onChange={e=>setSemester(e.target.value)}><option value="">Select semester</option>{semesterChoices(Number(year)).map(v=><option key={v} value={v}>Semester {v}</option>)}</select></label>}</div>
-     <label>Expected graduation year<input readOnly value={grad}/><small>Estimated from the programme duration and current academic year.</small></label></>}
+     <label>Expected graduation year<input readOnly value={grad}/><small>Estimated from programme duration and current academic year.</small></label><label>Expected additional time (optional)<select name="completion_delay" value={completionDelay} onChange={e=>setCompletionDelay(e.target.value)}><option value="0">Standard completion</option>{[1,2,3].map(v=><option key={v} value={v}>{v} additional {v===1?"year":"years"}</option>)}</select><small>Use for academic breaks, backlogs or extended research.</small></label>{old.session&&old.session!==String(session)&&<p className="mutedbox">A new academic session has begun. Please confirm your current year and semester.</p>}</>}
     <div className="portal-fields"><label>Grading scale (optional)<select name="grading_scale" value={scale} onChange={e=>{setScale(e.target.value);setScore("");}}>{SCALES.map(v=><option key={v}>{v}</option>)}</select></label><label>CGPA / Percentage (optional)<input name="cgpa" type="number" min="0" max={scoreMaximum(scale)} step="0.01" value={score} onChange={e=>setScore(e.target.value)}/></label></div>
    </div>
    <div {...p(3)}>
-    <label>Country *<select name="country" required value={country} onChange={e=>{setCountry(e.target.value);setStateSel("");}}><option>India</option>{["Nepal","Bhutan","Bangladesh","Sri Lanka","United States","United Kingdom","Other"].map(v=><option key={v}>{v}</option>)}</select></label>
+    <label>Country *<select name="country" required value={country} onChange={e=>{setCountry(e.target.value);setStateSel("");setPin("");}}><option>India</option>{["Nepal","Bhutan","Bangladesh","Sri Lanka","United States","United Kingdom","Other"].map(v=><option key={v}>{v}</option>)}</select></label>
     {country==="Other"&&<label>Country name *<input name="custom_country" maxLength={80} required defaultValue={old.country&&old.country!=="India"?old.country:""}/></label>}
     <div className="portal-fields"><label>City *<input name="city" required minLength={2} maxLength={60} defaultValue={student?.city||""}/></label>
      <label>State / Province *{country==="India"?<select name="state" required value={stateSel} onChange={e=>setStateSel(e.target.value)}><option value="">Select state</option>{INDIAN_STATES.map(v=><option key={v}>{v}</option>)}</select>:<input name="state" required maxLength={80} value={stateSel} onChange={e=>setStateSel(e.target.value)}/>}</label></div>
-    <label>PIN / Postal code (optional)<input name="pincode" inputMode={country==="India"?"numeric":"text"} maxLength={country==="India"?6:20} pattern={country==="India"?"[1-9][0-9]{5}":undefined} defaultValue={student?.pincode||""}/></label>
+    <label>PIN / Postal code (optional)<input name="pincode" inputMode={country==="India"?"numeric":"text"} maxLength={country==="India"?6:20} pattern={country==="India"?"[1-9][0-9]{5}":undefined} value={pin} onChange={e=>{const v=country==="India"?e.target.value.replace(/\D/g,""):e.target.value;setPin(v);if(country==="India"){const st=statesForPin(v);if(st.length===1)setStateSel(st[0]);}}}/>{pinStates.length>0&&stateSel&&!pinStates.includes(stateSel)&&<small>Check the state against the PIN code: {pinStates.join(" / ")}.</small>}</label>
     <label>Residential address (optional)<textarea name="address" minLength={10} maxLength={250} rows={3} defaultValue={student?.address||""}/></label>
    </div>
    <div {...p(4)}>
