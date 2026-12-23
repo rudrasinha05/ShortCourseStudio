@@ -1,16 +1,14 @@
 import {readBatchStart} from "./batch-schedule";
 import {canApply,cfg,db,getCourses,lookup} from "./enrollment";
-import {CRASH_SLUG,CRASH_TITLE,isCShortCourse,C_LAUNCH_START,C_LAUNCH_SCHEDULE,TRACK_DETAILS} from "./courses";
+import {CRASH_SLUG,CRASH_TITLE,isCShortCourse,TRACK_DETAILS} from "./courses";
 export {CRASH_SLUG} from "./courses";
 
 const CRASH_BATCH="launch";
-const CRASH_PHOTO="/horesh-sir.webp";
 export const crashCourse={
  slug:CRASH_SLUG,batch:CRASH_BATCH,title:CRASH_TITLE,
  blurb:"A short-term course in C programming, launching before the regular Short Course Studio catalogue.",
 };
 const empty={faculty:"",qualification:"",profile:"",photo:"",starts_at:"",timing:"",visible:1};
-const crashDefaults={...empty,faculty:"Horesh Sir",qualification:"M.Tech from NSUT, Delhi",profile:"DSA Tech Trainer at GL Bajaj Institute of Technology & Management",photo:CRASH_PHOTO,starts_at:C_LAUNCH_START};
 type BannerFields=typeof empty;
 type BannerRecord=BannerFields&{slug:string;batch:string};
 type SessionStart={slug:string;batch:string;starts_at:string};
@@ -22,15 +20,13 @@ function dateIsValid(value:string){
 }
 function photoIsValid(value:string,slug:string){
  if(!value)return true;
- if(slug===CRASH_SLUG&&value===CRASH_PHOTO)return true;
  try{
   const url=new URL(value);
   return url.protocol==="https:"&&!url.username&&!url.password;
  }catch{return false;}
 }
 function bannerFields(slug:string,saved:BannerFields|null|undefined):BannerFields{
- if(slug!==CRASH_SLUG)return saved??empty;
- return saved?{...saved,photo:saved.photo||crashDefaults.photo,starts_at:saved.starts_at||crashDefaults.starts_at}:crashDefaults;
+ return saved??empty;
 }
 export async function getBannerFields(slug:string,batch:string):Promise<BannerFields>{
  const saved=cfg.DB?await db().prepare("SELECT faculty,qualification,profile,photo,starts_at,timing,visible FROM course_banners WHERE slug=? AND batch=?").bind(slug,batch).first<BannerFields>():null;
@@ -58,7 +54,7 @@ export async function getUpcomingBanners(courses:Courses,now=Date.now(),includeC
   const f=bannerFields(course.slug,saved);
   if(!f.visible)return [];
   const original=courses.find(c=>c.slug===course.slug)!;
-  const batchStart=original.schedule===C_LAUNCH_SCHEDULE?"":readBatchStart(original.schedule);
+  const batchStart=readBatchStart(original.schedule);
   const start=starts.results.find(s=>s.slug===course.slug&&s.batch===original.batch)?.starts_at||batchStart||f.starts_at||"";
   if(start&&!dateIsValid(start))return [];
   // A batch that has already begun leaves the slideshow, except the launch course while it still takes applications.

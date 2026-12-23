@@ -9,7 +9,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/faculty-courses/"],
+        allow: ["/"],
         disallow: [
           "/admin",
           "/staff",

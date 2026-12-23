@@ -73,10 +73,11 @@ try{
  // built-in sample courses are hidden after the wipe, and can be shown again
  assert.ok(!(await (await send("/courses")).text()).includes("Python for Data Analytics"));
  for(const path of ["/","/courses","/sitemap.xml","/faq","/login"])assert.equal((await send(path)).status,200,path+" empty catalogue");
- const form=a=>send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:"action="+a});
- assert.equal((await form("builtin_on")).status,200);
- assert.ok((await (await send("/courses")).text()).includes("Python for Data Analytics"));
- assert.equal((await form("builtin_off")).status,200);
+ // there are no built-in courses at all: no switch on the page, and the old switch action does nothing
+ assert.doesNotMatch(await (await send("/admin/data-reset",{headers:admin})).text(),/Built-in/i);
+ const old=await send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:"action=builtin_on"});
+ assert.equal(old.status,400);
+ assert.ok(!(await (await send("/courses")).text()).includes("Python for Data Analytics"));
  // admin still signed in after wipe
  assert.equal((await send("/admin/data-reset",{headers:admin})).status,200);
  console.log("data-reset ok");
