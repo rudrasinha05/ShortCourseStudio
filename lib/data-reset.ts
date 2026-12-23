@@ -59,12 +59,36 @@ export async function wipeData(db:D1,actor:string,keepFaculty:string,only?:strin
  return {before,after:await countRows(db),keptFaculty:keep};
 }
 
-// First rows of a table for the preview list. Secret-looking columns are masked and long values cut.
+// Rows of a table for the preview list, each with its SQLite row id so single rows can be picked.
+// Secret-looking columns are masked and long values cut.
 const SECRET=/pass|hash|token|secret|otp|salt|cookie|key/i;
-export async function previewRows(db:D1,table:string,limit=50){
+export const ROW_LIMIT=200;
+export type PreviewRow={rid:number;cells:Record<string,string>};
+export async function previewRows(db:D1,table:string,limit=ROW_LIMIT):Promise<PreviewRow[]>{
  if(!(await tableNames(db)).includes(table)||KEEP.has(table))return [];
- const r=(await db.prepare(`SELECT * FROM "${table}" LIMIT ${limit}`).all<Record<string,unknown>>()).results;
- return r.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,SECRET.test(k)?"••••":String(v??"").slice(0,60)])));
+ let r:Record<string,unknown>[];
+ try{r=(await db.prepare(`SELECT rowid AS "__rid",* FROM "${table}" ORDER BY rowid LIMIT ${Math.floor(limit)}`).all<Record<string,unknown>>()).results;}catch{return [];}
+ return r.map(row=>{const {__rid,...rest}=row;return {rid:Number(__rid),cells:Object.fromEntries(Object.entries(rest).map(([k,v])=>[k,SECRET.test(k)?"••••":String(v??"").slice(0,60)]))};});
+}
+
+export const ROWS_PHRASE="DELETE ROWS";
+// Deletes only the picked rows of one table. Admin and staff sign-in sessions are never removed here.
+export async function deleteRows(db:D1,actor:string,table:string,ids:number[]){
+ const names=await tableNames(db);
+ if(!names.includes(table)||KEEP.has(table))throw new Error("table");
+ const rids=[...new Set(ids.filter(n=>Number.isSafeInteger(n)))];
+ if(!rids.length)return {deleted:0};
+ const before=(await db.prepare(`SELECT COUNT(*) c FROM "${table}"`).first<{c:number}>())?.c??0;
+ const stmts=[db.prepare("PRAGMA defer_foreign_keys=true")];
+ for(let k=0;k<rids.length;k+=50){
+  const part=rids.slice(k,k+50),ph=part.map(()=>"?").join(",");
+  const extra=table==="portal_sessions"?" AND role NOT IN ('admin','staff')":"";
+  stmts.push(db.prepare(`DELETE FROM "${table}" WHERE rowid IN (${ph})${extra}`).bind(...part));
+ }
+ await db.batch(stmts);
+ const after=(await db.prepare(`SELECT COUNT(*) c FROM "${table}"`).first<{c:number}>())?.c??0;
+ await audit(actor,"delete rows",`${table}: removed ${before-after} of ${rids.length} picked rows`);
+ return {deleted:before-after};
 }
 
 export async function setBuiltin(db:D1,on:boolean){

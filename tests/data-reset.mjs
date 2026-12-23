@@ -26,6 +26,23 @@ try{
  const page=await send("/admin/data-reset",{headers:admin});assert.equal(page.status,200);assert.match(await page.text(),/Download the backup/);
  const bk=await send("/admin/data-reset?download=1",{headers:admin});assert.equal(bk.status,200);
  const j=JSON.parse(await bk.text());assert.ok(j.tables.student_accounts.length>=1);assert.equal(j.tables.owner_admin_credentials,undefined);
+ // single rows: only the picked row of the picked table goes
+ const pg=await (await send("/admin/data-reset",{headers:admin})).text();
+ assert.match(pg,/name="r" value="\d+"/);assert.match(pg,/Delete selected rows/);
+ await db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES ('row-a','batch-1','open','x','Online'),('row-b','batch-1','open','x','Online')").run();
+ const ridA=(await db.prepare("SELECT rowid r FROM course_settings WHERE slug='row-a'").first()).r;
+ const rowPost=(b)=>send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams(b)});
+ assert.equal((await rowPost({action:"delete_rows",table:"course_settings",r:String(ridA),rconfirm:"nope"})).status,400);
+ assert.equal(await n("course_settings"),3);
+ assert.equal((await rowPost({action:"delete_rows",table:"course_settings",rconfirm:"DELETE ROWS"})).status,400);
+ assert.equal((await rowPost({action:"delete_rows",table:"admin_settings",r:"1",rconfirm:"DELETE ROWS"})).status,409);
+ assert.equal((await db.prepare("SELECT COUNT(*) c FROM admin_settings WHERE key='keepme'").first()).c,1);
+ const del=await rowPost({action:"delete_rows",table:"course_settings",r:String(ridA),rconfirm:"DELETE ROWS"});
+ assert.equal(del.status,200);assert.equal(await n("course_settings"),2);
+ assert.equal((await db.prepare("SELECT COUNT(*) c FROM course_settings WHERE slug='row-a'").first()).c,0);
+ assert.equal((await db.prepare("SELECT COUNT(*) c FROM course_settings WHERE slug='row-b'").first()).c,1);
+ assert.equal(await n("student_accounts"),count0);
+ assert.ok((await db.prepare("SELECT COUNT(*) c FROM admin_audit WHERE action='delete rows'").first()).c>=1);
  // wrong phrase deletes nothing
  const bad=await send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:"confirm=nope"});
  assert.equal(bad.status,400);assert.equal(await n("student_accounts"),count0);
