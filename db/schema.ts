@@ -191,6 +191,7 @@ export const studentGoogleAttempts = sqliteTable("student_google_attempts",{
 
 export const studentOnboarding=sqliteTable("student_onboarding",{
  studentId:text("student_id").primaryKey().references(()=>studentAccounts.id,{onDelete:"cascade"}),
+ profileDetails:text("profile_details").notNull().default("{}"),
  phone:text().notNull().default(""),collegeType:text("college_type").notNull().default("other"),
  collegeName:text("college_name").notNull().default(""),programme:text().notNull().default(""),academicYear:text("academic_year").notNull().default(""),
  collegeIdKey:text("college_id_key").notNull().default(""),idStatus:text("id_status").notNull().default("none"),

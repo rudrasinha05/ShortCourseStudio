@@ -17,5 +17,5 @@ export async function applyProfile(studentId:string):Promise<ApplyProfile>{
  if(!row||!account||gaps.some(g=>g.key==="details"||g.key==="mobile"))return {...blank,missing:"details"};
  if(gaps.length)return {...blank,missing:"verify"};
  if(consent?.privacy_version!==STUDENT_PRIVACY_VERSION)return {...blank,missing:"consent"};
- return {ready:true,missing:"",name:account.full_name,email:account.email,college:row.college_name,phone:row.phone,programme:row.programme,year:row.academic_year,whatsapp:!!row.whatsapp_reminders,preferences:await loadLearningProfile("student:"+studentId)};
+ return {ready:true,missing:"",name:account.full_name,email:account.email,college:row.college_name||"Not applicable",phone:row.phone,programme:row.programme,year:row.academic_year,whatsapp:!!row.whatsapp_reminders,preferences:await loadLearningProfile("student:"+studentId)};
 }
