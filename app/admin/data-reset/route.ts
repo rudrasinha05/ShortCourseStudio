@@ -1,7 +1,7 @@
 import {actorFor,audit} from "@/lib/admin-controls";
 import {authorizedAdmin,db,isAdminIdentity,isPortalAdmin} from "@/lib/enrollment";
 import {approvedFormOrigin} from "@/lib/same-origin-form";
-import {backupJson,countRows,CONFIRM_PHRASE,previewRows,wipeData,builtinState,setBuiltin,deleteRows,ROWS_PHRASE,ROW_LIMIT} from "@/lib/data-reset";
+import {backupJson,countRows,CONFIRM_PHRASE,previewRows,wipeData,builtinState,setBuiltin,deleteRows,ROWS_PHRASE,ROW_LIMIT,RowsLinkedError} from "@/lib/data-reset";
 
 export const dynamic="force-dynamic";
 const H={"cache-control":"private, no-store","x-content-type-options":"nosniff"};
@@ -41,7 +41,7 @@ export async function POST(req:Request){
   const ids=f.getAll("r").map(Number).filter(n=>Number.isSafeInteger(n));
   if(!ids.length)return html(`<p>No row was ticked. Nothing was deleted.</p><p><a href="">Back</a></p>`,400);
   try{const r=await deleteRows(db(),actorFor(req),f.get("table")??"",ids);return html(`<h1>Done</h1><p>${r.deleted} row(s) deleted from ${esc(f.get("table")??"")}.</p><p><a href="">Back to the list</a></p>`);}
-  catch{return html(`<p>Nothing was deleted: the table is unknown, protected, or these rows are linked to other rows. Delete the linked rows first.</p><p><a href="">Back</a></p>`,409);}
+  catch(e){return html(e instanceof RowsLinkedError?`<p>Nothing was deleted: other tables still hold rows linked to the rows you picked (${esc(e.tables.join(", "))}). Delete those linked rows first, so nothing is removed that you did not tick.</p><p><a href="">Back</a></p>`:`<p>Nothing was deleted: the table is unknown, protected, or the database refused the delete.</p><p><a href="">Back</a></p>`,409);}
  }
  if((f.get("confirm")??"").trim()!==CONFIRM_PHRASE)return html(`<p>Confirmation phrase did not match. Nothing was deleted.</p><p><a href="">Back</a></p>`,400);
  const only=f.getAll("t");

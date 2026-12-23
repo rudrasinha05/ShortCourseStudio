@@ -72,12 +72,33 @@ export async function previewRows(db:D1,table:string,limit=ROW_LIMIT):Promise<Pr
 }
 
 export const ROWS_PHRASE="DELETE ROWS";
+export class RowsLinkedError extends Error{tables:string[];constructor(t:string[]){super("linked");this.tables=t;}}
 // Deletes only the picked rows of one table. Admin and staff sign-in sessions are never removed here.
 export async function deleteRows(db:D1,actor:string,table:string,ids:number[]){
  const names=await tableNames(db);
  if(!names.includes(table)||KEEP.has(table))throw new Error("table");
  const rids=[...new Set(ids.filter(n=>Number.isSafeInteger(n)))];
  if(!rids.length)return {deleted:0};
+ // Never let a single-row delete reach other tables: refuse when any other table still points at a picked row
+ // (ON DELETE CASCADE would remove those rows too, SET NULL would change them).
+ const parentPk=(await db.prepare(`PRAGMA table_info("${table}")`).all<{name:string;pk:number}>()).results.filter(c=>c.pk>0).sort((x,y)=>x.pk-y.pk).map(c=>c.name);
+ const linked:string[]=[];
+ for(const child of names){
+  if(child===table)continue;
+  const fks=(await db.prepare(`PRAGMA foreign_key_list("${child}")`).all<{id:number;seq:number;table:string;from:string;to:string|null}>()).results.filter(f=>f.table===table);
+  const groups=new Map<number,typeof fks>();
+  for(const f of fks)groups.set(f.id,[...(groups.get(f.id)??[]),f]);
+  for(const g of groups.values()){
+   const ordered=g.sort((x,y)=>x.seq-y.seq);
+   const from=ordered.map(f=>`"${f.from}"`).join(","),to=ordered.map((f,i)=>f.to?`"${f.to}"`:`"${parentPk[i]??"rowid"}"`).join(",");
+   for(let k=0;k<rids.length;k+=50){
+    const part=rids.slice(k,k+50),ph=part.map(()=>"?").join(",");
+    const hit=await db.prepare(`SELECT COUNT(*) c FROM "${child}" WHERE (${from}) IN (SELECT ${to} FROM "${table}" WHERE rowid IN (${ph}))`).bind(...part).first<{c:number}>();
+    if((hit?.c??0)>0){linked.push(child);break;}
+   }
+  }
+ }
+ if(linked.length)throw new RowsLinkedError([...new Set(linked)]);
  const before=(await db.prepare(`SELECT COUNT(*) c FROM "${table}"`).first<{c:number}>())?.c??0;
  const stmts=[db.prepare("PRAGMA defer_foreign_keys=true")];
  for(let k=0;k<rids.length;k+=50){

@@ -37,6 +37,18 @@ try{
  assert.equal((await rowPost({action:"delete_rows",table:"course_settings",rconfirm:"DELETE ROWS"})).status,400);
  assert.equal((await rowPost({action:"delete_rows",table:"admin_settings",r:"1",rconfirm:"DELETE ROWS"})).status,409);
  assert.equal((await db.prepare("SELECT COUNT(*) c FROM admin_settings WHERE key='keepme'").first()).c,1);
+ // rows that other tables depend on are refused (no cascade surprise)
+ const fill=async(t,vals)=>{const cols=(await db.prepare(`PRAGMA table_info(${t})`).all()).results;const o={...vals};for(const c of cols)if(c.notnull&&c.dflt_value==null&&!(c.name in o))o[c.name]=/INT|REAL|NUM/i.test(c.type)?1:"x";const k=Object.keys(o);await db.prepare(`INSERT INTO ${t} (${k.join(",")}) VALUES (${k.map(()=>"?").join(",")})`).bind(...k.map(x=>o[x])).run();};
+ await fill("applications",{id:"app-casc-1"});await fill("application_billing",{application_id:"app-casc-1"});
+ const appRid=(await db.prepare("SELECT rowid r FROM applications WHERE id='app-casc-1'").first()).r;
+ const refused=await rowPost({action:"delete_rows",table:"applications",r:String(appRid),rconfirm:"DELETE ROWS"});
+ assert.equal(refused.status,409);assert.match(await refused.text(),/application_billing/);
+ assert.equal((await db.prepare("SELECT COUNT(*) c FROM applications WHERE id='app-casc-1'").first()).c,1);
+ assert.equal((await db.prepare("SELECT COUNT(*) c FROM application_billing WHERE application_id='app-casc-1'").first()).c,1);
+ const billRid=(await db.prepare("SELECT rowid r FROM application_billing WHERE application_id='app-casc-1'").first()).r;
+ assert.equal((await rowPost({action:"delete_rows",table:"application_billing",r:String(billRid),rconfirm:"DELETE ROWS"})).status,200);
+ assert.equal((await rowPost({action:"delete_rows",table:"applications",r:String(appRid),rconfirm:"DELETE ROWS"})).status,200);
+ assert.equal((await db.prepare("SELECT COUNT(*) c FROM applications WHERE id='app-casc-1'").first()).c,0);
  const del=await rowPost({action:"delete_rows",table:"course_settings",r:String(ridA),rconfirm:"DELETE ROWS"});
  assert.equal(del.status,200);assert.equal(await n("course_settings"),2);
  assert.equal((await db.prepare("SELECT COUNT(*) c FROM course_settings WHERE slug='row-a'").first()).c,0);
