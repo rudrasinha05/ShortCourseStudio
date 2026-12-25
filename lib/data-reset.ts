@@ -82,6 +82,7 @@ export async function deleteRows(db:D1,actor:string,table:string,ids:number[]){
  // (ON DELETE CASCADE would remove those rows too, SET NULL would change them).
  const parentPk=(await db.prepare(`PRAGMA table_info("${table}")`).all<{name:string;pk:number}>()).results.filter(c=>c.pk>0).sort((x,y)=>x.pk-y.pk).map(c=>c.name);
  const linked:string[]=[];
+ const guards:string[]=[];
  for(const child of names){
   if(child===table)continue;
   const fks=(await db.prepare(`PRAGMA foreign_key_list("${child}")`).all<{id:number;seq:number;table:string;from:string;to:string|null}>()).results.filter(f=>f.table===table);
@@ -90,6 +91,8 @@ export async function deleteRows(db:D1,actor:string,table:string,ids:number[]){
   for(const g of groups.values()){
    const ordered=g.sort((x,y)=>x.seq-y.seq);
    const from=ordered.map(f=>`"${f.from}"`).join(","),to=ordered.map((f,i)=>f.to?`"${f.to}"`:`"${parentPk[i]??"rowid"}"`).join(",");
+   // Same rule as one atomic condition inside the DELETE itself: a row that gains a linked child after the check above is still kept.
+   guards.push(` AND NOT EXISTS (SELECT 1 FROM "${child}" WHERE ${ordered.map((f,i)=>`"${child}"."${f.from}"="${table}".${f.to?`"${f.to}"`:`"${parentPk[i]??"rowid"}"`}`).join(" AND ")})`);
    for(let k=0;k<rids.length;k+=50){
     const part=rids.slice(k,k+50),ph=part.map(()=>"?").join(",");
     const hit=await db.prepare(`SELECT COUNT(*) c FROM "${child}" WHERE (${from}) IN (SELECT ${to} FROM "${table}" WHERE rowid IN (${ph}))`).bind(...part).first<{c:number}>();
@@ -102,7 +105,7 @@ export async function deleteRows(db:D1,actor:string,table:string,ids:number[]){
  const stmts=[db.prepare("PRAGMA defer_foreign_keys=true")];
  for(let k=0;k<rids.length;k+=50){
   const part=rids.slice(k,k+50),ph=part.map(()=>"?").join(",");
-  const extra=table==="portal_sessions"?" AND role NOT IN ('admin','staff')":"";
+  const extra=(table==="portal_sessions"?" AND role NOT IN ('admin','staff')":"")+guards.join("");
   stmts.push(db.prepare(`DELETE FROM "${table}" WHERE rowid IN (${ph})${extra}`).bind(...part));
  }
  await db.batch(stmts);
