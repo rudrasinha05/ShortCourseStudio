@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {Miniflare,createFetchMock} from "miniflare";
 import {createHash} from "node:crypto";
 import {readFile,readdir} from "node:fs/promises";
@@ -25,6 +26,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
 
  for(const [path,destination] of [["/faculty","/faculty/login"],["/faculty?view=guidelines","/faculty/login?view=guidelines"],["/faculty?view=unknown","/faculty/login"]]){
   const response=await get(path);

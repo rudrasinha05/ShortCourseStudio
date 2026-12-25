@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
@@ -9,6 +10,7 @@ const send=(p,o={})=>mf.dispatchFetch(O+p,{redirect:"manual",...o,headers:{origi
 try{
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
  const su=await send("/student/auth/signup",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({full_name:"Dummy Student",email:"dummy@example.invalid",username:"dummy.student",password:"Ld8#xKq!Zp2mVw",return_to:"/student"})});
  assert.ok(su.status<400);
  await db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES ('old-course','batch-1','open','x','Online')").run();
@@ -33,7 +35,7 @@ try{
  const ridA=(await db.prepare("SELECT rowid r FROM course_settings WHERE slug='row-a'").first()).r;
  const rowPost=(b)=>send("/admin/data-reset",{method:"POST",headers:{...admin,"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams(b)});
  assert.equal((await rowPost({action:"delete_rows",table:"course_settings",r:String(ridA),rconfirm:"nope"})).status,400);
- assert.equal(await n("course_settings"),3);
+ assert.equal(await n("course_settings"),4);
  assert.equal((await rowPost({action:"delete_rows",table:"course_settings",rconfirm:"DELETE ROWS"})).status,400);
  assert.equal((await rowPost({action:"delete_rows",table:"admin_settings",r:"1",rconfirm:"DELETE ROWS"})).status,409);
  assert.equal((await db.prepare("SELECT COUNT(*) c FROM admin_settings WHERE key='keepme'").first()).c,1);
@@ -50,7 +52,7 @@ try{
  assert.equal((await rowPost({action:"delete_rows",table:"applications",r:String(appRid),rconfirm:"DELETE ROWS"})).status,200);
  assert.equal((await db.prepare("SELECT COUNT(*) c FROM applications WHERE id='app-casc-1'").first()).c,0);
  const del=await rowPost({action:"delete_rows",table:"course_settings",r:String(ridA),rconfirm:"DELETE ROWS"});
- assert.equal(del.status,200);assert.equal(await n("course_settings"),2);
+ assert.equal(del.status,200);assert.equal(await n("course_settings"),3);
  assert.equal((await db.prepare("SELECT COUNT(*) c FROM course_settings WHERE slug='row-a'").first()).c,0);
  assert.equal((await db.prepare("SELECT COUNT(*) c FROM course_settings WHERE slug='row-b'").first()).c,1);
  assert.equal(await n("student_accounts"),count0);

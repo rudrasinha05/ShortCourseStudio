@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -52,6 +53,7 @@ test("Admin UX-B: unified application view, disabled-with-reason, exception jour
     if (stmt.trim()) await d1Run(db, stmt.trim());
    }
   }
+ await seedFixtureCourses(db);
 
   // Assign Finance and Admissions staff for permission & disabled-with-reason checks.
   await db.prepare("INSERT INTO admin_staff(email,role,active,updated_at) VALUES (?,?,1,?)").bind("fin.uxb@example.invalid", "finance", new Date().toISOString()).run();

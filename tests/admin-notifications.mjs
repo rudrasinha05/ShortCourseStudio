@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // Admin notification centre: admin only, counts what is waiting, lists recent activity.
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import {Miniflare} from "miniflare";
@@ -14,6 +15,7 @@ test("admin notifications page",async()=>{
   const db=await mf.getD1Database("DB");
   for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
    for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
   const get=(p,h)=>scopedFetch(mf,O+p,{headers:h,redirect:"manual"});
   assert.equal((await get("/admin/notifications")).headers.get("location"),"/admin/login");
   assert.equal((await get("/admin/notifications",student)).headers.get("location"),"/admin/login");

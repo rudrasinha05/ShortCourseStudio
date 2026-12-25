@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import { Miniflare, createFetchMock } from "miniflare";
 import { createHmac } from "node:crypto";
@@ -22,11 +23,12 @@ for(const mode of ["test","live"]){
   for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort()){
    for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
   }
+ await seedFixtureCourses(db,{cOpen:false});
   await db.prepare("INSERT INTO course_settings (slug, batch, status, schedule, mode) VALUES (?,?,?,?,?)").bind(slug,batch,"open","26 November 2026, 8 pm IST","Online").run();
   await db.prepare("INSERT INTO class_sessions (slug,batch,day,replay_url) VALUES (?,?,1,?)").bind(slug,batch,replay).run();
   const request=(path,options={})=>scopedFetch(mf,"https://site.test"+path,{redirect:"manual",...options});
   const post=(path,body)=>request(path,{method:"POST",headers:path==="/api/applications"?{...json,...student}:json,body:JSON.stringify(body)});
-  const created=await post("/api/applications",{slug:"c-arrays-and-strings",name:"Synthetic Student",email:"c-pay@example.invalid",college:"Test College",consent:true});
+  const created=await post("/api/applications",{slug:"c-by-horesh-sir",name:"Synthetic Student",email:"c-pay@example.invalid",college:"Test College",consent:true});
   assert.equal(created.status,201);
   const {id,token,paymentMode}=await created.json(),ref={id,token};
   assert.equal(paymentMode,mode);

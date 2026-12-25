@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
@@ -14,6 +15,7 @@ const good="Q: One?\nA) a\nB) b\nAnswer: A";
 try{
  const d=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await d.prepare(s.trim()).run();
+ await seedFixtureCourses(d);
  await d.prepare("INSERT INTO admin_settings(key,value,updated_at) VALUES(?,?,'x')").bind("course-teaching-details:"+slug,JSON.stringify({hours:12,lectures:8})).run();
  await d.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES (?,?,'open','Starts soon','Online') ON CONFLICT(slug) DO NOTHING").bind(slug,batch).run();
  const page=(await (await req("/admin?section=classes&view=resources&course="+slug,admin)).text()).replaceAll("<!-- -->","");

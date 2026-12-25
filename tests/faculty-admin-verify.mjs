@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // Faculty sign-up on a site with no verification email and no faculty OAuth configured: the
 // administrator verifies the account, and the faculty member reaches the teaching workspace.
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
@@ -20,6 +21,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
 
  // No faculty Google sign-in without its own credentials; the sign-up page says accounts stay locked.
  const signupPage=await (await mf.dispatchFetch(O+"/faculty/login?mode=signup")).text();

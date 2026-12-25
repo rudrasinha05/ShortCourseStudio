@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
@@ -49,6 +50,7 @@ test("swarm4 admin & staff missing screens: /status, handover, proctoring, refun
     if (sql.trim()) await db.prepare(sql.trim()).run();
    }
   }
+ await seedFixtureCourses(db);
   const run = (sql, ...args) => db.prepare(sql).bind(...args).run();
   const one = (sql, ...args) => db.prepare(sql).bind(...args).first();
   const setFlags = (on) =>

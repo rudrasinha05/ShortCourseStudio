@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
@@ -17,6 +18,7 @@ try{
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort()){
   for(const s of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
  }
+ await seedFixtureCourses(db);
  await db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES (?,'batch-1','open','Starts 26 November 2026 at 8:00 PM IST','Online') ON CONFLICT(slug) DO NOTHING").bind(slug).run();
  const original=await html(apply);
  assert.match(original,/aria-label="Course application"/);

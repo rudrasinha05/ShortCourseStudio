@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
@@ -16,6 +17,7 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;};
 try{
  const d=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await d.prepare(s.trim()).run();
+ await seedFixtureCourses(d);
  const flags=v=>d.prepare("INSERT INTO admin_settings(key,value,updated_at) VALUES('swarm2_feature_flags',?,'x') ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(v)).run();
  await d.prepare("INSERT INTO applications(id,token_hash,slug,batch,name,email,college,created_at,amount,payment_state,class_access,student_user_id,review_state) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,"hash",slug,batch,"Learner","test@example.invalid","College","2026-11-29T10:00:00.000Z",250000,"paid",1,"student","accepted").run();
  await d.prepare("INSERT OR REPLACE INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,1,'2026-11-26T20:00','2026-11-26T21:00','','')").bind(slug,batch).run();

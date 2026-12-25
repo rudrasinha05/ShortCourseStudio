@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
@@ -21,6 +22,7 @@ test("batch system: auto-open, completed lock, late admission, transfer, waitlis
  try{
   const db=await mf.getD1Database("DB");
   for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
   const extras=async(slug="dbms",batch="dds-2612-01")=>JSON.parse((await db.prepare("SELECT value FROM admin_settings WHERE key=?").bind("batch-plus:"+slug+":"+batch).first())?.value??"{}");
   const setFlags=v=>db.prepare("INSERT INTO admin_settings(key,value,updated_at) VALUES('swarm2_feature_flags',?,'x') ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(v)).run();
   const B="dds-2612-01";

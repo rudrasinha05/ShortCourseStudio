@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // End to end: a student applies, adds billing, pays through Razorpay checkout and is enrolled.
 // Runs for the C course and a regular course, in test and live mode, and checks every place
 // that shows enrollment: application row, receipt, status API, Student Portal, admin, reminders.
@@ -23,6 +24,7 @@ for(const mode of ["test","live"]){
   const db=await mf.getD1Database("DB");
   for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
    for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db,{cOpen:false});
   for(const slug of ["c-by-horesh-sir","python-for-data-analytics"])
    await db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES (?,?,?,?,?)").bind(slug,batch,"open","26 November 2026, 8 pm IST","Online").run();
   const student={"oai-authenticated-user-id":"flow-student-"+mode,"oai-authenticated-user-email":"flow-"+mode+"@example.invalid"};
@@ -61,7 +63,7 @@ for(const mode of ["test","live"]){
    assert.ok(!(await html("/student?view=applications")).includes(payLink),"Paid application no longer offers payment");
    return {id,slug:row.slug};
   }
-  const c=await enroll("c-arrays-and-strings",1,"checkout");
+  const c=await enroll("c-by-horesh-sir",1,"checkout");
   let home=await html("/student");
   assert.equal(metric(home,"Enrolled courses"),1,"Enrolled count after the first payment");
   assert.equal(metric(home,"Paid or waived"),1);

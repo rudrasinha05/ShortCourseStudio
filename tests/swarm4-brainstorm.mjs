@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -82,6 +83,7 @@ test("D1 brainstorm runtime routes, auth guards, QR SVG, ICS download, receipts,
         if (s.trim()) await db.prepare(s.trim()).run();
       }
     }
+ await seedFixtureCourses(db);
 
     const origin = "https://site.test";
     const admin = { "oai-authenticated-user-id": "owner-1", "oai-authenticated-user-email": "owner@example.invalid" };

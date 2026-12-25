@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {generateKeyPairSync,sign} from "node:crypto";
 import {readFile,readdir} from "node:fs/promises";
@@ -45,6 +46,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
  const login=await (await get("/login")).text();
  assert.match(login,/action="\/student\/auth\/google\/start"/);
  assert.match(login,/Sign in with Google/);

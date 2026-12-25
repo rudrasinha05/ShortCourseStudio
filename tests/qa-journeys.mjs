@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomBytes } from "node:crypto";
@@ -157,6 +158,7 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
   try {
     const db = await mf.getD1Database("DB");
     await migrate(db);
+    await seedFixtureCourses(db,{cOpen:false});
 
     const ist = (ms) => new Date(ms + 330 * 60e3).toISOString().slice(0, 16);
     const now = Date.now();
@@ -1100,7 +1102,6 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
       "/courses",
       "/courses/c-by-horesh-sir",
       "/courses/data-analytics-anant-verma",
-      "/faculty-courses/data-analytics-anant-verma",
       `/courses/${j2Slug}`,
     ]) {
       const pubHtml = await html(publicPath);

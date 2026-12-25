@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // Webhook audit, refunds, offline payments, trimmed Razorpay settings and policy pages.
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import {Miniflare} from "miniflare";
@@ -17,6 +18,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
  const O="https://site.test",json={"content-type":"application/json"};
  const token="ab".repeat(32);
  const insert=(id,slug,amount,extra={})=>{

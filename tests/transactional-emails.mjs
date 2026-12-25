@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // Status emails (application received, payment receipt) are sent only when the flag is ON and mail is configured.
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import {Miniflare,createFetchMock} from "miniflare";
@@ -22,6 +23,7 @@ test("transactional status emails respect the flag and configuration",async()=>{
   const db=await mf.getD1Database("DB");
   for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
    for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
   await db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES (?,?,?,?,?)").bind("python-for-data-analytics",batch,"open","26 November 2026, 8 pm IST","Online").run();
   const req=(path,options={})=>scopedFetch(mf,O+path,{redirect:"manual",...options});
   const setFlag=on=>db.prepare("INSERT INTO admin_settings(key,value,updated_at) VALUES('swarm2_feature_flags',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(JSON.stringify({transactional_emails:on}),new Date().toISOString()).run();

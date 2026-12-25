@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -28,6 +29,7 @@ test("Swarm 2 G2: waitlist, batch postpone/cancel, bulk messages, meeting link h
   const db = await mf.getD1Database("DB");
   for (const file of (await readdir("drizzle")).filter(p => p.endsWith(".sql")).sort())
    for (const stmt of (await readFile("drizzle/" + file, "utf8")).split("--> statement-breakpoint")) if (stmt.trim()) await db.prepare(stmt.trim()).run();
+ await seedFixtureCourses(db);
   const now = new Date().toISOString();
   const one = (sql, ...b) => db.prepare(sql).bind(...b).first();
   const count = async (sql, ...b) => (await one(sql, ...b)).n;

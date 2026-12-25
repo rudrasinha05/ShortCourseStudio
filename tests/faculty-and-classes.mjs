@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
@@ -127,21 +128,10 @@ try {
       if (stmt.trim()) await db.prepare(stmt.trim()).run();
     }
   }
+ await seedFixtureCourses(db);
 
-  // 1. Public course pages & /faculty-courses/[slug] keep faculty identity internal.
-  const missingTemplate = await rawGet("/faculty-courses/python-for-data-analytics");
-  assert.equal(missingTemplate.res.status, 404);
-  assert.match(missingTemplate.text, /<h1>We could not find that page<\/h1>/);
-  assert.doesNotMatch(missingTemplate.text, /Python for Data Analytics/);
-
-  const templateCourse = await rawGet("/faculty-courses/data-analytics-anant-verma");
-  assert.equal(templateCourse.res.status, 200);
-  assert.match(templateCourse.text, /<h1>Data Analytics<\/h1>/);
-  assert.match(templateCourse.text, /Batch announcement soon/);
-  assert.match(templateCourse.text, /Applications open once the batch is announced\./);
-  assert.doesNotMatch(templateCourse.text, /Anant Verma/);
-
-  for (const publicPath of ["/", "/courses", "/courses/c-by-horesh-sir", "/courses/data-analytics-anant-verma"]) {
+  // 1. Public course pages keep faculty identity internal. (The old /faculty-courses templates no longer exist.)
+  for (const publicPath of ["/", "/courses", "/courses/c-by-horesh-sir"]) {
     const publicHtml = (await rawGet(publicPath)).text;
     for (const hiddenName of ["Horesh", "Anant Verma", "Mr Akul", "Neeraj Khanna"]) {
       assert.ok(!publicHtml.includes(hiddenName), `${publicPath} leaked ${hiddenName}`);

@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import {Miniflare} from "miniflare";
 import assert from "node:assert/strict";
@@ -26,6 +27,7 @@ try{
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort()){
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await run(s.trim());
  }
+ await seedFixtureCourses(db,{cOpen:false});
  const req=(path,headers={},method="GET")=>scopedFetch(mf,"https://site.test"+path,{method,headers,redirect:"manual"});
  const admin={"oai-authenticated-user-id":"test-owner","oai-authenticated-user-email":"owner@example.invalid"};
  const {courses}=await (await req("/api/admin",admin)).json();

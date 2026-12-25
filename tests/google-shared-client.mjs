@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // Faculty and admin Google sign-in reuse the student Google client until they get dedicated credentials.
 import {Miniflare} from "miniflare";
 import {readFile,readdir} from "node:fs/promises";
@@ -11,6 +12,7 @@ async function run(bindings,check){
   const db=await mf.getD1Database("DB");
   for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
    for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
   await check(mf);
  }finally{await mf.dispose();}
 }

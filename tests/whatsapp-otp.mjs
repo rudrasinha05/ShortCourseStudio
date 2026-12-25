@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile,readdir} from "node:fs/promises";
@@ -19,6 +20,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const stmt of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(stmt.trim())await db.prepare(stmt.trim()).run();
+ await seedFixtureCourses(db);
  const session=cookie(await form("/student/auth/signup",acct));assert.ok(session);
  const base={...EXTRA,consent:"yes",privacy_version:"2026-12-02",role:"student",next:"/student",college_type:"other",college_pick:"Galgotias University",programme:"B.Tech CSE",academic_year:"2"};
  await multipart("/profile/complete/save",{...base,phone:"98765 43210"},session);

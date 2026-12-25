@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
@@ -45,6 +46,7 @@ async function boot(extraBindings={}){
    if(stmt.trim())await db.prepare(stmt.trim()).run();
   }
  }
+ await seedFixtureCourses(db);
  const req=(path,init={})=>mf.dispatchFetch(origin+path,{redirect:"manual",...init});
  const get=(path,cookie="",extra={})=>req(path,{headers:{...(cookie?{cookie}:{}),...extra}});
  const post=(path,fields,cookie="",extra={})=>req(path,{

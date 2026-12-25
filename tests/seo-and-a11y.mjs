@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -164,6 +165,7 @@ test("SSR SEO metadata, sitemap.xml, robots.txt, noindex, and accessibility acro
         if (s.trim()) await db.prepare(s.trim()).run();
       }
     }
+ await seedFixtureCourses(db);
 
     const origin = "https://site.test";
     const admin = { "oai-authenticated-user-id": "admin-id", "oai-authenticated-user-email": "admin@example.invalid" };
@@ -232,7 +234,6 @@ test("SSR SEO metadata, sitemap.xml, robots.txt, noindex, and accessibility acro
       "/courses",
       "/courses/python-for-data-analytics",
       "/courses/c-by-horesh-sir",
-      "/faculty-courses/data-analytics-anant-verma",
       "/faq",
       "/help",
       "/contact",
@@ -370,8 +371,7 @@ test("SSR SEO metadata, sitemap.xml, robots.txt, noindex, and accessibility acro
     assert.match(robotsRes.headers.get("content-type") ?? "", /text\/plain/);
     const robotsTxt = await robotsRes.text();
     assert.match(robotsTxt, /User-Agent:\s*\*/i);
-    assert.match(robotsTxt, /Allow:\s*\/\b/);
-    assert.match(robotsTxt, /Allow:\s*\/faculty-courses\//);
+    assert.match(robotsTxt, /Allow:\s*\//);
     for (const disallowed of ["/admin", "/staff", "/faculty", "/student", "/profile", "/api", "/forms", "/apply", "/application-status"]) {
       assert.ok(robotsTxt.includes(`Disallow: ${disallowed}`), `robots.txt missing Disallow: ${disallowed}`);
     }

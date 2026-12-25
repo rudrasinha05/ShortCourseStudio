@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {Miniflare} from "miniflare";
 import {readFile,readdir} from "node:fs/promises";
 import assert from "node:assert/strict";
@@ -23,6 +24,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const stmt of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(stmt.trim())await db.prepare(stmt.trim()).run();
+ await seedFixtureCourses(db);
  for(const [path,next] of [["/faculty","/faculty/login"],["/admin","/admin/login"]]){
   const response=await req("/login?return_to="+encodeURIComponent(path));
   assert.equal(response.status,307);

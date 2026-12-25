@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // A launch course that has already started stays on the homepage slideshow while it takes applications,
 // reads "Started ..." instead of a stale "Starts ...", and /courses lands on the catalogue instead of a 404.
 import {Miniflare} from "miniflare";
@@ -13,6 +14,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
  const setting=(slug,status,schedule)=>db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES (?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET status=excluded.status,schedule=excluded.schedule,mode=excluded.mode").bind(slug,"batch-1",status,schedule,"Online").run();
 
  // /courses is the full catalogue page.

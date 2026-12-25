@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // The profile form: honest labels, problems shown on the form (not a plain-text dead end),
 // the college ID is optional, and only a new sign-up is asked - signing in again never is.
 import assert from "node:assert/strict";
@@ -23,6 +24,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
  const su=await urlForm("/student/auth/signup",{full_name:"Photo Student",email:"photo@example.invalid",username:"photo.student",password:"Nv5#tiveStrongP!w8",return_to:"/student"});
  const cookie=studentCookie(su);assert.ok(cookie);
  const base={role:"student",...EXTRA,consent:"yes",privacy_version:"2026-12-02",next:"/student",phone:"+91 9876501234",college_type:"other",college_pick:"__other",college_name:"Some College",programme:"B.Tech CSE",academic_year:"3"};

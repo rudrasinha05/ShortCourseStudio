@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare,FormData} from "miniflare";
@@ -8,6 +9,7 @@ const admin={authorization:"Bearer test-admin-secret-0123456789"};
 try{
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
  const body=()=>{const f=new FormData();
   const set=o=>Object.entries(o).forEach(([k,v])=>f.set(k,String(v)));
   set({submissionMode:"online",facultyName:"Mr. Vikul Kumar",email:"vikul@example.invalid",qualification:"M.Tech",title:"AWS Cloud & DevOps",track:"Computer Science and Engineering",format:"regular",level:"Basic front-end technologies",hours:15,lectureCount:10,daysCount:5,delivery:"Hybrid",summary:"Industry style AWS delivery workflow from set up to deployment and monitoring.",tools:"AWS Console, Docker, Jenkins, Terraform",outcome:"Deploy a containerised app on AWS",signedBy:"Mr. Vikul Kumar",signedOn:"2026-12-15"});

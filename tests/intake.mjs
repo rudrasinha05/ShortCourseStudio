@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
@@ -17,6 +18,7 @@ try{
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort()){
   for(const s of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
  }
+ await seedFixtureCourses(db);
  await Promise.all([html(apply),html("/courses/"+slug)]).then(([a,c])=>{
   assert.match(a,/Submit application/);
   assert.match(a,/No payment is collected at submission/);

@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {readFile,readdir} from "node:fs/promises";
@@ -27,6 +28,7 @@ try{
  const d=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(f=>f.endsWith(".sql")).sort())
   for(const sql of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(sql.trim())await d.prepare(sql.trim()).run();
+ await seedFixtureCourses(d);
  const now=new Date().toISOString();
  const ownerIdentity=actor("site-owner",ownerEmail);
  const owner={...ownerIdentity,cookie:(await activatePortal(mf,ownerIdentity,"/admin")).cookie};

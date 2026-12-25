@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // Swarm 4 bug sweep (E3): payment/webhook edge cases from docs/kaksha-reference/workflow-all-roles.txt
 // that other suites do not pin down. Miniflare + D1, synthetic keys, mocked gateway, no network.
 import test from "node:test";
@@ -22,6 +23,7 @@ async function boot(){
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
  const request=(path,options={})=>scopedFetch(mf,O+path,{redirect:"manual",...options});
  const insertApp=async(extra={})=>{
   const id=extra.id??nextId();

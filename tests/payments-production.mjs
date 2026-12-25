@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
@@ -27,6 +28,7 @@ async function migrate(db) {
    if (s.trim()) await db.prepare(s.trim()).run();
   }
  }
+ await seedFixtureCourses(db,{cOpen:false});
 }
 
 async function createAppAndBilling(request, db, student, slug, email) {
@@ -87,7 +89,7 @@ test("production payment lifecycle, duplicate/failed/refund/offline, test_paid l
   const studentD = { "oai-authenticated-user-id": "prod-stu-d", "oai-authenticated-user-email": "prodd@example.invalid" };
 
   // 1. Order creation, failed/pending payment, signature verify, duplicate capture
-  const appA = await createAppAndBilling(request, db, studentA, "c-arrays-and-strings", "proda@example.invalid");
+  const appA = await createAppAndBilling(request, db, studentA, "c-by-horesh-sir", "proda@example.invalid");
   const orderA = "order_LiveProdA1", payA = "pay_LiveProdA1";
   provider.intercept({ path: "/v1/orders", method: "POST" }).reply(200, { id: orderA, amount: appA.amount, currency: "INR", status: "created" }, { headers: json });
   const orderResp1 = await request("/api/payments/order", { method: "POST", headers: json, body: JSON.stringify(appA.ref) });

@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
@@ -17,6 +18,7 @@ try{
  const d=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(p=>p.endsWith(".sql")).sort())
   for(const stmt of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(stmt.trim())await d.prepare(stmt.trim()).run();
+ await seedFixtureCourses(d);
  const app=async(n,email,payment="unpaid",access=0)=>
   d.prepare("INSERT INTO applications(id,token_hash,slug,batch,name,email,college,created_at,amount,payment_state,class_access) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
    .bind(reference(n),"private-hash","dbms","batch-1","Test Learner",email,"Test College","2026-11-29",250000,payment,access).run();

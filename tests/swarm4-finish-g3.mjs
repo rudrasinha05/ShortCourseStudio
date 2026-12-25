@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
@@ -28,6 +29,7 @@ test("swarm4 G3 duplicate review (screen 59, SAFE): flag, auth, detection, audit
   for (const file of (await readdir("drizzle")).filter((x) => x.endsWith(".sql")).sort()) {
    for (const sql of (await readFile("drizzle/" + file, "utf8")).split("--> statement-breakpoint")) if (sql.trim()) await db.prepare(sql.trim()).run();
   }
+ await seedFixtureCourses(db);
   const run = (sql, ...args) => db.prepare(sql).bind(...args).run();
   const one = (sql, ...args) => db.prepare(sql).bind(...args).first();
   const setFlags = (on) => run(

@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
@@ -15,6 +16,7 @@ try{
  const d=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(p=>p.endsWith(".sql")).sort())
   for(const stmt of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(stmt.trim())await d.prepare(stmt.trim()).run();
+ await seedFixtureCourses(d);
  for(const view of ["catalogue","admissions"]){
   const page=await body("/admin?section=courses&view="+view+(view==="admissions"?"&course=c-by-horesh-sir":""));
   assert.match(page,/data-bulk-all="courses"/,view);assert.match(page,/data-bulk-row="courses" data-slug="c-by-horesh-sir"/,view);

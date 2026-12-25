@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
@@ -27,6 +28,7 @@ try{
  const d=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(p=>p.endsWith(".sql")).sort())
   for(const stmt of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(stmt.trim())await d.prepare(stmt.trim()).run();
+ await seedFixtureCourses(d);
  const app=(n,owner,email,payment,payId)=>d.prepare("INSERT INTO applications(id,token_hash,slug,batch,name,email,college,created_at,amount,payment_state,class_access,student_user_id,payment_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(ref(n),"private-hash-secret","dbms","batch-"+n,"Learner",email,"College","2026-11-29T10:00:00.000Z",250000,payment,payment==="paid"?1:0,"student:"+owner,payId).run();
  const account=(id,email)=>d.prepare("INSERT INTO student_accounts(id,username,email,full_name,password,created_at) VALUES (?,?,?,?,?,?)").bind(id,"u"+id.slice(0,4),email,"Learner","pbkdf2-hash-secret",Date.now()).run();
  await account(idA,"a@example.invalid");await account(idB,"b@example.invalid");

@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // Staff mail centre: flag gate, auth, recipients, Resend batch payload, Reply-To, log.
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import {Miniflare,createFetchMock} from "miniflare";
@@ -19,6 +20,7 @@ test("mail centre sends templated mail to chosen students",async()=>{
   const db=await mf.getD1Database("DB");
   for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
    for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
   const now=new Date().toISOString();
   for(const [i,pay] of [[1,"paid"],[2,"unpaid"]])
    await db.prepare("INSERT INTO applications (id,token_hash,slug,batch,name,email,college,created_at,amount,payment_state) VALUES (?,?,?,?,?,?,?,?,?,?)").bind("SCS-T"+i,"h"+i,"c-by-horesh-sir","batch-1","Student "+i,"stu"+i+"@example.invalid","C",now,100,pay).run();

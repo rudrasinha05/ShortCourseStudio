@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // Integration on disposable local D1 + R2; never touches production faculty data.
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
@@ -19,6 +20,7 @@ const remove=(id,who=admin,extra={})=>req(endpoint(id),who,{method:"DELETE",head
 try{
  const db=await mf.getD1Database("DB"),bucket=await mf.getR2Bucket("BUCKET");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
  for(const [id,enabled,email] of [[active,1,"active@example.invalid"],[inactive,0,"inactive@example.invalid"]])await db.prepare("INSERT INTO faculty_profiles(id,email,name,department,designation,qualification,bio,active,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,email,"Photo Test Faculty","CSE","Assistant Professor","M.Tech","Unchanged biography",enabled,new Date().toISOString()).run();
  await db.prepare("INSERT INTO admin_staff(email,role,active,updated_at) VALUES(?,?,?,?)").bind("staff@example.invalid","admissions",1,new Date().toISOString()).run();
  const directory=await req("/admin?section=faculty&view=directory");assert.equal(directory.status,200);const html=await directory.text();assert.match(html,/Edit faculty profile/);assert.match(html,/Upload faculty photo/);assert.ok(html.includes("faculty-photo-"+active));assert.ok(html.includes("faculty-photo-"+inactive));assert.match(html,/Save faculty profile/);

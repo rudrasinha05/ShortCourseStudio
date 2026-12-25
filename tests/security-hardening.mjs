@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
@@ -23,6 +24,7 @@ async function migrate(db) {
    if (s.trim()) await db.prepare(s.trim()).run();
   }
  }
+ await seedFixtureCourses(db);
 }
 
 const formPost = (mf, path, data, headers = {}, requestOrigin = origin) =>

@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
@@ -31,6 +32,7 @@ test("homepage shows Tips for the day under the notices, three slides, only the 
  try{
   const db=await mf.getD1Database("DB");
   for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
   const html=(await(await scopedFetch(mf,O+"/",{redirect:"manual"})).text()).replaceAll("<!-- -->","");
   assert.match(html,/Tips for the day/);
   assert.ok(html.indexOf("Latest updates")<html.indexOf("Tips for the day"),"tips sit below the notices");

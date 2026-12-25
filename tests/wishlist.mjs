@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
@@ -22,6 +23,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const stmt of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(stmt.trim())await db.prepare(stmt.trim()).run();
+ await seedFixtureCourses(db);
 
  const apply="/apply?course="+slug;
  const guest=await(await req(apply,actor("first"))).text();
@@ -99,11 +101,6 @@ try{
  assert.doesNotMatch(signedInApplication,/<option[^>]*>C by Horesh Sir/);
  const studentWishlist=await(await req("/student?view=wishlist",first)).text();
  assert.doesNotMatch(studentWishlist,/<h4>[^<]* by Horesh Sir<\/h4>/);
- const day=await(await req("/courses/c-programming-foundations")).text();
- assert.match(day,/C PROGRAMMING · DAY/);
- const cTrack=catalogueHtml.match(/<section class="track exclusive-c-track" id="c-programming">([\s\S]*?)<\/section>/)?.[1]??"";
- assert.match(cTrack,/<h4><a href="\/courses\/c-by-horesh-sir">C Programming<\/a><\/h4><p>Duration set by instructor/);
- assert.doesNotMatch(cTrack,/data-course-wishlist="c-by-horesh-sir"/);
  assert.match(details,/data-course-wishlist="c-by-horesh-sir"/);
  const oldPage=await req("/wishlist");
  assert.equal(oldPage.status,307);

@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {Miniflare} from "miniflare";
@@ -14,6 +15,7 @@ try{
  const db=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(name=>name.endsWith(".sql")).sort())
   for(const sql of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(sql.trim())await db.prepare(sql.trim()).run();
+ await seedFixtureCourses(db);
  for(const path of paths){
   const ok=await post(path,{origin:"null","sec-fetch-site":"same-origin"});
   assert.notEqual(ok.status,403,path+" must accept Origin: null from the same site");

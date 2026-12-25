@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
@@ -25,6 +26,7 @@ test("admin UX: overview queues, course/batch IDs, unified launch-a-batch + both
   const db=await mf.getD1Database("DB");
   for(const file of (await readdir("drizzle")).filter(p=>p.endsWith(".sql")).sort())
    for(const stmt of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(stmt.trim())await db.prepare(stmt.trim()).run();
+ await seedFixtureCourses(db);
 
   // 1. Overview actionable queues: pending reviews, upcoming classes, payment exceptions, support requests.
   const futureIst=(hours)=>{

@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
@@ -80,6 +81,7 @@ test("student experience: Course/Batch IDs, unified timeline, proctored tests, G
     if (sql.trim()) await db.prepare(sql.trim()).run();
    }
   }
+ await seedFixtureCourses(db);
 
   // Open two courses: dbms (custom YYMM-01 batch) and python-for-data-analytics (batch-1).
   for (const slug of ["dbms", "python-for-data-analytics"]) {

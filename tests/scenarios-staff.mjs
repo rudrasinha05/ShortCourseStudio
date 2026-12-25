@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
@@ -23,6 +24,7 @@ test("scenarios scope B: faculty and staff additions", async (t) => {
   for (const file of (await readdir("drizzle")).filter((x) => x.endsWith(".sql")).sort()) {
    for (const sql of (await readFile("drizzle/" + file, "utf8")).split("--> statement-breakpoint")) if (sql.trim()) await db.prepare(sql.trim()).run();
   }
+ await seedFixtureCourses(db);
   const run = (sql, ...args) => db.prepare(sql).bind(...args).run();
   const one = (sql, ...args) => db.prepare(sql).bind(...args).first();
   const setFlags = (on) => run("INSERT INTO admin_settings(key,value,updated_at) VALUES('swarm2_feature_flags',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", JSON.stringify(Object.fromEntries(on.map((n) => [n, true]))), "now");

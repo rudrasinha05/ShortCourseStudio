@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import { Miniflare } from "miniflare";
 import assert from "node:assert/strict";
@@ -10,6 +11,7 @@ try{
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort()){
    for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
  }
+ await seedFixtureCourses(db);
  const student={"oai-authenticated-user-id":"workflow-student","oai-authenticated-user-email":"workflow-student@example.invalid"};
  const req=(path,body,headers=path==="/forms/apply"||path.startsWith("/apply?course=")?student:{})=>scopedFetch(mf,"https://site.test"+path,{method:body?"POST":"GET",headers:{...(body?{"Content-Type":"application/x-www-form-urlencoded","Origin":"https://site.test"}:{}),...headers},body:body?new URLSearchParams(body).toString():undefined,redirect:"manual"});
  const admin={"oai-authenticated-user-id":"test-owner","oai-authenticated-user-email":"owner@example.invalid"};

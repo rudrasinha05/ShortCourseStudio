@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 // Swarm 4 G1: Screen 29 expired seat choice. Miniflare + D1 only, synthetic keys, no network, no real money.
 // Needs a build in dist/server.
 import test from "node:test";
@@ -19,6 +20,7 @@ async function boot(){
  const db=await mf.getD1Database("DB");
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
  const request=(path,options={})=>scopedFetch(mf,O+path,{redirect:"manual",...options});
  const setFlags=flags=>db.prepare("INSERT INTO admin_settings(key,value,updated_at) VALUES('swarm2_feature_flags',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(flags),new Date().toISOString()).run();
  await db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES (?,?,?,?,?)").bind(SLUG,"batch-1","open","20 December 2026, 8 pm IST","Online").run();

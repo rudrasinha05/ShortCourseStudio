@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
@@ -20,6 +21,7 @@ test("batch automation: launch from Batches, close at start, auto-complete, tick
  try{
   const db=await mf.getD1Database("DB");
   for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
+ await seedFixtureCourses(db);
   const extras=async(slug,batch)=>JSON.parse((await db.prepare("SELECT value FROM admin_settings WHERE key=?").bind("batch-plus:"+slug+":"+batch).first())?.value??"{}");
   const status=async slug=>(await db.prepare("SELECT status FROM course_settings WHERE slug=?").bind(slug).first())?.status;
 

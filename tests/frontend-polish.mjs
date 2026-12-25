@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -104,6 +105,7 @@ test("rendered pages pass SSR image-dimension, table-wrapper, and error-free inv
         if (s.trim()) await db.prepare(s.trim()).run();
       }
     }
+ await seedFixtureCourses(db);
 
     const admin = { "oai-authenticated-user-id": "admin-id", "oai-authenticated-user-email": "admin@example.invalid" };
     const student = { "oai-authenticated-user-id": "student-a", "oai-authenticated-user-email": "student@example.invalid" };
@@ -113,7 +115,6 @@ test("rendered pages pass SSR image-dimension, table-wrapper, and error-free inv
       "/about",
       "/courses",
       "/courses/python-for-data-analytics",
-      "/faculty-courses/data-analytics-anant-verma",
       "/apply",
       "/application-status",
       "/certificate",

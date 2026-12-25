@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {scopedFetch} from "./helpers/scoped-fetch.mjs";
 import {Miniflare} from "miniflare";
 import assert from "node:assert/strict";
@@ -16,6 +17,7 @@ try{
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort()){
   for(const s of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
  }
+ await seedFixtureCourses(db);
  const record=(n,email,slug,status,paid,access,extras={})=>db.prepare(`INSERT INTO applications(id,token_hash,slug,batch,name,email,college,created_at,amount,review_state,payment_state,class_access,form_answers,student_user_id)
   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(ref(n),"private-hash",slug,"batch-1",extras.name??"Asha Example",email,"Sample College",new Date(Date.UTC(2026,10,1)+n*86400000).toISOString(),250000,status,paid,access,JSON.stringify(extras.form??{}),extras.account??null).run();
  await record(1,"roster@example.invalid","c-by-horesh-sir","accepted","unpaid",1,{form:{details:{phone:"+91 90000 00000",programme:"B.Tech CSE",year:"3",preferences:{interests:["Data Analytics"],skills:"Python",level:"foundations"}}}});

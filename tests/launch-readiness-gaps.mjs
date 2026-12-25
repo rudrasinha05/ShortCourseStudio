@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
@@ -74,6 +75,7 @@ test("launch readiness gaps: waived CRASH_SLUG records, YYMM-NN certs and the co
     if (sql.trim()) await db.prepare(sql.trim()).run();
    }
   }
+ await seedFixtureCourses(db,{cOpen:false});
   for (const slug of [
    "c-by-horesh-sir",
    "dbms",

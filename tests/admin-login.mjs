@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {Miniflare,createFetchMock} from "miniflare";
 import {generateKeyPairSync,sign} from "node:crypto";
 import {readFile,readdir} from "node:fs/promises";
@@ -44,6 +45,7 @@ try{
  const d=await mf.getD1Database("DB");
  for(const file of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort())
   for(const sql of (await readFile("drizzle/"+file,"utf8")).split("--> statement-breakpoint"))if(sql.trim())await d.prepare(sql.trim()).run();
+ await seedFixtureCourses(d);
  const login=await page("/admin/login");
  assert.equal(loc(await get("/admin")),"/admin/login");
  assert.doesNotMatch(login,/ChatGPT|signin-with-chatgpt/);

@@ -1,3 +1,4 @@
+import {seedFixtureCourses} from "./helpers/seed-courses.mjs";
 import {activatePortal,scopedFetch} from "./helpers/scoped-fetch.mjs";
 import {Miniflare} from "miniflare";
 import assert from "node:assert/strict";
@@ -17,6 +18,7 @@ try{
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort()){
   for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
  }
+ await seedFixtureCourses(db);
  const adminEntry=await req("/admin");
  assert.equal(adminEntry.status,307);
  assert.equal(adminEntry.headers.get("location"),"/admin/login");
