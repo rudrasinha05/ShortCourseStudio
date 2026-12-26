@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {PROGRAMMES,academicSession,semesterChoices,expectedGraduation,scoreMaximum,branchChoices,profileEmailOk} from "../lib/student-profile-v2.ts";
+assert.deepEqual(PROGRAMMES["B.Tech"],[4]);
+assert.deepEqual(PROGRAMMES.BCA,[3,4]);
+assert.deepEqual(semesterChoices(3),[5,6]);
+assert.deepEqual(semesterChoices(0),[]);
+assert.equal(expectedGraduation(4,3,2026),2028);
+assert.equal(academicSession(new Date("2026-06-30T19:00:00Z")),2026);
+assert.equal(scoreMaximum("CGPA / 4"),4);
+assert.ok(branchChoices("B.Tech").includes("CSE (Artificial Intelligence)"));
+assert.ok(!branchChoices("MBA").includes("CSE (Artificial Intelligence)"));
+assert.ok(profileEmailOk("student@example.edu"));
+assert.ok(!profileEmailOk("not-an-email"));

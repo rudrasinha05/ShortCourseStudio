@@ -25,7 +25,7 @@ export default async function Privacy() {
   <div className="s3-policy-card">
    <section className="s3-policy-block">
     <h2>Account and student profile</h2>
-    <p>We use your name, username and email to create and identify your account. If you sign in with Google, we use your verified email and Google account identifier to sign you in. We use your mobile number for verification where available, and your college, programme and year of study to maintain your student profile.</p>
+    <p>We use your name, username and email to create and identify your account. If you sign in with Google, we use your verified email and Google account identifier to sign you in. We use your mobile number for verification where available, and your personal, residential, academic and coding profile details (including your CodeChef registered email) to maintain your student profile and fill future course applications. Optional professional details and a private resume help describe your learning background. Promotional messages require separate opt-in.</p>
    </section>
    <section className="s3-policy-block">
     <h2>Applications and course communication</h2>
