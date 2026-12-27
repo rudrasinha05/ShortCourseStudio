@@ -351,7 +351,7 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 
 /* Site directory and informational pages */
 .site-footer{border-top:1px solid var(--line);background:var(--bg)}
-.footer-directory{display:grid;grid-template-columns:minmax(210px,1.55fr) repeat(4,minmax(115px,1fr));gap:20px 24px;padding-block:27px 18px;color:var(--deep)}
+.footer-directory{display:grid;grid-template-columns:minmax(210px,1.55fr) repeat(3,minmax(115px,1fr));gap:20px 24px;padding-block:27px 18px;color:var(--deep)}
 .footer-identity>strong{font-size:19px}
 .footer-identity p{margin-top:4px;font-size:13px;line-height:1.45}
 .footer-social-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -360,6 +360,8 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 .footer-social-link.instagram{background:linear-gradient(140deg,#6943c5,#c13584 55%,#f77737)}
 .footer-social-link.whatsapp{background:#138c49}
 .footer-social-link.threads{background:#171717}
+.footer-social-link.linkedin{background:#0a66c2}
+.footer-social-link.telegram{background:#229ed9}
 .footer-social-link:hover{color:#fff;transform:translateY(-3px);box-shadow:0 5px 12px #0003}
 .footer-social-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.footer-social-link{transition:none}.footer-social-link:hover{transform:none}}
@@ -372,7 +374,7 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 .info-page .info-preline{white-space:pre-line}
 .info-page #sign-in{scroll-margin-top:16px}
 /* Tablet: brand on its own row, then the four link groups. */
-@media(max-width:1023px){.footer-directory{grid-template-columns:repeat(4,minmax(0,1fr))}.footer-identity{grid-column:1/-1}}
+@media(max-width:1023px){.footer-directory{grid-template-columns:repeat(3,minmax(0,1fr))}.footer-identity{grid-column:1/-1}}
 @media(max-width:760px){.footer-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-identity{grid-column:1/-1}}
 @media(max-width:470px){.footer-directory{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.footer-links a{min-height:28px}}
 
