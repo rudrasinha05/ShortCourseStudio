@@ -28,9 +28,9 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
    </a>
    <MenuToggle/>
    {headerSearch&&<div className="header-course-search">{headerSearch}</div>}
-   <nav aria-label="Main"><a href="/">Home</a><a href="/courses">Courses</a>{studentId&&(!portal||portal.signedIn)&&<a href="/student">Student Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
+   <nav aria-label="Main"><a href="/">Home</a><a href="/courses">Courses</a>{studentId&&(!portal||portal.signedIn)&&<a href="/student">Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
     <ThemeToggle/>{studentId&&(!portal||portal.signedIn)&&<a className="notify-nav" href="/student/notifications" aria-label={unread?"Notifications, "+unread+" unread":"Notifications"} title="Notifications"><Bell size={19} aria-hidden="true"/>{unread>0&&<span className="notify-badge">{unread>9?"9+":unread}</span>}</a>}
-    {homeUser&&(!portal||portal.signedIn)?<a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a>:homeNavigation?<a className="navbutton portal-auth-link" href={portalLoginPath("/student")} target="_top"><UserRound size={16} aria-hidden="true"/> Sign in / Sign up</a>:portal?.signedIn?(portal.role==="Faculty"?null:<a className="navbutton portal-auth-link" href="/#site-portals">Portals</a>):<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
+    {homeUser&&(!portal||portal.signedIn)?<a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a>:homeNavigation?<a className="navbutton portal-auth-link" href={portalLoginPath("/student")} target="_top"><UserRound size={16} aria-hidden="true"/> Sign in / Sign up</a>:portal?.signedIn?(portal.role==="Faculty"?null:<a className="navbutton portal-auth-link" href="/contact#site-portals">Portals</a>):<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
    {homeNavigation&&homeUser&&<form className="header-signout" action="/session/logout" method="post"><button className="navbutton" type="submit" aria-label="Sign out of your student account">Sign out</button></form>}
    </nav>
   </div></div>
@@ -68,11 +68,10 @@ export async function Footer(){
   {title:"Explore",links:[["About us","/about"],["Course catalogue","/courses"],["Programme brochure",content.brochure||"/brochure.pdf?v=network-builder-final-20261222"],["Department website",DEPARTMENT_URL],["CDC overview",CAREER_DEPARTMENT_URL]]},
   {title:"Support",links:[["Student guidelines","/guidelines/students"],["FAQ","/faq"],["Help & support","/help"],["Contact us","/contact"],["Verify a certificate","/certificate"]]},
   {title:"Policies",links:[["Terms & conditions","/terms"],["Fee policy","/fee-policy"],["Privacy notice","/privacy"]]},
-  {title:"Portals",links:[["Student Portal","/student"],["Faculty Portal","/faculty"],["Staff Portal","/staff"],["Admin Portal","/admin"]]},
  ];
  return <footer className="site-footer"><div className="wrap footer-directory">
   <section className="footer-identity"><strong>{SITE_NAME}</strong><p>{POWERED_BY}</p><p>{INSTITUTE} · Greater Noida</p><p>{DEPARTMENT}</p><p>Career Development Cell</p><FooterSocialLinks/></section>
-  {groups.map(({title,links})=><nav aria-label={title} id={title==="Portals"?"site-portals":undefined} className="footer-links" key={title}><strong>{title}</strong>{links.map(([label,href])=><a key={label} href={href}>{label}</a>)}</nav>)}
+  {groups.map(({title,links})=><nav aria-label={title} className="footer-links" key={title}><strong>{title}</strong>{links.map(([label,href])=><a key={label} href={href}>{label}</a>)}</nav>)}
   <small className="footer-status">Independently organised · Private review draft</small>
  </div></footer>;
 }

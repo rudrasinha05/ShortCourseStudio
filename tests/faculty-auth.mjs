@@ -82,9 +82,10 @@ try{
  assert.equal(loc(await get("/faculty",firstCookie)),"/faculty/login");
  const dashboard=await page("/faculty",secondCookie);
  assert.match(dashboard,/Faculty Test Profile/);
- assert.doesNotMatch(dashboard,/href="\/#site-portals">Portals<\/a>/);
+ assert.doesNotMatch(dashboard,/href="\/contact#site-portals">Portals<\/a>/);
  const homeWithSession=await page("/",secondCookie);
- assert.match(homeWithSession,/href="\/faculty">Faculty Portal/);
+ assert.doesNotMatch(homeWithSession.split("<footer")[1]??"",/Faculty Portal|Student Portal/);
+ assert.match(await page("/contact",secondCookie),/href="\/faculty"><span class="contact-link-icon">/);
  const returning=await get("/faculty/login?view=income",secondCookie);
  assert.equal(returning.status,307);
  assert.equal(loc(returning),"/faculty?view=income");

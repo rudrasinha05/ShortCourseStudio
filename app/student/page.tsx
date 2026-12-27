@@ -35,7 +35,7 @@ import {cDayNumber} from "@/lib/courses";
 import {publicCourseTitle} from "@/lib/programme";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Student Portal",robots:{index:false,follow:false}};
+export const metadata={title:"Dashboard",robots:{index:false,follow:false}};
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 const portalNotices:Record<string,string>={"reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.","support-saved":"Support request received.","support-invalid":"Select an application and request type, and enter a message of 3 to 1,000 characters.","support-duplicate":"A request of this type is already open for this application. Check Your requests below for the status or reply.","support-unlinked":"This application is no longer linked to your account. Link it from Applications before submitting a request.",linked:"Application linked to your account.","preferences-saved":"Learning preferences saved.","preferences-invalid":"Could not save those preferences. Check your entries and try again.","not-linked":"Could not link that application. Check your reference, tracking code and signed-in email.",retry:"Could not complete the request. Please try again."};
 const paymentLabel=(state:string)=>state==="paid"?"Paid":state==="test_paid"?"Test payment":state==="refunded"?"Refunded":state==="waived"?"Fee waived":"Not paid";
@@ -104,7 +104,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
  }):[];
  const stats=[{label:"Enrolled courses",value:enrolled.length,view:"courses"},{label:"Applications",value:rows.length,view:"applications"},{label:"Paid or waived",value:rows.filter(r=>isPaidState(r.payment_state)||r.payment_state==="waived").length,view:"applications"}] as const;
  return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
-  <h1 className="sr-only">Student Portal</h1>
+  <h1 className="sr-only">Dashboard</h1>
   <div className="admin-layout">
    <StudentSidebar view={view} email={user.email}/>
    <div className="admin-workspace">

@@ -16,7 +16,7 @@ export default async function Notifications(){
  const [items,gaps]=await Promise.all([notificationsFor(id),profileGaps(id)]);
  const unread=items.filter(n=>!n.read_at).length;
  return <Frame portalHeader={{role:"Student",path:"/student/notifications",signedIn:true}}><div className="wrap portal admin-shell s3-shell">
-  <div className="s3-back-row"><a className="textlink s3-back-link" href="/student">← Back to Student Portal</a></div>
+  <div className="s3-back-row"><a className="textlink s3-back-link" href="/student">← Back to Dashboard</a></div>
   <header className="admin-hero s3-page-head">
    <div className="s3-page-head-copy">
     <p className="admin-kicker">Short Course Studio</p>

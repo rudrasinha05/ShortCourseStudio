@@ -50,7 +50,7 @@ export default async function ApplicationStatus({searchParams}:{searchParams:Pro
   <div className="s3-checkout-head">
    <div><span className="eyebrow">STUDENT SUPPORT</span></div>
    <h1>{row?"Application status":"Recover an application"}</h1>
-   <p>If your application is already linked, open it directly in your <a className="textlink" href="/student?view=applications">Student Portal</a>. Otherwise, use the reference and private code from your receipt. If you were sent here right after applying and never received a code, contact support with your reference. Do not submit a duplicate application.</p>
+   <p>If your application is already linked, open it directly in your <a className="textlink" href="/student?view=applications">Dashboard</a>. Otherwise, use the reference and private code from your receipt. If you were sent here right after applying and never received a code, contact support with your reference. Do not submit a duplicate application.</p>
   </div>
   {p.error&&<p role="alert" className="error">{p.error==="notfound"?"That reference and tracking code did not match.":"Could not complete the request. Try again."}</p>}
   <div className="s3-two-col">

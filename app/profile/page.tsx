@@ -74,7 +74,7 @@ export default async function Profile({searchParams}:{searchParams:Promise<{phot
      <h2>Your workspaces</h2>
      <p className="s3-muted">Jump directly to your active Short Course Studio portals.</p>
      <div className="profile-links s3-workspace-links">
-      <a href="/student">Student dashboard →</a>
+      <a href="/student">Dashboard →</a>
       <a href="/student?view=applications">My applications & payments →</a>
       {faculty&&<a href="/faculty">Faculty teaching workspace →</a>}
       {staff&&<a href="/staff">Staff workspace →</a>}

@@ -38,7 +38,10 @@ try{
  assert.equal((await req("/faculty")).headers.get("location"),"/faculty/login");
  const homepage=await html("/"),homepageHeader=header(homepage);
  assert.doesNotMatch(homepageHeader,/href="\/faculty"|wishlist-nav-link/);
- assert.match(homepage.split("<footer")[1]??"",/href="\/faculty"/);
+ assert.doesNotMatch(homepage.split("<footer")[1]??"",/href="\/(faculty|staff|admin|student)"/);
+ const contactPage=await html("/contact");
+ for(const p of ["/faculty","/staff","/admin"])assert.match(contactPage,new RegExp('href="'+p+'"'));
+ assert.doesNotMatch(contactPage,/href="\/student">Student Portal/);
  assert.match(homepageHeader,/Sign in \/ Sign up/);
  assert.match(homepageHeader,/href="\/login\?return_to=%2Fstudent" target="_top"/);
  assert.doesNotMatch(homepageHeader,/href="\/apply"|return_to=%2Fadmin|return_to=%2Ffaculty/);

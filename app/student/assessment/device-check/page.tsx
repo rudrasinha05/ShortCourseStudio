@@ -45,7 +45,7 @@ export default async function DeviceCheckPage({searchParams}:{searchParams:Promi
      </ul>
     </div>
     <div className="s3-card s3-card-compact s3-card-tinted">
-     <p>No camera or unstable internet? Contact support from your Student Portal before the test starts so our team can guide you.</p>
+     <p>No camera or unstable internet? Contact support from your Dashboard before the test starts so our team can guide you.</p>
     </div>
    </aside>
   </div>

@@ -20,7 +20,7 @@ const messages:Record<string,string>={
 const tasks=[[BookOpen,"Course catalogue","Publish syllabuses and update course details."],[CalendarDays,"Batch management","Set schedules and control course intake."],[Users,"Student applications","Review enrolment and manage class access."]] as const;
 export default async function AdminLogin({searchParams}:{searchParams:Promise<{error?:string}>}){
  const [{error},forgotPassword]=await Promise.all([searchParams,forgotPasswordAvailable()]),google=adminGoogleConfigured();
- return <PortalLoginShell role="Admin" path="/admin/login" backHref="/#site-portals" label="Restricted access" intro={{heading:"Administrator workspace",description:"Manage the short-course programme from one place.",icon:ShieldCheck,tasks}}>
+ return <PortalLoginShell role="Admin" path="/admin/login" backHref="/contact#site-portals" label="Restricted access" intro={{heading:"Administrator workspace",description:"Manage the short-course programme from one place.",icon:ShieldCheck,tasks}}>
     <h1>Admin sign in</h1><p>Use the email registered for the site owner.</p>
     {error&&Object.hasOwn(messages,error)&&<p className="error" role="alert">{messages[error]}</p>}
     <form className="admin-credentials am-login-credentials" method="post" action="/admin/auth/password" target="_top">
