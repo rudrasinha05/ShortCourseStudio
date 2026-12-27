@@ -1,6 +1,7 @@
 import {readBatchStart} from "./batch-schedule";
 import {cfg,db,digest,enrolledSql,getCourses,secureEqual} from "./enrollment";
 import {formatClassTime} from "./class-sessions";
+import {transactionalFrom} from "./transactional-email";
 import {whatsappNoticeReady,sendWhatsappNotice,classDateAndTime} from "./whatsapp-notify";
 
 type Recipient={id:string;role:"student"|"faculty";name:string;email:string;phone:string};
@@ -29,7 +30,7 @@ export async function saveReminderContact(userId:string,enabled:boolean,raw:stri
  return true;
 }
 export function reminderChannels(){
- return {email:!!(cfg.RESEND_API_KEY&&cfg.REMINDER_EMAIL_FROM),whatsapp:whatsappNoticeReady("CLASS_REMINDER")||!!(cfg.WHATSAPP_ACCESS_TOKEN&&/^\d{5,24}$/.test(cfg.WHATSAPP_PHONE_NUMBER_ID??"")&&/^v\d{1,3}\.\d+$/.test(cfg.WHATSAPP_API_VERSION??"")&&/^[a-z0-9_]{1,128}$/.test(cfg.WHATSAPP_TEMPLATE_NAME??"")&&cfg.WHATSAPP_TEMPLATE_LANGUAGE)};
+ return {email:!!(cfg.RESEND_API_KEY&&(cfg.REMINDER_EMAIL_FROM||transactionalFrom())),whatsapp:whatsappNoticeReady("CLASS_REMINDER")||!!(cfg.WHATSAPP_ACCESS_TOKEN&&/^\d{5,24}$/.test(cfg.WHATSAPP_PHONE_NUMBER_ID??"")&&/^v\d{1,3}\.\d+$/.test(cfg.WHATSAPP_API_VERSION??"")&&/^[a-z0-9_]{1,128}$/.test(cfg.WHATSAPP_TEMPLATE_NAME??"")&&cfg.WHATSAPP_TEMPLATE_LANGUAGE)};
 }
 export async function authorizedReminderJob(req:Request){
  const key=cfg.REMINDER_JOB_SECRET,header=req.headers.get("authorization");
@@ -68,7 +69,7 @@ const SITE="https://www.shortcoursestudio.in";
 async function send(channel:Channel,recipient:Recipient,session:Session,key:string){
  const time=formatClassTime(session.start)+" IST",site=SITE+(recipient.role==="faculty"?"/faculty?view=teaching":"/student?view=courses");
  if(channel==="email"){
-  const response=await fetch("https://api.resend.com/emails",{method:"POST",redirect:"manual",signal:AbortSignal.timeout(7000),headers:{"Authorization":"Bearer "+cfg.RESEND_API_KEY,"Content-Type":"application/json","Idempotency-Key":"scs-class-"+key},body:JSON.stringify({from:cfg.REMINDER_EMAIL_FROM,to:[recipient.email],subject:"Class reminder: "+session.title,text:session.title+" · "+session.batch+" · Day "+session.day+"\nStarts "+time+(session.mode?" · "+session.mode:"")+"\nYour class details: "+site})});
+  const response=await fetch("https://api.resend.com/emails",{method:"POST",redirect:"manual",signal:AbortSignal.timeout(7000),headers:{"Authorization":"Bearer "+cfg.RESEND_API_KEY,"Content-Type":"application/json","Idempotency-Key":"scs-class-"+key},body:JSON.stringify({from:cfg.REMINDER_EMAIL_FROM||transactionalFrom(),to:[recipient.email],subject:"Class reminder: "+session.title,text:session.title+" · "+session.batch+" · Day "+session.day+"\nStarts "+time+(session.mode?" · "+session.mode:"")+"\nYour class details: "+site})});
   return response.ok;
  }
  const number=normalizeWhatsApp(recipient.phone);

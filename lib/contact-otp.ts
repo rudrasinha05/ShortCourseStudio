@@ -4,7 +4,7 @@ import {checkRateLimit} from "./rate-limit";
 export type Channel="email"|"phone";
 const ttl=10*60e3,cooldown=45e3,maxAttempts=5,maxSendsPerWindow=5,maxVerifiesPerWindow=15;
 const settings=cfg as unknown as Record<string,string|undefined>;
-const fromAddress=()=>settings.OTP_EMAIL_FROM||settings.REMINDER_EMAIL_FROM||settings.FACULTY_EMAIL_FROM||"";
+const fromAddress=()=>settings.OTP_EMAIL_FROM||settings.TRANSACTIONAL_EMAIL_FROM||settings.REMINDER_EMAIL_FROM||settings.FACULTY_EMAIL_FROM||"";
 export const otpChannels=()=>({
  email:!!(settings.RESEND_API_KEY&&fromAddress()),
  phone:whatsappReady()||!!(settings.TWILIO_ACCOUNT_SID&&settings.TWILIO_AUTH_TOKEN&&settings.TWILIO_FROM),
