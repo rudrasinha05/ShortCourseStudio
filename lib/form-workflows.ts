@@ -6,6 +6,7 @@ import {PAISE,registrationSlug} from "./courses";
 import {applicationCountSql,applicationSchema,applicationsOpen,createRef,db,digest,editSchema,lookup,newToken} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
 import {sendTransactional,applicationReceivedEmail,applicationDecisionEmail} from "./transactional-email";
+import {whatsappNoticeForApplication} from "./whatsapp-notify";
 
 export const REVIEW_STATES=["submitted","under_review","accepted","declined"] as const;
 export const reviewLabels:Record<string,string>={submitted:"Submitted",under_review:"Under review",accepted:"Accepted",declined:"Declined"};
@@ -36,7 +37,7 @@ export async function createApplication(input:unknown,owner:{id:string;email:str
  if(!r.meta.changes){const current=await lookup(a.slug);if(current?.intakePaused)return {error:"paused" as const,status:409};if(!batchGate(current,"apply",undefined,{latePass,seatPass}).ok||current?.batch!==c.batch)return {error:current?.status==="closed"?"closed" as const:"not-open" as const,status:409};const latest=await getBatchRules(a.slug,c.batch);if(latest.form_version!==rules.form_version||latest.fee_paise!==rules.fee_paise)return {error:"form-changed" as const,status:409};return {error:"duplicate" as const,status:409};}
  if(latePass&&a.late)await consumeLatePass(a.slug,c.batch,a.late,id);
  const waived=false; // College ID fee waivers were retired: every student follows the same fee and review path.
- {const due=!waived&&!!await db().prepare("SELECT 1 AS ok FROM applications WHERE id=? AND amount>0 AND payment_state='unpaid'").bind(id).first();const m=applicationReceivedEmail({name:a.name,course:c.title,ref:id,paymentDue:due});await sendTransactional(a.email,m.subject,m.text);}
+ {const due=!waived&&!!await db().prepare("SELECT 1 AS ok FROM applications WHERE id=? AND amount>0 AND payment_state='unpaid'").bind(id).first();const m=applicationReceivedEmail({name:a.name,course:c.title,ref:id,paymentDue:due});await sendTransactional(a.email,m.subject,m.text);await whatsappNoticeForApplication(id,"APPLICATION_RECEIVED",n=>[n,c.title,id]);}
  return {id,token,status:201,waived};
 }
 
@@ -92,7 +93,7 @@ export async function updateReview(id:string,status:string){
  const r=await db().prepare("UPDATE applications SET review_state=?,class_access=CASE WHEN ?='accepted' THEN class_access ELSE 0 END WHERE id=?").bind(status,status,id).run();
  if(r.meta.changes===1&&(status==="accepted"||status==="declined")){
   const a=await db().prepare("SELECT student_user_id,name,email,slug FROM applications WHERE id=?").bind(id).first<{student_user_id:string|null;name:string;email:string;slug:string}>();
-  if(a){const c=await lookup(a.slug).catch(()=>null);const m=applicationDecisionEmail({name:a.name,course:c?.title??a.slug,ref:id,accepted:status==="accepted"});await sendTransactional(a.email,m.subject,m.text);}
+  if(a){const c=await lookup(a.slug).catch(()=>null);const m=applicationDecisionEmail({name:a.name,course:c?.title??a.slug,ref:id,accepted:status==="accepted"});await sendTransactional(a.email,m.subject,m.text);if(status==="accepted")await whatsappNoticeForApplication(id,"APPLICATION_ACCEPTED",n=>[n,c?.title??a.slug]);else await whatsappNoticeForApplication(id,"APPLICATION_STATUS",n=>[n,c?.title??a.slug,"Not accepted"]);}
   if(a?.student_user_id?.startsWith("student:"))await notify(a.student_user_id.slice(8),"application","Application "+status,status==="accepted"?"Your application was accepted. Check your applications for payment and class access.":"Your application was not accepted this time.","/student?view=applications");
  }
  return r.meta.changes===1;

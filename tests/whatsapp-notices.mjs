@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const src=f=>readFile(f,"utf8");
+const n=await src("lib/whatsapp-notify.ts");
+for(const t of ["APPLICATION_RECEIVED","PAYMENT_RECEIVED","APPLICATION_ACCEPTED","APPLICATION_STATUS","CERTIFICATE_READY"])assert.ok(n.includes('"'+t+'"'),t);
+assert.match(n,/"FAST2SMS_WA_ID_"\+t/);
+assert.match(n,/whatsappReminders'\)=1/,"sends only after the student opted in");
+assert.match(n,/replace\(\/\[\|\\r\\n\]\+\/g/,"pipe and newline are stripped from variables");
+assert.match(n,/\^\[6-9\]\\d\{9\}\$/,"Indian numbers only");
+assert.match(n,/catch\{return false;\}/,"a provider failure never throws");
+const form=await src("lib/form-workflows.ts"),pay=await src("lib/enrollment.ts"),adm=await src("lib/admin-controls.ts");
+assert.match(form,/whatsappNoticeForApplication\(id,"APPLICATION_RECEIVED"/);
+assert.match(form,/"APPLICATION_ACCEPTED"/);assert.match(form,/"APPLICATION_STATUS"/);
+assert.match(pay,/whatsappNoticeForApplication\(row\.id,"PAYMENT_RECEIVED"/);
+assert.match(adm,/whatsappNoticeForApplication\(id,"CERTIFICATE_READY"/);
+console.log("whatsapp-notices ok");
