@@ -20,9 +20,9 @@ const policies:[string,string,string,React.ReactNode][]=[
  ["Privacy notice","/privacy","How we handle your data",<Lock key="i" size={18} aria-hidden="true"/>],
 ];
 const access:[string,string,string,React.ReactNode][]=[
- ["Faculty Portal","/faculty","For teaching faculty",<BookOpen key="i" size={18} aria-hidden="true"/>],
- ["Staff Portal","/staff","For coordinators and support staff",<Users key="i" size={18} aria-hidden="true"/>],
- ["Admin Portal","/admin","For registered administrators",<ShieldCheck key="i" size={18} aria-hidden="true"/>],
+ ["Faculty Portal","/faculty","For teaching faculty",<BookOpen key="i" size={26} aria-hidden="true"/>],
+ ["Staff Portal","/staff","For coordinators and support staff",<Users key="i" size={26} aria-hidden="true"/>],
+ ["Admin Portal","/admin","For registered administrators",<ShieldCheck key="i" size={26} aria-hidden="true"/>],
 ];
 export default async function Contact(){
  const {contact,phone,address}=await getSiteContent();
@@ -65,9 +65,8 @@ export default async function Contact(){
       <ul className="contact-links">{policies.map(([label,href,note,icon])=><li key={href}><a href={href}><span className="contact-link-icon">{icon}</span><span className="contact-link-text"><strong>{label}</strong><small>{note}</small></span><ArrowRight size={16} aria-hidden="true"/></a></li>)}</ul>
      </section>
      <section id="site-portals" className="contact-panel" aria-labelledby="contact-portals">
-      <h2 id="contact-portals">Faculty, staff and admin access</h2>
-      <p>Sign-in pages for the team. Students use Sign in / Sign up or their Dashboard.</p>
-      <ul className="contact-links">{access.map(([label,href,note,icon])=><li key={href}><a href={href}><span className="contact-link-icon">{icon}</span><span className="contact-link-text"><strong>{label}</strong><small>{note}</small></span><ArrowRight size={16} aria-hidden="true"/></a></li>)}</ul>
+      <h2 id="contact-portals">Portals</h2>
+      <ul className="contact-portals">{access.map(([label,href,,icon])=><li key={href}><a href={href} aria-label={label} title={label}><span className="contact-portal-icon">{icon}</span><span>{label.replace(" Portal","")}</span></a></li>)}</ul>
      </section>
     </aside>
    </div>
