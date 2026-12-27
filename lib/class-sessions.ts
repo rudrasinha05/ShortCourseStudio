@@ -44,6 +44,7 @@ export async function saveClassSessions(slug:string,batch:string,val:(key:string
  await d.batch(sessions.map(({day,start,end,live,replay})=>d.prepare("INSERT INTO class_sessions (slug,batch,day,starts_at,ends_at,live_url,replay_url) SELECT ?,?,?,?,?,?,? WHERE COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? ON CONFLICT(slug,batch,day) DO UPDATE SET starts_at=excluded.starts_at,ends_at=excluded.ends_at,live_url=excluded.live_url,replay_url=excluded.replay_url").bind(slug,batch,day,start,end,live,replay,slug,batch)));
  const saved=(await lookup(slug))?.batch===batch;if(saved&&val("sharedLive")!==undefined)await saveSharedClassLink(slug,batch,shared);if(saved)await recordLinkChanges(slug,batch,before,sessions.map(s=>[s.day,s.live]),"admin");
  if(saved)await import("./batch-tick").then(async m=>{const moved=m.describeTimeChange(oldTimes,sessions.map(s=>({day:s.day,starts_at:s.start,ends_at:s.end})));if(moved.length)await m.announceBatch(slug,batch,"Class time changed","The class schedule was updated. "+moved.slice(0,6).join("; ")+". Check your dashboard calendar.");}).catch(()=>null);
+ if(saved)await import("./class-calendar-mail").then(m=>m.mailClassCalendarToBatch(slug,batch)).catch(()=>null);
  return saved;
 }
 // A faculty member may update only one day of an assigned batch.

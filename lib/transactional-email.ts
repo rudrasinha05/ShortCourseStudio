@@ -30,9 +30,9 @@ export async function sendTransactional(to:string|null|undefined,subject:string,
 const footer="\n\nShort Course Studio\n"+SITE_FALLBACK;
 const hello=(name:string)=>"Hello "+(clean(name||"",80).trim()||"student")+",\n\n";
 
-export const paymentReceiptEmail=(i:{name:string;course:string;ref:string;paymentId:string;amountPaise:number;calendar?:boolean})=>({
+export const paymentReceiptEmail=(i:{name:string;course:string;ref:string;paymentId:string;amountPaise:number})=>({
  subject:"Payment received: "+clean(i.course,100),
- text:hello(i.name)+"We have received your payment for "+clean(i.course,120)+".\n\nApplication reference: "+i.ref+"\nPayment ID: "+clean(i.paymentId,60)+"\nAmount: Rs "+(i.amountPaise/100).toFixed(2)+"\n\nYour class access appears in your Dashboard: "+site()+"/student?view=courses\nKeep this email as your receipt."+(i.calendar?"\n\nYour class calendar is attached (.ics). Open the attachment and tap Add to calendar so you get a reminder before every class. You can also add it later from My courses in your dashboard.":"")+footer,
+ text:hello(i.name)+"We have received your payment for "+clean(i.course,120)+".\n\nApplication reference: "+i.ref+"\nPayment ID: "+clean(i.paymentId,60)+"\nAmount: Rs "+(i.amountPaise/100).toFixed(2)+"\n\nYour class access appears in your Dashboard: "+site()+"/student?view=courses\nKeep this email as your receipt."+footer,
 });
 export const applicationReceivedEmail=(i:{name:string;course:string;ref:string;paymentDue?:boolean})=>({
  subject:"We received your application: "+clean(i.course,100),
@@ -45,4 +45,9 @@ export const applicationDecisionEmail=(i:{name:string;course:string;ref:string;a
 export const certificateReadyEmail=(i:{name:string;course:string;certificateId:string})=>({
  subject:"Your certificate is ready: "+clean(i.course,100),
  text:hello(i.name)+"Your certificate for "+clean(i.course,120)+" has been issued.\n\nCertificate ID: "+clean(i.certificateId,60)+"\nAnyone can verify it at "+site()+"/certificate?id="+encodeURIComponent(i.certificateId)+footer,
+});
+
+export const classCalendarEmail=(i:{name:string;course:string;batch:string})=>({
+ subject:"Your class calendar: "+clean(i.course,100),
+ text:hello(i.name)+"The full class schedule for "+clean(i.course,120)+" (batch "+clean(i.batch,40)+") is now confirmed.\n\nThe attached calendar file (.ics) has every class. Open it and tap Add to calendar so you get a reminder before each class. You can also add it later from My courses in your Dashboard: "+site()+"/student?view=courses"+footer,
 });
