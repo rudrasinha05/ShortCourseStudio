@@ -13,7 +13,7 @@ import {publicCourseTitle} from "@/lib/programme";
 import {expiredSeatChoice,studentPaymentNotices} from "@/lib/payment-lifecycle";
 export const dynamic="force-dynamic";
 export const metadata={title:"Application recovery",robots:{index:false,follow:false},referrer:"same-origin"};
-const paymentLabel=(state:string)=>state==="paid"?"Payment verified":state==="test_paid"?"Test payment verified — no real fee collected":state==="waived"?"Fee waived — ₹0 (verified GL Bajaj student)":state==="refunded"?"Refunded":"Not paid";
+const paymentLabel=(state:string)=>state==="paid"?"Payment verified":state==="test_paid"?"Test payment verified — no real fee collected":state==="waived"?"Fee waived — ₹0":state==="refunded"?"Refunded":"Not paid";
 export default async function ApplicationStatus({searchParams}:{searchParams:Promise<{ref?:string;error?:string}>}){
  const [p,cookieStore,reqHeaders]=await Promise.all([searchParams,cookies(),headers()]);
  const id=typeof p.ref==="string"&&refPattern.test(p.ref)?p.ref:"";

@@ -23,7 +23,7 @@ type JourneyApp={
 const paymentDetail=(state:string)=>{
  if(state==="paid")return "Payment verified";
  if(state==="test_paid")return "Test payment verified — no real fee collected";
- if(state==="waived")return "Fee waived — ₹0 (verified GL Bajaj student)";
+ if(state==="waived")return "Fee waived — ₹0";
  if(state==="refunded")return "Refunded — enrollment ended";
  return "Not paid";
 };

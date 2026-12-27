@@ -15,7 +15,7 @@ import { flagEnabled } from "@/lib/feature-flags";
 import { accessCookie, refPattern, reviewLabels } from "@/lib/form-workflows";
 import { batchCode, courseIdFor } from "@/lib/ids";
 import { requestIdentity } from "@/lib/portals";
-import { DEPARTMENT, INSTITUTE, publicCourseTitle, SITE_NAME } from "@/lib/programme";
+import { publicCourseTitle, SITE_NAME } from "@/lib/programme";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 import { portalLoginPath } from "@/app/site-auth";
 
@@ -127,9 +127,10 @@ export default async function ApplicationReceiptPage({
         <article className="k-receipt-sheet" aria-label="Course fee receipt">
           <header className="k-receipt-head">
             <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="k-receipt-logo" src="/scs-logo.png" alt={SITE_NAME} width="58" height="52" />
               <span className="eyebrow">{SITE_NAME}</span>
               <h2>{heading.title}</h2>
-              <p>{INSTITUTE} · {DEPARTMENT}</p>
             </div>
             <Chip tone={heading.tone}>
               <ShieldCheck size={14} aria-hidden="true" /> {heading.badge}
@@ -202,7 +203,7 @@ export default async function ApplicationReceiptPage({
                     {billing.city}, {billing.state} — {billing.pin}
                   </>
                 ) : isWaived ? (
-                  "Not required for ₹0 verified GL Bajaj waiver."
+                  "Not required for a ₹0 fee-waived application."
                 ) : (
                   "No billing address saved on this application yet."
                 )}
@@ -229,7 +230,7 @@ export default async function ApplicationReceiptPage({
                 {isWaived && (
                   <tr>
                     <td>Institutional fee waiver</td>
-                    <td>Verified GL Bajaj student eligibility</td>
+                    <td>Verified eligibility</td>
                     <td className="mono">-{priceText(feePaise)}</td>
                   </tr>
                 )}
