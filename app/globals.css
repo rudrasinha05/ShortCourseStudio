@@ -351,7 +351,7 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 
 /* Site directory and informational pages */
 .site-footer{border-top:1px solid var(--line);background:var(--bg)}
-.footer-directory{display:grid;grid-template-columns:minmax(210px,1.55fr) repeat(3,minmax(115px,1fr));gap:20px 24px;padding-block:27px 18px;color:var(--deep)}
+.footer-directory{display:grid;grid-template-columns:minmax(210px,1.55fr) repeat(4,minmax(115px,1fr));gap:20px 24px;padding-block:27px 18px;color:var(--deep)}
 .footer-identity>strong{font-size:19px}
 .footer-identity p{margin-top:4px;font-size:13px;line-height:1.45}
 .footer-social-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -366,6 +366,7 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 .footer-social-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.footer-social-link{transition:none}.footer-social-link:hover{transform:none}}
 .footer-links{display:grid;gap:5px;align-content:start}
+.footer-links[aria-label="Policies"]{grid-column:5}
 .footer-links strong{margin-bottom:3px}
 .footer-links a{width:fit-content;color:var(--deep);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .footer-links a:hover{color:var(--accent)}
@@ -374,7 +375,7 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 .info-page .info-preline{white-space:pre-line}
 .info-page #sign-in{scroll-margin-top:16px}
 /* Tablet: brand on its own row, then the four link groups. */
-@media(max-width:1023px){.footer-directory{grid-template-columns:repeat(3,minmax(0,1fr))}.footer-identity{grid-column:1/-1}}
+@media(max-width:1023px){.footer-directory{grid-template-columns:repeat(4,minmax(0,1fr))}.footer-links[aria-label="Policies"]{grid-column:auto}.footer-identity{grid-column:1/-1}}
 @media(max-width:760px){.footer-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-identity{grid-column:1/-1}}
 @media(max-width:470px){.footer-directory{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.footer-links a{min-height:28px}}
 
@@ -1800,3 +1801,4 @@ html body .upcoming-banner .poster-status .badge{font-size:12px;padding:5px 12px
 html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge{color:#fff}
 html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge i{background:#fff}
 html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.open,html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.closed,html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.soon{color:#fff}
+@media(min-width:1024px){.footer-social-links{gap:6px}.footer-social-link{width:40px;height:40px;flex-basis:40px}}
