@@ -1,8 +1,9 @@
 import {readBatchStart} from "./batch-schedule";
 import {cfg,db,digest,enrolledSql,getCourses,secureEqual} from "./enrollment";
 import {formatClassTime} from "./class-sessions";
+import {whatsappNoticeReady,sendWhatsappNotice,classDateAndTime} from "./whatsapp-notify";
 
-type Recipient={id:string;role:"student"|"faculty";email:string;phone:string};
+type Recipient={id:string;role:"student"|"faculty";name:string;email:string;phone:string};
 type Channel="email"|"whatsapp";
 type Session={slug:string;batch:string;day:number;start:string;title:string;mode:string};
 export function normalizeWhatsApp(raw:string){
@@ -28,7 +29,7 @@ export async function saveReminderContact(userId:string,enabled:boolean,raw:stri
  return true;
 }
 export function reminderChannels(){
- return {email:!!(cfg.RESEND_API_KEY&&cfg.REMINDER_EMAIL_FROM),whatsapp:!!(cfg.WHATSAPP_ACCESS_TOKEN&&/^\d{5,24}$/.test(cfg.WHATSAPP_PHONE_NUMBER_ID??"")&&/^v\d{1,3}\.\d+$/.test(cfg.WHATSAPP_API_VERSION??"")&&/^[a-z0-9_]{1,128}$/.test(cfg.WHATSAPP_TEMPLATE_NAME??"")&&cfg.WHATSAPP_TEMPLATE_LANGUAGE)};
+ return {email:!!(cfg.RESEND_API_KEY&&cfg.REMINDER_EMAIL_FROM),whatsapp:whatsappNoticeReady("CLASS_REMINDER")||!!(cfg.WHATSAPP_ACCESS_TOKEN&&/^\d{5,24}$/.test(cfg.WHATSAPP_PHONE_NUMBER_ID??"")&&/^v\d{1,3}\.\d+$/.test(cfg.WHATSAPP_API_VERSION??"")&&/^[a-z0-9_]{1,128}$/.test(cfg.WHATSAPP_TEMPLATE_NAME??"")&&cfg.WHATSAPP_TEMPLATE_LANGUAGE)};
 }
 export async function authorizedReminderJob(req:Request){
  const key=cfg.REMINDER_JOB_SECRET,header=req.headers.get("authorization");
@@ -47,13 +48,13 @@ async function upcomingSessions(now:number,limit=400){
  }).slice(0,limit);
 }
 async function recipients(session:Session,limit:number,offset:number){
- const result=await db().prepare(`SELECT a.id AS id,'student' AS role,a.email AS email,
+ const result=await db().prepare(`SELECT a.id AS id,'student' AS role,a.name AS name,a.email AS email,
  CASE WHEN r.user_id IS NOT NULL THEN CASE WHEN r.enabled=1 THEN '+'||r.whatsapp ELSE '' END
  WHEN json_valid(a.form_answers) AND json_extract(a.form_answers,'$.details.whatsappReminders')=1 THEN COALESCE(json_extract(a.form_answers,'$.details.phone'),'') ELSE '' END AS phone
  FROM applications a LEFT JOIN reminder_contacts r ON r.user_id=a.student_user_id
  WHERE a.slug=? AND a.batch=? AND ${enrolledSql("a.")}
  UNION ALL
- SELECT f.id AS id,'faculty' AS role,f.email AS email,COALESCE(CASE WHEN r.enabled=1 THEN '+'||r.whatsapp ELSE '' END,'') AS phone
+ SELECT f.id AS id,'faculty' AS role,f.name AS name,f.email AS email,COALESCE(CASE WHEN r.enabled=1 THEN '+'||r.whatsapp ELSE '' END,'') AS phone
  FROM faculty_assignments x JOIN faculty_profiles f ON f.id=x.faculty_id AND f.active=1 LEFT JOIN reminder_contacts r ON r.user_id='faculty:'||f.id
  WHERE x.slug=? AND x.batch=?
  ORDER BY role,id LIMIT ? OFFSET ?`).bind(session.slug,session.batch,session.slug,session.batch,limit,offset).all<Recipient>();
@@ -72,6 +73,11 @@ async function send(channel:Channel,recipient:Recipient,session:Session,key:stri
  }
  const number=normalizeWhatsApp(recipient.phone);
  if(!number)return false;
+ if(whatsappNoticeReady("CLASS_REMINDER")){
+  // Fast2SMS: approved scs_class_reminder template (name, course, batch, date, time).
+  const when=classDateAndTime(session.start);
+  return sendWhatsappNotice("CLASS_REMINDER",number,[recipient.name.split(/\s+/)[0]||"there",session.title,session.batch,when.date,when.time]);
+ }
  const parameters=[session.title+" · "+session.batch+" · Day "+session.day,time,site].map(text=>({type:"text",text}));
  const response=await fetch("https://graph.facebook.com/"+cfg.WHATSAPP_API_VERSION+"/"+cfg.WHATSAPP_PHONE_NUMBER_ID+"/messages",{method:"POST",redirect:"manual",signal:AbortSignal.timeout(7000),headers:{"Authorization":"Bearer "+cfg.WHATSAPP_ACCESS_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to:number,type:"template",template:{name:cfg.WHATSAPP_TEMPLATE_NAME,language:{code:cfg.WHATSAPP_TEMPLATE_LANGUAGE},components:[{type:"body",parameters}]}})});
  return response.ok;

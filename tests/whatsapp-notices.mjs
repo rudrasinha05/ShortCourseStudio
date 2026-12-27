@@ -14,3 +14,8 @@ assert.match(form,/"APPLICATION_ACCEPTED"/);assert.match(form,/"APPLICATION_STAT
 assert.match(pay,/whatsappNoticeForApplication\(row\.id,"PAYMENT_RECEIVED"/);
 assert.match(adm,/whatsappNoticeForApplication\(id,"CERTIFICATE_READY"/);
 console.log("whatsapp-notices ok");
+const cr=await src("lib/class-reminders.ts");
+assert.match(cr,/whatsappNoticeReady\("CLASS_REMINDER"\)\|\|/,"class reminders use Fast2SMS when configured, else the Meta setup");
+assert.match(cr,/sendWhatsappNotice\("CLASS_REMINDER",number,\[/);
+assert.match(n,/classDateAndTime/);
+console.log("class reminder via fast2sms ok");
