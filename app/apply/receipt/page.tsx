@@ -186,8 +186,6 @@ export default async function ApplicationReceiptPage({
                 <strong>{row.name}</strong>
                 <br />
                 {row.email}
-                <br />
-                {row.college}
               </dd>
             </div>
             <div>
