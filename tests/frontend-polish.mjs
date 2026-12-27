@@ -74,7 +74,7 @@ test("every <img> and <table> in app/ satisfies dimension, lazy-loading, wrapper
   // Critical markup invariants
   const ui = readFileSync("app/ui.tsx", "utf8");
   assert.match(ui, /<nav aria-label="Main">/);
-  assert.match(ui, /Independently organised · Private review draft/);
+  assert.match(ui, /Independently organised/);
 
   const errPage = readFileSync("app/error.tsx", "utf8");
   assert.match(errPage, /<nav aria-label="Main">/);

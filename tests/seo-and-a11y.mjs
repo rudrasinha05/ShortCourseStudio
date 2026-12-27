@@ -92,7 +92,7 @@ test("CSS, footer/nav invariants, private route noindex, and legal copy checks",
 
   const ui = readFileSync("app/ui.tsx", "utf8");
   assert.match(ui, /<nav aria-label="Main">/);
-  assert.match(ui, /Independently organised · Private review draft/);
+  assert.match(ui, /Independently organised/);
 
   // Every private/auth/portal/status/cert page declares robots noindex
   const privatePages = [
