@@ -15,9 +15,9 @@ export const mailTemplates:MailTemplate[]=[
  {id:"notice",label:"General notice",subject:"Notice from Short Course Studio",
   body:"Hello {name},\n\n{message}\n\nCourse: {course}\n\nIf you have a question, just reply to this email."},
  {id:"class",label:"Class reminder / schedule change",subject:"Class update: {course}",
-  body:"Hello {name},\n\nThis is an update about your class for {course} (batch {batch}).\n\n{message}\n\nPlease check your student dashboard for the latest class link and timing:\n"+SITE_FALLBACK+"/student?view=courses\n\nReply to this email if you need help."},
+  body:"Hello {name},\n\nThis is an update about your class for {course} (batch {batch}).\n\n{message}\n\nPlease check your Dashboard for the latest class link and timing:\n"+SITE_FALLBACK+"/student?view=courses\n\nReply to this email if you need help."},
  {id:"fee",label:"Fee / document reminder",subject:"Action needed: {course}",
-  body:"Hello {name},\n\nA reminder about your enrolment in {course} (batch {batch}).\n\n{message}\n\nYou can complete this in your student dashboard:\n"+SITE_FALLBACK+"/student\n\nReply to this email if something is unclear."},
+  body:"Hello {name},\n\nA reminder about your enrolment in {course} (batch {batch}).\n\n{message}\n\nYou can complete this in your Dashboard:\n"+SITE_FALLBACK+"/student\n\nReply to this email if something is unclear."},
 ];
 export const templateById=(id:string)=>mailTemplates.find(t=>t.id===id);
 export const fill=(s:string,v:Record<string,string>)=>(v.course?s:s.replace(/Course: \{course\}\n\n/,"")).replace(/\{(name|course|batch|message)\}/g,(_,k)=>v[k]??"");
