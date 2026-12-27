@@ -21,6 +21,7 @@ export default async function AdminNotifications({searchParams}:{searchParams:Pr
   <a className="textlink s3a-back-link" href="/admin">Back to admin</a>
   <section className="panel formpanel s3a-card" aria-labelledby="notif-h">
    <h1 id="notif-h">Notifications</h1>
+   <p><a className="textlink" href="/notifications/preferences">Manage browser push notifications</a></p>
    <p>{total?total+" item"+(total===1?"":"s")+" need your attention.":"Nothing is waiting for you right now."}</p>
    {note&&<p role="status" className={note[1]?"success":"error"}>{note[0]}{p.who?" ("+p.who.slice(0,40)+")":""}</p>}
    {open.length>0&&<ul className="portal-checklist">{open.map(i=><li key={i.key}><strong>{i.count}</strong> {i.label}. <a className="textlink" href={i.href}>Open</a></li>)}</ul>}

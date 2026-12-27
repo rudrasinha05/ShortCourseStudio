@@ -32,7 +32,7 @@ export default async function Help(){
     <div className="s3-card s3-card-mint">
      <h3>Quick links</h3>
      <p>Check answers to common questions or review our privacy notice and fee policy before applying.</p>
-     <div className="portal-links"><a className="btn secondary" href="/faq">Read the FAQ</a><a className="btn secondary" href="/contact">Contact us</a><a className="btn secondary" href="/privacy">Privacy notice</a></div>
+     <div className="portal-links"><a className="btn secondary" href="/faq">Read the FAQ</a><a className="btn secondary" href="/contact">Contact us</a><a className="btn secondary" href="/privacy">Privacy notice</a><a className="btn secondary" href="/notifications/preferences">Notification preferences</a></div>
     </div>
    </aside>
   </div>
