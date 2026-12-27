@@ -1,3 +1,4 @@
+import {facultyLinkFields,getDirectoryFacultyLinks} from "@/lib/faculty-links";
 import {FacultyPortrait} from "@/app/faculty-portrait";
 import {AdminFacultyPhotoEditor} from "./faculty-photo-editor";
 import {facultyPhotoKey} from "@/lib/faculty-photo";
@@ -21,6 +22,7 @@ function Stat({label,value,tone}:{label:string;value:string|number;tone?:"warn"}
 
 export async function AdminPortalPanel({courses,selected,view}:{courses:Course[];selected:Course;view:"directory"|"proposals"|"assignments"}){
  const {faculty,assignments,proposals,progress}=await adminDashboard();
+ const directoryLinks=view==="directory"?await getDirectoryFacultyLinks():new Map();
  const byFaculty=new Map(faculty.map(f=>[f.id,f]));
  const uploadedPhotos=new Map(view==="directory"?await Promise.all(faculty.map(async f=>[f.id,await cfg.BUCKET?.head(facultyPhotoKey(f.id))] as const)):[]);
  const current=assignments.find(a=>a.slug===selected.slug&&a.batch===selected.batch);
@@ -38,6 +40,7 @@ export async function AdminPortalPanel({courses,selected,view}:{courses:Course[]
    {!faculty.length&&<p className="mutedbox">No faculty profiles have been assigned yet.</p>}
    {faculty.length>0&&<ListFilter target="faculty-list" noun="faculty" statuses={["active","inactive"]}/>}
    {faculty.length>0&&<ul className="admin-faculty-list" id="faculty-list">{faculty.map(f=>{
+    const profileLinks=directoryLinks.get(f.id);
     const batches=assignments.filter(a=>a.faculty_id===f.id);
     const earned=batches.reduce((n,a)=>n+a.earned,0),paid=batches.reduce((n,a)=>n+a.paid,0);
     return <li key={f.id} id={"faculty-"+f.id} data-status={f.active?"active":"inactive"} data-q={[f.name,f.email,f.department,f.designation,f.qualification].join(" ").toLowerCase()} className="admin-faculty-card">
@@ -49,7 +52,13 @@ export async function AdminPortalPanel({courses,selected,view}:{courses:Course[]
       <input type="hidden" name="currentEmail" value={f.email}/>
       <label>Email ID<input name="email" type="email" required maxLength={160} autoComplete="off" defaultValue={f.email}/><small className="admin-field-hint">Faculty access follows this email. The faculty member must sign in with a verified account for the new address.</small></label>
       <label className="check"><input name="confirmEmailChange" type="checkbox" value="yes"/> I confirm the new email belongs to this faculty member.</label>
-      <div className="admin-faculty-fields"><label>Name<input name="name" required maxLength={100} defaultValue={f.name}/></label><label>Department<input name="department" required maxLength={100} defaultValue={f.department}/></label><label>Designation<input name="designation" required maxLength={100} defaultValue={f.designation}/></label><label>Qualification<input name="qualification" maxLength={150} defaultValue={f.qualification}/></label></div><label>Short bio <span className="admin-field-hint">Optional · up to 300 characters.</span><textarea name="bio" rows={3} maxLength={300} defaultValue={f.bio}/></label><button className="btn secondary">Save faculty profile</button></form></details>
+      <div className="admin-faculty-fields"><label>Name<input name="name" required maxLength={100} defaultValue={f.name}/></label><label>Department<input name="department" required maxLength={100} defaultValue={f.department}/></label><label>Designation<input name="designation" required maxLength={100} defaultValue={f.designation}/></label><label>Qualification<input name="qualification" maxLength={150} defaultValue={f.qualification}/></label></div><label>Short bio <span className="admin-field-hint">Optional · up to 300 characters.</span><textarea name="bio" rows={3} maxLength={300} defaultValue={f.bio}/></label><fieldset className="admin-fieldset">
+       <legend>Public profile links</legend>
+       <p className="admin-field-hint">Optional. Saved links appear on this faculty member’s public instructor page. Clear a field to remove its link.</p>
+       <div className="admin-faculty-fields">
+        {facultyLinkFields.map(({name,label,placeholder})=><label key={name}>{label}<input name={name} type="text" inputMode="url" maxLength={1000} defaultValue={profileLinks?.[name]} placeholder={placeholder}/></label>)}
+       </div>
+      </fieldset><button className="btn secondary">Save faculty profile</button></form></details>
     </li>;
    })}</ul>}
   </section>}

@@ -1,3 +1,4 @@
+import {facultyLinkFields,readFacultyLinks,writeFacultyLinks} from "./faculty-links";
 import {batchLocked,getExtras} from "./batch-extras";
 import {attendanceEligibility} from "./batch-phase";
 import {removeSlides,storeSlides} from "./class-slide-files";
@@ -342,18 +343,23 @@ export async function recordOfflinePayment(actor:string,id:string,reference:stri
  return !!r.meta.changes;
 }
 
-export async function updateFacultyProfile(actor:string,val:Reader){
+export async function updateFacultyProfile(actor:string,val:Reader,hasField:(name:string)=>boolean){
  const id=val("id"),name=val("name").trim(),department=val("department").trim(),designation=val("designation").trim(),qualification=val("qualification").trim(),bio=val("bio").trim();
  const email=val("email").trim().toLowerCase();
+ const submittedLinks=facultyLinkFields.some(({name})=>hasField(name));
+ const parsed=readFacultyLinks(name=>submittedLinks?val(name):"");
+ if(parsed.invalid)return "faculty-link-invalid-"+parsed.invalid;
+ const links=parsed.links;
  if(!z.string().uuid().safeParse(id).success||[name,department,designation].some(s=>s.length<2||s.length>100)||qualification.length>150||bio.length>300||!z.string().email().max(160).safeParse(email).success)return "invalid";
  const d=db();
  const current=await d.prepare("SELECT email FROM faculty_profiles WHERE id=?").bind(id).first<{email:string}>();
  if(!current||current.email!==val("currentEmail"))return "faculty-profile-stale";
  const emailChanged=current.email.toLowerCase()!==email;
  if(emailChanged&&val("confirmEmailChange")!=="yes")return "faculty-email-confirm";
- const r=await d.prepare(`UPDATE faculty_profiles SET email=?,name=?,department=?,designation=?,qualification=?,bio=?
+ const profile=d.prepare(`UPDATE faculty_profiles SET email=?,name=?,department=?,designation=?,qualification=?,bio=?
   WHERE id=? AND email=? AND NOT EXISTS (SELECT 1 FROM faculty_profiles WHERE lower(email)=? AND id<>?)`)
-  .bind(email,name,department,designation,qualification,bio,id,current.email,email,id).run();
+  .bind(email,name,department,designation,qualification,bio,id,current.email,email,id);
+ const [r]=await d.batch(submittedLinks?[profile,writeFacultyLinks(id,links)]:[profile]);
  if(!r.meta.changes){
   const conflict=await d.prepare("SELECT 1 FROM faculty_profiles WHERE lower(email)=? AND id<>?").bind(email,id).first();
   return conflict?"faculty-email-in-use":"faculty-profile-stale";

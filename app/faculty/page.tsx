@@ -1,3 +1,4 @@
+import {facultyLinkFields,getFacultyLinks} from "@/lib/faculty-links";
 import {dayList,daysFromDetails,finalMaterial} from "@/lib/course-days";
 import {FacultyPortrait} from "@/app/faculty-portrait";
 import {CourseSubmission} from "./course-submission";
@@ -27,7 +28,7 @@ import {FacultyPayoutBank} from "./payout-bank-panel";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Faculty Portal",robots:{index:false,follow:false}};
-const notices:Record<string,string>={"profile-saved":"Profile updated.","profile-invalid":"Check your details. Name, department and designation need 2 to 100 characters; qualification up to 150 and bio up to 300.","session-saved":"Class schedule and meeting links saved.","session-invalid":"Enter valid start and end times (IST) and HTTPS links for your assigned batch.","reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.","test-saved":"Day test saved. Students can take it after the class ends.","test-invalid":"The test needs a title and questions in the format shown (at least one question, each with 2–6 options and an Answer line).","slides-saved":"Slides saved. Students see them once the class day ends.","slides-invalid":"Enter both a slides title and an HTTPS link, or clear both, for a batch assigned to you.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
+const notices:Record<string,string>={"profile-saved":"Profile updated.","profile-invalid":"Check your details. Name, department and designation need 2 to 100 characters; qualification up to 150 and bio up to 300. Check that social links point to your personal profiles.","session-saved":"Class schedule and meeting links saved.","session-invalid":"Enter valid start and end times (IST) and HTTPS links for your assigned batch.","reminders-saved":"Reminder preferences saved.","reminders-invalid":"Enter an Indian mobile number or include the country code.",submitted:"Course submitted for administrator review.","progress-saved":"Class progress updated.","test-saved":"Day test saved. Students can take it after the class ends.","test-invalid":"The test needs a title and questions in the format shown (at least one question, each with 2–6 options and an Answer line).","slides-saved":"Slides saved. Students see them once the class day ends.","slides-invalid":"Enter both a slides title and an HTTPS link, or clear both, for a batch assigned to you.",invalid:"Could not save the details. Check the form and your batch assignment.",retry:"Could not complete the request. Try again."};
 const proposalStatuses:Record<string,string>={submitted:"Submitted for review",revision_requested:"Revision requested",approved:"Approved",declined:"Declined"};
 const sections=[
  {id:"overview",label:"Overview",description:"See your teaching progress and next actions.",icon:LayoutDashboard},
@@ -77,11 +78,11 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    </div></div>
   </div></Frame>;
  }
- const [{assignments,proposals,progress,payouts},courses]=await Promise.all([facultyDashboard(faculty),view==="teaching"||view==="proposals"||view==="income"?getCourses():[]]);
+ const [{assignments,proposals,progress,payouts,income:incomeRows},courses]=await Promise.all([facultyDashboard(faculty),view==="teaching"||view==="proposals"||view==="income"?getCourses():[]]);
  const reminderContact=view==="profile"?await loadReminderContact("faculty:"+faculty.id):null;
  const sessions=view==="teaching"?await Promise.all(assignments.map(a=>getClassSessions(a.slug,a.batch))):[];
  const [materials,rosters,tests,perf,studentLearning,idMap]=view==="teaching"?await Promise.all([Promise.all(assignments.map(a=>getMaterials(a.slug,a.batch))),Promise.all(assignments.map(a=>batchRoster(a.slug,a.batch))),Promise.all(assignments.map(a=>getAssessments(a.slug,a.batch))),Promise.all(assignments.map(a=>batchPerformance(a.slug,a.batch))),Promise.all(assignments.map(a=>batchStudentLearning(a.slug,a.batch))),courseAndBatchIds(courses)]):[[],[],[],[],[],null];
- const income=assignments.reduce((n,a)=>n+a.earned,0),paid=assignments.reduce((n,a)=>n+a.paid,0);
+ const income=incomeRows.reduce((n,a)=>n+a.earned,0),paid=incomeRows.reduce((n,a)=>n+a.paid,0);
  const revisions=proposals.filter(x=>x.status==="revision_requested");
  const stats=[["Assigned batches",assignments.length,"teaching"],["Completed classes",progress.length,"teaching"],["Awaiting review",proposals.filter(x=>x.status==="submitted").length,"proposals"]] as const;
  const actions=[
@@ -89,6 +90,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
   {label:"Submit a course",help:"Send a new or revised syllabus for review.",view:"proposals",icon:ClipboardPlus},
  ] as const;
  const noticeMessage=p.message?(view==="proposals"&&p.message==="invalid"?"Could not submit the proposal. Check the required fields. If uploading a completed form, submit one valid PDF up to 2 MB.":notices[p.message]):p.auth==="email-verified"?"Email verified. Your Faculty Portal access is active.":undefined;
+ const socialLinks=view==="profile"?await getFacultyLinks(faculty.id):{};
  const noticeOk=p.message==="session-saved"||p.message==="slides-saved"||p.message==="test-saved"||p.message==="submitted"||p.message==="progress-saved"||p.message==="reminders-saved"||p.message==="profile-saved"||(!p.message&&p.auth==="email-verified");
  return <Frame portalHeader={{role:"Faculty",path:url(view),signedIn:true}}><div className="wrap portal admin-shell faculty-shell">
   <header className="admin-hero"><div><p className="admin-kicker">Short Course Studio</p><h1>Faculty Portal</h1><p>{faculty.name} · {faculty.designation}</p></div><PortalAccount email={signedInEmail} path={url(view)} facultyUsername={account?.username}/></header>
@@ -125,6 +127,11 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
        <label>Designation<input name="designation" defaultValue={faculty.designation} required minLength={2} maxLength={100}/></label>
        <label>Qualification<input name="qualification" defaultValue={faculty.qualification} maxLength={150}/></label>
        <label>About me<textarea name="bio" rows={4} defaultValue={faculty.bio} maxLength={300}/></label>
+       <fieldset>
+        <legend>Public profile links</legend>
+        <p className="faculty-profile-note">Optional. Saved links appear on your public instructor page. Clear a field to remove its link.</p>
+        {facultyLinkFields.map(({name,label,placeholder})=><label key={name}>{label}<input type="text" inputMode="url" name={name} defaultValue={socialLinks[name]} maxLength={1000} placeholder={placeholder}/></label>)}
+       </fieldset>
        <button className="btn primary" type="submit">Save changes</button>
        <p className="faculty-profile-note">Your sign-in email cannot be changed here. Contact the administrator for that.</p>
       </form>
@@ -215,7 +222,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
    <Stats items={[["Earned",money(income)],["Paid",money(paid)],["Outstanding",money(income-paid)]]}/>
    <FacultyPayoutBank id={faculty.id} status={p.bankStatus}/>
    {await (await import("@/app/admin/reports-link")).PayoutStatementLink()}
-   {assignments.length>0?<ul className="panel portal-checklist faculty-ledger-list">{assignments.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul>:<p className="mutedbox">No assigned batches with recorded income yet.</p>}
+   {incomeRows.length>0?<ul className="panel portal-checklist faculty-ledger-list">{incomeRows.map(a=><li key={a.slug+"/"+a.batch}><strong>{courses.find(c=>c.slug===a.slug)?.title??a.slug} · {a.batch}</strong><span>{money(a.earned)} earned · {money(a.paid)} paid</span></li>)}</ul>:<p className="mutedbox">No assigned batches with recorded income yet.</p>}
    <h3>Income record history</h3>
    {payouts.length>0?<ul className="panel portal-checklist faculty-ledger-list">{payouts.map((entry,i)=><li key={entry.created_at+"-"+i}><strong>{courses.find(c=>c.slug===entry.slug)?.title??entry.slug} · {entry.batch}</strong><span>{entry.created_at.slice(0,10)} · Earned {money(entry.earned_before)} → {money(entry.earned_after)} · Paid {money(entry.paid_before)} → {money(entry.paid_after)}</span></li>)}</ul>:<p className="mutedbox">No income updates recorded yet.</p>}
   </section>}

@@ -102,3 +102,27 @@
   gap: .4rem;
   margin-top: 1rem;
 }
+
+.socialLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 10px;
+}
+.socialLinks a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.socialLinks .linkedin {
+  width: 44px;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.socialLinks .linkedin:hover {
+  border-color: #0a66c2;
+}

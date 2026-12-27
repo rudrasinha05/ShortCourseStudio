@@ -18,7 +18,7 @@ import {CRASH_SLUG,saveBanner} from "@/lib/course-banners";
 import {saveClassSessions,setClassAccess,saveFacultySession} from "@/lib/class-sessions";
 import {saveFacultySlides} from "@/lib/class-slides";
 import {saveFacultyAssessment,saveAdminAssessment,resetAdminAttempt} from "@/lib/assessment-actions";
-import {updateOwnFacultyProfile,addFaculty,assignFacultyToBatch,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
+import {FACULTY_NOT_ASSIGNED,unassignBatchFaculty,updateOwnFacultyProfile,addFaculty,assignFacultyToBatch,claimApplication,facultyFor,maxSyllabusBytes,recordAssignment,requestIdentity,reviewProposal,setFacultyActive,setProgress,submitProposal} from "@/lib/portals";
 import {portalLoginPath} from "@/app/site-auth";
 import {checkRateLimit} from "@/lib/rate-limit";
 import {accessCookie,codePattern,refPattern,createApplication,csv,csvHeader,listApplications,saveCourse,updateReview} from "@/lib/form-workflows";
@@ -113,7 +113,7 @@ export async function POST(req:Request){
   }
   if(path==="/forms/faculty/profile"){
    if(!faculty)return text("Active faculty access is required.",403);
-   const saved=await updateOwnFacultyProfile(faculty.id,val);
+   const saved=await updateOwnFacultyProfile(faculty.id,val,name=>f.has(name));
    if(saved)await audit("faculty:"+faculty.id,"faculty edited own profile",faculty.id);
    return move("/faculty?view=profile&message="+(saved?"profile-saved":"profile-invalid"));
   }
@@ -179,12 +179,17 @@ export async function POST(req:Request){
    }
    if(op==="batch-faculty"){
     const batch=val("batch"),course=await lookup(slug);
-    const result=course?.batch===batch?await assignFacultyToBatch(slug,batch,val("faculty"),actor):"blocked";
+    const faculty=val("faculty");
+    if(faculty===FACULTY_NOT_ASSIGNED){
+     const cleared=await unassignBatchFaculty(slug,batch,actor);
+     return move(adminTarget("batch-rules",{course:slug,controlMessage:cleared?"batch-faculty-unassigned":"batch-faculty-blocked"}));
+    }
+    const result=course?.batch===batch?await assignFacultyToBatch(slug,batch,faculty,actor):"blocked";
     const ok=result==="saved"||result==="same";
     return move(adminTarget("batch-rules",{course:slug,controlMessage:ok?"batch-faculty-saved":"batch-faculty-blocked"}));
    }
    if(op==="faculty-profile"){
-    const message=await updateFacultyProfile(actor,val);
+    const message=await updateFacultyProfile(actor,val,name=>f.has(name));
     return move(adminTarget("faculty-directory",{course:slug,controlMessage:message}));
    }
    const outcome=op==="support"?[await respondSupport(actor,val("id"),val("response"),val("status")),"support-requests"]:
@@ -251,7 +256,11 @@ export async function POST(req:Request){
    if(["intake-saved","site-saved"].includes(intakeMessage))await audit(actorFor(req),path.split("/").at(-1)??"intake",path.endsWith("/intake")?slug+"/"+val("batch"):"site");
    let finalMessage=intakeMessage;
    if(isIntake&&intakeMessage==="intake-saved"){
-    const assigned=await assignFacultyToBatch(slug,val("batch"),val("faculty"));
+    const faculty=val("faculty");
+    const assigned=faculty===FACULTY_NOT_ASSIGNED
+     ?await unassignBatchFaculty(slug,val("batch"),actorFor(req))?"unassigned":"blocked"
+     :await assignFacultyToBatch(slug,val("batch"),faculty);
+    if(assigned==="unassigned")finalMessage="intake-faculty-unassigned";
     if(assigned==="saved")await audit(actorFor(req),"assignment",slug+"/"+val("batch"));
     if(assigned==="blocked")finalMessage="intake-faculty-blocked";
     else if(assigned==="saved")finalMessage="intake-faculty-saved";

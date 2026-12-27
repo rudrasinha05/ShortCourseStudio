@@ -1088,6 +1088,19 @@ html body .detail-hero.k-detail-hero {
   gap: 14px;
 }
 
+.k-objectives-grid > .k-objective-card:last-child {
+  grid-column: 1 / -1;
+  padding: clamp(18px, 2.4vw, 26px);
+}
+
+.k-objectives-grid .k-objective-card p {
+  text-align: justify;
+  text-align-last: start;
+  hyphens: none;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
 .k-objective-card {
   background: var(--k-surface);
   border: 1px solid var(--k-line);
