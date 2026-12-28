@@ -1807,10 +1807,10 @@ html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,
 html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]{transition:background .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
 html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"] svg{transition:transform .25s ease}
 @media (hover:hover) and (pointer:fine){
-  html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:hover{background:#a66b08;color:#fff;border-color:#a66b08;box-shadow:0 5px 15px #a66b0825}
+  html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:hover{background:#a36808;color:#fff;border-color:#a36808;box-shadow:0 5px 15px #a3680825}
   html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:hover svg{transform:translateX(3px)}
 }
-html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible{background:#a66b08;color:#fff;border-color:#a66b08;box-shadow:0 5px 15px #a66b0825}
+html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible{background:#a36808;color:#fff;border-color:#a36808;box-shadow:0 5px 15px #a3680825}
 html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible svg{transform:translateX(3px)}
 @media (prefers-reduced-motion:reduce){
   html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"] svg{transform:none!important}
