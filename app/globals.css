@@ -362,6 +362,7 @@ footer{background:var(--surface)}.footer{padding-block:16px}.footer p{font-size:
 .footer-social-link.threads{background:#171717}
 .footer-social-link.linkedin{background:#0a66c2}
 .footer-social-link.telegram{background:#229ed9}
+.footer-social-link.youtube{background:#ff0000}
 .footer-social-link:hover{color:#fff;transform:translateY(-3px);box-shadow:0 5px 12px #0003}
 .footer-social-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.footer-social-link{transition:none}.footer-social-link:hover{transform:none}}
@@ -1801,4 +1802,4 @@ html body .upcoming-banner .poster-status .badge{font-size:12px;padding:5px 12px
 html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge{color:#fff}
 html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge i{background:#fff}
 html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.open,html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.closed,html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.soon{color:#fff}
-@media(min-width:1024px){.footer-social-links{gap:6px}.footer-social-link{width:40px;height:40px;flex-basis:40px}}
+@media(min-width:1024px){.footer-social-links{gap:6px}.footer-social-link{width:36px;height:36px;flex-basis:36px}}
