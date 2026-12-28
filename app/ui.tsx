@@ -78,7 +78,7 @@ export async function Footer(){
  return <footer className="site-footer"><div className="wrap footer-directory">
   <section className="footer-identity"><strong>{SITE_NAME}</strong><p>{POWERED_BY}</p><p>{INSTITUTE} · Greater Noida</p><p>{DEPARTMENT}</p><p>Career Development Cell</p><FooterSocialLinks/></section>
   {groups.map(({title,links})=><nav aria-label={title} className="footer-links" key={title}><strong>{title}</strong>{links.map(([label,href])=><a key={label} href={href}>{label}</a>)}</nav>)}
-  <small className="footer-status">Independently organised</small>
+  <small className="footer-status">Independently organised · Udyam Reg. No. UDYAM-UP-28-0259680</small>
  </div></footer>;
 }
 export function Frame({children,portalHeader,homeNavigation,headerSearch,hideBack}:{children:React.ReactNode;portalHeader?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode;hideBack?:boolean}){return <><a href="#main" className="skip">Skip to content</a><Header portal={portalHeader} homeNavigation={homeNavigation} headerSearch={headerSearch}/>{!hideBack&&<BackButton/>}<main id="main">{children}</main><Footer/></>}
