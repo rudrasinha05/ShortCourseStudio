@@ -16,7 +16,7 @@ export const editSchema=z.object({title:z.string().trim().min(3).max(100),blurb:
 export const applicationDetailsSchema=z.object({
  phone:z.string().trim().max(24).refine(v=>!v||/^[+0-9 ()-]+$/.test(v)&&v.replace(/\D/g,"").length>=7&&v.replace(/\D/g,"").length<=15).default(""),
  programme:z.string().trim().min(2).max(100),
- year:z.enum(["1","2","3","4","5+","graduate","other"]),
+ year:z.enum(["1","2","3","4","5","6","7","8","5+","graduate","other"]),
  preferences:learningPreferencesSchema.optional(),
  whatsappReminders:z.boolean().optional(),
 }).refine(data=>!data.whatsappReminders||!!data.phone&&/^(?:\+[1-9]\d{6,14}|[6-9]\d{9})$/.test(data.phone.replace(/[ ()-]/g,"")),{path:["phone"]});

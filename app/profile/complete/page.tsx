@@ -9,6 +9,7 @@ import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
 import {studentAccountId,studentProfile,facultyProfile,profileErrorMessage} from "@/lib/onboarding";
 import {CompleteProfileModal} from "./profile-modal";
 import {StudentProfileWizard} from "./profile-wizard";
+import {loadLearningProfile} from "@/lib/student-learning-profile";
 export const dynamic="force-dynamic";
 export const metadata={title:"Complete your profile",robots:{index:false,follow:false}};
 export default async function CompleteProfile({searchParams}:{searchParams:Promise<{role?:string;next?:string;error?:string}>}){
@@ -20,7 +21,7 @@ export default async function CompleteProfile({searchParams}:{searchParams:Promi
  }
  const user=await getSiteUser(),id=studentAccountId(user?.userId??"");
  if(h.get(portalRoleHeader)!=="student"||!id)redirect("/login?return_to=%2Fstudent");
- const [profile,account]=await Promise.all([studentProfile(id),db().prepare("SELECT username FROM student_accounts WHERE id=?").bind(id).first<{username:string}>()]);
+ const [profile,account,preferences]=await Promise.all([studentProfile(id),db().prepare("SELECT username FROM student_accounts WHERE id=?").bind(id).first<{username:string}>(),loadLearningProfile("student:"+id)]);
  const username=account?.username??"";
- return <Frame portalHeader={{role:"Student",path:"/student",signedIn:true}}><StudentProfileWizard username={username} needsUsername={username.startsWith("g-")} problem={problem} next={next.startsWith("/apply")||next.startsWith("/student")?next:"/student"} name={user?.displayName??""} email={user?.email??""} student={profile??undefined}/></Frame>;
+ return <Frame portalHeader={{role:"Student",path:"/student",signedIn:true}}><StudentProfileWizard username={username} needsUsername={username.startsWith("g-")} problem={problem} next={next.startsWith("/apply")||next.startsWith("/student")?next:"/student"} preferences={preferences??undefined} name={user?.fullName??user?.displayName??""} email={user?.email??""} student={profile??undefined}/></Frame>;
 }

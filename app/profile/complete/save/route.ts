@@ -1,16 +1,16 @@
 import {STUDENT_PRIVACY_VERSION} from "@/lib/student-privacy";
-import {cfg,db} from "@/lib/enrollment";
+import {db} from "@/lib/enrollment";
 import {requestIdentity} from "@/lib/portals";
 import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
 import {studentAccountId,phoneTakenByOther,studentProfile,profileGaps,profileErrorMessage,type ProfileError} from "@/lib/onboarding";
-import {normalizePhone} from "@/lib/contact-otp";
-import {indianMobile,rollNoOk,cityOk,stateOk,linkedinOk,addressOk,pincodeOk,fullNameOk,leetcodeOk,codechefOk,dobOk,graduationYearOk,cgpaOk,githubOk,oneOf,GENDERS,CAREER_GOALS} from "@/lib/profile-rules";
+import {indianMobile,stateOk,linkedinOk,addressOk,pincodeOk,fullNameOk,leetcodeOk,codechefOk,dobOk,githubOk,oneOf,GENDERS,CAREER_GOALS,HEARD_FROM} from "@/lib/profile-rules";
 import {preferencesFromForm} from "@/lib/learning-preferences";
 import {writeLearningProfile} from "@/lib/student-learning-profile";
 import {GLBAJAJ,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
 import {codechefExists} from "@/lib/codechef";
 import {notify} from "@/lib/student-notifications";
+import {PROGRAMMES,STATUSES,SYSTEMS,SCALES,PROFILE_REVISION,profileDetails,profileEmailOk,academicSession,semesterChoices,expectedGraduation,scoreMaximum,branchChoices,type ProfileDetails} from "@/lib/student-profile-v2";
 
 export const dynamic="force-dynamic";
 const max=4*1024*1024;
@@ -63,34 +63,62 @@ export async function POST(req:Request){
   if(!student)return fail("Student sign-in required.",401);
   if(await phoneTakenByOther(phone,student))return bad("phone","phone","This mobile number is already registered with another account. Use your own number, or sign in to that account.");
   if(value(f,"consent")!=="yes"||value(f,"privacy_version")!==STUDENT_PRIVACY_VERSION)return bad("consent","consent");
-  const pickedBajaj=value(f,"college_pick")===GLBAJAJ,collegeType=pickedBajaj?"glbajaj":value(f,"college_pick")?"other":value(f,"college_type"),pick=value(f,"college_pick"),collegeName=collegeType==="glbajaj"?"GL Bajaj Institute of Technology":pick===OTHER_COLLEGE?value(f,"college_name"):isListedCollege(pick)?pick:"",
-   programme=value(f,"programme"),academicYear=value(f,"academic_year");
-  if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140)return bad("academic",pick===OTHER_COLLEGE?"college_name":"college_pick","Select your college, or type its name.");
-  if(programme.length<2||programme.length>100)return bad("academic","programme","Select your programme and branch.");
-  if(!["1","2","3","4","5+","graduate","other"].includes(academicYear))return bad("academic","academic_year","Select your academic year.");
-  const rollNo=value(f,"roll_no"),city=value(f,"city"),state=value(f,"state"),linkedin=value(f,"linkedin_url"),whatsapp=value(f,"whatsapp_reminders")==="yes"?1:0;
-  if(!rollNoOk(rollNo))return bad("location","roll_no","Roll number: 3–20 letters, numbers, slash, dash or underscore.");
-  if(!cityOk(city))return bad("location","city","Enter your city using letters only.");
-  if(!stateOk(state))return bad("location","state","Select your state.");
-  if(!linkedinOk(linkedin))return bad("links","linkedin_url");
   const existing0=await studentProfile(student);
-  const address=value(f,"address"),pincode=value(f,"pincode"),father=value(f,"father_name")||existing0?.father_name||"",mother=value(f,"mother_name")||existing0?.mother_name||"",altRaw=value(f,"alt_phone"),alt=altRaw?indianMobile(altRaw):"",leet=value(f,"leetcode_id"),chef=value(f,"codechef_id");
+  const prev=profileDetails(existing0?.profile_details);
+  const fullName=value(f,"full_name");
+  if(!fullNameOk(fullName))return bad("personal","full_name","Enter your full name as in academic records.");
+  if(value(f,"accuracy")!=="yes"||value(f,"terms")!=="yes")return bad("consent",value(f,"accuracy")!=="yes"?"accuracy":"terms","Confirm the declaration and terms.");
+  const applicant=value(f,"student_status"),studying=applicant==="Student";
+  if(!STATUSES.includes(applicant))return bad("academic","student_status","Select your status.");
+  const pick=value(f,"college_pick"),collegeType=pick===GLBAJAJ?"glbajaj":"other",collegeName=pick===GLBAJAJ?"GL Bajaj Institute of Technology":pick===OTHER_COLLEGE?value(f,"college_name"):isListedCollege(pick)?pick:"";
+  if((studying||pick)&& (collegeName.length<3||collegeName.length>140))return bad("academic",pick===OTHER_COLLEGE?"college_name":"college_pick","Select your institution or enter its name.");
+  const degree=value(f,"degree"),customDegree=value(f,"custom_degree"),branchPick=value(f,"branch"),branch=branchPick==="Other"?value(f,"custom_branch"):branchPick;
+  if(!Object.hasOwn(PROGRAMMES,degree)||(degree==="Other"&&(customDegree.length<2||customDegree.length>60)))return bad("academic","degree","Select a valid degree.");
+  if((studying&&!branch)||branch.length>70||(branchPick&&!branchChoices(degree).includes(branchPick))||(branchPick==="Other"&&!branch))return bad("academic","branch","Select a valid branch.");
+  const programme=[degree==="Other"?customDegree:degree,branch].filter(Boolean).join(" — ");
+  if(programme.length>100)return bad("academic","degree","Programme and branch together must be at most 100 characters.");
+  const duration=studying?Number(value(f,"duration")):0,year=studying?Number(value(f,"academic_year")):0,system=studying?value(f,"academic_system"):"";
+  if(studying&&(!PROGRAMMES[degree].includes(duration)||!Number.isInteger(year)||year<1||year>duration||!SYSTEMS.includes(system)))return bad("academic","academic_year","Select a valid duration, academic system and year.");
+  const sem=studying&&system==="Semester"?Number(value(f,"semester")):0;
+  if(studying&&system==="Semester"&&!semesterChoices(year).includes(sem))return bad("academic","semester","Semester must match the selected academic year.");
+  const academicYear=studying?String(year):applicant==="Graduate"?"graduate":"other";
+  const delay=studying?value(f,"completion_delay")||"0":"0";
+  if(!["0","1","2","3"].includes(delay))return bad("academic","completion_delay","Select valid additional time.");
+  const gradYear=studying?String(expectedGraduation(duration,year)+Number(delay)):"";
+  const rollNo=existing0?.roll_no||"",city=value(f,"city"),state=value(f,"state"),linkedin=value(f,"linkedin_url"),whatsapp=value(f,"whatsapp_reminders")==="yes"?1:0;
+  const countryPick=value(f,"country"),country=countryPick==="Other"?value(f,"custom_country"):countryPick;
+  if(country.length<2||country.length>80)return bad("location","country","Enter your country.");
+  if(city.length<2||city.length>60||!/\p{L}/u.test(city)||/[<>\x00-\x1f]/.test(city))return bad("location","city","Enter a valid city.");
+  if(country==="India"?!stateOk(state):state.length<2||state.length>80||/[<>\x00-\x1f]/.test(state))return bad("location","state","Enter a valid state or province.");
+  if(!linkedinOk(linkedin))return bad("links","linkedin_url");
+  const address=value(f,"address"),pincode=value(f,"pincode"),father=existing0?.father_name||"",mother=existing0?.mother_name||"",altRaw=value(f,"alt_phone"),alt=altRaw?indianMobile(altRaw):"",leet=value(f,"leetcode_id"),chef=value(f,"codechef_id");
   const collegeAddress=value(f,"college_address");
-  if(!addressOk(collegeAddress))return bad("location","college_address","Enter the college address (at least 10 characters).");
-  if(!addressOk(address))return bad("location","address","Enter your home address (at least 10 characters).");
-  if(!pincodeOk(pincode))return bad("location","pincode","Enter a valid 6-digit PIN code.");
-  // Parent names are no longer asked; an older saved value is kept as it is.
-  if(altRaw&&(!alt||alt===phone))return bad("alt","alt_phone","Alternate mobile must be a valid number different from your mobile.");
-  if(leet&&!leetcodeOk(leet))return bad("coding","leetcode_id","LeetCode username: 2–25 letters, numbers, underscore or dash.");
-  if(!codechefOk(chef))return bad("coding","codechef_id","CodeChef username: 3–14 characters, start with a letter.");
-  if(!await codechefExists(chef))return bad("coding","codechef_id","This CodeChef username was not found. Check the spelling on codechef.com.");
-  const dob=value(f,"dob"),gender=value(f,"gender"),gradYear=value(f,"graduation_year"),cgpa=value(f,"cgpa"),github=value(f,"github_url"),goal=value(f,"career_goal");
+  if((studying||collegeAddress)&&!addressOk(collegeAddress))return bad("location","college_address","Enter a valid college address (at least 10 characters).");
+  if(address&&!addressOk(address))return bad("location","address","Enter a valid address.");
+  if(pincode&&(country==="India"?!pincodeOk(pincode):!/^[A-Za-z0-9 -]{2,20}$/.test(pincode)))return bad("location","pincode","Enter a valid postal code.");
+  if(altRaw&&(!alt||alt===phone))return bad("alt","alt_phone","Alternate mobile must be different from your mobile.");
+  const chefEmail=value(f,"codechef_email"),collegeEmail=value(f,"college_email");
+  if(!profileEmailOk(chefEmail))return bad("coding","codechef_email","Enter your CodeChef registered email address.");
+  if(collegeEmail&&!profileEmailOk(collegeEmail))return bad("personal","college_email","Enter a valid college email.");
+  if(leet&&!leetcodeOk(leet))return bad("coding","leetcode_id","Enter a valid LeetCode username.");
+  if(chef&&(!codechefOk(chef)||!await codechefExists(chef)))return bad("coding","codechef_id","Check your CodeChef username, or leave it blank.");
+  const dob=value(f,"dob"),gender=value(f,"gender"),cgpa=value(f,"cgpa"),github=value(f,"github_url"),goal=value(f,"career_goal"),scale=value(f,"grading_scale"),heard=value(f,"heard_from");
   if(!dobOk(dob))return bad("personal","dob","Check your date of birth.");
-  if(!oneOf(gender,GENDERS))return bad("personal","gender","Select your gender.");
-  if(!graduationYearOk(gradYear))return bad("personal","graduation_year","Select a valid graduation year.");
-  if(!cgpaOk(cgpa))return bad("personal","cgpa","Enter a valid CGPA or percentage.");
-  if(!githubOk(github))return bad("personal","github_url","Enter a GitHub link such as https://github.com/your-name");
-  if(!oneOf(goal,CAREER_GOALS))return bad("personal","career_goal","Select your career goal.");
+  if(gender&&!oneOf(gender,GENDERS))return bad("personal","gender","Select a valid gender.");
+  if(!SCALES.includes(scale)||(cgpa&&(!/^\d{1,3}(\.\d{1,2})?$/.test(cgpa)||Number(cgpa)>scoreMaximum(scale))))return bad("personal","cgpa","Enter a score within the selected grading scale.");
+  if(!githubOk(github))return bad("personal","github_url","Enter a valid GitHub profile link.");
+  if(goal&&!oneOf(goal,CAREER_GOALS))return bad("personal","career_goal","Select a valid career goal.");
+  if(heard&&!oneOf(heard,HEARD_FROM))return bad("personal","heard_from","Select a valid source.");
+  const extra:ProfileDetails={revision:PROFILE_REVISION,status:applicant,degree:degree==="Other"?customDegree:degree,branch,specialisation:value(f,"specialisation"),duration:studying?String(duration):"",system,semester:sem?String(sem):"",session:studying?String(academicSession()):"",nationality:value(f,"nationality"),collegeEmail,affiliatedUniversity:value(f,"affiliated_university"),country,codechefEmail:chefEmail,gradingScale:scale,programmingExperience:value(f,"programming_experience"),internship:value(f,"internship"),workExperience:value(f,"work_experience"),reason:value(f,"reason"),mode:value(f,"learning_mode"),timing:value(f,"preferred_timing"),referral:value(f,"referral"),marketing:value(f,"marketing")==="yes",consentedAt:new Date().toISOString(),resumeName:prev.resumeName||"",completionDelay:delay};
+  for(const [field,limit] of Object.entries({specialisation:100,nationality:80,affiliated_university:140,programming_experience:80,internship:500,work_experience:500,reason:500,learning_mode:40,preferred_timing:40,referral:40})){if(value(f,field).length>limit)return bad("personal",field,"This value is too long.");}
+  const resume=f.get("resume"),removeResume=value(f,"remove_resume")==="yes";
+  let resumeBytes:ArrayBuffer|null=null;
+  if(resume instanceof File&&resume.size){
+   if(resume.size>1024*1024||resume.type!=="application/pdf")return bad("file","resume","Choose a PDF up to 1 MB.");
+   resumeBytes=await resume.arrayBuffer();
+   if(signature(new Uint8Array(resumeBytes))!=="application/pdf")return bad("file","resume","Choose a valid PDF.");
+   extra.resumeName=resume.name.replace(/[^\p{L}\p{N} ._-]/gu,"").slice(0,100)||"resume.pdf";
+  }else if(removeResume)extra.resumeName="";
   const account=await db().prepare("SELECT username FROM student_accounts WHERE id=?").bind(student).first<{username:string}>();
   const wanted=value(f,"username").toLowerCase();
   if(account?.username.startsWith("g-")){
@@ -103,12 +131,17 @@ export async function POST(req:Request){
   // College IDs are no longer collected or verified; anything stored earlier is left untouched.
   const key=existing?.college_id_key??"",status=existing?.id_status??"none";
   try{
-   await db().prepare(`INSERT INTO student_onboarding (student_id,phone,college_type,college_name,programme,academic_year,college_id_key,id_status,completed_at,reviewed_at,privacy_version,roll_no,city,state,linkedin_url,whatsapp_reminders,address,pincode,father_name,mother_name,alt_phone,leetcode_id,codechef_id,dob,gender,graduation_year,cgpa,github_url,career_goal,heard_from,college_address)
-    VALUES (?,?,?,?,?,?,?,?,?,'',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+   const d=db();
+   const profileWrite=d.prepare(`INSERT INTO student_onboarding (student_id,phone,college_type,college_name,programme,academic_year,college_id_key,id_status,completed_at,reviewed_at,privacy_version,roll_no,city,state,linkedin_url,whatsapp_reminders,address,pincode,father_name,mother_name,alt_phone,leetcode_id,codechef_id,dob,gender,graduation_year,cgpa,github_url,career_goal,heard_from,college_address,profile_details)
+    VALUES (?,?,?,?,?,?,?,?,?,'',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(student_id) DO UPDATE SET phone=excluded.phone,college_type=excluded.college_type,college_name=excluded.college_name,
     programme=excluded.programme,academic_year=excluded.academic_year,college_id_key=excluded.college_id_key,
-    id_status=excluded.id_status,completed_at=excluded.completed_at,privacy_version=excluded.privacy_version,roll_no=excluded.roll_no,city=excluded.city,state=excluded.state,linkedin_url=excluded.linkedin_url,whatsapp_reminders=excluded.whatsapp_reminders,address=excluded.address,pincode=excluded.pincode,father_name=excluded.father_name,mother_name=excluded.mother_name,alt_phone=excluded.alt_phone,leetcode_id=excluded.leetcode_id,codechef_id=excluded.codechef_id,dob=excluded.dob,gender=excluded.gender,graduation_year=excluded.graduation_year,cgpa=excluded.cgpa,github_url=excluded.github_url,career_goal=excluded.career_goal,heard_from=excluded.heard_from,college_address=excluded.college_address,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
-   .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString(),STUDENT_PRIVACY_VERSION,rollNo,city,state,linkedin,whatsapp,address,pincode,father,mother,alt,leet,chef,dob,gender,gradYear,cgpa,github,goal,"",collegeAddress).run();
+    id_status=excluded.id_status,completed_at=excluded.completed_at,privacy_version=excluded.privacy_version,roll_no=excluded.roll_no,city=excluded.city,state=excluded.state,linkedin_url=excluded.linkedin_url,whatsapp_reminders=excluded.whatsapp_reminders,address=excluded.address,pincode=excluded.pincode,father_name=excluded.father_name,mother_name=excluded.mother_name,alt_phone=excluded.alt_phone,leetcode_id=excluded.leetcode_id,codechef_id=excluded.codechef_id,dob=excluded.dob,gender=excluded.gender,graduation_year=excluded.graduation_year,cgpa=excluded.cgpa,github_url=excluded.github_url,career_goal=excluded.career_goal,heard_from=excluded.heard_from,college_address=excluded.college_address,profile_details=excluded.profile_details,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
+   .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString(),STUDENT_PRIVACY_VERSION,rollNo,city,state,linkedin,whatsapp,address,pincode,father,mother,alt,leet,chef,dob,gender,gradYear,cgpa,github,goal,heard,collegeAddress,JSON.stringify(extra));
+   const writes=[profileWrite,d.prepare("UPDATE student_accounts SET full_name=? WHERE id=?").bind(fullName,student)];
+   if(resumeBytes)writes.push(d.prepare("INSERT INTO student_profile_resumes(student_id,content,updated_at) VALUES(?,?,?) ON CONFLICT(student_id) DO UPDATE SET content=excluded.content,updated_at=excluded.updated_at").bind(student,resumeBytes,new Date().toISOString()));
+   else if(removeResume)writes.push(d.prepare("DELETE FROM student_profile_resumes WHERE student_id=?").bind(student));
+   await d.batch(writes);
   }catch{return fail("Could not save profile. Try again.",503);}
   if(f.has("skillLevel")||f.has("skills")||f.getAll("interests").length)await writeLearningProfile("student:"+student,preferencesFromForm(f));
   if(!existing)await notify(student,"profile","Profile saved","Verify your email and mobile number to finish setting up your profile.","/profile/verify");

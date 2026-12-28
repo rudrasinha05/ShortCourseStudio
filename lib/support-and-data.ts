@@ -104,7 +104,7 @@ export async function studentExport(u:Requester){
  const threads=tids.length?(await d.prepare("SELECT ticket_id,sender_role,body,created_at FROM support_thread_messages WHERE is_internal=0 AND ticket_id IN ("+tids.map(()=>"?").join(",")+") ORDER BY created_at").bind(...tids).all()).results:[];
  const sid=[u.id,...(account?[account]:[])];
  const accountRow=account?await d.prepare("SELECT id,username,email,full_name,created_at FROM student_accounts WHERE id=?").bind(account).first():null;
- const onboarding=account?await d.prepare("SELECT phone,college_type,college_name,programme,academic_year,id_status,completed_at FROM student_onboarding WHERE student_id=?").bind(account).first():null;
+ const onboarding=account?await d.prepare("SELECT phone,college_type,college_name,programme,academic_year,id_status,completed_at,city,state,address,pincode,college_address,alt_phone,linkedin_url,leetcode_id,codechef_id,dob,gender,graduation_year,cgpa,github_url,career_goal,heard_from,profile_details FROM student_onboarding WHERE student_id=?").bind(account).first():null;
  const wishlist=(await d.prepare("SELECT slug,created_at FROM student_wishlist WHERE student_id IN ("+sid.map(()=>"?").join(",")+")").bind(...sid).all()).results;
  const notices=account?(await d.prepare("SELECT kind,title,body,created_at,read_at FROM student_notifications WHERE student_id=? ORDER BY created_at DESC LIMIT 200").bind(account).all()).results:[];
  const requests=(await d.prepare("SELECT id,kind,status,created_at,updated_at,resolution_note FROM student_data_requests WHERE student_user_id=?").bind(u.id).all()).results;
