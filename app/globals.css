@@ -1803,3 +1803,15 @@ html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,
 html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge i{background:#fff}
 html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.open,html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.closed,html[data-theme=dark] body :is(.scs-detail-poster,.subject-poster,.crash-banner,.poster-banner,.upcoming-banner,.detail-hero) .badge.soon{color:#fff}
 @media(min-width:1024px){.footer-social-links{gap:6px}.footer-social-link{width:36px;height:36px;flex-basis:36px}}
+/* Homepage Browse courses: approved gold-to-white hover and keyboard focus. */
+html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]{transition:background .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
+html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"] svg{transition:transform .25s ease}
+@media (hover:hover) and (pointer:fine){
+  html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:hover{background:#a66b08;color:#fff;border-color:#a66b08;box-shadow:0 5px 15px #a66b0825}
+  html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:hover svg{transform:translateX(3px)}
+}
+html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible{background:#a66b08;color:#fff;border-color:#a66b08;box-shadow:0 5px 15px #a66b0825}
+html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible svg{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){
+  html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"] svg{transform:none!important}
+}
