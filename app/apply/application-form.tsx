@@ -32,7 +32,7 @@ export default function ApplicationForm({courses,selected,mode,profile,onboardin
   <div className="application-profile"><ProfileAvatar name={profile?.name??"Guest"} signedIn={!!profile}/><div><strong>{profile?.name??"Your profile"}</strong><p>{profile?profile.email:"Sign in to add a profile photo and track your applications."}</p><a className="textlink" href={profile?"/profile":"/login?return_to=%2Fapply"}>{profile?"Manage profile photo":"Sign in / Sign up"}</a></div></div>
   <label>Course *<select name="slug" required value={slug} onChange={e=>setSlug(e.target.value)}>
    <option value="">Choose a course</option>
-   {courses.map(c=><option key={c.slug} value={c.slug}>{c.title}{c.status==="soon"?" — Batch announcement soon":c.status==="closed"?" — Closed":c.status==="paused"?" — Paused":""}</option>)}
+   {courses.map(c=><option key={c.slug} value={c.slug}>{c.title}{c.status==="soon"?" — Announcement soon":c.status==="closed"?" — Closed":c.status==="paused"?" — Paused":""}</option>)}
   </select></label>
   {!active?.open?<><div className="mutedbox" role="status">{active&&<p>Course ID <strong>{active.courseId}</strong> · Batch ID <strong>{active.batchId}</strong></p>}<p>{active?.unavailable||"Applications will open after a batch is announced. No fee is collected before then."}</p></div><a className="btn secondary" href="/#courses">Browse course plans <ArrowRight size={16}/></a></>:<>
    <input type="hidden" name="batch" value={active.batch}/>

@@ -78,7 +78,7 @@ try{
   assert.equal(page.status,200);
   const detail=await page.text();
   assert.equal((detail.match(/class="day-no"/g)||[]).length,5);
-  assert.match(detail,/Batch announcement soon/);
+  assert.match(detail,/Announcement soon/);
   assert.match(detail,/₹2,500/);
   assert.match(detail,/Duration set by instructor/);
   assert.match(detail,/EXCLUSIVE SHORT-TERM COURSE/);
@@ -157,7 +157,7 @@ try{
   assert.equal(detail.status,200);
   const html=await detail.text();
   assert.equal((html.match(/class="day-no"/g)||[]).length,5);
-  assert.match(html,/Batch announcement soon/);
+  assert.match(html,/Announcement soon/);
   assert.match(html,/Learning objectives/);
   assert.match(html,/Prerequisites/);
     assert.match(html,/Registration details/);

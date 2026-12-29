@@ -22,7 +22,7 @@ export const applicationDetailsSchema=z.object({
  whatsappReminders:z.boolean().optional(),
 }).refine(data=>!data.whatsappReminders||!!data.phone&&/^(?:\+[1-9]\d{6,14}|[6-9]\d{9})$/.test(data.phone.replace(/[ ()-]/g,"")),{path:["phone"]});
 export const applicationSchema=z.object({slug:z.string().max(90),name:z.string().trim().min(2).max(100),email:z.string().trim().email().max(160).transform(x=>x.toLowerCase()),college:z.string().trim().min(2).max(140),consent:z.literal(true),privacyVersion:z.literal(STUDENT_PRIVACY_VERSION).optional(),details:applicationDetailsSchema.optional(),batch:z.string().regex(/^[a-z0-9][a-z0-9-]{0,29}$/).optional(),late:z.string().regex(/^[a-f0-9]{64}$/).optional(),formVersion:z.number().int().min(0).optional(),answers:z.record(z.string().regex(/^field[1-5]$/),z.string().max(500)).optional()});
-export const applicationsStatus = (status:string) => status==="paused"?"Applications paused":status==="open"?"Applications open":status==="closed"?"Applications closed":"Batch announcement soon";
+export const applicationsStatus = (status:string) => status==="paused"?"Applications paused":status==="open"?"Applications open":status==="closed"?"Applications closed":"Announcement soon";
 import {applicationsOpen,canApply} from "./batch-gate";
 import {autoOpens,batchExtrasKey,BATCH_EXTRAS_PREFIX,parseExtras} from "./batch-phase";
 export {applicationsOpen,canApply};

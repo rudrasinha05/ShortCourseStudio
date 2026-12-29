@@ -43,9 +43,11 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const signedOut=params?.signed_out==="1";
  const courses=publicCatalogue(all);
  const listed=courses.filter(c=>!cDayNumber(c.slug));
- const picked=(content.recommendations??[]).map(s=>listed.find(c=>c.slug===s)).filter((c):c is typeof listed[number]=>!!c);
- const spread=[...new Map(listed.filter(c=>!c.exclusive).map(c=>[c.track,c])).values()];
- const spotlight=[...picked,...spread,...listed].filter((c,i,a)=>a.indexOf(c)===i).slice(0,9);
+ // The home page shows only current (open or paused) and upcoming (announcement soon) courses. Closed courses stay in the full catalogue.
+ const live=listed.filter(c=>intakeStatus(c)!=="closed");
+ const picked=(content.recommendations??[]).map(s=>live.find(c=>c.slug===s)).filter((c):c is typeof live[number]=>!!c);
+ const spread=[...new Map(live.filter(c=>!c.exclusive).map(c=>[c.track,c])).values()];
+ const spotlight=[...picked,...spread,...live].filter((c,i,a)=>a.indexOf(c)===i).slice(0,9);
  const todayIst=istToday();
  const tipSlides=toSlides(pickDailyTips(TIPS.length,todayIst).map(i=>({n:i+1,text:TIPS[i][1],chapter:TIP_CHAPTERS[TIPS[i][0]]})));
  const notices=[...(content.notices??[])].filter(n=>n.date<=todayIst).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
@@ -87,7 +89,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
 
   <section className="wrap home-section home-glance" data-reveal id="how-it-works"><HowItWorks/></section>
 
-  <SubjectTracks courses={listed}/>
+  <SubjectTracks courses={live}/>
 
   <section className="wrap home-section" data-reveal id="popular">
    <div className="section-head"><div><span className="eyebrow">COURSES</span><h2>Popular courses</h2></div><a className="textlink" href="/courses">View all courses <ArrowRight size={15} aria-hidden="true"/></a></div>
@@ -117,7 +119,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
 
   <section className="wrap home-section home-programs" data-reveal id="programs" aria-labelledby="home-programs-title">
    <div className="section-head"><div><span className="eyebrow">PROGRAMS</span><h2 id="home-programs-title">Programs on Short Course Studio</h2></div><a className="textlink" href="/programs">All programs <ArrowRight size={15} aria-hidden="true"/></a></div>
-   <div className="program-card-grid">{programs.map(p=>{const n=listed.filter(c=>(c.program||"step")===p.slug).length;return <a key={p.slug} className="program-card" href={"/programs/"+p.slug} style={{"--program-colour":p.colour} as React.CSSProperties}><h3>{p.name}</h3><small>{p.audience}</small><p>{p.tagline||p.description}</p><span>{n} {n===1?"course":"courses"} <ArrowRight size={15} aria-hidden="true"/></span></a>;})}</div>
+   <div className="program-card-grid">{programs.map(p=>{const n=live.filter(c=>(c.program||"step")===p.slug).length;return <a key={p.slug} className="program-card" href={"/programs/"+p.slug} style={{"--program-colour":p.colour} as React.CSSProperties}><h3>{p.name}</h3><small>{p.audience}</small><p>{p.tagline||p.description}</p><span>{n} {n===1?"course":"courses"} <ArrowRight size={15} aria-hidden="true"/></span></a>;})}</div>
   </section>
 
   <section className="home-cta" data-reveal><div className="wrap"><h2>Ready to pick your first course?</h2><p>Browse the syllabus, check the prerequisites and apply when your batch opens.</p>

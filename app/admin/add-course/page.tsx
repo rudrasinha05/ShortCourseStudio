@@ -18,7 +18,7 @@ export default async function AddCourse({searchParams}:{searchParams:Promise<{st
  const {status}=await searchParams;
  return <Frame portalHeader={{role:"Admin",path:"/admin/add-course",signedIn:true}}><div className="wrap portal s3a-page-shell">
   <a className="textlink s3a-back-link" href="/admin">← Admin Portal</a>
-  <div className="s3a-page-head"><div className="s3a-page-head-copy"><span className="s3a-badge">Courses</span><h1>Add a course from the submission form</h1><p>Enter the faculty&apos;s completed Faculty Course Submission Form below. When you save, the course is approved and appears in the catalogue as “Batch announcement soon”. Open applications from course management afterwards.</p></div></div>
+  <div className="s3a-page-head"><div className="s3a-page-head-copy"><span className="s3a-badge">Courses</span><h1>Add a course from the submission form</h1><p>Enter the faculty&apos;s completed Faculty Course Submission Form below. When you save, the course is approved and appears in the catalogue as “Announcement soon”. Open applications from course management afterwards.</p></div></div>
   {status&&messages[status]&&<p className="mutedbox" role="alert">{messages[status]}</p>}
   <form action="/admin/add-course/submit" method="post" encType="multipart/form-data" className="panel formpanel faculty-proposal-form">
    <input type="hidden" name="submissionMode" value="online"/>

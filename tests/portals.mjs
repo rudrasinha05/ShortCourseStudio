@@ -115,7 +115,7 @@ try{
  assert.match(await html("/admin?section=faculty&view=proposals",admin),/Applied Analytics Lab/);
  assert.equal((await req("/forms/admin/proposal",alice,{id,decision:"approved"})).status,403);
  assert.match(await result("/forms/admin/proposal",admin,{id,decision:"approved"}),/proposal-reviewed/);
- assert.match(await html("/courses/"+slug),/Batch announcement soon/);
+ assert.match(await html("/courses/"+slug),/Announcement soon/);
  assert.doesNotMatch(await html("/apply?course="+slug,student),/Submit application/);
  assert.match(await html("/",{}),/Applied Analytics Lab/);
  assert.match(await result("/forms/admin/course",admin,{...proposal,slug,blurb:proposal.summary,batch:"batch-1",status:"open",schedule:"1–5 December",mode:"Online",...Object.fromEntries([0,1,2,3,4].flatMap(i=>[["topic"+i,"Session "+(i+1)],["practical"+i,"Practice "+(i+1)]]))}),/message=saved/);
