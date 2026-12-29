@@ -412,3 +412,8 @@ export const programs=sqliteTable("programs",{
 });
 export const courseProgramLinks=sqliteTable("course_programs",{slug:text().primaryKey(),program:text().notNull()});
 export const courseSubjects=sqliteTable("course_subjects",{slug:text().primaryKey(),track:text().notNull()});
+export const institutionEnquiries=sqliteTable("institution_enquiries",{
+ id:text().primaryKey(),createdAt:text("created_at").notNull(),institution:text().notNull(),kind:text().notNull().default(""),person:text().notNull(),role:text().notNull().default(""),
+ email:text().notNull(),phone:text().notNull().default(""),city:text().notNull().default(""),audience:text().notNull().default(""),expectedStudents:text("expected_students").notNull().default(""),
+ message:text().notNull().default(""),status:text().notNull().default("new"),
+},t=>[index("institution_enquiries_created").on(t.createdAt)]);

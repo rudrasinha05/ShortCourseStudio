@@ -12,6 +12,7 @@ const PUBLIC_STATIC_ROUTES: Array<{
 }> = [
   { path: "/", changeFrequency: "daily", priority: 1.0 },
   { path: "/courses", changeFrequency: "daily", priority: 0.9 },
+  { path: "/host", changeFrequency: "monthly", priority: 0.6 },
   { path: "/programs", changeFrequency: "monthly", priority: 0.7 },
   { path: "/programs/step", changeFrequency: "monthly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },

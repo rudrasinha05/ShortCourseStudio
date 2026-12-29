@@ -75,7 +75,7 @@ function FooterSocialLinks(){
 export async function Footer(){
  const programs=await visiblePrograms();
  const groups=[
-  {title:"Explore",links:[["About us","/about"],["Course catalogue","/courses"],["All programs","/programs"],...programs.map(p=>[p.name+" program","/programs/"+p.slug]),["Host your program","/contact"]]},
+  {title:"Explore",links:[["About us","/about"],["Course catalogue","/courses"],["All programs","/programs"],...programs.map(p=>[p.name+" program","/programs/"+p.slug]),["Host your program","/host"]]},
   {title:"Support",links:[["Student guidelines","/guidelines/students"],["FAQ","/faq"],["Help & support","/help"],["Contact us","/contact"],["Verify a certificate","/certificate"]]},
   {title:"Policies",links:[["Terms & conditions","/terms"],["Fee policy","/fee-policy"],["Privacy notice","/privacy"]]},
  ];
