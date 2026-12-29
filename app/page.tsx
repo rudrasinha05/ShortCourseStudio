@@ -7,7 +7,7 @@ import {PartnerSpinCard} from "./partner-spin-card";
 import {CourseCardArtwork} from "./course-card-artwork";
 import {CourseDescription} from "./course-description";
 import {courseCardArtwork} from "@/lib/course-card-artwork";
-import {ArrowRight,ArrowDownToLine,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
+import {ArrowRight,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
 import {ProgrammeGlance} from "./programme-glance";
 import {getSiteContent,istToday,priceText} from "@/lib/admin-controls";
 import {TipsSlideshow} from "./tips-slideshow";
@@ -80,7 +80,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     <span className="eyebrow">Short Course Studio · Live online courses</span>
     <h1>{content.headline||"One skill. Proof you can show."}</h1>
     <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Made for students who learn by doing."}</p>
-    <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf?v=network-builder-final-20261222"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
     <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> Instructor-led format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
    </div>
    <Hero3D chips={["Instructor-led courses","Live on Cisco Webex","Final assessment on CodeChef"]}/>

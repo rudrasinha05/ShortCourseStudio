@@ -1844,3 +1844,15 @@ html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible 
 .program-card h3{margin:0}.program-card small{opacity:.75}
 .home-tools-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .home-tools-chips li{padding:10px 16px;border:1px solid var(--line,#d1d5db);border-radius:999px;background:var(--panel,#fff);font-weight:600}
+/* STEP page hero: its own GL Bajaj look (deep maroon and gold), not the Short Course Studio home hero */
+.step-hero{position:relative;overflow:hidden;padding:64px 0 74px;color:#fdf3dc;background:radial-gradient(900px 480px at 78% 40%,#7a3a1a 0,#4a1f12 55%,#2e130b 100%)}
+.step-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,transparent,#d4a63a,transparent)}
+.step-hero .eyebrow{display:inline-block;color:#f0c75e;background:rgba(240,199,94,.12);border:1px solid rgba(240,199,94,.35);padding:6px 12px;border-radius:999px;letter-spacing:.12em;font-size:12px;font-weight:700}
+.step-hero h1{margin:14px 0;font-size:clamp(32px,4.6vw,52px);line-height:1.06;color:#fff8e6;max-width:18ch}
+.step-hero p{font-size:17px;line-height:1.6;color:#ecd9b4;max-width:580px;margin:0 0 24px}
+.step-hero .actions{display:flex;gap:12px;flex-wrap:wrap}
+.step-hero .btn.primary{background:#e6b84a;color:#2e130b;border-color:#e6b84a}
+.step-hero .btn.hero-download{background:transparent;color:#fdf3dc;border:1px solid rgba(253,243,220,.5)}
+.step-hero .btn.hero-download:hover{background:rgba(253,243,220,.1)}
+.step-hero .hero3d-chip{background:#fff8e6;color:#3a1a0e}
+@media(max-width:920px){.step-hero{padding:44px 0 56px}}
