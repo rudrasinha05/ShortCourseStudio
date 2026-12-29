@@ -1844,15 +1844,20 @@ html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible 
 .program-card h3{margin:0}.program-card small{opacity:.75}
 .home-tools-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .home-tools-chips li{padding:10px 16px;border:1px solid var(--line,#d1d5db);border-radius:999px;background:var(--panel,#fff);font-weight:600}
-/* STEP page hero: its own GL Bajaj look (deep maroon and gold), not the Short Course Studio home hero */
-.step-hero{position:relative;overflow:hidden;padding:64px 0 74px;color:#fdf3dc;background:radial-gradient(900px 480px at 78% 40%,#7a3a1a 0,#4a1f12 55%,#2e130b 100%)}
-.step-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,transparent,#d4a63a,transparent)}
-.step-hero .eyebrow{display:inline-block;color:#f0c75e;background:rgba(240,199,94,.12);border:1px solid rgba(240,199,94,.35);padding:6px 12px;border-radius:999px;letter-spacing:.12em;font-size:12px;font-weight:700}
-.step-hero h1{margin:14px 0;font-size:clamp(32px,4.6vw,52px);line-height:1.06;color:#fff8e6;max-width:18ch}
-.step-hero p{font-size:17px;line-height:1.6;color:#ecd9b4;max-width:580px;margin:0 0 24px}
+/* STEP page hero: workshop photo with a deep teal left side for the text, gold accents */
+.step-hero{position:relative;overflow:hidden;padding:84px 0 96px;color:#eafaf7;background:#0b3550 url(/step-hero.jpg) right center/cover no-repeat}
+.step-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b3550 0,#0b3550 38%,rgba(11,53,80,.55) 62%,rgba(11,53,80,0) 100%)}
+.step-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,#f0b93a,#2fb8a6)}
+.step-hero .wrap{position:relative;z-index:1}
+.step-hero-copy{max-width:600px}
+.step-hero-emblem{width:72px;height:auto;margin-bottom:14px;animation:step-emblem-spin 8s linear infinite;transform-style:preserve-3d;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+@keyframes step-emblem-spin{to{transform:rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.step-hero-emblem{animation:none}}
+.step-hero .eyebrow{display:inline-block;color:#ffd979;background:rgba(240,185,58,.14);border:1px solid rgba(240,185,58,.4);padding:6px 12px;border-radius:999px;letter-spacing:.12em;font-size:12px;font-weight:700}
+.step-hero h1{margin:14px 0;font-size:clamp(32px,4.6vw,52px);line-height:1.06;color:#fff;max-width:18ch}
+.step-hero p{font-size:17px;line-height:1.6;color:#d3ebea;max-width:580px;margin:0 0 24px}
 .step-hero .actions{display:flex;gap:12px;flex-wrap:wrap}
-.step-hero .btn.primary{background:#e6b84a;color:#2e130b;border-color:#e6b84a}
-.step-hero .btn.hero-download{background:transparent;color:#fdf3dc;border:1px solid rgba(253,243,220,.5)}
-.step-hero .btn.hero-download:hover{background:rgba(253,243,220,.1)}
-.step-hero .hero3d-chip{background:#fff8e6;color:#3a1a0e}
-@media(max-width:920px){.step-hero{padding:44px 0 56px}}
+.step-hero .btn.primary{background:#f0b93a;color:#0b2a3d;border-color:#f0b93a}
+.step-hero .btn.hero-download{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.step-hero .btn.hero-download:hover{background:rgba(255,255,255,.16)}
+@media(max-width:920px){.step-hero{padding:48px 0 60px;background-position:70% center}.step-hero::before{background:linear-gradient(180deg,rgba(11,53,80,.92),rgba(11,53,80,.78))}}

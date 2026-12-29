@@ -2,7 +2,6 @@ import "@/app/public-restyle.css";
 import {ArrowDownToLine,ArrowRight,Award,ClipboardCheck,GraduationCap,Users} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {CertificatePreview,GlBajajAtAGlance} from "@/app/home-sections";
-import {Hero3D} from "@/app/hero-3d";
 import {RevealOnScroll} from "@/app/reveal";
 import {getSiteContent} from "@/lib/admin-controls";
 import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_ABOUT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,INSTITUTE} from "@/lib/programme";
@@ -27,14 +26,14 @@ export default async function StepPage(){
  const brochure=content.brochure||"/brochure.pdf?v=network-builder-final-20261222";
  return <Frame>
   <RevealOnScroll/>
-  <section className="step-hero"><div className="wrap home-hero-grid">
+  <section className="step-hero"><div className="wrap">
    <div className="step-hero-copy">
+    <img className="step-hero-emblem" src="/gl-bajaj-emblem.png" alt="GL Bajaj emblem" width={72} height={72}/>
     <span className="eyebrow">STEP · GL Bajaj · CSE (AI) · Career Development Cell</span>
     <h1>Skill Training and Enhancement Program (STEP)</h1>
     <p>The Skill Training and Enhancement Program (STEP) by {INSTITUTE} empowers students through faculty-led, industry-aligned certification courses that bridge academic learning and real-world application. Through hands-on training and CodeChef-verified assessments, STEP strengthens technical expertise, validates competencies and enhances career readiness.</p>
     <div className="actions"><a className="btn primary" href="/courses?program=step">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={brochure} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
    </div>
-   <Hero3D logo="/gl-bajaj-emblem.png" chips={["Faculty-led courses","Industry-aligned","CodeChef-verified assessments"]}/>
   </div></section>
 
   <section className="wrap home-section home-glance" data-reveal id="step-facts"><aside className="programme-glance" aria-labelledby="step-facts-title">
