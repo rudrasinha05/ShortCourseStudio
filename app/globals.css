@@ -1867,3 +1867,4 @@ html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible 
 .home-tool-logo{display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .home-tool-logo img{width:34px;height:34px;object-fit:contain}
 .home-tools-grid strong{font-size:.95rem}
+.home-host p{margin:0 0 12px}.home-host-list{margin:0 0 16px;padding-left:18px;display:grid;gap:6px}

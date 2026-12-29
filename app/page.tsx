@@ -6,8 +6,9 @@ import {CourseRail} from "./course-rail";
 import {CourseCardArtwork} from "./course-card-artwork";
 import {CourseDescription} from "./course-description";
 import {courseCardArtwork} from "@/lib/course-card-artwork";
-import {ArrowRight,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
+import {ArrowRight,Building2,CalendarDays,GraduationCap,Megaphone} from "lucide-react";
 import {toolLogoFor,type ToolLogo} from "@/lib/tool-logos";
+import {visiblePrograms} from "@/lib/programs";
 import {HowItWorks} from "./how-it-works";
 import {getSiteContent,istToday,priceText} from "@/lib/admin-controls";
 import {TipsSlideshow} from "./tips-slideshow";
@@ -30,17 +31,10 @@ import {durationText} from "@/lib/duration";
 export const dynamic="force-dynamic";
 export const metadata=publicPageMetadata({
  absoluteTitle:SITE_NAME,
- description:"Practical short courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate.",
+ description:"A platform where colleges, schools and institutes host their own short-term courses and programs on emerging technologies, with verifiable certificates.",
  path:"/",
 });
 
-const JOURNEY=[
- {icon:UserPlus,title:"Apply",text:"Pick a course and apply when its batch opens. Track your application any time."},
- {icon:MonitorPlay,title:"Attend live",text:"Daily online classes on Cisco Webex with slides and recordings in your dashboard."},
- {icon:ClipboardCheck,title:"Practise and test",text:"A proctored test after each class is graded automatically and tracked as your performance."},
- {icon:Trophy,title:"Final assessment",text:"Show what you built in the final assessment on CodeChef."},
- {icon:BadgeCheck,title:"Get certified",text:"Pass to receive a certificate with a number anyone can verify online."},
-];
 const dateText=(d:string)=>new Date(d+"T00:00:00+05:30").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
 
 export default async function Home({searchParams}:{searchParams:Promise<{signed_out?:string|string[]}>}){
@@ -55,6 +49,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const todayIst=istToday();
  const tipSlides=toSlides(pickDailyTips(TIPS.length,todayIst).map(i=>({n:i+1,text:TIPS[i][1],chapter:TIP_CHAPTERS[TIPS[i][0]]})));
  const notices=[...(content.notices??[])].filter(n=>n.date<=todayIst).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ const programs=await visiblePrograms();
  const toolCount=new Map<string,{tool:ToolLogo;n:number}>();
  for(const c of courses)for(const raw of (c.tools||"").split(/[,;\n]/)){const tool=toolLogoFor(raw.trim());if(!tool)continue;const e=toolCount.get(tool.name);if(e)e.n++;else toolCount.set(tool.name,{tool,n:1});}
  const tools=[...toolCount.values()].sort((x,y)=>y.n-x.n||x.tool.name.localeCompare(y.tool.name)).slice(0,12).map(x=>x.tool);
@@ -69,12 +64,12 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
   <section className="home-hero"><div className="wrap home-hero-grid">
    <div className="home-hero-copy">
-    <span className="eyebrow">Short Course Studio · Programs for every stage</span>
-    <h1>{content.headline||"Learn today. Build the career you want."}</h1>
-    <p>{content.intro||"Programs for every stage of a student's journey, built around one goal: getting you career-ready. Live classes, practice tests and certificates anyone can verify."}</p>
-    <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> Instructor-led format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
+    <span className="eyebrow">Short Course Studio · A platform for short-term courses</span>
+    <h1>{content.headline||"Every institution's short courses, on one platform."}</h1>
+    <p>{content.intro||"Colleges, schools and institutes host their own programs here. Faculty run focused short courses on emerging technologies, and students learn, get assessed and earn certificates anyone can verify."}</p>
+    <ul className="home-hero-points"><li><Building2 size={16} aria-hidden="true"/> Programs from many institutions</li><li><CalendarDays size={16} aria-hidden="true"/> Short, focused courses</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificates</li></ul>
    </div>
-   <Hero3D chips={["Instructor-led courses","Live on Cisco Webex","Final assessment on CodeChef"]}/>
+   <Hero3D chips={["Programs by institutions","Faculty-led short courses","Verifiable certificates"]}/>
   </div></section>
 
 
@@ -83,8 +78,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     {notices.length?<ul className="notice-board">{notices.map(n=><li key={n.title+n.date}><span className="notice-date">{dateText(n.date)}</span><div><strong>{n.link?<a href={n.link}>{n.title}</a>:n.title}</strong></div></li>)}</ul>:<p className="mutedbox"><Megaphone size={16} aria-hidden="true"/> No new notices right now. New batches and announcements will appear here.</p>}
     <TipsSlideshow slides={tipSlides} seconds={SLIDE_SECONDS}/>
    </div>
-   <div className="home-notices"><div className="section-head"><div><span className="eyebrow">HOW IT WORKS</span><h2>Your learning journey</h2></div></div>
-    <ol className="journey">{JOURNEY.map(({icon:Icon,title,text},i)=><li key={title}><span className="journey-icon"><Icon size={18} aria-hidden="true"/></span><div><strong>{i+1}. {title}</strong><p>{text}</p></div></li>)}</ol>
+   <div className="home-notices home-host" id="host"><div className="section-head"><div><span className="eyebrow">FOR INSTITUTIONS</span><h2>Host your program here</h2></div></div>
+    <p>Run your own short-term courses without building a platform. Your program gets its own page, your faculty teach, and students apply, learn and get certified in one place.</p>
+    <ul className="home-host-list"><li>Your own program page and course catalogue</li><li>Applications, payments and batches handled for you</li><li>Live classes, tests and results tracked per student</li><li>Certificates with an ID anyone can verify</li></ul>
+    <a className="btn primary" href="/contact">Talk to us <ArrowRight size={16} aria-hidden="true"/></a>
    </div>
   </section>
 
@@ -118,9 +115,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    <ul className="home-tools-grid">{tools.map(t=><li key={t.name}><span className="home-tool-logo"><img src={t.logo} alt="" aria-hidden="true" width={34} height={34} loading="lazy"/></span><strong>{t.name}</strong></li>)}</ul>
   </section>}
 
-  <section className="wrap home-section home-step" data-reveal id="step"><div className="programme-glance">
-   <div className="glance-header"><div><span className="eyebrow">PROGRAMME</span><h2>STEP: Skill Training and Enhancement Program</h2><p className="glance-subtitle">Faculty-led, industry-aligned certification courses with hands-on training and CodeChef-verified assessments, so what you study turns into skills you can show.</p></div><a className="btn primary" href="/programs/step">Know about STEP <ArrowRight size={16} aria-hidden="true"/></a></div>
-  </div></section>
+  <section className="wrap home-section home-programs" data-reveal id="programs" aria-labelledby="home-programs-title">
+   <div className="section-head"><div><span className="eyebrow">PROGRAMS</span><h2 id="home-programs-title">Programs on Short Course Studio</h2></div><a className="textlink" href="/programs">All programs <ArrowRight size={15} aria-hidden="true"/></a></div>
+   <div className="program-card-grid">{programs.map(p=>{const n=listed.filter(c=>(c.program||"step")===p.slug).length;return <a key={p.slug} className="program-card" href={"/programs/"+p.slug} style={{"--program-colour":p.colour} as React.CSSProperties}><h3>{p.name}</h3><small>{p.audience}</small><p>{p.tagline||p.description}</p><span>{n} {n===1?"course":"courses"} <ArrowRight size={15} aria-hidden="true"/></span></a>;})}</div>
+  </section>
 
   <section className="home-cta" data-reveal><div className="wrap"><h2>Ready to pick your first course?</h2><p>Browse the syllabus, check the prerequisites and apply when your batch opens.</p>
    <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18}/></a><a className="btn secondary" href="/faq">Read the FAQ</a></div></div></section>
