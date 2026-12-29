@@ -46,6 +46,8 @@ try{
  assert.equal(r.status,303);
  assert.equal((await db.prepare("SELECT batch FROM course_settings WHERE slug=?").bind(slug).first()).batch,batch,"a batch without an application window is refused");
  r=await req("/admin/batches/action",{op:"launch",slug,batch,batchAction:"new",nextBatch:"",structuredSchedule:"1",batchStart:"",deliveryMode:"",venue:"",fee:"",applicationLimit:"0",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00",paymentPaused:"no",faculty:"",openApplications:"no"},admin);
+ assert.equal((await db.prepare("SELECT batch FROM course_settings WHERE slug=?").bind(slug).first()).batch,batch,"a course announced without online/offline mode is refused");
+ r=await req("/admin/batches/action",{op:"launch",slug,batch,batchAction:"new",nextBatch:"",structuredSchedule:"1",batchStart:"",deliveryMode:"online",venue:"",fee:"",applicationLimit:"0",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00",paymentPaused:"no",faculty:"",openApplications:"no"},admin);
  assert.equal(r.status,303);
  const fresh=await db.prepare("SELECT batch,schedule,status FROM course_settings WHERE slug=?").bind(slug).first();
  assert.match(fresh.batch,/^[a-z0-9]+-b\d{2}$/);assert.equal(fresh.schedule,"");assert.equal(fresh.status,"soon");

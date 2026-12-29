@@ -29,7 +29,7 @@ test("batch automation: launch from Batches, close at start, auto-complete, tick
   assert.notEqual((await req("/admin/batches")).status,200);
   assert.equal((await form("/admin/batches/action",{op:"launch",slug:"dbms"})).status,403);
   const page=await html("/admin/batches",owner);
-  assert.match(page,/Start an application round/);assert.match(page,/id="launch-wizard"/);assert.match(page,/Admission open/);
+  assert.match(page,/Announce a course for applications/);assert.match(page,/id="launch-wizard"/);assert.match(page,/Admission open/);
 
   // 1. Launch from the Batches section. A bad start is refused with a clear message.
   const bad=await act({op:"launch",slug:"dbms",batch:"batch-1",batchAction:"new",batchStart:""});

@@ -67,8 +67,8 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
      <dl className="bm-nums"><div><dt>Seats</dt><dd>{n?n.used+(n.limit?"/"+n.limit:""):"-"}</dd></div><div><dt>Enrolled</dt><dd>{r.enrolled}</dd></div><div><dt>Paid</dt><dd>{r.paid}</dd></div><div><dt>Waiting</dt><dd>{r.waiting}</dd></div></dl>
     </article>;})}</div>:<p className="bm-empty">No courses yet.</p>}
    </section>
-   <section id="launch" className="panel bo-card s3a-card" aria-labelledby="bm-launch"><div className="s3a-card-head"><h2 id="bm-launch">Start an application round</h2><span className="s3a-badge s3a-badge--muted">4 steps</span></div>
-    <p className="mutedbox">Every batch is an application round. Set when applications open and close, then seats, fee and faculty. Add the class start date later, after applications close. The previous batch must be closed first. Old applications stay on their own batch.</p>
+   <section id="launch" className="panel bo-card s3a-card" aria-labelledby="bm-launch"><div className="s3a-card-head"><h2 id="bm-launch">Announce a course for applications</h2><span className="s3a-badge s3a-badge--muted">3 steps</span></div>
+    <p className="mutedbox">Announce the course with an open date, a close date and the mode (online or offline). Students apply. Then you create batches from the students who applied. Class dates are set per batch.</p>
     <LaunchWizard courses={launchCourses} faculty={faculty} preset={q.course}/></section>
    {sel&&<section id="one" className="panel bo-card s3a-card" aria-labelledby="bm-one"><div className="s3a-card-head"><h2 id="bm-one">{sel.title} · {sel.batch}</h2><span className="s3a-badge">{label(sel.phase)} · {label(sel.admission)}</span></div>
     <Timeline phase={sel.phase} admission={sel.admission}/>

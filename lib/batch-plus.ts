@@ -154,6 +154,7 @@ export async function launchBatch(actor:string,slug:string,val:(k:string)=>strin
  if(f.batchAction==="new"){
   const bad_=windowError(f.openApplications==="yes",f.opensAt,f.closesAt);
   if(bad_)return bad(bad_);
+  if(!["online","offline","hybrid"].includes(f.deliveryMode.trim()))return bad("Choose how the course will run: online or offline.");
  }
  if(!await switchBatch(actor,k=>f[k]??""))return bad("The batch could not be launched. Check the dates, batch ID and seat limit.");
  const fresh=await lookup(slug);
