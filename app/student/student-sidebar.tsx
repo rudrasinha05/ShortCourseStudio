@@ -1,6 +1,6 @@
 "use client";
 
-import {LogOut,PanelLeftClose,UserRound} from "lucide-react";
+import {PanelLeftClose} from "lucide-react";
 import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type MouseEvent} from "react";
 import {studentSections,studentUrl,type StudentView} from "./sections";
 import "./student-sidebar.css";
@@ -12,7 +12,7 @@ function readCollapsed(){
  try{return sessionStorage.getItem(preferenceKey)==="1";}catch{return false;}
 }
 
-export function StudentSidebar({view,email}:{view:StudentView;email:string}){
+export function StudentSidebar({view}:{view:StudentView;email?:string}){
  const [selected,setSelected]=useState<StudentView>(view);
  const [collapsed,setCollapsed]=useState(false);
  const [ready,setReady]=useState(false);
@@ -71,15 +71,6 @@ export function StudentSidebar({view,email}:{view:StudentView;email:string}){
    {studentSections.map(({id,label,icon:Icon})=><a className="scs-sidebar-item" href={studentUrl(id)} aria-label={label} title={label} aria-current={id===view?"page":undefined} data-active={id===selected} key={id} onClick={event=>navigate(event,id)}>
     <Icon size={19} aria-hidden="true"/><span className="scs-sidebar-label">{label}</span>
    </a>)}
-  </div>
-  <div className="scs-sidebar-account">
-   <a className="scs-sidebar-identity" href="/profile" aria-label="My profile" title="My profile">
-    <span className="scs-sidebar-avatar"><UserRound size={17} aria-hidden="true"/></span>
-    <span className="scs-sidebar-identity-text" title={email}><small>Signed in as</small><strong>{email}</strong></span>
-   </a>
-   <form action="/session/logout" method="post" target="_top">
-    <button className="scs-sidebar-signout" type="submit" aria-label="Sign out" title="Sign out"><LogOut size={17} aria-hidden="true"/><span className="scs-sidebar-label">Sign out</span></button>
-   </form>
   </div>
  </nav>;
 }
