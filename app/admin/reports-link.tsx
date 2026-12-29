@@ -32,6 +32,9 @@ export async function AdminToolLinks(){
   <a className="btn secondary" href="/admin/batches">Batches</a>
   <a className="btn secondary" href="/admin/programmes">Programmes</a>
   <a className="btn secondary" href="/admin/host-enquiries">Institution enquiries</a>
+  <a className="btn secondary" href="/admin/programme-reports">Programme reports</a>
+  <a className="btn secondary" href="/admin/certificate-templates">Certificate templates</a>
+  <a className="btn secondary" href="/admin/content-ownership">Content ownership</a>
   <a className="btn secondary" href="/admin/payments/flags">Feature flags</a>
   <a className="btn secondary" href="/admin/message-previews">Message previews</a>
   {flags.mail_center&&<a className="btn secondary" href="/admin/mail">Mail students</a>}

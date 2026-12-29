@@ -4,6 +4,7 @@ import {removeSlides,storeSlides} from "./class-slide-files";
 import {safeUrl} from "./class-sessions";
 import {FINAL_DAY,LEGACY_FINAL_DAY,courseDayCount,dayList} from "./course-days";
 import {z} from "zod";
+import {logBlockedReuse,recordUploads,reuseBlocked} from "./content-ownership";
 import {nextCertificateNumber,certificatePattern,batchKeyPattern,nextBatchKey,courseIdFor,courseCode} from "./ids";
 import {setCourseProgram} from "./programs";
 import {canOpenApplications} from "./course-approval";
@@ -424,6 +425,9 @@ export async function saveMaterials(actor:string,val:Reader,file:(name:string)=>
  if(!entries.length||entries.some(x=>x.rt.length>120||x.at.length>120||x.st.length>120||!https.safeParse(x.ru).success||!https.safeParse(x.au).success||!safeUrl(x.rec??"")||Boolean(x.rt)!==Boolean(x.ru)||Boolean(x.at)!==Boolean(x.au)))return false;
  const final=entries.find(x=>x.i===FINAL_DAY);
  if(final?.au&&!(new URL(final.au).hostname==="codechef.com"||new URL(final.au).hostname.endsWith(".codechef.com")))return false;
+ // Independent programmes: an expert's material cannot be reused in a different expert's batch unless the owner allowed it.
+ const reused=await reuseBlocked(slug,batch,actor,entries.flatMap(x=>[{kind:"resource" as const,day:x.i,url:x.ru},{kind:"assignment" as const,day:x.i,url:x.au},{kind:"recording" as const,day:x.i,url:x.rec??""}]));
+ if(reused.length){await logBlockedReuse(actor,slug,batch,reused);return false;}
  // Slides: a new upload replaces the old file, "remove" clears it, otherwise the saved file stays.
  const slides=new Map<number,{title:string;url:string}>();
  for(const x of entries){
@@ -436,10 +440,12 @@ export async function saveMaterials(actor:string,val:Reader,file:(name:string)=>
    await removeSlides(slug,batch,x.i);slides.set(x.i,{title:"",url:""});
   }else slides.set(x.i,{title:old?.slides_url?(x.st||old.slides_title):"",url:old?.slides_url??""});
  }
+ const owned=entries.flatMap(x=>{const sl=slides.get(x.i);return [{kind:"resource" as const,day:x.i,url:x.ru},{kind:"assignment" as const,day:x.i,url:x.au},{kind:"slides" as const,day:x.i,url:sl?.url??""},{kind:"recording" as const,day:x.i,url:x.rec??""}];});
  const d=db();await d.batch([...entries.map(x=>{const sl=slides.get(x.i)!;return d.prepare("INSERT INTO batch_learning_material(slug,batch,day,resource_title,resource_url,assignment_title,assignment_url,slides_title,slides_url) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(slug,batch,day) DO UPDATE SET resource_title=excluded.resource_title,resource_url=excluded.resource_url,assignment_title=excluded.assignment_title,assignment_url=excluded.assignment_url,slides_title=excluded.slides_title,slides_url=excluded.slides_url").bind(slug,batch,x.i,x.rt,x.ru,x.at,x.au,sl.title,sl.url);}),
   // The recording link lives with the class schedule, so students see it as "Watch recording".
   ...entries.filter(x=>x.rec!==null).map(x=>d.prepare("INSERT INTO class_sessions(slug,batch,day,starts_at,ends_at,live_url,replay_url) VALUES(?,?,?,'','','',?) ON CONFLICT(slug,batch,day) DO UPDATE SET replay_url=excluded.replay_url").bind(slug,batch,x.i,x.rec)),
   ...(dayCount<LEGACY_FINAL_DAY?[d.prepare("DELETE FROM batch_learning_material WHERE slug=? AND batch=? AND day=?").bind(slug,batch,LEGACY_FINAL_DAY)]:[]),auditStmt(actor,"save learning materials",slug+"/"+batch)]);
+ await recordUploads(actor,slug,batch,owned);
  if(entries.some(x=>x.file&&slides.get(x.i)?.url))await notifyBatch(slug,batch,"materials","New class materials","Resources or slides were updated for your course.","/student?view=courses");
  return true;
 }

@@ -1,4 +1,4 @@
-import {setCourseProgram} from "./programs";
+import {DEFAULT_PROGRAM,courseProgramLinks,setCourseProgram} from "./programs";
 import {z} from "zod";
 import {parseTeachingDetails,teachingDetailsPrefix} from "./course-teaching-details";
 import {cfg,db,enrolledSql,getCourses} from "./enrollment";
@@ -18,7 +18,7 @@ export type Faculty={id:string;email:string;name:string;department:string;design
 export type Proposal={id:string;faculty_id:string;title:string;track:string;format:string;summary:string;outcome:string;level:string;tools:string;syllabus_url:string;days:string;status:string;created_at:string;revision_note?:string};
 export type Assignment={slug:string;batch:string;faculty_id:string;earned:number;paid:number};
 export type Progress={slug:string;batch:string;day:number};
-type StudentRow={id:string;slug:string;batch:string;review_state:string;payment_state:string;class_access:number};
+type StudentRow={id:string;slug:string;batch:string;review_state:string;payment_state:string;class_access:number;/** Programme of the course (STEP when the course has no saved link). */programme:string};
 export const teachingDays=[1,2,3,4,5] as const; // course outcomes CO1..CO5 (not the class days)
 export const unitNumbers=(count:number)=>Array.from({length:Math.max(1,Math.min(MAX_COURSE_DAYS,Math.trunc(count)||0))},(_,i)=>i+1);
 export const proposalSlug=(id:string)=>"faculty-"+id;
@@ -71,7 +71,10 @@ export async function claimApplication(user:Identity,reference:string,trackingCo
 }
 
 export async function studentApplications(user:Identity){
- return (await db().prepare("SELECT id,slug,batch,review_state,payment_state,class_access FROM applications WHERE student_user_id=? ORDER BY created_at DESC").bind(user.id).all<StudentRow>()).results;
+ const rows=(await db().prepare("SELECT id,slug,batch,review_state,payment_state,class_access FROM applications WHERE student_user_id=? ORDER BY created_at DESC").bind(user.id).all<Omit<StudentRow,"programme">>()).results;
+ // A student can hold courses from several programmes; each application carries its own programme.
+ const links=await courseProgramLinks();
+ return rows.map(r=>({...r,programme:links.get(r.slug)||DEFAULT_PROGRAM}));
 }
 
 export const maxSyllabusBytes=2*1024*1024;
