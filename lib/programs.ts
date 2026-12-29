@@ -44,6 +44,12 @@ export async function saveProgram(actor:string,p:{slug:string;name:string;taglin
 export async function setCourseProgram(actor:string,slug:string,program:string){
  const d=db();
  if(!(await getPrograms()).some(p=>p.slug===program))return false;
+ // Inactive or archived programmes keep their history but cannot take new courses.
+ if(program!==DEFAULT_PROGRAM){
+  const st=await d.prepare("SELECT status FROM programme_profiles WHERE slug=?").bind(program).first<string>("status").catch(()=>null);
+  const already=await d.prepare("SELECT 1 x FROM course_programs WHERE slug=? AND program=?").bind(slug,program).first().catch(()=>null);
+  if(st&&st!=="active"&&!already)return false;
+ }
  const now=new Date().toISOString();
  await d.batch([
   d.prepare("INSERT INTO course_programs(slug,program) VALUES(?,?) ON CONFLICT(slug) DO UPDATE SET program=excluded.program").bind(slug,program),
