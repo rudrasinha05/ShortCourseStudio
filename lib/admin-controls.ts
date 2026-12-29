@@ -304,7 +304,7 @@ export async function switchBatch(actor:string,val:Reader){
   if(!facultyProfile)return false;
  }
  if(!to&&mode==="new"){
-  // Blank Batch ID: build the next one (course ID + YYMM + two-digit serial) that nothing uses yet.
+  // Blank Batch ID: build the next one (course ID + B + two-digit serial) that nothing uses yet.
   const taken=[from,...(await batchHistory(slug)).map(b=>b.batch),...(await d.prepare("SELECT DISTINCT batch FROM applications WHERE slug=?").bind(slug).all<{batch:string}>()).results.map(r=>r.batch)];
   to=nextBatchKey(await courseIdFor(slug,c.title),taken);
  }

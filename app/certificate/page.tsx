@@ -17,7 +17,7 @@ export default async function Certificate({searchParams}:{searchParams:Promise<{
  const prog=id&&record?await certificateProgram(id):null;
  const life=id&&await flagEnabled(db(),"certificate_lifecycle")?await certificateLifecycleFor(id):null;
  const revoked=!record&&id?await verifyCertificateRevocation(id):null;
- const parts=id.match(/^SCS-([A-Z0-9]{2,6})-(\d{4}-(?:B\d{1,4}|\d{2}))-\d{4,6}$/);
+ const parts=id.match(/^SCS-([A-Z0-9]{2,6})-(\d{4}-(?:B\d{1,4}|\d{2})|B\d{2})-\d{4,6}$/);
  const showShare=!!record&&life?.state!=="held";
  const verifyOrigin=showShare?(await getSiteBaseUrl())?.origin??"https://www.shortcoursestudio.in":"";
  const verifyUrl=showShare?`${verifyOrigin}/certificate?id=${encodeURIComponent(id)}`:"";

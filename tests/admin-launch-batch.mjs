@@ -110,7 +110,7 @@ test("admin UX: overview queues, course/batch IDs, unified launch-a-batch + both
   assert.match(launched.headers.get("location"),/controlMessage=saved/);
 
   const settings=await db.prepare("SELECT batch,schedule,mode,status FROM course_settings WHERE slug='dbms'").first();
-  assert.match(settings.batch,/^dds-\d{4}-01$/);
+  assert.match(settings.batch,/^dds-b01$/);
   assert.equal(settings.schedule,"Starts 15 January 2027 at 6:30 PM IST");
   assert.equal(settings.mode,"Online and offline · Hall B");
   assert.equal(settings.status,"open");
@@ -152,7 +152,7 @@ test("admin UX: overview queues, course/batch IDs, unified launch-a-batch + both
   });
   assert.match(secondLaunch.headers.get("location"),/controlMessage=saved/);
   const secondSettings=await db.prepare("SELECT batch,status FROM course_settings WHERE slug='dbms'").first();
-  assert.match(secondSettings.batch,/^dds-\d{4}-02$/);
+  assert.match(secondSettings.batch,/^dds-b02$/);
   assert.equal(secondSettings.status,"soon");
 
   const restored=await req("/forms/admin/control/batch-switch",{

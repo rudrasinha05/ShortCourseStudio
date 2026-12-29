@@ -76,7 +76,7 @@ export default async function Apply({searchParams}:{searchParams:Promise<{course
   let batchId=storedBatchMap.get(c.slug+":"+c.batch);
   if(!batchId){
    if(open)batchId=(await batchCode(c.slug,c.batch,c.title)).code;
-   else if(/^[a-z0-9]{2,6}-\d{4}-\d{2}$/.test(c.batch))batchId=c.batch.toUpperCase();
+   else if(/^[a-z0-9]{2,6}-(\d{4}-\d{2}|b\d{2})$/.test(c.batch))batchId=c.batch.toUpperCase();
    else{
     const start=startDateFrom(null,c.schedule||null);
     const num=parseInt(c.batch.match(/^batch-(\d{1,4})$/)?.[1]??"",10)||1;

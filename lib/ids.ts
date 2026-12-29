@@ -65,11 +65,11 @@ export function startDateFrom(firstClass:string|null,schedule:string|null,now=Da
   }
   return map;
  }
-// New batches get a readable key: course ID + start month (YYMM) + a two-digit serial, e.g. cpf-2612-01.
+// New batches get a readable key: course ID + a serial, e.g. cpf-b01. Older batches keep their date-style keys, e.g. cpf-2612-01.
 export const batchKeyPattern=/^[a-z0-9][a-z0-9-]{0,29}$/;
-const generatedBatchKey=/^[a-z0-9]{2,6}-\d{4}-\d{2}$/;
-export function nextBatchKey(courseId:string,taken:string[],now=Date.now()){
- const ist=new Date(now+19800000).toISOString(),prefix=courseId.toLowerCase()+"-"+ist.slice(2,4)+ist.slice(5,7)+"-",used=new Set(taken);
+const generatedBatchKey=/^[a-z0-9]{2,6}-(\d{4}-\d{2}|b\d{2})$/;
+export function nextBatchKey(courseId:string,taken:string[]){
+ const prefix=courseId.toLowerCase()+"-b",used=new Set(taken);
  let n=1;while(used.has(prefix+String(n).padStart(2,"0"))&&n<99)n++;
  return prefix+String(n).padStart(2,"0");
 }
@@ -99,4 +99,4 @@ export async function nextCertificateNumber(slug:string,batch:string,title:strin
  const row=await db().prepare("UPDATE batch_codes SET next_serial=next_serial+1 WHERE slug=? AND batch=? RETURNING next_serial-1 AS serial").bind(slug,batch).first<{serial:number}>();
  return "SCS-"+code+"-"+String(row?.serial??1).padStart(4,"0");
 }
-export const certificatePattern=/^(CERT-[A-F0-9]{24}|SCS-[A-Z0-9]{2,6}-\d{4}-B\d{1,4}-\d{4,6}|SCS-[A-Z0-9]{2,6}-\d{4}-\d{2}-\d{4,6})$/;
+export const certificatePattern=/^(CERT-[A-F0-9]{24}|SCS-[A-Z0-9]{2,6}-\d{4}-B\d{1,4}-\d{4,6}|SCS-[A-Z0-9]{2,6}-\d{4}-\d{2}-\d{4,6}|SCS-[A-Z0-9]{2,6}-B\d{2}-\d{4,6})$/;

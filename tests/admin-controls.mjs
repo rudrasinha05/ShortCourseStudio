@@ -233,7 +233,7 @@ try{
  // A blank Batch ID is generated (course ID + YYMM + serial) and the optional start and delivery are kept.
  assert.match(await op("batch-switch",{batch,nextBatch:"",batchAction:"new",schedule:"Starts 5 January 2027 at 6:00 PM IST",deliveryMode:"Online",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00"}),/controlMessage=saved/);
  const made=await db.prepare("SELECT batch,schedule,mode,status FROM course_settings WHERE slug=?").bind(slug).first();
- assert.match(made.batch,/^[a-z0-9]{2,6}-\d{4}-01$/);assert.equal(made.schedule,"Starts 5 January 2027 at 6:00 PM IST");assert.equal(made.mode,"Online");assert.equal(made.status,"soon");
+ assert.match(made.batch,/^[a-z0-9]{2,6}-b01$/);assert.equal(made.schedule,"Starts 5 January 2027 at 6:00 PM IST");assert.equal(made.mode,"Online");assert.equal(made.status,"soon");
  assert.match(await op("batch-switch",{batch:made.batch,nextBatch:batch,batchAction:"restore"}),/controlMessage=saved/);
  assert.doesNotMatch(await op("batch-switch",{batch,nextBatch:"",batchAction:"new",schedule:"x".repeat(81)}),/controlMessage=saved/);
  assert.equal((await db.prepare("SELECT batch FROM applications WHERE id=?").bind(id).first()).batch,"batch-1");

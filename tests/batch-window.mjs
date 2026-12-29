@@ -48,6 +48,6 @@ try{
  r=await req("/admin/batches/action",{op:"launch",slug,batch,batchAction:"new",nextBatch:"",structuredSchedule:"1",batchStart:"",deliveryMode:"",venue:"",fee:"",applicationLimit:"0",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00",paymentPaused:"no",faculty:"",openApplications:"no"},admin);
  assert.equal(r.status,303);
  const fresh=await db.prepare("SELECT batch,schedule,status FROM course_settings WHERE slug=?").bind(slug).first();
- assert.match(fresh.batch,/^[a-z0-9]+-\d{4}-\d{2}$/);assert.equal(fresh.schedule,"");assert.equal(fresh.status,"soon");
+ assert.match(fresh.batch,/^[a-z0-9]+-b\d{2}$/);assert.equal(fresh.schedule,"");assert.equal(fresh.status,"soon");
  console.log("PASS: batch window dates, optional class start, auto open, 2-day deadline countdown, launch without class date");
 }finally{await mf.dispose();}

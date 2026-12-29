@@ -257,7 +257,7 @@ test("launch readiness gaps: waived CRASH_SLUG records, YYMM-NN certs and the co
    const settings = await db
     .prepare("SELECT batch,status FROM course_settings WHERE slug='dbms'")
     .first();
-   assert.match(settings.batch, /^[a-z0-9]{2,6}-\d{4}-\d{2}$/);
+   assert.match(settings.batch, /^[a-z0-9]{2,6}-b\d{2}$/);
    assert.equal(settings.status, "soon");
 
    await db
@@ -322,10 +322,10 @@ test("launch readiness gaps: waived CRASH_SLUG records, YYMM-NN certs and the co
     .prepare("SELECT certificate_id FROM learning_records WHERE application_id=?")
     .bind(dbmsAppId)
     .first();
-   assert.match(certRow.certificate_id, /^SCS-[A-Z0-9]{2,6}-\d{4}-\d{2}-0001$/);
+   assert.match(certRow.certificate_id, /^SCS-[A-Z0-9]{2,6}-B\d{2}-0001$/);
 
    const expectedBatchId = settings.batch.toUpperCase();
-   const [expectedCourseId, expectedYm, expectedSeq] = expectedBatchId.split("-");
+   const [expectedCourseId, expectedSeq] = expectedBatchId.split("-");
 
    for (const queryId of [certRow.certificate_id, certRow.certificate_id.toLowerCase()]) {
     const certPage = await req("/certificate?id=" + encodeURIComponent(queryId));
@@ -336,7 +336,7 @@ test("launch readiness gaps: waived CRASH_SLUG records, YYMM-NN certs and the co
     assert.match(
      certHtml,
      new RegExp(
-      `Course ID <strong>${expectedCourseId}</strong> · Batch ID <strong>${expectedCourseId}(?:<!-- -->)?-(?:<!-- -->)?${expectedYm}-${expectedSeq}</strong>`,
+      `Course ID <strong>${expectedCourseId}</strong> · Batch ID <strong>${expectedCourseId}(?:<!-- -->)?-(?:<!-- -->)?${expectedSeq}</strong>`,
      ),
     );
    }
