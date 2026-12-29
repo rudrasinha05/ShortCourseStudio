@@ -1,14 +1,14 @@
 import "@/app/public-restyle.css";
 import {JsonLd} from "@/app/json-ld";
 import {headers} from "next/headers";
-import {BrandMark,StudentReviews,SubjectTracks} from "./home-sections";
+import {StudentReviews,SubjectTracks} from "./home-sections";
 import {CourseRail} from "./course-rail";
-import {PartnerSpinCard} from "./partner-spin-card";
 import {CourseCardArtwork} from "./course-card-artwork";
 import {CourseDescription} from "./course-description";
 import {courseCardArtwork} from "@/lib/course-card-artwork";
-import {ArrowRight,Building2,CodeXml,Video,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
-import {ProgrammeGlance} from "./programme-glance";
+import {ArrowRight,BadgeCheck,CalendarDays,ClipboardCheck,GraduationCap,Megaphone,MonitorPlay,Trophy,UserPlus} from "lucide-react";
+import {toolLogoFor,type ToolLogo} from "@/lib/tool-logos";
+import {HowItWorks} from "./how-it-works";
 import {getSiteContent,istToday,priceText} from "@/lib/admin-controls";
 import {TipsSlideshow} from "./tips-slideshow";
 import {pickDailyTips,toSlides,SLIDE_SECONDS} from "@/lib/daily-tips";
@@ -20,7 +20,7 @@ import {RevealOnScroll} from "./reveal";
 import {HomeIntro} from "./effects";
 import {Badge,Frame} from "./ui";
 import {HomepageSignOutReturn} from "./homepage-signout-return";
-import {canApply,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
+import {getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
 import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {courseHref} from "@/lib/wishlist";
 import {SITE_NAME,publicCourseTitle} from "@/lib/programme";
@@ -34,11 +34,6 @@ export const metadata=publicPageMetadata({
  path:"/",
 });
 
-// Shown until an admin saves their own partner list in Admin > Website.
-const DEFAULT_PARTNERS=[
- {name:"CodeChef",role:"Final assessment platform",logo:"",url:"https://www.codechef.com"},
- {name:"Cisco Webex",role:"Live online classes",logo:"",url:"https://www.webex.com"},
-];
 const JOURNEY=[
  {icon:UserPlus,title:"Apply",text:"Pick a course and apply when its batch opens. Track your application any time."},
  {icon:MonitorPlay,title:"Attend live",text:"Daily online classes on Cisco Webex with slides and recordings in your dashboard."},
@@ -54,18 +49,15 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const signedOut=params?.signed_out==="1";
  const courses=publicCatalogue(all);
  const listed=courses.filter(c=>!cDayNumber(c.slug));
- const open=listed.filter(c=>canApply(c)).length;
  const picked=(content.recommendations??[]).map(s=>listed.find(c=>c.slug===s)).filter((c):c is typeof listed[number]=>!!c);
  const spread=[...new Map(listed.filter(c=>!c.exclusive).map(c=>[c.track,c])).values()];
  const spotlight=[...picked,...spread,...listed].filter((c,i,a)=>a.indexOf(c)===i).slice(0,9);
  const todayIst=istToday();
  const tipSlides=toSlides(pickDailyTips(TIPS.length,todayIst).map(i=>({n:i+1,text:TIPS[i][1],chapter:TIP_CHAPTERS[TIPS[i][0]]})));
  const notices=[...(content.notices??[])].filter(n=>n.date<=todayIst).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
- const toolCount=new Map<string,{name:string;n:number}>();
- for(const c of courses)for(const raw of (c.tools||"").split(/[,;\n]|\band\b/i)){const name=raw.trim().replace(/\.$/,"");if(name.length<2||name.length>40||/announced|^tbd$|^none$/i.test(name))continue;const k=name.toLowerCase();const e=toolCount.get(k);if(e)e.n++;else toolCount.set(k,{name,n:1});}
- const tools=[...toolCount.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).slice(0,18);
- const partners=content.partners?.length?content.partners:DEFAULT_PARTNERS;
- const stats=[[String(listed.length),"Courses"],["Instructor-led","Short courses"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
+ const toolCount=new Map<string,{tool:ToolLogo;n:number}>();
+ for(const c of courses)for(const raw of (c.tools||"").split(/[,;\n]/)){const tool=toolLogoFor(raw.trim());if(!tool)continue;const e=toolCount.get(tool.name);if(e)e.n++;else toolCount.set(tool.name,{tool,n:1});}
+ const tools=[...toolCount.values()].sort((x,y)=>y.n-x.n||x.tool.name.localeCompare(y.tool.name)).slice(0,12).map(x=>x.tool);
 
  return <Frame homeNavigation hideInstitution headerSearch={<HomeCourseDiscovery courses={discoveryList(courses)}/>}>
   <JsonLd data={{"@context":"https://schema.org","@graph":[
@@ -77,15 +69,14 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
   <section className="home-hero"><div className="wrap home-hero-grid">
    <div className="home-hero-copy">
-    <span className="eyebrow">Short Course Studio · Live online courses</span>
-    <h1>{content.headline||"One skill. Proof you can show."}</h1>
-    <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Made for students who learn by doing."}</p>
+    <span className="eyebrow">Short Course Studio · Programs for every stage</span>
+    <h1>{content.headline||"Learn today. Build the career you want."}</h1>
+    <p>{content.intro||"Programs for every stage of a student's journey, built around one goal: getting you career-ready. Live classes, practice tests and certificates anyone can verify."}</p>
     <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> Instructor-led format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
    </div>
    <Hero3D chips={["Instructor-led courses","Live on Cisco Webex","Final assessment on CodeChef"]}/>
   </div></section>
 
-  <section className="home-stats" aria-label="At a glance"><div className="wrap"><ul>{stats.map(([v,l])=><li key={l}><strong>{v}</strong><span>{l}</span></li>)}</ul></div></section>
 
   <section className="wrap home-section home-split" data-reveal>
    <div className="home-notices" id="notices"><div className="section-head"><div><span className="eyebrow">NOTICES</span><h2>Latest updates</h2></div></div>
@@ -97,7 +88,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    </div>
   </section>
 
-  <section className="wrap home-section home-glance" data-reveal id="programme"><ProgrammeGlance brochure={content.brochure||"/brochure.pdf?v=network-builder-final-20261222"}/></section>
+  <section className="wrap home-section home-glance" data-reveal id="how-it-works"><HowItWorks/></section>
 
   <SubjectTracks courses={listed}/>
 
@@ -121,15 +112,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   <StudentReviews reviews={content.reviews??[]}/>
 
 
-  <section className="home-partners" data-reveal aria-label="Partners"><div className="wrap">
-   <div className="section-head"><div><span className="eyebrow">CONNECTED PLATFORMS</span><h2>Where you learn and get assessed</h2></div></div>
-   <ul className="partner-row">{partners.map(p=>{const brand=p.logo?"":/code ?chef/i.test(p.name)?"codechef":/webex/i.test(p.name)?"webex":"";const body=<><span className={"partner-logo"+(p.logo||brand?" has-logo":"")}>{p.logo?<img src={p.logo} alt="" aria-hidden="true" width={44} height={44} loading="lazy"/>:brand?<BrandMark brand={brand}/>:/code/i.test(p.name)?<CodeXml size={30} aria-hidden="true"/>:/webex|cisco|meet|zoom/i.test(p.name)?<Video size={30} aria-hidden="true"/>:<Building2 size={30} aria-hidden="true"/>}</span><strong className="partner-mark">{p.name}</strong><small>{p.role}</small></>;
-    return <li key={p.name}><PartnerSpinCard href={p.url}>{body}</PartnerSpinCard></li>;})}</ul>
-  </div></section>
 
   {tools.length>0&&<section className="wrap home-section home-tools" data-reveal aria-labelledby="home-tools-title">
    <div className="section-head"><div><span className="eyebrow">TOOLS IN OUR COURSES</span><h2 id="home-tools-title">Learn on tools the industry uses</h2></div></div>
-   <ul className="home-tools-chips">{tools.map(t=><li key={t.name}>{t.name}</li>)}</ul>
+   <ul className="home-tools-grid">{tools.map(t=><li key={t.name}><span className="home-tool-logo"><img src={t.logo} alt="" aria-hidden="true" width={34} height={34} loading="lazy"/></span><strong>{t.name}</strong></li>)}</ul>
   </section>}
 
   <section className="wrap home-section home-step" data-reveal id="step"><div className="programme-glance">

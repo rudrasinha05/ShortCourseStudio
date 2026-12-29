@@ -67,7 +67,7 @@ test("every <img> and <table> in app/ satisfies dimension, lazy-loading, wrapper
   }
 
   // Below-fold images use loading="lazy"
-  assert.match(readFileSync("app/page.tsx", "utf8"), /<img[^>]*p\.logo[^>]*loading="lazy"/);
+  assert.match(readFileSync("app/partners-section.tsx", "utf8"), /<img[^>]*p\.logo[^>]*loading="lazy"/);
   assert.match(readFileSync("app/home-sections.tsx", "utf8"), /<img[^>]*sample-certificate\.webp[^>]*loading="lazy"/);
   assert.match(readFileSync("app/admin/page.tsx", "utf8"), /<img[^>]*data\.photo[^>]*loading="lazy"/);
 

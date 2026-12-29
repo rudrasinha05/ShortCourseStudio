@@ -1,10 +1,14 @@
 import "@/app/public-restyle.css";
 import {ArrowDownToLine,ArrowRight,Award,ClipboardCheck,GraduationCap,Users} from "lucide-react";
 import {Frame} from "@/app/ui";
+import {PartnersSection} from "@/app/partners-section";
+import {ProgrammeGlance} from "@/app/programme-glance";
 import {CertificatePreview,GlBajajAtAGlance} from "@/app/home-sections";
 import {RevealOnScroll} from "@/app/reveal";
 import {getSiteContent} from "@/lib/admin-controls";
 import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_ABOUT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,INSTITUTE} from "@/lib/programme";
+import {canApply,getCourses,publicCatalogue} from "@/lib/enrollment";
+import {cDayNumber} from "@/lib/courses";
 import {publicPageMetadata} from "@/lib/seo";
 
 export const dynamic="force-dynamic";
@@ -22,7 +26,10 @@ const FACTS=[
 ];
 
 export default async function StepPage(){
- const content=await getSiteContent();
+ const [content,all]=await Promise.all([getSiteContent(),getCourses()]);
+ const listed=publicCatalogue(all).filter(c=>(c.program||"step")==="step"&&!cDayNumber(c.slug));
+ const open=listed.filter(c=>canApply(c)).length;
+ const stats=[[String(listed.length),"Courses"],["Instructor-led","Short courses"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
  const brochure=content.brochure||"/brochure.pdf?v=network-builder-final-20261222";
  return <Frame>
   <RevealOnScroll/>
@@ -36,12 +43,18 @@ export default async function StepPage(){
    </div>
   </div></section>
 
+  <section className="home-stats" aria-label="At a glance"><div className="wrap"><ul>{stats.map(([v,l])=><li key={l}><strong>{v}</strong><span>{l}</span></li>)}</ul></div></section>
+
   <section className="wrap home-section home-glance" data-reveal id="step-facts"><aside className="programme-glance" aria-labelledby="step-facts-title">
    <div className="glance-header"><div><span className="eyebrow">WHAT STEP GIVES YOU</span><h2 id="step-facts-title">STEP at a glance</h2><p className="glance-subtitle">Short courses that connect what you study with what employers look for.</p></div></div>
    <dl className="glance-facts">{FACTS.map(({icon:Icon,kicker,title,body})=><div className="glance-card" key={title}><span className="glance-icon" aria-hidden="true"><Icon size={21}/></span><span className="glance-kicker">{kicker}</span><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
   </aside></section>
 
+  <section className="wrap home-section home-glance" data-reveal id="programme"><ProgrammeGlance brochure={brochure}/></section>
+
   <CertificatePreview/>
+
+  <PartnersSection partners={content.partners}/>
 
   <GlBajajAtAGlance program="STEP"/>
 
