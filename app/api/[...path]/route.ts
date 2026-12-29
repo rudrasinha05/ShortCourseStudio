@@ -185,7 +185,7 @@ export async function POST(req:Request){
      return fail("Too many application attempts. Wait a few minutes before trying again.",429,{"Retry-After":"900"});
    }
    const r=await createApplication(data,student);
-   if(!r.id)return fail(r.error==="paused"?"New applications are temporarily paused.":r.error==="form-changed"?"The application form or fee changed. Reload the batch before submitting.":r.error==="duplicate"?"An application already exists for this email and batch.":(r.error==="closed"||r.error==="not-open")?"Applications are not open for this batch.":applicationValidationError(data),r.status);
+   if(!r.id)return fail(r.error==="paused"?"New applications are temporarily paused.":r.error==="form-changed"?"The application form or fee changed. Reload the batch before submitting.":r.error==="duplicate"?"An application already exists for this email and batch.":r.error==="not-approved"?"Applications for this course are not open yet. The course is still being approved.":(r.error==="closed"||r.error==="not-open")?"Applications are not open for this batch.":applicationValidationError(data),r.status);
    return reply({id:r.id,token:r.token,paymentMode:r.waived?null:paymentMode(),feeWaived:!!r.waived},201);
  }
  if(path==="/api/payments/order"||path==="/api/payments/verify"||path==="/api/payments/reconcile"||path==="/api/applications/status"){

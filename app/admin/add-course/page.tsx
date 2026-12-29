@@ -6,22 +6,27 @@ import {Frame} from "@/app/ui";
 import {isPortalAdmin} from "@/lib/enrollment";
 import {teachingDays} from "@/lib/portals";
 import {CourseIdentification,CurriculumFields} from "@/app/faculty/submission-fields";
+import {selectableProgrammes} from "@/lib/course-approval";
 export const dynamic="force-dynamic";
 export const metadata={title:"Add a course",robots:{index:false,follow:false},referrer:"same-origin" as const};
 const pdf="application/pdf,.pdf";
-const messages:Record<string,string>={invalid:"The form has a problem. Check every required field. Theory plus practical hours must add up to the total hours, in steps of 0.25.",failed:"The course could not be saved. Try again."};
+const messages:Record<string,string>={invalid:"The form has a problem. Check every required field. Theory plus practical hours must add up to the total hours, in steps of 0.25.",failed:"The course could not be saved. Try again.",programme:"Select an active programme for this course. The chosen programme is missing, inactive or archived.",policy:"The number of days or the delivery mode is outside what this programme allows. Check the programme rules and try again."};
 
 // Admin enters a completed Faculty Course Submission Form. It is saved as a proposal and approved in one step.
 export default async function AddCourse({searchParams}:{searchParams:Promise<{status?:string}>}){
  const h=await headers();
  if(!isPortalAdmin(h))redirect("/admin/login");
  const {status}=await searchParams;
+ const programmes=await selectableProgrammes();
  return <Frame portalHeader={{role:"Admin",path:"/admin/add-course",signedIn:true}}><div className="wrap portal s3a-page-shell">
   <a className="textlink s3a-back-link" href="/admin">← Admin Portal</a>
   <div className="s3a-page-head"><div className="s3a-page-head-copy"><span className="s3a-badge">Courses</span><h1>Add a course from the submission form</h1><p>Enter the faculty&apos;s completed Faculty Course Submission Form below. When you save, the course is approved and appears in the catalogue as “Announcement soon”. Open applications from course management afterwards.</p></div></div>
   {status&&messages[status]&&<p className="mutedbox" role="alert">{messages[status]}</p>}
   <form action="/admin/add-course/submit" method="post" encType="multipart/form-data" className="panel formpanel faculty-proposal-form">
    <input type="hidden" name="submissionMode" value="online"/>
+   <section className="faculty-proposal-part"><h4>Programme</h4>
+    <label>Select Programme<select name="program" required defaultValue=""><option value="" disabled>Select a programme</option>{programmes.map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
+    <p>Only active programmes are listed. Independent programmes need instructor and terms approval before applications can open; STEP courses are unaffected.</p></section>
    <section className="faculty-proposal-part"><h4>01 Course information</h4>
     <div className="portal-fields">
      <label>Faculty name<input name="facultyName" maxLength={120} required/></label>

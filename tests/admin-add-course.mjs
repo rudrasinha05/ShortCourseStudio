@@ -12,7 +12,7 @@ try{
  await seedFixtureCourses(db);
  const body=()=>{const f=new FormData();
   const set=o=>Object.entries(o).forEach(([k,v])=>f.set(k,String(v)));
-  set({submissionMode:"online",facultyName:"Mr. Vikul Kumar",email:"vikul@example.invalid",qualification:"M.Tech",title:"AWS Cloud & DevOps",track:"Computer Science and Engineering",format:"regular",level:"Basic front-end technologies",hours:15,lectureCount:10,daysCount:5,delivery:"Hybrid",summary:"Industry style AWS delivery workflow from set up to deployment and monitoring.",tools:"AWS Console, Docker, Jenkins, Terraform",outcome:"Deploy a containerised app on AWS",signedBy:"Mr. Vikul Kumar",signedOn:"2026-12-15"});
+  set({submissionMode:"online",program:"step",facultyName:"Mr. Vikul Kumar",email:"vikul@example.invalid",qualification:"M.Tech",title:"AWS Cloud & DevOps",track:"Computer Science and Engineering",format:"regular",level:"Basic front-end technologies",hours:15,lectureCount:10,daysCount:5,delivery:"Hybrid",summary:"Industry style AWS delivery workflow from set up to deployment and monitoring.",tools:"AWS Console, Docker, Jenkins, Terraform",outcome:"Deploy a containerised app on AWS",signedBy:"Mr. Vikul Kumar",signedOn:"2026-12-15"});
   for(let d=1;d<=5;d++)set({["co"+d]:"Outcome "+d,["topic"+d]:"Topic "+d,["practical"+d]:"Lab "+d,["theory"+d]:1,["lab"+d]:2});
   return f;};
  assert.equal((await mf.dispatchFetch(O+"/admin/add-course/submit",{method:"POST",redirect:"manual",headers:{origin:O},body:body()})).status,403);
@@ -29,7 +29,7 @@ try{
  // Flexible day count: an 8-day course shows 8 days everywhere, and survives an admin edit.
  const f8=new FormData();
  const set8=o=>Object.entries(o).forEach(([k,v])=>f8.set(k,String(v)));
- set8({submissionMode:"online",facultyName:"Ms. Eight Days",email:"eight@example.invalid",qualification:"M.Tech",title:"Eight Day Studio",track:"Computer Science and Engineering",format:"regular",level:"None",hours:16,lectureCount:3,daysCount:8,delivery:"Online",summary:"A longer course that runs for eight class days from basics to project.",tools:"Editor",outcome:"Ship a small project",signedBy:"Ms. Eight Days",signedOn:"2026-12-15"});
+ set8({submissionMode:"online",program:"step",facultyName:"Ms. Eight Days",email:"eight@example.invalid",qualification:"M.Tech",title:"Eight Day Studio",track:"Computer Science and Engineering",format:"regular",level:"None",hours:16,lectureCount:3,daysCount:8,delivery:"Online",summary:"A longer course that runs for eight class days from basics to project.",tools:"Editor",outcome:"Ship a small project",signedBy:"Ms. Eight Days",signedOn:"2026-12-15"});
  for(let d=1;d<=5;d++)set8({["co"+d]:"Outcome "+d});
  for(let d=1;d<=8;d++)set8({["topic"+d]:"Topic "+d+" long",["practical"+d]:"Lab "+d+" long",["theory"+d]:1,["lab"+d]:1});
  const r8=await mf.dispatchFetch(O+"/admin/add-course/submit",{method:"POST",redirect:"manual",headers:{origin:O,...admin},body:f8});

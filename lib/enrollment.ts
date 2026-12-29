@@ -83,6 +83,11 @@ export async function getCourses(){
    const extras=new Map((extrasRows.results as {key:string;value:string}[]).map(r=>[r.key,r.value])),nowMs=Date.now(),opened:Overrides[]=[];
    for(const r of rows)if(r.status==="soon"&&(catalogue.find(x=>x.slug===r.slug)?.visibility??"published")==="published"&&autoOpens(r.status,parseExtras(extras.get(batchExtrasKey(r.slug,r.batch))),nowMs))opened.push(r);
    if(opened.length){
+    // Independent courses only open by the clock while their approval gate passes (STEP always passes).
+    const {canOpenApplications}=await import("./course-approval");
+    for(let i=opened.length-1;i>=0;i--)if(!(await canOpenApplications(opened[i].slug)).ok)opened.splice(i,1);
+   }
+   if(opened.length){
     await db().batch(opened.map(r=>db().prepare("UPDATE course_settings SET status='open' WHERE slug=? AND batch=? AND status='soon'").bind(r.slug,r.batch)));
     for(const r of opened)r.status="open";
    }

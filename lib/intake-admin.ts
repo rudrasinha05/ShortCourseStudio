@@ -1,6 +1,7 @@
 import {z} from "zod";
 import {db,lookup} from "./enrollment";
 import {registrationSlug} from "./courses";
+import {canOpenApplications} from "./course-approval";
 
 const batchSchema=z.object({batch:z.string().regex(/^[a-z0-9][a-z0-9-]{0,29}$/),schedule:z.string().trim().max(150),mode:z.string().trim().max(100),status:z.enum(["soon","open","closed"])});
 export async function setBatchIntake(slug:string,input:unknown){
@@ -10,6 +11,7 @@ export async function setBatchIntake(slug:string,input:unknown){
  if(!course||course.batch!==p.data.batch)return "intake-stale";
  const {batch,schedule,mode,status}=p.data;
  if(status==="open"&&course.visibility!=="published")return "intake-invalid";
+ if(status==="open"&&course.status!=="open"&&!(await canOpenApplications(slug)).ok)return "intake-invalid";
  const r=await db().prepare(`INSERT INTO course_settings (slug,batch,schedule,mode,status)
  SELECT ?,?,?,?,? WHERE (?<>'open' OR NOT EXISTS (SELECT 1 FROM course_catalogue WHERE slug=? AND visibility<>'published'))
  ON CONFLICT(slug) DO UPDATE SET schedule=excluded.schedule,mode=excluded.mode,status=excluded.status WHERE course_settings.batch=excluded.batch`).bind(slug,batch,schedule,mode,status,status,slug).run();

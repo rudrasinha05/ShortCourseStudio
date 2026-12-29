@@ -11,10 +11,11 @@ import {writeLearningProfile} from "@/lib/student-learning-profile";
 import {financeCsv,financeData,financeFilters,staffFinanceUrl} from "@/lib/finance";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
 import {isAllowed,openSupport,respondSupport,saveStaff,setStaffAccess,type StaffRole} from "@/lib/staff";
-import {saveProgram,setCourseProgram,setCourseSubject} from "@/lib/programs";
+import {saveProgram,setCourseSubject} from "@/lib/programs";
+import {reassignProgramme} from "@/lib/course-approval";
 import {actorFor,addApplicantNote,audit,certificateAction,markProposalRevision,recordLearning,recordOfflinePayment,restoreSettings,saveBatchRules,saveBatchWindow,saveCatalogueCourse,saveMaterials,saveNotices,saveWebsite,switchBatch,updateFacultyProfile} from "@/lib/admin-controls";
 import {setBatchIntake,setSiteControls} from "@/lib/intake-admin";
-import {authorizedAdmin,db,getApplication,lookup} from "@/lib/enrollment";
+import {authorizedAdmin,db,getApplication,isAdminIdentity,lookup} from "@/lib/enrollment";
 import {CRASH_SLUG,saveBanner} from "@/lib/course-banners";
 import {saveClassSessions,setClassAccess,saveFacultySession} from "@/lib/class-sessions";
 import {saveFacultySlides} from "@/lib/class-slides";
@@ -193,7 +194,7 @@ export async function POST(req:Request){
     op==="catalogue"?[await saveCatalogueCourse(actor,val),"catalogue-controls"]:
     op==="program"?[await saveProgram(actor,{slug:val("slug").trim().toLowerCase(),name:val("name"),tagline:val("tagline"),description:val("description"),audience:val("audience"),stageOrder:Number(val("stageOrder")||100),colour:val("colour")||"#0f766e",glb:val("glb")==="yes",visible:val("visible")!=="no"}),"catalogue-controls"]:
     op==="course-subject"?[await setCourseSubject(actor,val("slug"),val("track")),"catalogue-controls"]:
-    op==="course-program"?[await setCourseProgram(actor,val("slug"),val("program")),"catalogue-controls"]:
+    op==="course-program"?[(await reassignProgramme(actor,val("slug"),val("program"),isAdminIdentity(req.headers))).ok,"catalogue-controls"]:
     op==="content"?[await saveWebsite(actor,val),"website-content"]:
     op==="notices"?[await saveNotices(actor,val),"notice-templates"]:
     op==="restore"?[await restoreSettings(actor,val("event")),"change-history"]:

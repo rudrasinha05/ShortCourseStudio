@@ -1,6 +1,7 @@
 import {notify} from "./student-notifications";
 import {formFields,getBatchRules} from "./admin-controls";
 import {batchGate} from "./batch-gate";
+import {canOpenApplications} from "./course-approval";
 import {batchLocked,checkLatePass,consumeLatePass,latePassSeat} from "./batch-extras";
 import {PAISE,registrationSlug} from "./courses";
 import {applicationCountSql,applicationSchema,createRef,db,digest,editSchema,lookup,newToken} from "./enrollment";
@@ -26,6 +27,8 @@ export async function createApplication(input:unknown,owner:{id:string;email:str
  const seatPass=latePass&&!!a.late&&!!c&&await latePassSeat(a.slug,c.batch,a.late,a.email);
  {const gate=batchGate(c,"apply",a.batch,{latePass,seatPass});if(!gate.ok)return {error:gate.code==="paused"?"paused" as const:gate.code==="closed"?"closed" as const:"not-open" as const,status:409};}
  if(!c)return {error:"not-open" as const,status:409};
+ // Independent (non-STEP) courses accept applications only while their approval gate passes. STEP is always allowed.
+ if(!(await canOpenApplications(a.slug)).ok)return {error:"not-approved" as const,status:409};
  const rules=await getBatchRules(a.slug,c.batch);
  const fields=formFields(rules);
  if((fields.length||p.data.formVersion!==undefined)&&(p.data.formVersion??-1)!==rules.form_version)return {error:"form-changed" as const,status:409};
@@ -51,6 +54,7 @@ export async function saveCourse(slug:string,input:unknown,expectedBatch?:string
  if(await batchLocked(slug,course.batch))return "batch-locked";
  if(a.status==="open"&&course.visibility!=="published")return "invalid";
  if(a.status==="open"&&registrationSlug(slug)!==slug)return "parent-course";
+ if(a.status==="open"&&course.status!=="open"&&!(await canOpenApplications(slug)).ok)return "invalid";
  const result=await db().prepare("INSERT INTO course_settings (slug,title,blurb,outcome,days,schedule,mode,batch,status) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,blurb=excluded.blurb,outcome=excluded.outcome,days=excluded.days,schedule=excluded.schedule,mode=excluded.mode,batch=excluded.batch,status=excluded.status WHERE ?='' OR course_settings.batch=?").bind(slug,a.title,a.blurb,a.outcome,JSON.stringify(a.days),a.schedule,a.mode,a.batch,a.status,expectedBatch??"",expectedBatch??"").run();
  return result.meta.changes?null:"course-batch-stale";
 }

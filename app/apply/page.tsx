@@ -28,6 +28,7 @@ const errors:Record<string,string>={
  closed:"This batch is no longer accepting applications.",
  paused:"New applications are temporarily paused.",
  "not-open":"Applications are not open for this batch.",
+ "not-approved":"Applications for this course are not open yet. The course is still being approved.",
  notfound:"That reference and tracking code did not match. Check both and try again.",
  retry:"The request could not be completed. Please try again."
 };

@@ -6,6 +6,7 @@ import {FINAL_DAY,LEGACY_FINAL_DAY,courseDayCount,dayList} from "./course-days";
 import {z} from "zod";
 import {nextCertificateNumber,certificatePattern,batchKeyPattern,nextBatchKey,courseIdFor,courseCode} from "./ids";
 import {setCourseProgram} from "./programs";
+import {canOpenApplications} from "./course-approval";
 import {batchIsLive,db,enrolledSql,getCourses,lookup,paidStatesSql,paymentAmount,type Application} from "./enrollment";
 import {PAISE,registrationSlug} from "./courses";
 import {readAdminSchedule} from "./batch-schedule";
@@ -259,6 +260,7 @@ export async function closeCourseApplications(actor:string,slug:string){
 export async function openCourseApplications(actor:string,slug:string){
  const c=auditKey.test(slug)&&registrationSlug(slug)===slug?await lookup(slug):null;
  if(!c)return false;
+ if(!(await canOpenApplications(slug)).ok)return false;
  const r=await db().prepare("UPDATE course_settings SET status='open' WHERE slug=? AND status IN ('soon','closed') AND COALESCE((SELECT visibility FROM course_catalogue WHERE slug=?),'published')='published'").bind(slug,slug).run();
  if(r.meta.changes){
   await db().prepare("UPDATE batch_rules SET closes_at='' WHERE slug=? AND batch=? AND closes_at<>'' AND closes_at<=?").bind(slug,c.batch,new Date().toISOString()).run();
@@ -289,6 +291,8 @@ export async function switchBatch(actor:string,val:Reader){
  if(facultyId&&!z.string().uuid().safeParse(facultyId).success)return false;
  const openWanted=val("openApplications")==="yes"||val("status")==="open";
  const c=await lookup(slug);if(!c||c.batch!==from||c.status==="open")return false;
+ // A programme course (not STEP) may not start any new round until its approval gate passes.
+ if(!(await canOpenApplications(slug)).ok)return false;
  // Every new batch is an application round: it needs a close date in the future and an open time (now, or a set date before the close).
  const rawOpens=val("opensAt").trim(),opens=rawOpens?windowIso(rawOpens):"";
  if(opens===null)return false;

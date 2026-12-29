@@ -7,7 +7,9 @@ import {RowListEditor} from "./row-list-editor";
 import {istToday,batchHistory,batchReports,formFields,getAudit,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
 import {CORE_TRACKS,CRASH_SLUG,GL_BAJAJ_TRACKS,TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments} from "@/lib/assessments";
-import {getCourses} from "@/lib/enrollment";
+import {getCourses,isAdminIdentity} from "@/lib/enrollment";
+import {headers} from "next/headers";
+import {CourseApprovalPanel} from "./course-approval-panel";
 import {PenaltyField} from "@/app/penalty-field";
 import {TestBuilder} from "@/app/test-builder";
 import {DayTabs} from "@/app/day-tabs";
@@ -100,12 +102,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
     <p>The subject is the topic the course teaches (for example Cloud &amp; DevOps). A department such as Computer Science and Engineering is a stream, not a subject.</p>
     <button className="btn primary">Save subject</button>
    </form>
-   <form action="/forms/admin/control/course-program" method="post" className="panel formpanel">
-    <input type="hidden" name="slug" value={c.slug}/>
-    <label>Program for {c.title}<select name="program" defaultValue={c.program||"step"}>{programs.map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
-    <p>The program decides where the course is listed and which program name students see. Existing applications are not changed.</p>
-    <button className="btn primary">Save program</button>
-   </form>
+   <CourseApprovalPanel slug={c.slug} title={c.title} program={c.program||"step"} programs={programs} owner={isAdminIdentity(await headers())}/>
    <details className="panel formpanel"><summary>Programs ({programs.length})</summary>
     <p className="admin-field-hint">A program is a stream of courses for one audience, for example STEP for B.Tech students. Use a new URL name to add one; use an existing one to edit it. Programs are never deleted; untick “Show on website” to hide one.</p>
     {programs.map(p=><p key={p.slug}><strong>{p.name}</strong> <code>{p.slug}</code> · {p.audience||"no audience set"}{p.visible?"":" · hidden"}</p>)}

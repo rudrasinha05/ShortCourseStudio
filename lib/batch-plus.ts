@@ -1,6 +1,7 @@
 // Batch operations that sit on top of the existing rules: settings, completion, late admission,
 // transfer, waitlist offers, clone and the admin overview. No new tables: extra settings live in admin_settings.
 import {audit,getBatchRules,priceText,switchBatch} from "./admin-controls";
+import {canOpenApplications,recordAnnouncementFee} from "./course-approval";
 import {batchPhase,admissionState,minStudentsAlert,windowError,WAITLIST_OFFER_HOURS,type BatchExtras} from "./batch-phase";
 import {checkLatePass,consumeLatePass,createLatePass,getExtras,saveExtras} from "./batch-extras";
 import {readBatchStart,readDeliveryMode,validBatchStart} from "./batch-schedule";
@@ -198,6 +199,7 @@ export async function launchBatch(actor:string,slug:string,val:(k:string)=>strin
  const c=await lookup(slug);
  if(!c)return bad("Pick a course.");
  if(c.status==="open")return bad("Close applications of the current batch first, then launch the next one.");
+ {const g=await canOpenApplications(slug);if(!g.ok)return bad("This course cannot start an application round yet. "+g.reason);}
 
  const f:Record<string,string>={slug,batch:c.batch};
  for(const k of launchFields)f[k]=val(k);
@@ -218,6 +220,7 @@ export async function launchBatch(actor:string,slug:string,val:(k:string)=>strin
  if(val("autoComplete")==="1")extra.autoComplete=true;
  await saveExtras(slug,fresh.batch,extra);
  await audit(actor,"batch launched",slug+"/"+fresh.batch);
+ {const fee=Math.round(Number(val("fee").trim()));if(fee>=1)await recordAnnouncementFee(actor,slug,fee);}
  return okay("Application round "+fresh.batch+" started for "+fresh.title+(fresh.status==="open"?": applications are open.":": applications open on the date you set."),fresh.batch);
 }
 
@@ -226,6 +229,7 @@ export async function cloneBatch(actor:string,slug:string,input:{start:string;cl
  const c=await lookup(slug);
  if(!c)return bad("Course not found.");
  if(c.status==="open")return bad("Close applications of the current batch first.");
+ {const g=await canOpenApplications(slug);if(!g.ok)return bad("This course cannot start an application round yet. "+g.reason);}
  if(input.start.trim()&&!validBatchStart(input.start.trim()))return bad("Enter a valid class start date and time, or leave it blank for now.");
  const cloneOpens=(input.opensAt??"").trim(),windowProblem=windowError(!cloneOpens,cloneOpens,input.closesAt);
  if(windowProblem)return bad(windowProblem);
