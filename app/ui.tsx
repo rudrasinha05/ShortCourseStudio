@@ -13,7 +13,7 @@ import {profileGaps,studentAccountId} from "@/lib/onboarding";
 import {unreadCount} from "@/lib/student-notifications";
 import {feeText} from "@/lib/courses";
 import {applicationsStatus} from "@/lib/enrollment";
-import {CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_URL,INSTITUTE,POWERED_BY,SITE_NAME} from "@/lib/programme";
+import {DEPARTMENT,POWERED_BY,SITE_NAME} from "@/lib/programme";
 export type PortalRole="Student"|"Faculty"|"Admin"|"Staff";
 type PortalHeader={role:PortalRole;path:string;signedIn?:boolean};
 export async function Header({portal,homeNavigation=false,headerSearch,hideInstitution=false}:{portal?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode;hideInstitution?:boolean}={}){
@@ -73,14 +73,14 @@ function FooterSocialLinks(){
  return <nav className="footer-social-links" aria-label="Social media">{footerSocialLinks.map(({name,href,brand})=><a className={"footer-social-link "+brand} key={brand} href={href} target="_blank" rel="noopener noreferrer" aria-label={"Short Course Studio on "+name+" (opens in a new tab)"} title={name}><FooterSocialIcon brand={brand}/></a>)}</nav>;
 }
 export async function Footer(){
- const content=await getSiteContent();
+ const programs=await visiblePrograms();
  const groups=[
-  {title:"Explore",links:[["About us","/about"],["Course catalogue","/courses"],["STEP programme","/programs/step"],["Programme brochure",content.brochure||"/brochure.pdf?v=network-builder-final-20261222"],["Department website",DEPARTMENT_URL],["CDC overview",CAREER_DEPARTMENT_URL]]},
+  {title:"Explore",links:[["About us","/about"],["Course catalogue","/courses"],["All programs","/programs"],...programs.map(p=>[p.name+" program","/programs/"+p.slug]),["Host your program","/contact"]]},
   {title:"Support",links:[["Student guidelines","/guidelines/students"],["FAQ","/faq"],["Help & support","/help"],["Contact us","/contact"],["Verify a certificate","/certificate"]]},
   {title:"Policies",links:[["Terms & conditions","/terms"],["Fee policy","/fee-policy"],["Privacy notice","/privacy"]]},
  ];
  return <footer className="site-footer"><div className="wrap footer-directory">
-  <section className="footer-identity"><strong>{SITE_NAME}</strong><p>{POWERED_BY}</p><p>{INSTITUTE} · Greater Noida</p><p>{DEPARTMENT}</p><p>Career Development Cell</p><FooterSocialLinks/></section>
+  <section className="footer-identity"><strong>{SITE_NAME}</strong><p>A platform where colleges, schools and institutes host short-term courses and programs.</p><FooterSocialLinks/></section>
   {groups.map(({title,links})=><nav aria-label={title} className="footer-links" key={title}><strong>{title}</strong>{links.map(([label,href])=><a key={label} href={href}>{label}</a>)}</nav>)}
   <small className="footer-status">Independently organised · Udyam Reg. No. UDYAM-UP-28-0259680</small>
  </div></footer>;
