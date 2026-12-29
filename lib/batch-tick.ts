@@ -11,6 +11,7 @@ import {sendTransactional} from "./transactional-email";
 const KEY="batch-tick:last";
 let running=false;
 export {describeTimeChange};
+const held=(slug:string,batch:string)=>import("./batch-readiness").then(m=>m.holdsBelowMinimum(slug,batch)).catch(()=>false);
 const startMs=(schedule:string)=>{const s=readBatchStart(schedule);return s?Date.parse(s+"+05:30"):undefined;};
 
 // Notify every enrolled student of one batch: an in-app note and an email (the email only goes if emails are switched on).
@@ -43,7 +44,8 @@ export async function runBatchTick(opts:{force?:boolean;now?:number}={}):Promise
   for(const r of rows){
    const x=await getExtras(r.slug,r.batch),start=startMs(r.schedule??"");
    // 1. Close admission when the batch starts.
-   if(shouldAutoClose(r.status,x,start,now)){
+   // Independent programmes: a batch below its minimum paid students is never started or finished automatically (an admin decides).
+   if(shouldAutoClose(r.status,x,start,now)&&!await held(r.slug,r.batch)){
     const u=await d.prepare("UPDATE course_settings SET status='closed' WHERE slug=? AND batch=? AND status='open'").bind(r.slug,r.batch).run();
     if(u.meta.changes){await saveExtras(r.slug,r.batch,{...x,closedAtStart:stamp});await audit("system","admission closed at batch start",r.slug+"/"+r.batch);report.closed.push(r.slug);}
     continue;
@@ -52,7 +54,7 @@ export async function runBatchTick(opts:{force?:boolean;now?:number}={}):Promise
    if(x.autoComplete&&!x.completedAt&&!x.cancelledAt){
     const end=await d.prepare("SELECT MAX(ends_at) AS e FROM class_sessions WHERE slug=? AND batch=? AND ends_at<>''").bind(r.slug,r.batch).first<string>("e");
     const endMs=end?Date.parse(end+":00+05:30"):undefined;
-    if(shouldAutoComplete(x,endMs,start,now)){
+    if(shouldAutoComplete(x,endMs,start,now)&&!await held(r.slug,r.batch)){
      await d.prepare("UPDATE course_settings SET status='closed' WHERE slug=? AND batch=?").bind(r.slug,r.batch).run();
      await saveExtras(r.slug,r.batch,{...x,completedAt:stamp});
      await audit("system","batch completed automatically ("+AUTO_COMPLETE_AFTER_HOURS+" h after the last class)",r.slug+"/"+r.batch);

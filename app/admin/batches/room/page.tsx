@@ -15,9 +15,12 @@ import {getAssessments} from "@/lib/assessments";
 import {TestBuilder} from "@/app/test-builder";
 import {PenaltyField} from "@/app/penalty-field";
 import {DayTabs} from "@/app/day-tabs";
+import {batchReadiness} from "@/lib/batch-readiness";
+import {rescheduleHistory} from "@/lib/batch-reschedule";
 export const dynamic="force-dynamic";
 export const metadata={title:"Batch room",robots:{index:false,follow:false},referrer:"same-origin" as const};
 type Q={[k:string]:string|undefined};
+const safeJson=(t:string):{schedule?:string}=>{try{return JSON.parse(t)}catch{return {}}};
 
 // One room per batch: its students, class schedule, resources and slides, and certificates.
 export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}){
@@ -36,6 +39,7 @@ export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}
   const eligible=new Set((await assignableFaculty().catch(()=>[])).map(f=>f.id));
   const faculty=((await adminDashboard().catch(()=>null))?.faculty??[]).filter(f=>f.active&&eligible.has(f.id));
   const assigned=(await d.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch=?").bind(slug,batch).first<{faculty_id:string}>())?.faculty_id??"";
+  const ready=await batchReadiness(slug,batch).catch(()=>null),history=await rescheduleHistory(slug,batch).catch(()=>[]);
   const days=dayList(dayCount),mat=(day:number)=>materials.find(m=>m.day===day),ses=(day:number)=>(sessions as {day:number;starts_at:string;ends_at:string;live_url:string;replay_url:string}[]).find(s=>s.day===day);
   const final=mat(FINAL_DAY);
   const state=(await d.prepare("SELECT status FROM batch_archive WHERE slug=? AND batch=?").bind(slug,batch).first<{status:string}>())?.status??"current";
@@ -46,6 +50,15 @@ export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}
    {q.msg&&<p role={q.ok==="1"?"status":"alert"} className={q.ok==="1"?"bo-note":"bo-error"}>{q.msg}</p>}
    <section className="panel bo-card s3a-card" aria-labelledby="rm-students"><div className="s3a-card-head"><h2 id="rm-students">Students</h2></div>
     {students.length?<ul className="bm-feed log">{students.map(s=><li key={s.id}><span className="dot" aria-hidden="true"/><span>{s.name}<small>{s.email} · {s.college||"College not given"}</small></span></li>)}</ul>:<p className="bm-empty">No students yet.</p>}</section>
+   {ready?.independent&&<p className="mutedbox" role="status">{ready.text}</p>}
+   <section className="panel bo-card s3a-card" aria-labelledby="rm-resched"><div className="s3a-card-head"><h2 id="rm-resched">Reschedule this batch</h2></div>
+    <p>Moves the start and class times. Students, payments and attendance stay as they are. Students and the instructor are told.</p>
+    <form method="post" action="/admin/engagements/action" className="formpanel"><input type="hidden" name="op" value="reschedule"/><input type="hidden" name="to" value="room"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
+     <label>New batch start (IST, optional)<input type="datetime-local" name="start"/></label>
+     <label>Reason<input name="reason" required maxLength={300}/></label>
+     <button className="btn secondary" type="submit">Reschedule and notify</button></form>
+    {history.length>0&&<><h3>Reschedule history</h3><ul className="portal-checklist">{history.map(x=>{const o=safeJson(x.old_schedule),n=safeJson(x.new_schedule);return <li key={x.id}><strong>{new Date(x.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} · {x.actor}</strong><span>{o.schedule||"No date"} → {n.schedule||"No date"}. Reason: {x.reason}</span></li>;})}</ul></>}
+   </section>
    <section className="panel bo-card s3a-card" aria-labelledby="rm-fac"><div className="s3a-card-head"><h2 id="rm-fac">Faculty</h2></div>
     <form method="post" action="/admin/batches/room/action" className="formpanel"><input type="hidden" name="op" value="faculty"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
      <label>Faculty of this batch<select name="faculty" defaultValue={assigned}><option value="">Not assigned</option>{faculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select></label>
