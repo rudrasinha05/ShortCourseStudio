@@ -8,7 +8,7 @@ import {publicPageMetadata} from "@/lib/seo";
 export const dynamic="force-dynamic";
 export const metadata=publicPageMetadata({
  title:"About Short Course Studio",
- description:"Learn how Short Course Studio at GL Bajaj pairs classroom concepts with guided labs, assessments and a practical project.",
+ description:"Learn how Short Course Studio pairs classroom concepts with guided labs, assessments and a practical project.",
  path:"/about",
 });
 export default async function About(){

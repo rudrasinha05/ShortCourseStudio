@@ -33,6 +33,7 @@ import {reviewLabels} from "@/lib/form-workflows";
 import {studentApplications} from "@/lib/portals";
 import {cDayNumber} from "@/lib/courses";
 import {publicCourseTitle} from "@/lib/programme";
+import {getPrograms,programName} from "@/lib/programs";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Dashboard",robots:{index:false,follow:false}};
@@ -85,6 +86,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
 
  const overviewLearning=view==="overview"&&enrolled.length?await learningFor(enrolled.map(r=>r.id)):[];
  const learnRows=view==="courses"?learning:overviewLearning;
+ const programList=await getPrograms();
  const titleOf=(slug:string)=>courseMap.has(slug)?publicCourseTitle(courseMap.get(slug)!):slug;
  const chipsOf=(id:string,batch:string)=>{const ids=courseBatchIds.get(id);return ids?["Course ID "+ids.courseId,"Batch ID "+ids.batchId]:[/^batch[- ]/i.test(batch)?batch.replace(/^batch[- ]/i,"Batch "):"Batch "+batch];};
  const recordOf=(id:string)=>learnRows.find(item=>item.application_id===id);
@@ -113,7 +115,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
     {view==="overview"&&<>
      {enrolled[0]?<section className="k-next-step" aria-label="Your next step">
       <div className="k-next-step-copy">
-       <div className="k-next-step-kicker">Your next step</div>
+       <div className="k-next-step-kicker">Your next step{courseMap.has(enrolled[0].slug)?" · "+programName(programList,courseMap.get(enrolled[0].slug)!.program):""}</div>
        <h3>{courseMap.has(enrolled[0].slug)?publicCourseTitle(courseMap.get(enrolled[0].slug)!):enrolled[0].slug}</h3>
        <p>Open your learning timeline for live class links, lecture slides, daily proctored tests and your certificate progress.</p>
       </div>

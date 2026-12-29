@@ -1,3 +1,4 @@
+import {setCourseProgram} from "./programs";
 import {z} from "zod";
 import {parseTeachingDetails,teachingDetailsPrefix} from "./course-teaching-details";
 import {cfg,db,enrolledSql,getCourses} from "./enrollment";
@@ -141,7 +142,11 @@ export async function submitProposal(faculty:Faculty,val:(name:string)=>string,s
   const {title,track,format}=metadata.data;
   const url=syllabus?"/api/faculty-syllabus?id="+id:x?.syllabusUrl??"";
   const r=await db().prepare("INSERT INTO faculty_proposals (id,faculty_id,title,track,format,summary,outcome,level,tools,syllabus_url,days,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1)").bind(id,faculty.id,title,track,format,x?.summary??"",x?.outcome??"",x?.level??"",x?.tools??"",url,JSON.stringify(x?.days??[]),new Date().toISOString(),faculty.id).run();
-  if(r.meta.changes)return id;
+  if(r.meta.changes){
+   const prog=val("program").trim();
+   if(prog&&prog!=="step")await setCourseProgram("faculty "+faculty.id,"faculty-"+id,prog).catch(()=>false);
+   return id;
+  }
  }catch(error){
   if(keys.length&&bucket)await bucket.delete(keys);
   throw error;
