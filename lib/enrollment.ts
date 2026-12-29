@@ -81,7 +81,7 @@ export async function getCourses(){
   // Admission opens by itself at the saved opening time. The saved status is updated so every check agrees.
   {
    const extras=new Map((extrasRows.results as {key:string;value:string}[]).map(r=>[r.key,r.value])),nowMs=Date.now(),opened:Overrides[]=[];
-   for(const r of rows)if(r.status==="soon"&&r.schedule?.trim()&&r.mode?.trim()&&(catalogue.find(x=>x.slug===r.slug)?.visibility??"published")==="published"&&autoOpens(r.status,parseExtras(extras.get(batchExtrasKey(r.slug,r.batch))),nowMs))opened.push(r);
+   for(const r of rows)if(r.status==="soon"&&(catalogue.find(x=>x.slug===r.slug)?.visibility??"published")==="published"&&autoOpens(r.status,parseExtras(extras.get(batchExtrasKey(r.slug,r.batch))),nowMs))opened.push(r);
    if(opened.length){
     await db().batch(opened.map(r=>db().prepare("UPDATE course_settings SET status='open' WHERE slug=? AND batch=? AND status='soon'").bind(r.slug,r.batch)));
     for(const r of opened)r.status="open";

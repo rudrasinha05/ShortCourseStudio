@@ -17,7 +17,7 @@ export function BatchScheduleFields({schedule,mode}:{schedule:string;mode:string
   <input type="hidden" name="structuredSchedule" value="1"/>
   <div className="portal-fields">
    <div className="admin-date-field">
-    <label>Batch starts (IST)<input type="datetime-local" name="batchStart" ref={input} defaultValue={start} min="2000-01-01T00:00" max="2099-12-31T23:59"/></label>
+    <label>Classes start (IST) — optional, add after applications close<input type="datetime-local" name="batchStart" ref={input} defaultValue={start} min="2000-01-01T00:00" max="2099-12-31T23:59"/></label>
     <button type="button" className="btn secondary" onClick={openPicker}><CalendarDays size={16} aria-hidden="true"/> Pick date &amp; time</button>
    </div>
    <label>Delivery mode<select name="deliveryMode" value={delivery} onChange={e=>setDelivery(e.target.value)}><option value="">Choose a mode</option>{deliveryModes.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
@@ -76,7 +76,7 @@ export function LaunchBatchChecklist({
  },[formId,sync]);
 
  const batchReady=!!snap.targetBatch&&snap.targetBatch!==currentBatch;
- const scheduleReady=snap.batchAction==="restore"||(snap.hasStart&&!!snap.delivery);
+ const scheduleReady=true;
  const feeReady=true;
  const openBlocked=snap.openNow&&(visibility!=="published"||!scheduleReady||(needsInstructor&&!snap.facultyName));
  const readyCount=[true,batchReady,scheduleReady,feeReady,!openBlocked].filter(Boolean).length;
@@ -86,7 +86,7 @@ export function LaunchBatchChecklist({
   <ul className="portal-checklist">
    <li><strong>Course</strong><span>Ready · {courseTitle} (Course ID: <code>{courseId}</code>{visibility!=="published"?" · hidden in "+visibility+" — publish to open":""})</span></li>
    <li><strong>Batch ID &amp; scope</strong><span>{batchReady?"Ready":"Enter a target batch ID"} · {snap.batchAction==="restore"?"Restore":"New batch"} <code>{(snap.targetBatch||"auto").toUpperCase()}</code> (archives {currentBatchId} / {currentBatch})</span></li>
-   <li><strong>Schedule &amp; delivery</strong><span>{scheduleReady?(snap.hasStart&&snap.delivery?"Ready · Start date and "+snap.delivery+" delivery set":"Using saved schedule from restored batch"):"Pick a batch start date and delivery mode"+(snap.openNow?" before opening":"")}</span></li>
+   <li><strong>Class start &amp; delivery</strong><span>{snap.hasStart&&snap.delivery?"Set · Start date and "+snap.delivery+" delivery":"Optional now · add the class start date after applications close"}</span></li>
    <li><strong>Fee, seats &amp; deadline</strong><span>{snap.fee?"₹"+snap.fee:"Default "+defaultFeeText} · {snap.limit&&snap.limit!=="0"?snap.limit+" seats":"Unlimited seats"} · {snap.closesAt?"Closes "+snap.closesAt.replace("T"," ")+" IST":"No deadline"}</span></li>
    <li><strong>Faculty</strong><span>{snap.facultyName?"Assigned · "+snap.facultyName:activeFacultyCount?(needsInstructor?"Required before opening":"Optional · assign now or later"):"No active faculty yet"}</span></li>
    <li><strong>Admissions</strong><span>{currentStatus==="open"?"Close the current open batch first before launching":snap.openNow?(openBlocked?"Blocked — publish course and complete schedule"+(needsInstructor?" and faculty":"")+" to open":"Will open applications immediately on launch"):"Will launch as draft (applications locked)"}</span></li>

@@ -10,7 +10,6 @@ export async function setBatchIntake(slug:string,input:unknown){
  if(!course||course.batch!==p.data.batch)return "intake-stale";
  const {batch,schedule,mode,status}=p.data;
  if(status==="open"&&course.visibility!=="published")return "intake-invalid";
- if(status==="open"&&(!schedule||!mode))return "schedule";
  const r=await db().prepare(`INSERT INTO course_settings (slug,batch,schedule,mode,status)
  SELECT ?,?,?,?,? WHERE (?<>'open' OR NOT EXISTS (SELECT 1 FROM course_catalogue WHERE slug=? AND visibility<>'published'))
  ON CONFLICT(slug) DO UPDATE SET schedule=excluded.schedule,mode=excluded.mode,status=excluded.status WHERE course_settings.batch=excluded.batch`).bind(slug,batch,schedule,mode,status,status,slug).run();

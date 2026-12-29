@@ -7,8 +7,9 @@ export type GateResult={ok:true}|{ok:false;code:GateCode;message:string};
 
 export const CLOSED_PAYMENT_MESSAGE="Applications for this batch are closed, so payment is no longer accepted.";
 
-export const applicationsOpen=(course:{status:string;schedule:string;mode:string}|null|undefined)=>
- !!(course?.status==="open"&&course.schedule.trim()&&course.mode.trim());
+// Class start date and mode are announced later, so an open batch no longer needs them.
+export const applicationsOpen=(course:{status:string;schedule?:string;mode?:string}|null|undefined)=>
+ !!(course?.status==="open");
 
 export const canApply=(course:GateCourse|null|undefined)=>
  applicationsOpen(course)&&!course?.intakePaused&&(!course?.visibility||course.visibility==="published")&&!course?.intakeConstraint;

@@ -31,7 +31,7 @@ import {cDayNumber,CRASH_SLUG,isCShortCourse} from "@/lib/courses";
 import {getClassSessions,getSharedClassLink} from "@/lib/class-sessions";
 import {batchRoster,completedDays,sessionState} from "@/lib/class-slides";
 import {batchPerformance,batchStudents,getAssessments} from "@/lib/assessments";
-import {getMaterials,priceText} from "@/lib/admin-controls";
+import {getBatchRules,getMaterials,priceText} from "@/lib/admin-controls";
 import {overviewData} from "@/lib/admin-overview";
 import {batchCode,courseAndBatchIds} from "@/lib/ids";
 import {Frame} from "@/app/ui";
@@ -41,7 +41,7 @@ import {Applications, type ApplicationParams} from "./applications";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Admin Portal",robots:{index:false,follow:false}};
-const messages:Record<string,string>={"courses-bulk-deleted":"Selected courses were deleted. Their applications, students and payments are kept, and you can restore them from Deleted courses.","courses-bulk-restored":"Course restored as a draft.","student-deleted":"Student account and unpaid application records were permanently deleted.","student-deleted-storage":"Student database records deleted. A private file could not be removed; check file storage cleanup.","reviewed-refund":"Status saved. This student already paid: issue the refund in Razorpay. The application shows Refunded once Razorpay processes it.","banner-saved":"Homepage banner saved.","banner-invalid":"Check the batch, start time and photo URL.","classes-saved":"Class schedule saved.","classes-invalid":"Check the batch, start and end times, and HTTPS links.","access-saved":"Class access updated.","access-invalid":"Accept the application before granting class access.",saved:"Course changes saved.","courses-bulk-saved":"Selected courses updated.","courses-bulk-invalid":"Nothing was changed. The selected courses may already be in that state.",reviewed:"Application status updated.",invalid:"The details could not be saved. Check the form and try again.",schedule:"Enter the schedule and delivery mode before opening applications.","schedule-invalid":"Choose a valid date, time and delivery mode.","course-batch-stale":"The active batch changed. Reload this course before saving.",instructor:"Save one instructor in the course banner section for this batch before opening applications.","parent-course":"Open applications on the full C Programming course, not on an individual day plan.",retry:"The request could not be completed. Please try again."};
+const messages:Record<string,string>={"window-invalid":"Course saved, but the open or close date is not valid.","window-order":"Course saved, but applications must close after they open.","window-stale":"This batch changed. Reload and set the dates again.","window-locked":"This batch is completed, so its dates are locked.","courses-bulk-deleted":"Selected courses were deleted. Their applications, students and payments are kept, and you can restore them from Deleted courses.","courses-bulk-restored":"Course restored as a draft.","student-deleted":"Student account and unpaid application records were permanently deleted.","student-deleted-storage":"Student database records deleted. A private file could not be removed; check file storage cleanup.","reviewed-refund":"Status saved. This student already paid: issue the refund in Razorpay. The application shows Refunded once Razorpay processes it.","banner-saved":"Homepage banner saved.","banner-invalid":"Check the batch, start time and photo URL.","classes-saved":"Class schedule saved.","classes-invalid":"Check the batch, start and end times, and HTTPS links.","access-saved":"Class access updated.","access-invalid":"Accept the application before granting class access.",saved:"Course changes saved.","courses-bulk-saved":"Selected courses updated.","courses-bulk-invalid":"Nothing was changed. The selected courses may already be in that state.",reviewed:"Application status updated.",invalid:"The details could not be saved. Check the form and try again.",schedule:"Enter the schedule and delivery mode before opening applications.","schedule-invalid":"Choose a valid date, time and delivery mode.","course-batch-stale":"The active batch changed. Reload this course before saving.",instructor:"Save one instructor in the course banner section for this batch before opening applications.","parent-course":"Open applications on the full C Programming course, not on an individual day plan.",retry:"The request could not be completed. Please try again."};
 
 type Course=Awaited<ReturnType<typeof getCourses>>[number];
 type Params=ApplicationParams&DirectoryParams&StaffParams&PermissionParams&FinanceParams&{financeMessage?:string;section?:string;view?:string;course?:string;message?:string;portalMessage?:string;intakeMessage?:string;controlMessage?:string;adminStatus?:string;q?:string;actor?:string;action?:string;from?:string;to?:string;page?:string};
@@ -284,7 +284,9 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   </section>
  </div>;
 }
-function CourseEditor({c}:{c:Course}){
+async function CourseEditor({c}:{c:Course}){
+ const [windowRules,windowExtras]=await Promise.all([getBatchRules(c.slug,c.batch),import("@/lib/batch-extras").then(m=>m.getExtras(c.slug,c.batch))]);
+ const istLocal=(iso:string)=>iso&&Number.isFinite(Date.parse(iso))?new Date(Date.parse(iso)+330*60000).toISOString().slice(0,16):"";
  return <section className="portal-section" id="course-management"><h2>Course details &amp; syllabus</h2><p>Edit what students see on the course page.</p>
  <form key={c.slug+"/"+c.batch} className="panel formpanel" action="/forms/admin/course" method="post">
  <h2>Edit course</h2>{c.facultyProfile&&<p>Assigned faculty <a className="textlink" href={adminTarget("faculty-directory").split("#")[0]+"#faculty-"+c.facultyProfile.id}>{c.facultyProfile.name}</a>{c.facultyProfile.qualification&&<> · {c.facultyProfile.qualification}</>}</p>}<p>{cDayNumber(c.slug)?"Exclusive day plan · Applications are managed on the full course.":c.exclusive?"Exclusive Short-Term Course · One instructor":"Regular Short-Term Course · One module"}</p><input type="hidden" name="slug" value={c.slug}/>
@@ -295,10 +297,15 @@ function CourseEditor({c}:{c:Course}){
  </fieldset>
  <input type="hidden" name="dayTotal" value={c.days.length}/>
  {c.days.map(([topic,practical],i)=><fieldset className="admin-fieldset admin-day" key={i}><legend>{cDayNumber(c.slug)?"Topic":"Day"} {i+1} of {c.days.length}</legend><label>Lecture topic<input name={"topic"+i} required minLength={2} maxLength={140} defaultValue={topic}/></label><label>Practical<textarea name={"practical"+i} required minLength={2} maxLength={320} defaultValue={practical}/></label></fieldset>)}
- <details className="admin-detail"><summary>Batch and application settings</summary><div className="formpanel"><p>These settings are also available under Open or close applications.</p>
+ <details className="admin-detail"><summary>Batch and application settings</summary><div className="formpanel"><p>Each batch has 4 steps: applications open, applications close, students are assigned, then classes start. Class start date can be added after applications close.</p>
+ <input type="hidden" name="windowForm" value="1"/>
+ <div className="portal-fields">
+  <label>Applications open from (IST)<input type="datetime-local" name="opensAt" defaultValue={istLocal(windowExtras.opensAt??"")} min="2000-01-01T00:00" max="2099-12-31T23:59"/><small className="admin-field-hint">Keep the status below on &quot;not open yet&quot; and applications open by themselves at this time.</small></label>
+  <label>Applications close on (IST)<input type="datetime-local" name="closesAtWindow" defaultValue={istLocal(windowRules.closes_at)} min="2000-01-01T00:00" max="2099-12-31T23:59"/><small className="admin-field-hint">Students see a countdown in the last 2 days.</small></label>
+ </div>
  <BatchScheduleFields schedule={c.schedule} mode={c.mode}/>
- <input type="hidden" name="batch" value={c.batch}/><p>Editing batch <strong>{c.batch}</strong>. Use Fees, deadlines &amp; batches to start a different cohort.</p>
- <label>Application status<select name="status" defaultValue={cDayNumber(c.slug)?"soon":c.status}><option value="soon">Batch announcement soon — applications locked</option>{!cDayNumber(c.slug)&&<option value="open">Announce batch and open applications</option>}<option value="closed">Applications closed</option></select></label></div></details>
+ <input type="hidden" name="batch" value={c.batch}/><p>Batch ID: <strong>{(c.batch||"").toUpperCase()}</strong>. Use Fees, deadlines &amp; batches to start a different cohort.</p>
+ <label>Application status<select name="status" defaultValue={cDayNumber(c.slug)?"soon":c.status}><option value="soon">Not open yet — applications locked</option>{!cDayNumber(c.slug)&&<option value="open">Open applications now</option>}<option value="closed">Applications closed</option></select></label></div></details>
  <div className="actions admin-sticky-actions"><button className="btn primary">Save changes</button><a className="btn secondary" href={"/courses/"+c.slug}>View course page</a></div></form>
  </section>;
 }

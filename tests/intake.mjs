@@ -82,7 +82,8 @@ try{
  assert.match(await html(admissions,admin),/aria-label="Load Python for Data Analytics"/);
  assert.equal((await req("/forms/admin/intake",edit)).status,403);
  assert.equal((await req("/forms/admin/site-controls",{paused:"yes"})).status,403);
- assert.match((await req("/forms/admin/intake",{...edit,mode:""},admin)).headers.get("Location"),/intakeMessage=schedule/);
+ assert.match((await req("/forms/admin/intake",{...edit,mode:""},admin)).headers.get("Location"),/intake-saved/);
+ assert.match((await req("/forms/admin/intake",edit,admin)).headers.get("Location"),/intake-saved/);
  assert.match((await req("/forms/admin/intake",{...edit,batch:"stale"},admin)).headers.get("Location"),/intake-stale/);
  const accepted=await req("/forms/apply",form);
  assert.match(accepted.headers.get("Location"),/ref=SCS-/);

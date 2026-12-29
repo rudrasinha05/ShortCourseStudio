@@ -3,7 +3,8 @@ import {JsonLd} from "@/app/json-ld";
 import "@/app/public-restyle.css";
 import {WishlistButton} from "@/app/wishlist-client";
 import {BackLink} from "@/app/back-link";
-import {priceText} from "@/lib/admin-controls";
+import {getBatchRules,priceText} from "@/lib/admin-controls";
+import {BatchCountdown} from "@/app/batch-countdown";
 import {wishlistStudentIdentity} from "@/lib/wishlist";
 import {headers} from "next/headers";
 import {notFound} from "next/navigation";
@@ -49,8 +50,10 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
  const trackTag=TRACK_DETAILS[c.track].tag;
  const programLabel=programName(await getPrograms(),c.program);
  const regStatus=intakeStatus(registration??c);
- const regSchedule=registration?.schedule?scheduleLabel(registration.schedule,now):"To be announced";
+ const regSchedule=registration?.schedule?scheduleLabel(registration.schedule,now):"To be announced after applications close";
  const regMode=registration?.mode||"Live online";
+ const closesMs=registration&&canApply(registration)?Date.parse((await getBatchRules(registration.slug,registration.batch)).closes_at||""):NaN;
+ const closingSoon=Number.isFinite(closesMs)&&closesMs>now&&closesMs-now<=2*86400000;
  const objectives=[...brief.objectives.slice(0,3),c.outcome];
  const showCalendarIcs=!!readBatchStart((registration??c).schedule)&&(cfg.DB?await flagEnabled(db(),"calendar_ics").catch(()=>false):false);
  const hours=(c as {teachingDetails?:{hours:number}}).teachingDetails?.hours;
@@ -160,6 +163,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <div className="k-enroll-price-row">
       {exclusive?<span className="k-enroll-price" style={{fontSize:22}}>{priceText(registration?.feePaise)} course fee</span>:<><span className="k-enroll-price">{priceText(registration?.feePaise)}</span><span style={{fontSize:13.5,color:"var(--k-muted)"}}>per participant</span></>}
      </div>
+     {closingSoon&&<BatchCountdown target={closesMs} initialNow={now} label="Applications close in" doneLabel="Applications are closing" aria="Countdown to application deadline"/>}
      <dl>
       <dt>Duration</dt><dd>{durationText(c)}</dd>
       <dt>Batch schedule</dt><dd>{regSchedule}</dd>

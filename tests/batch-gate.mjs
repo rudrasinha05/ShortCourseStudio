@@ -31,10 +31,12 @@ test("a different batch never blocks money for an older batch, and cannot apply 
  assert.equal(batchGate(c,"pay","batch-1").ok,true);
  assert.equal(batchGate(as({batch:"batch-2"}),"apply","batch-1").ok,false);
 });
-test("unpublished or incomplete batches are not open",()=>{
+test("unpublished batches are not open",()=>{
  assert.equal(canApply(as({visibility:"draft"})),false);
- assert.equal(applicationsOpen(as({schedule:" "})),false);
- assert.equal(applicationsOpen(as({mode:""})),false);
+ // Class start date and mode are announced after applications close, so they no longer gate opening.
+ assert.equal(applicationsOpen(as({schedule:" "})),true);
+ assert.equal(applicationsOpen(as({mode:""})),true);
+ assert.equal(applicationsOpen(as({status:"soon"})),false);
 });
 
 test("a seat pass lets one student into a full batch; a plain late pass does not",()=>{

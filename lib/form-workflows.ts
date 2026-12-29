@@ -3,7 +3,7 @@ import {formFields,getBatchRules} from "./admin-controls";
 import {batchGate} from "./batch-gate";
 import {batchLocked,checkLatePass,consumeLatePass,latePassSeat} from "./batch-extras";
 import {PAISE,registrationSlug} from "./courses";
-import {applicationCountSql,applicationSchema,applicationsOpen,createRef,db,digest,editSchema,lookup,newToken} from "./enrollment";
+import {applicationCountSql,applicationSchema,createRef,db,digest,editSchema,lookup,newToken} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
 import {sendTransactional,applicationReceivedEmail,applicationDecisionEmail} from "./transactional-email";
 import {whatsappNoticeForApplication} from "./whatsapp-notify";
@@ -51,7 +51,6 @@ export async function saveCourse(slug:string,input:unknown,expectedBatch?:string
  if(await batchLocked(slug,course.batch))return "batch-locked";
  if(a.status==="open"&&course.visibility!=="published")return "invalid";
  if(a.status==="open"&&registrationSlug(slug)!==slug)return "parent-course";
- if(a.status==="open"&&!applicationsOpen(a))return "schedule";
  const result=await db().prepare("INSERT INTO course_settings (slug,title,blurb,outcome,days,schedule,mode,batch,status) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,blurb=excluded.blurb,outcome=excluded.outcome,days=excluded.days,schedule=excluded.schedule,mode=excluded.mode,batch=excluded.batch,status=excluded.status WHERE ?='' OR course_settings.batch=?").bind(slug,a.title,a.blurb,a.outcome,JSON.stringify(a.days),a.schedule,a.mode,a.batch,a.status,expectedBatch??"",expectedBatch??"").run();
  return result.meta.changes?null:"course-batch-stale";
 }

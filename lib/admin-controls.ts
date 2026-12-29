@@ -308,7 +308,7 @@ export async function switchBatch(actor:string,val:Reader){
  const finalMode=mode==="restore"?(startMode||old!.mode):startMode;
  const bannerFaculty=c.needsInstructor?await d.prepare("SELECT faculty FROM course_banners WHERE slug=? AND batch=? AND trim(faculty)<>''").bind(slug,to).first<{faculty:string}>():null;
  if(openWanted){
-  if(c.visibility!=="published"||!finalSchedule.trim()||!finalMode.trim())return false;
+  if(c.visibility!=="published")return false;
  }
  const targetStatus=openWanted?"open":"soon";
  const hasRuleUpdate=!!(rawLimit||rawClosed||rawFee||rawPaused);
@@ -426,4 +426,25 @@ export async function saveMaterials(actor:string,val:Reader,file:(name:string)=>
   ...(dayCount<LEGACY_FINAL_DAY?[d.prepare("DELETE FROM batch_learning_material WHERE slug=? AND batch=? AND day=?").bind(slug,batch,LEGACY_FINAL_DAY)]:[]),auditStmt(actor,"save learning materials",slug+"/"+batch)]);
  if(entries.some(x=>x.file&&slides.get(x.i)?.url))await notifyBatch(slug,batch,"materials","New class materials","Resources or slides were updated for your course.","/student?view=courses");
  return true;
+}
+
+const windowTime=/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const windowIso=(v:string)=>{if(!windowTime.test(v))return null;const t=new Date(v+"+05:30");return Number.isFinite(t.valueOf())&&new Date(v+"Z").toISOString().slice(0,16)===v?t.toISOString():null;};
+/** Saves when applications open by themselves and when they close, for the current batch. Blank clears the date. */
+export async function saveBatchWindow(actor:string,slug:string,batch:string,opensRaw:string,closesRaw:string):Promise<"saved"|"invalid"|"stale"|"order"|"locked">{
+ const opens=opensRaw.trim(),closes=closesRaw.trim();
+ const o=opens?windowIso(opens):"",c=closes?windowIso(closes):"";
+ if(o===null||c===null)return "invalid";
+ if(o&&c&&o>=c)return "order";
+ const course=await lookup(slug);
+ if(!course||course.batch!==batch)return "stale";
+ const {getExtras,saveExtras}=await import("./batch-extras");
+ const x=await getExtras(slug,batch);
+ if(x.completedAt)return "locked";
+ const next={...x};
+ if(o)next.opensAt=o;else delete next.opensAt;
+ await saveExtras(slug,batch,next);
+ await db().prepare("INSERT INTO batch_rules(slug,batch,closes_at) VALUES(?,?,?) ON CONFLICT(slug,batch) DO UPDATE SET closes_at=excluded.closes_at").bind(slug,batch,c).run();
+ await audit(actor,"application window",slug+"/"+batch);
+ return "saved";
 }

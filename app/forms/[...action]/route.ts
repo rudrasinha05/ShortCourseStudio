@@ -12,7 +12,7 @@ import {financeCsv,financeData,financeFilters,staffFinanceUrl} from "@/lib/finan
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
 import {isAllowed,openSupport,respondSupport,saveStaff,setStaffAccess,type StaffRole} from "@/lib/staff";
 import {saveProgram,setCourseProgram,setCourseSubject} from "@/lib/programs";
-import {actorFor,addApplicantNote,audit,certificateAction,markProposalRevision,recordLearning,recordOfflinePayment,restoreSettings,saveBatchRules,saveCatalogueCourse,saveMaterials,saveNotices,saveWebsite,switchBatch,updateFacultyProfile} from "@/lib/admin-controls";
+import {actorFor,addApplicantNote,audit,certificateAction,markProposalRevision,recordLearning,recordOfflinePayment,restoreSettings,saveBatchRules,saveBatchWindow,saveCatalogueCourse,saveMaterials,saveNotices,saveWebsite,switchBatch,updateFacultyProfile} from "@/lib/admin-controls";
 import {setBatchIntake,setSiteControls} from "@/lib/intake-admin";
 import {authorizedAdmin,db,getApplication,lookup} from "@/lib/enrollment";
 import {CRASH_SLUG,saveBanner} from "@/lib/course-banners";
@@ -295,6 +295,10 @@ export async function POST(req:Request){
    if(!schedule)return admin("schedule-invalid");
    const error=await saveCourse(slug,{title:val("title"),blurb:val("blurb"),outcome:val("outcome"),days:Array.from({length:Math.max(1,Math.min(60,Math.trunc(Number(val("dayTotal")))||5))},(_,i)=>[val("topic"+i),val("practical"+i)]),...schedule,batch:val("batch"),status:val("status")},structured?val("batch"):undefined);
    if(!error)await audit(actorFor(req),"edit course",slug);
+   if(!error&&structured&&val("windowForm")==="1"){
+    const w=await saveBatchWindow(actorFor(req),slug,val("batch"),val("opensAt"),val("closesAtWindow"));
+    if(w!=="saved")return admin("window-"+w);
+   }
    return admin(error??"saved");
   }
   if(path.endsWith("/banner")){
