@@ -5,7 +5,7 @@ import {getFacultySession} from "@/lib/faculty-auth";
 import {portalRoleHeader,safePortalTarget} from "@/lib/portal-session";
 import {studentAccountId,phoneTakenByOther,studentProfile,profileGaps,profileErrorMessage,type ProfileError} from "@/lib/onboarding";
 import {normalizePhone} from "@/lib/contact-otp";
-import {indianMobile,rollNoOk,cityOk,stateOk,linkedinOk,addressOk,pincodeOk,fullNameOk,leetcodeOk,codechefOk,dobOk,graduationYearOk,cgpaOk,githubOk,oneOf,GENDERS,CAREER_GOALS} from "@/lib/profile-rules";
+import {indianMobile,cityOk,stateOk,linkedinOk,addressOk,pincodeOk,fullNameOk,leetcodeOk,codechefOk,dobOk,graduationYearOk,cgpaOk,githubOk,oneOf,GENDERS,CAREER_GOALS} from "@/lib/profile-rules";
 import {preferencesFromForm} from "@/lib/learning-preferences";
 import {writeLearningProfile} from "@/lib/student-learning-profile";
 import {GLBAJAJ,OTHER_COLLEGE,isListedCollege} from "@/lib/colleges";
@@ -68,8 +68,7 @@ export async function POST(req:Request){
   if(!["glbajaj","other"].includes(collegeType)||collegeName.length<3||collegeName.length>140)return bad("academic",pick===OTHER_COLLEGE?"college_name":"college_pick","Select your college, or type its name.");
   if(programme.length<2||programme.length>100)return bad("academic","programme","Select your programme and branch.");
   if(!["1","2","3","4","5+","graduate","other"].includes(academicYear))return bad("academic","academic_year","Select your academic year.");
-  const rollNo=value(f,"roll_no"),city=value(f,"city"),state=value(f,"state"),linkedin=value(f,"linkedin_url"),whatsapp=value(f,"whatsapp_reminders")==="yes"?1:0;
-  if(!rollNoOk(rollNo))return bad("location","roll_no","Roll number: 3–20 letters, numbers, slash, dash or underscore.");
+  const rollNo="",city=value(f,"city"),state=value(f,"state"),linkedin=value(f,"linkedin_url"),whatsapp=value(f,"whatsapp_reminders")==="yes"?1:0;
   if(!cityOk(city))return bad("location","city","Enter your city using letters only.");
   if(!stateOk(state))return bad("location","state","Select your state.");
   if(!linkedinOk(linkedin))return bad("links","linkedin_url");
@@ -107,7 +106,7 @@ export async function POST(req:Request){
     VALUES (?,?,?,?,?,?,?,?,?,'',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(student_id) DO UPDATE SET phone=excluded.phone,college_type=excluded.college_type,college_name=excluded.college_name,
     programme=excluded.programme,academic_year=excluded.academic_year,college_id_key=excluded.college_id_key,
-    id_status=excluded.id_status,completed_at=excluded.completed_at,privacy_version=excluded.privacy_version,roll_no=excluded.roll_no,city=excluded.city,state=excluded.state,linkedin_url=excluded.linkedin_url,whatsapp_reminders=excluded.whatsapp_reminders,address=excluded.address,pincode=excluded.pincode,father_name=excluded.father_name,mother_name=excluded.mother_name,alt_phone=excluded.alt_phone,leetcode_id=excluded.leetcode_id,codechef_id=excluded.codechef_id,dob=excluded.dob,gender=excluded.gender,graduation_year=excluded.graduation_year,cgpa=excluded.cgpa,github_url=excluded.github_url,career_goal=excluded.career_goal,heard_from=excluded.heard_from,college_address=excluded.college_address,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
+    id_status=excluded.id_status,completed_at=excluded.completed_at,privacy_version=excluded.privacy_version,city=excluded.city,state=excluded.state,linkedin_url=excluded.linkedin_url,whatsapp_reminders=excluded.whatsapp_reminders,address=excluded.address,pincode=excluded.pincode,father_name=excluded.father_name,mother_name=excluded.mother_name,alt_phone=excluded.alt_phone,leetcode_id=excluded.leetcode_id,codechef_id=excluded.codechef_id,dob=excluded.dob,gender=excluded.gender,graduation_year=excluded.graduation_year,cgpa=excluded.cgpa,github_url=excluded.github_url,career_goal=excluded.career_goal,heard_from=excluded.heard_from,college_address=excluded.college_address,reviewed_at=CASE WHEN excluded.id_status='pending' OR excluded.college_type='other' THEN '' ELSE student_onboarding.reviewed_at END`)
    .bind(student,phone,collegeType,collegeName,programme,academicYear,key,status,new Date().toISOString(),STUDENT_PRIVACY_VERSION,rollNo,city,state,linkedin,whatsapp,address,pincode,father,mother,alt,leet,chef,dob,gender,gradYear,cgpa,github,goal,"",collegeAddress).run();
   }catch{return fail("Could not save profile. Try again.",503);}
   if(f.has("skillLevel")||f.has("skills")||f.getAll("interests").length)await writeLearningProfile("student:"+student,preferencesFromForm(f));

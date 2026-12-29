@@ -94,7 +94,6 @@ export function StudentProfileWizard({next,name,email,student,username="",needsU
     <div className="portal-fields"><ProgrammeField saved={student?.programme??""} onChange={onProgramme}/>
      <label>Academic year *<select name="academic_year" value={year} onChange={e=>{setYear(e.target.value);setGrad("");}} required><option value="" disabled>{programme?"Select year":"Select programme first"}</option>{years.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label></div>
     <div className="portal-fields">
-     <label>College roll number *<input name="roll_no" required minLength={3} maxLength={20} pattern="[A-Za-z0-9][A-Za-z0-9\/_\-]{2,19}" title="3 to 20 letters, numbers, slash, dash or underscore. No spaces." defaultValue={student?.roll_no??""}/></label>
      <label>Graduation year *<select name="graduation_year" required value={grad} onChange={e=>setGrad(e.target.value)}><option value="" disabled>{year?"Select graduation year":"Select academic year first"}</option>{[...new Set([...grads.map(String),...(grad&&!grads.map(String).includes(grad)?[grad]:[])])].map(g=><option key={g} value={g}>{g}</option>)}</select></label>
     </div>
 

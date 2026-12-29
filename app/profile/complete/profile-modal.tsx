@@ -48,7 +48,6 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
      </div>
     </fieldset>
     <fieldset className="apply-fieldset"><legend>College and coding profiles</legend>
-     <label>College roll number *<input name="roll_no" required minLength={3} maxLength={20} pattern="[A-Za-z0-9][A-Za-z0-9\/_\-]{2,19}" title="3 to 20 letters, numbers, slash, dash or underscore. No spaces." defaultValue={student?.roll_no??""}/></label>
      <div className="portal-fields">
       <label>LeetCode username *<input name="leetcode_id" required minLength={2} maxLength={25} pattern="[A-Za-z0-9_\-]{2,25}" title="2 to 25 letters, numbers, underscore or dash." autoCapitalize="none" spellCheck={false} defaultValue={student?.leetcode_id??""}/></label>
       <label>CodeChef username *<input name="codechef_id" required minLength={3} maxLength={14} pattern="[A-Za-z][A-Za-z0-9_]{2,13}" title="3 to 14 characters. Start with a letter, then letters, numbers or underscore." autoCapitalize="none" spellCheck={false} defaultValue={student?.codechef_id??""}/></label>
