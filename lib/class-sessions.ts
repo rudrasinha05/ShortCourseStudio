@@ -1,4 +1,4 @@
-import {db,isPaidState,lookup,paidStatesSql,type Application} from "./enrollment";
+import {batchIsLive,db,isPaidState,lookup,paidStatesSql,type Application} from "./enrollment";
 import {CRASH_SLUG} from "./courses";
 import {refPattern} from "./form-workflows";
 import {notify} from "./student-notifications";import {recordLinkChanges,snapshotLinks} from "./batch-operations";
@@ -35,14 +35,14 @@ export function safeUrl(s:string){
 }
 export async function saveClassSessions(slug:string,batch:string,val:(key:string)=>string){
  const course=await lookup(slug);
- if(!course||course.batch!==batch)return false;
+ if(!course||!await batchIsLive(slug,batch))return false;
  const shared=val("sharedLive").trim();
  if(!safeUrl(shared))return false;
  const sessions=dayList(await courseDayCount(slug)).map(day=>({day,start:val("start"+day).trim(),end:val("end"+day).trim(),live:val("live"+day).trim(),replay:val("replay"+day).trim()}));
  if(sessions.some(({start,end,live,replay})=>!safeUrl(live)||!safeUrl(replay)||((start||end||live)&&(!localTime(start)||!localTime(end)||start>=end))))return false;
  const d=db(),before=await snapshotLinks(slug,batch),oldTimes=(await getClassSessions(slug,batch,true)) as Session[];
- await d.batch(sessions.map(({day,start,end,live,replay})=>d.prepare("INSERT INTO class_sessions (slug,batch,day,starts_at,ends_at,live_url,replay_url) SELECT ?,?,?,?,?,?,? WHERE COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? ON CONFLICT(slug,batch,day) DO UPDATE SET starts_at=excluded.starts_at,ends_at=excluded.ends_at,live_url=excluded.live_url,replay_url=excluded.replay_url").bind(slug,batch,day,start,end,live,replay,slug,batch)));
- const saved=(await lookup(slug))?.batch===batch;if(saved&&val("sharedLive")!==undefined)await saveSharedClassLink(slug,batch,shared);if(saved)await recordLinkChanges(slug,batch,before,sessions.map(s=>[s.day,s.live]),"admin");
+ await d.batch(sessions.map(({day,start,end,live,replay})=>d.prepare("INSERT INTO class_sessions (slug,batch,day,starts_at,ends_at,live_url,replay_url) SELECT ?,?,?,?,?,?,? WHERE (COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? OR EXISTS(SELECT 1 FROM batch_archive WHERE slug=? AND batch=? AND status='running')) ON CONFLICT(slug,batch,day) DO UPDATE SET starts_at=excluded.starts_at,ends_at=excluded.ends_at,live_url=excluded.live_url,replay_url=excluded.replay_url").bind(slug,batch,day,start,end,live,replay,slug,batch,slug,batch)));
+ const saved=await batchIsLive(slug,batch);if(saved&&val("sharedLive")!==undefined)await saveSharedClassLink(slug,batch,shared);if(saved)await recordLinkChanges(slug,batch,before,sessions.map(s=>[s.day,s.live]),"admin");
  if(saved)await import("./batch-tick").then(async m=>{const moved=m.describeTimeChange(oldTimes,sessions.map(s=>({day:s.day,starts_at:s.start,ends_at:s.end})));if(moved.length)await m.announceBatch(slug,batch,"Class time changed","The class schedule was updated. "+moved.slice(0,6).join("; ")+". Check your dashboard calendar.");}).catch(()=>null);
  if(saved)await import("./class-calendar-mail").then(m=>m.mailClassCalendarToBatch(slug,batch)).catch(()=>null);
  return saved;

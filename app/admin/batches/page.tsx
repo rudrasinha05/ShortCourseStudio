@@ -83,7 +83,7 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
      <label>College<select name="bcollege" defaultValue={q.bcollege??""}><option value="">All colleges</option>{colleges.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
      <button className="btn secondary" type="submit">Show students</button></form>
     {pickSlug&&<>
-     {running.length>0&&<><h3>Batches already running</h3><ul className="bm-feed log">{running.map(b=><li key={b.batch}><span className="dot" aria-hidden="true"/><span><strong>{b.batch.toUpperCase()}</strong><small>{b.students} students{b.schedule?" · "+b.schedule:""}</small></span></li>)}</ul></>}
+     {running.length>0&&<><h3>Batches already running</h3><ul className="bm-feed log">{running.map(b=><li key={b.batch}><span className="dot" aria-hidden="true"/><span><a className="textlink" href={"/admin/batches/room?course="+pickSlug+"&batch="+b.batch}><strong>{b.batch.toUpperCase()}</strong></a><small>{b.students} students{b.schedule?" · "+b.schedule:""} · Open room</small></span></li>)}</ul></>}
      <ApplicantPicker key={pickSlug+(q.bq??"")+(q.bcollege??"")} slug={pickSlug} applicants={applicants.map(a=>({id:a.id,name:a.name,email:a.email,college:a.college,createdAt:a.createdAt}))} faculty={faculty}/></>}
    </section>
    {sel&&<section id="one" className="panel bo-card s3a-card" aria-labelledby="bm-one"><div className="s3a-card-head"><h2 id="bm-one">{sel.title} · {sel.batch}</h2><span className="s3a-badge">{label(sel.phase)} · {label(sel.admission)}</span></div>

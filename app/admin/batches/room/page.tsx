@@ -1,0 +1,71 @@
+import "../../batch-ops/batch-ops.css";
+import "../../s3-admin.css";
+import "../batches.css";
+import {headers} from "next/headers";
+import {notFound,redirect} from "next/navigation";
+import {Frame} from "@/app/ui";
+import {batchIsLive,db,enrolledSql,getCourses,isAdminIdentity} from "@/lib/enrollment";
+import {portalRoleHeader} from "@/lib/portal-session";
+import {getMaterials} from "@/lib/admin-controls";
+import {getClassSessions,getSharedClassLink} from "@/lib/class-sessions";
+import {courseDayCount,dayList,FINAL_DAY} from "@/lib/course-days";
+export const dynamic="force-dynamic";
+export const metadata={title:"Batch room",robots:{index:false,follow:false},referrer:"same-origin" as const};
+type Q={[k:string]:string|undefined};
+
+// One room per batch: its students, class schedule, resources and slides, and certificates.
+export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}){
+  const h=await headers(),q=await searchParams;
+  if(!(h.get(portalRoleHeader)==="admin"&&isAdminIdentity(h)))redirect("/admin/login");
+  const slug=q.course??"",batch=q.batch??"";
+  const course=(await getCourses()).find(c=>c.slug===slug);
+  if(!course||!await batchIsLive(slug,batch))notFound();
+  const d=db();
+  const [students,sessions,shared,materials,dayCount,passed]=await Promise.all([
+    d.prepare("SELECT id,name,email,college,payment_state,review_state FROM applications WHERE slug=? AND batch=? AND review_state<>'declined' ORDER BY name").bind(slug,batch).all<{id:string;name:string;email:string;college:string;payment_state:string;review_state:string}>().then(r=>r.results),
+    getClassSessions(slug,batch,true),getSharedClassLink(slug,batch),getMaterials(slug,batch),courseDayCount(slug),
+    d.prepare("SELECT SUM(CASE WHEN l.certificate_id IS NULL THEN 1 ELSE 0 END) AS waiting,SUM(CASE WHEN l.certificate_id IS NOT NULL THEN 1 ELSE 0 END) AS issued FROM applications a JOIN learning_records l ON l.application_id=a.id WHERE a.slug=? AND a.batch=? AND "+enrolledSql("a.")+" AND l.result='passed'").bind(slug,batch).first<{waiting:number|null;issued:number|null}>(),
+  ]);
+  const days=dayList(dayCount),mat=(day:number)=>materials.find(m=>m.day===day),ses=(day:number)=>(sessions as {day:number;starts_at:string;ends_at:string;live_url:string;replay_url:string}[]).find(s=>s.day===day);
+  const final=mat(FINAL_DAY);
+  const state=(await d.prepare("SELECT status FROM batch_archive WHERE slug=? AND batch=?").bind(slug,batch).first<{status:string}>())?.status??"current";
+  return <Frame portalHeader={{role:"Admin",path:"/admin/batches/room",signedIn:true}}><div className="wrap portal batch-ops s3a-page-shell">
+   <a className="textlink s3a-back-link" href={"/admin/batches?course="+slug+"#create-batch"}>Back to batches</a>
+   <div className="s3a-page-head bm-head"><div className="s3a-page-head-copy"><span className="s3a-badge">Batch room</span><h1>{course.title} · {batch.toUpperCase()}</h1>
+    <p>{students.length} student{students.length===1?"":"s"} · {course.mode||"Mode not set"} · {state==="completed"?"Completed":state==="running"?"Running":"Open for applications"}. Everything here is only for this batch.</p></div></div>
+   {q.msg&&<p role={q.ok==="1"?"status":"alert"} className={q.ok==="1"?"bo-note":"bo-error"}>{q.msg}</p>}
+   <section className="panel bo-card s3a-card" aria-labelledby="rm-students"><div className="s3a-card-head"><h2 id="rm-students">Students</h2></div>
+    {students.length?<ul className="bm-feed log">{students.map(s=><li key={s.id}><span className="dot" aria-hidden="true"/><span>{s.name}<small>{s.email} · {s.college||"College not given"}</small></span></li>)}</ul>:<p className="bm-empty">No students yet.</p>}</section>
+   <section className="panel bo-card s3a-card" aria-labelledby="rm-sched"><div className="s3a-card-head"><h2 id="rm-sched">Class schedule</h2></div>
+    <form method="post" action="/admin/batches/room/action" className="formpanel"><input type="hidden" name="op" value="sessions"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
+     <label>One class link for every day (optional, https://)<input name="sharedLive" type="url" defaultValue={shared} maxLength={1500}/></label>
+     {days.map(day=>{const s=ses(day);return <fieldset key={day} className="lw-auto"><legend>Day {day}</legend>
+      <label>Starts (IST)<input type="datetime-local" name={"start"+day} defaultValue={s?.starts_at??""}/></label>
+      <label>Ends (IST)<input type="datetime-local" name={"end"+day} defaultValue={s?.ends_at??""}/></label>
+      <label>Live class link (optional)<input type="url" name={"live"+day} defaultValue={s?.live_url??""} maxLength={1500}/></label>
+      <label>Recording link (optional)<input type="url" name={"replay"+day} defaultValue={s?.replay_url??""} maxLength={1500}/></label></fieldset>;})}
+     <button className="btn primary" type="submit">Save schedule</button></form></section>
+   <section className="panel bo-card s3a-card" aria-labelledby="rm-res"><div className="s3a-card-head"><h2 id="rm-res">Resources, slides and recordings</h2></div>
+    <p className="mutedbox">Upload PPT or PDF slides, add resource links and recording links for this batch only. Students of this batch see them in their dashboard.</p>
+    <form method="post" action="/admin/batches/room/action" encType="multipart/form-data" className="formpanel"><input type="hidden" name="op" value="materials"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/><input type="hidden" name="recordingFields" value="yes"/>
+     {days.map(day=>{const m=mat(day);return <fieldset key={day} className="lw-auto"><legend>Day {day}</legend>
+      <label>Resource title<input name={"resourceTitle"+day} defaultValue={m?.resource_title??""} maxLength={120}/></label>
+      <label>Resource link (https://)<input type="url" name={"resourceUrl"+day} defaultValue={m?.resource_url??""}/></label>
+      <label>Slides title<input name={"slidesTitle"+day} defaultValue={m?.slides_title??""} maxLength={120}/></label>
+      <label>Slides file (PPT, PPTX or PDF){m?.slides_url&&<small> · a file is already saved; choose a new one to replace it</small>}<input type="file" name={"slidesFile"+day} accept=".ppt,.pptx,.pdf"/></label>
+      {m?.slides_url&&<label className="bm-check"><input type="checkbox" name={"slidesRemove"+day} value="yes"/> Remove saved slides</label>}
+      <label>Recording link (https://)<input type="url" name={"recordingUrl"+day} defaultValue={ses(day)?.replay_url??""}/></label></fieldset>;})}
+     <fieldset className="lw-auto"><legend>Final assessment (CodeChef, optional)</legend>
+      <label>Title<input name={"resourceTitle"+FINAL_DAY} defaultValue={final?.resource_title??""} maxLength={120}/></label>
+      <label>Link<input type="url" name={"resourceUrl"+FINAL_DAY} defaultValue={final?.resource_url??""}/></label>
+      <label>Assessment title<input name={"assignmentTitle"+FINAL_DAY} defaultValue={final?.assignment_title??""} maxLength={120}/></label>
+      <label>Assessment link (codechef.com)<input type="url" name={"assignmentUrl"+FINAL_DAY} defaultValue={final?.assignment_url??""}/></label></fieldset>
+     <button className="btn primary" type="submit">Save resources</button></form></section>
+   <section className="panel bo-card s3a-card" aria-labelledby="rm-cert"><div className="s3a-card-head"><h2 id="rm-cert">Certificates</h2></div>
+    <p className="mutedbox">{passed?.issued??0} issued · {passed?.waiting??0} passed and waiting. Certificates are numbered with this batch ID.</p>
+    <form method="post" action="/admin/batches/room/action" className="formpanel"><input type="hidden" name="op" value="certificates"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
+     <button className="btn primary" type="submit" disabled={!(passed?.waiting)}>Issue certificates to passed students</button></form>
+    {state==="running"&&<form method="post" action="/admin/batches/room/action" className="formpanel"><input type="hidden" name="op" value="complete"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
+     <p>When the last class is over, mark the batch completed. The room stays open for recordings and certificates.</p><button className="btn secondary" type="submit">Mark batch completed</button></form>}</section>
+  </div></Frame>;
+}

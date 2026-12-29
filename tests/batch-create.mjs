@@ -39,5 +39,28 @@ try{
  assert.equal((await db.prepare("SELECT batch FROM course_settings WHERE slug=?").bind(slug).first()).batch,"batch-1");
  page=await (await req("/admin/batches?course="+slug,null,admin)).text();
  assert.match(page,/Batches already running/);assert.match(page,new RegExp(b1.toUpperCase()));assert.match(page,new RegExp(b2.toUpperCase()));
+
+ // Batch room: schedule, resources and certificates belong to the batch.
+ const room=async(data)=>scopedFetch(mf,"https://site.test/admin/batches/room/action",{method:"POST",headers:{...admin,"Content-Type":"application/x-www-form-urlencoded",Origin:"https://site.test"},body:new URLSearchParams(data).toString(),redirect:"manual"});
+ const roomPage=await (await req("/admin/batches/room?course="+slug+"&batch="+b1,null,admin)).text();
+ assert.match(roomPage,/Batch room/);assert.match(roomPage,/Asha One/);assert.doesNotMatch(roomPage,/Chitra Three/);assert.match(roomPage,/Class schedule/);assert.match(roomPage,/Resources, slides and recordings/);
+ assert.equal((await req("/admin/batches/room?course="+slug+"&batch=nope",null,admin)).status,404);
+ const dec=r=>decodeURIComponent(r.headers.get("Location").replace(/\+/g," "));
+ r=await room({op:"sessions",slug,batch:b1,sharedLive:"https://meet.example.com/room1",start1:"2099-01-10T18:00",end1:"2099-01-10T19:00",live1:"",replay1:""});
+ assert.match(dec(r),/ok=1.*schedule saved/i);
+ assert.equal((await db.prepare("SELECT starts_at FROM class_sessions WHERE slug=? AND batch=? AND day=1").bind(slug,b1).first()).starts_at,"2099-01-10T18:00");
+ assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM class_sessions WHERE slug=? AND batch=?").bind(slug,"batch-1").first()).n,0,"the other batch is untouched");
+ r=await room({op:"sessions",slug,batch:b1,start1:"2099-01-10T19:00",end1:"2099-01-10T18:00"});
+ assert.match(dec(r),/ok=0/);
+ r=await room({op:"materials",slug,batch:b1,recordingFields:"yes",resourceTitle1:"Notes",resourceUrl1:"https://example.com/notes",recordingUrl1:"https://example.com/rec1"});
+ assert.match(dec(r),/ok=1.*Resources saved/);
+ assert.equal((await db.prepare("SELECT resource_url FROM batch_learning_material WHERE slug=? AND batch=? AND day=1").bind(slug,b1).first()).resource_url,"https://example.com/notes");
+ assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM batch_learning_material WHERE slug=? AND batch=?").bind(slug,b2).first()).n,0);
+ r=await room({op:"certificates",slug,batch:b1});assert.match(dec(r),/ok=1.*0 certificates issued/);
+ r=await room({op:"complete",slug,batch:b1});assert.match(dec(r),/ok=1.*completed/);
+ assert.equal((await db.prepare("SELECT status FROM batch_archive WHERE slug=? AND batch=?").bind(slug,b1).first()).status,"completed");
+ r=await room({op:"complete",slug,batch:b1});assert.match(dec(r),/ok=0/);
+ assert.doesNotMatch(await (await req("/admin/batches?course="+slug,null,admin)).text(),/Asha One/,"students of a completed batch are not offered again");
+ r=await room({op:"sessions",slug,batch:"batch-9"});assert.equal(r.status,404);
  console.log("PASS: create batches from applicants, many batches per course");
 }finally{await mf.dispose();}

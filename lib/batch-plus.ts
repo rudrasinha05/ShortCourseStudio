@@ -119,7 +119,7 @@ export async function transferApplication(actor:string,applicationId:string,targ
 // A batch is a group of students who already applied and paid. Many batches can run for one course.
 // Running batches live in batch_archive (status "running"); the course's current batch stays the open intake.
 export type Applicant={id:string;name:string;email:string;college:string;batch:string;review:string;payment:string;createdAt:string};
-const runningBatches=async(slug:string)=>(await db().prepare("SELECT batch FROM batch_archive WHERE slug=? AND status='running'").bind(slug).all<{batch:string}>()).results.map(r=>r.batch);
+const runningBatches=async(slug:string)=>(await db().prepare("SELECT batch FROM batch_archive WHERE slug=? AND status IN ('running','completed')").bind(slug).all<{batch:string}>()).results.map(r=>r.batch);
 // Paid students of the course who are not in a running batch yet.
 export async function unassignedApplicants(slug:string,filters:{q?:string;college?:string}={}):Promise<Applicant[]>{
  const d=db(),running=await runningBatches(slug);
@@ -273,4 +273,14 @@ export async function batchOverview(now=Date.now()):Promise<BatchRow[]>{
    alert:minStudentsAlert(x,enrolled,rule.closes_at,now),minStudents:x.minStudents??null,attendanceMin:x.attendanceMin??null,opensAt:x.opensAt??"",completedAt:x.completedAt??"",autoClose:!!x.autoClose,autoComplete:!!x.autoComplete,confirmedAt:x.confirmedAt??"",feeText:priceText(c.feePaise)});
  }
  return out;
+}
+
+// Marks a batch created from applicants as completed. Its room stays open for recordings and certificates.
+export async function completeRunningBatch(actor:string,slug:string,batch:string):Promise<Result>{
+ const d=db();
+ const r=await d.prepare("UPDATE batch_archive SET status='completed' WHERE slug=? AND batch=? AND status='running'").bind(slug,batch).run();
+ if(!r.meta.changes)return bad("This batch is not running.");
+ await saveExtras(slug,batch,{...(await getExtras(slug,batch)),completedAt:new Date().toISOString()});
+ await audit(actor,"batch completed",slug+"/"+batch);
+ return okay("Batch "+batch.toUpperCase()+" marked completed.");
 }

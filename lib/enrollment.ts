@@ -176,3 +176,10 @@ export async function markRefunded(row:Application,paymentId:string){
  const result=await db().prepare("UPDATE applications SET payment_state='refunded',class_access=0 WHERE id=? AND payment_id=? AND payment_state IN ('paid','test_paid')").bind(row.id,paymentId).run();
  return result.meta.changes===1;
 }
+
+// True for the course's current batch and for any batch created from applicants (running or completed).
+export async function batchIsLive(slug:string,batch:string){
+ const c=await lookup(slug);
+ if(c&&c.batch===batch)return true;
+ return !!await db().prepare("SELECT 1 AS ok FROM batch_archive WHERE slug=? AND batch=? AND status IN ('running','completed')").bind(slug,batch).first();
+}

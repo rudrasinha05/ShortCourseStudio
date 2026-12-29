@@ -6,7 +6,7 @@ import {FINAL_DAY,LEGACY_FINAL_DAY,courseDayCount,dayList} from "./course-days";
 import {z} from "zod";
 import {nextCertificateNumber,certificatePattern,batchKeyPattern,nextBatchKey,courseIdFor,courseCode} from "./ids";
 import {setCourseProgram} from "./programs";
-import {db,enrolledSql,getCourses,lookup,paidStatesSql,paymentAmount,type Application} from "./enrollment";
+import {batchIsLive,db,enrolledSql,getCourses,lookup,paidStatesSql,paymentAmount,type Application} from "./enrollment";
 import {PAISE,registrationSlug} from "./courses";
 import {readAdminSchedule} from "./batch-schedule";
 import {assignFacultyToBatch} from "./portals";
@@ -408,7 +408,7 @@ export async function getMaterials(slug:string,batch:string){
 }
 export async function saveMaterials(actor:string,val:Reader,file:(name:string)=>File|undefined=()=>undefined){
  const slug=val("slug"),batch=val("batch"),c=await lookup(slug);
- if(!c||registrationSlug(slug)!==slug||c.batch!==batch)return false;
+ if(!c||registrationSlug(slug)!==slug||!await batchIsLive(slug,batch))return false;
  const dayCount=await courseDayCount(slug);
  const before=await getMaterials(slug,batch);
  const keep=(day:number)=>before.find(b=>b.day===day);
