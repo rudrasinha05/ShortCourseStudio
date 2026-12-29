@@ -14,10 +14,10 @@ function whatsappReady(){return !!(settings.FAST2SMS_API_KEY&&settings.FAST2SMS_
 const twilioReady=()=>!!(settings.TWILIO_ACCOUNT_SID&&settings.TWILIO_AUTH_TOKEN&&settings.TWILIO_FROM);
 async function sendWhatsapp(target:string,code:string){
  const q=new URLSearchParams({message_id:settings.FAST2SMS_WA_MESSAGE_ID??"",phone_number_id:settings.FAST2SMS_WA_PHONE_NUMBER_ID??"",numbers:target.slice(3),variables_values:code});
- const r=await fetch("https://www.fast2sms.com/dev/whatsapp?"+q.toString().replace(/%7C/g,"|"),{method:"GET",redirect:"manual",signal:AbortSignal.timeout(8000),headers:{authorization:settings.FAST2SMS_API_KEY??""}});
+ const r=await fetch("https://www.fast2sms.com/dev/whatsapp?"+q.toString().replace(/%7C/g,"|"),{method:"GET",redirect:"manual",signal:AbortSignal.timeout(20000),headers:{authorization:settings.FAST2SMS_API_KEY??""}});
  if(!r.ok)return false;
- const j=await r.json().catch(()=>null) as {status?:unknown}|null;
- return !!j&&(j.status===true||j.status==="true");
+ const j=await r.json().catch(()=>null) as {status?:unknown;return?:unknown}|null;
+ return !!j&&(j.status===true||j.status==="true"||j.return===true||j.return==="true");
 }
 // Indian 10-digit numbers get +91; others must carry their country code. Returns "" when invalid.
 export function normalizePhone(raw:string){

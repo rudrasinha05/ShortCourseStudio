@@ -23,10 +23,10 @@ export async function sendWhatsappNotice(t:WaTemplate,rawPhone:string,values:str
  const s=settings();
  try{
   const q=new URLSearchParams({message_id:s["FAST2SMS_WA_ID_"+t]??"",phone_number_id:s.FAST2SMS_WA_PHONE_NUMBER_ID??"",numbers:number,variables_values:values.map(clean).join("|")});
-  const r=await fetch("https://www.fast2sms.com/dev/whatsapp?"+q.toString().replace(/%7C/g,"|"),{method:"GET",redirect:"manual",signal:AbortSignal.timeout(8000),headers:{authorization:s.FAST2SMS_API_KEY??""}});
+  const r=await fetch("https://www.fast2sms.com/dev/whatsapp?"+q.toString().replace(/%7C/g,"|"),{method:"GET",redirect:"manual",signal:AbortSignal.timeout(20000),headers:{authorization:s.FAST2SMS_API_KEY??""}});
   if(!r.ok)return false;
-  const j=await r.json().catch(()=>null) as {status?:unknown}|null;
-  return !!j&&(j.status===true||j.status==="true");
+  const j=await r.json().catch(()=>null) as {status?:unknown;return?:unknown}|null;
+  return !!j&&(j.status===true||j.status==="true"||j.return===true||j.return==="true");
  }catch{return false;}
 }
 // Sends only when the student ticked the WhatsApp opt-in on the application form.
