@@ -6,6 +6,7 @@ import {TRACKS,cDayNumber} from "./courses";
 import {MAX_COURSE_DAYS} from "./course-days";
 import {codePattern,refPattern} from "./form-workflows";
 import {getApplication} from "./enrollment";
+import {expertOkSql} from "./expert-gate";
 
 export type Identity={id:string;email:string};
 export function requestIdentity(h:Pick<Headers,"get">):Identity|null{
@@ -141,7 +142,7 @@ export async function submitProposal(faculty:Faculty,val:(name:string)=>string,s
   }
   const {title,track,format}=metadata.data;
   const url=syllabus?"/api/faculty-syllabus?id="+id:x?.syllabusUrl??"";
-  const r=await db().prepare("INSERT INTO faculty_proposals (id,faculty_id,title,track,format,summary,outcome,level,tools,syllabus_url,days,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1)").bind(id,faculty.id,title,track,format,x?.summary??"",x?.outcome??"",x?.level??"",x?.tools??"",url,JSON.stringify(x?.days??[]),new Date().toISOString(),faculty.id).run();
+  const r=await db().prepare("INSERT INTO faculty_proposals (id,faculty_id,title,track,format,summary,outcome,level,tools,syllabus_url,days,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1 AND "+expertOkSql("faculty_profiles.id")+")").bind(id,faculty.id,title,track,format,x?.summary??"",x?.outcome??"",x?.level??"",x?.tools??"",url,JSON.stringify(x?.days??[]),new Date().toISOString(),faculty.id).run();
   if(r.meta.changes){
    const prog=val("program").trim();
    if(prog&&prog!=="step")await setCourseProgram("faculty "+faculty.id,"faculty-"+id,prog).catch(()=>false);
@@ -165,7 +166,7 @@ export async function proposalDocument(id:string,user:Identity|null,admin:boolea
 export async function reviewProposal(id:string,decision:string,val?:(name:string)=>string){
  if(!uuid.safeParse(id).success||!["approved","declined"].includes(decision))return false;
  const d=db(), slug=proposalSlug(id);
- const guard="status='submitted' AND EXISTS (SELECT 1 FROM faculty_profiles f WHERE f.id=faculty_proposals.faculty_id AND f.active=1)";
+ const guard="status='submitted' AND EXISTS (SELECT 1 FROM faculty_profiles f WHERE f.id=faculty_proposals.faculty_id AND f.active=1 AND "+expertOkSql("f.id")+")";
  if(decision==="declined")return !!(await d.prepare("UPDATE faculty_proposals SET status='declined' WHERE id=? AND status='submitted'").bind(id).run()).meta.changes;
  const pending=await d.prepare("SELECT title,track,format,days,faculty_id FROM faculty_proposals WHERE id=? AND "+guard).bind(id).first<Pick<Proposal,"title"|"track"|"format"|"days"|"faculty_id">>();
  if(!pending)return false;
@@ -200,7 +201,7 @@ export async function recordAssignment(val:(name:string)=>string,actor="owner AP
  const course=(await getCourses()).find(c=>c.slug===slug&&c.batch===batch)||(await getCourses()).find(c=>c.slug===slug&&!!batch)&&await d.prepare("SELECT 1 AS ok FROM batch_archive WHERE slug=? AND batch=? AND status='running'").bind(slug,batch).first();
  if(!course)return false;
  const write=d.prepare(`INSERT INTO faculty_assignments (slug,batch,faculty_id,earned,paid)
-   SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1)
+   SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1 AND ${expertOkSql("faculty_profiles.id")})
    AND (COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? OR EXISTS(SELECT 1 FROM batch_archive WHERE slug=? AND batch=? AND status='running'))
    ON CONFLICT(slug,batch) DO UPDATE SET faculty_id=excluded.faculty_id,earned=excluded.earned,paid=excluded.paid
    WHERE faculty_assignments.faculty_id=excluded.faculty_id OR (
@@ -211,7 +212,7 @@ export async function recordAssignment(val:(name:string)=>string,actor="owner AP
  SELECT ?,?,?,?,?,COALESCE(a.earned,0),?,COALESCE(a.paid,0),?
  FROM (SELECT 1) seed LEFT JOIN faculty_assignments a ON a.slug=? AND a.batch=?
  WHERE (COALESCE(a.earned,0)<>? OR COALESCE(a.paid,0)<>?)
- AND EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1)
+ AND EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1 AND ${expertOkSql("faculty_profiles.id")})
  AND (COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? OR EXISTS(SELECT 1 FROM batch_archive WHERE slug=? AND batch=? AND status='running'))
  AND (a.faculty_id IS NULL OR a.faculty_id=? OR (a.earned=0 AND a.paid=0 AND NOT EXISTS
  (SELECT 1 FROM faculty_progress p WHERE p.slug=? AND p.batch=?)))`).bind(slug,batch,faculty,actor,new Date().toISOString(),earned,paid,slug,batch,earned,paid,faculty,slug,batch,slug,batch,faculty,slug,batch);

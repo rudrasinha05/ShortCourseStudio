@@ -1,4 +1,5 @@
 import "../../batch-ops/batch-ops.css";
+import {assignableFaculty} from "@/lib/expert";
 import "../../s3-admin.css";
 import "../batches.css";
 import {headers} from "next/headers";
@@ -32,7 +33,8 @@ export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}
     d.prepare("SELECT SUM(CASE WHEN l.certificate_id IS NULL THEN 1 ELSE 0 END) AS waiting,SUM(CASE WHEN l.certificate_id IS NOT NULL THEN 1 ELSE 0 END) AS issued FROM applications a JOIN learning_records l ON l.application_id=a.id WHERE a.slug=? AND a.batch=? AND "+enrolledSql("a.")+" AND l.result='passed'").bind(slug,batch).first<{waiting:number|null;issued:number|null}>(),
     getAssessments(slug,batch),
   ]);
-  const faculty=((await adminDashboard().catch(()=>null))?.faculty??[]).filter(f=>f.active);
+  const eligible=new Set((await assignableFaculty().catch(()=>[])).map(f=>f.id));
+  const faculty=((await adminDashboard().catch(()=>null))?.faculty??[]).filter(f=>f.active&&eligible.has(f.id));
   const assigned=(await d.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch=?").bind(slug,batch).first<{faculty_id:string}>())?.faculty_id??"";
   const days=dayList(dayCount),mat=(day:number)=>materials.find(m=>m.day===day),ses=(day:number)=>(sessions as {day:number;starts_at:string;ends_at:string;live_url:string;replay_url:string}[]).find(s=>s.day===day);
   const final=mat(FINAL_DAY);

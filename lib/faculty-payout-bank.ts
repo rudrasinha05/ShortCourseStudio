@@ -45,7 +45,7 @@ export async function savePayoutBank(faculty:Pick<Faculty,"id"|"email">,form:URL
  if(form.get("confirm")?.trim()!==details.data.account)return "mismatch";
  const sealed=await encrypt(faculty.id,details.data);
  const updated=await db().prepare(`INSERT INTO faculty_payout_accounts (faculty_id,encrypted_details,updated_at)
-  SELECT id,?,? FROM faculty_profiles WHERE id=? AND email=? AND active=1
+  SELECT id,?,? FROM faculty_profiles WHERE id=? AND email=? AND active=1 AND NOT EXISTS (SELECT 1 FROM expert_profiles ep WHERE ep.faculty_id=faculty_profiles.id AND ep.review_status<>'approved')
   ON CONFLICT(faculty_id) DO UPDATE SET encrypted_details=excluded.encrypted_details,updated_at=excluded.updated_at`)
   .bind(sealed,new Date().toISOString(),faculty.id,faculty.email).run();
  return updated.meta.changes?"saved":"unavailable";

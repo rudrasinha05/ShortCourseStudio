@@ -33,6 +33,7 @@ export async function decideInvite(desk:Desk,id:string,decision:string,noteText:
  if(decision==="accepted"){
   const held=await d.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch=?").bind(row.slug,row.batch).first<{faculty_id:string}>();
   if(held&&held.faculty_id!==desk.faculty.id)return "unavailable" as const;
+  if(await d.prepare("SELECT 1 x FROM expert_profiles WHERE faculty_id=? AND review_status<>'approved'").bind(desk.faculty.id).first())return "unavailable" as const;
  }
  const upd=await d.prepare("UPDATE faculty_batch_invites SET status=?,note=?,decided_at=? WHERE id=? AND faculty_id=? AND status='pending'").bind(decision,note,now,id,desk.faculty.id).run();
  if(!upd.meta.changes)return "already" as const;

@@ -12,6 +12,7 @@ import {redirect} from "next/navigation";
 import {ArrowRight,BookOpen,ClipboardPlus,KeyRound,LayoutDashboard,LifeBuoy,UserRound,Wallet} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {PortalAccount,PortalNotice,Stats} from "@/app/portal-ui";
+import {expertStatusOf} from "@/lib/expert";
 import {facultyDashboard,facultyFor,facultyStatusFor,provisionFacultyProfile,money,proposalSlug,teachingDays} from "@/lib/portals";
 import {getCourses} from "@/lib/enrollment";
 import {PenaltyField} from "@/app/penalty-field";
@@ -83,6 +84,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
  const [materials,rosters,tests,perf,studentLearning,idMap]=view==="teaching"?await Promise.all([Promise.all(assignments.map(a=>getMaterials(a.slug,a.batch))),Promise.all(assignments.map(a=>batchRoster(a.slug,a.batch))),Promise.all(assignments.map(a=>getAssessments(a.slug,a.batch))),Promise.all(assignments.map(a=>batchPerformance(a.slug,a.batch))),Promise.all(assignments.map(a=>batchStudentLearning(a.slug,a.batch))),courseAndBatchIds(courses)]):[[],[],[],[],[],null];
  const income=assignments.reduce((n,a)=>n+a.earned,0),paid=assignments.reduce((n,a)=>n+a.paid,0);
  const revisions=proposals.filter(x=>x.status==="revision_requested");
+ const expertStatus=view==="overview"?await expertStatusOf(faculty.id):null;
  const stats=[["Assigned batches",assignments.length,"teaching"],["Completed classes",progress.length,"teaching"],["Awaiting review",proposals.filter(x=>x.status==="submitted").length,"proposals"]] as const;
  const actions=[
   {label:"Manage assigned batches",help:"Check class timings and record progress.",view:"teaching",icon:BookOpen},
@@ -101,6 +103,7 @@ export default async function Faculty({searchParams}:{searchParams:Promise<{mess
     {view==="overview"&&<>
      <div className="admin-metrics" aria-label="Key numbers">{stats.map(([label,value,target])=><a key={label} href={url(target)}><span>{label}</span><strong>{value}</strong><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
      {revisions.length>0&&<p className="mutedbox faculty-revision-banner" role="status"><strong>{revisions.length} course proposal{revisions.length===1?" needs":"s need"} revision.</strong> <a className="textlink" href={url("proposals")}>Review feedback and submit an update</a></p>}
+     {expertStatus&&<p className="mutedbox" role="status"><strong>Expert registration: {expertStatus.replaceAll("_"," ")}.</strong> <a className="textlink" href="/faculty/expert">Open expert workspace</a></p>}
      {assignments.length===0&&proposals.length===0&&<p className="mutedbox">No batches are assigned to you yet, and you have not submitted a course proposal. Start with a proposal or check back after an administrator assigns a batch.</p>}
      <section className="portal-section"><h2>Quick actions</h2><div className="admin-quick-grid">{actions.map(({label,help,view,icon:Icon})=><a className="panel admin-quick-card" href={url(view)} key={view}><span className="admin-icon"><Icon size={19} aria-hidden="true"/></span><span><strong>{label}</strong><small>{help}</small></span><ArrowRight size={16} aria-hidden="true"/></a>)}</div></section>
      {faculty.bio&&<section className="panel portal-panel" aria-label="My faculty bio"><h2>My bio</h2><p>{faculty.bio}</p><a className="textlink" href={url("profile")}>View profile</a></section>}
