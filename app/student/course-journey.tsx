@@ -198,7 +198,7 @@ export function CourseJourneyTimeline({
     <section className="k-help-mint-card">
      <h4>Need help?</h4>
      <p>Pick a topic and we reply here. We will never ask for your OTP or private tracking code.</p>
-     <a className="btn secondary" href="/student?view=support">Open Student Support</a>
+     <a className="btn secondary" href="/student?view=support">Student Support</a>
     </section>
    </aside>
   </div>

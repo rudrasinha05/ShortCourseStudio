@@ -32,7 +32,7 @@ export default async function Contact(){
    <span className="eyebrow"><i/>CONTACT US</span>
    <h1>We are happy to help</h1>
    <p>{SITE_NAME} runs short courses at {INSTITUTE}, Greater Noida, with the {DEPARTMENT}. Reach the organiser, or open Student Support from your Dashboard for anything about an application or payment.</p>
-   <div className="contact-hero-actions"><a className="btn primary" href="/student?view=support"><LifeBuoy size={17} aria-hidden="true"/> Open Student Support</a><a className="btn secondary" href="/application-status">Check an application</a></div>
+   <div className="contact-hero-actions"><a className="btn primary" href="/student?view=support"><LifeBuoy size={17} aria-hidden="true"/> Student Support</a><a className="btn secondary" href="/application-status">Check an application</a></div>
   </div></header>
   <div className="wrap contact-body">
    <ul className="contact-cards" aria-label="Organiser details">
@@ -51,11 +51,11 @@ export default async function Contact(){
       <p>For a correction or a payment question, open Student Support and pick the application. Replies appear in your Dashboard.</p>
       <ol className="contact-steps">
        <li><span>1</span><div><strong>Sign in</strong><small>Use Sign in / Sign up and open your Dashboard.</small></div></li>
-       <li><span>2</span><div><strong>Open Student Support</strong><small>Pick the application you need help with.</small></div></li>
+       <li><span>2</span><div><strong>Student Support</strong><small>Pick the application you need help with.</small></div></li>
        <li><span>3</span><div><strong>Share your application reference</strong><small>It helps us find your record quickly.</small></div></li>
       </ol>
       <p className="contact-safe"><ShieldCheck size={18} aria-hidden="true"/><span>Never send your tracking code, card details, bank password or UPI PIN to anyone.</span></p>
-      <div className="actions"><a className="btn primary" href="/student?view=support">Open Student Support</a><a className="btn secondary" href="/application-status">Check an application</a></div>
+      <div className="actions"><a className="btn primary" href="/student?view=support">Student Support</a><a className="btn secondary" href="/application-status">Check an application</a></div>
      </section>
     </div>
     <aside className="contact-aside" aria-label="Policies, guides and portals">

@@ -110,7 +110,7 @@ export default async function ApplicationStatus({searchParams}:{searchParams:Pro
     {row?lookupForm:<div className="s3-card s3-card-mint">
      <h3>Need help?</h3>
      <p>If your bank shows a debit or you lost your private tracking code, contact support with your application reference. Never pay twice for the same application.</p>
-     <a className="btn secondary" href="/student?view=support">Open Student Support</a>
+     <a className="btn secondary" href="/student?view=support">Student Support</a>
     </div>}
    </aside>
   </div>

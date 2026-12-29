@@ -1824,9 +1824,10 @@ html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible 
 .profile-menu-panel a:hover,.profile-menu-panel button:hover{background:var(--soft)}
 .profile-menu-panel form{margin:0;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
 @media(min-width:661px){
- .nav>nav:has(>.profile-menu)>a.profile-nav,.nav>nav:has(>.profile-menu)>a[href="/student"],.nav>nav:has(>.profile-menu)>a[href="/help"],.nav>nav:has(>.profile-menu)>.theme-toggle,.nav>nav:has(>.profile-menu)>.header-signout{display:none}
+ .nav>nav:has(>.profile-menu:not(.profile-menu-guest))>a.profile-nav,.nav>nav:has(>.profile-menu:not(.profile-menu-guest))>a[href="/student"],.nav>nav:has(>.profile-menu:not(.profile-menu-guest))>a[href="/help"],.nav>nav:has(>.profile-menu:not(.profile-menu-guest))>.theme-toggle,.nav>nav:has(>.profile-menu:not(.profile-menu-guest))>.header-signout{display:none}
 }
-@media(max-width:660px){.profile-menu{display:none}}
+@media(max-width:660px){.nav>nav>a[href="/help"],.nav>nav:has(>.profile-menu)>a.profile-nav,.nav>nav:has(>.profile-menu:not(.profile-menu-guest))>.header-signout,.nav>nav:has(>.profile-menu-guest)>a.portal-auth-link{display:none}.profile-menu{margin-inline-start:auto}}
+@media(min-width:661px){.profile-menu-guest{display:none}}
 /* Programs dropdown (desktop). Phones show the plain STEP link instead. */
 .programs-menu{position:relative;display:inline-flex}
 .programs-menu-btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}

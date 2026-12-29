@@ -93,7 +93,7 @@ export const HELP_TOPICS: readonly HelpArticle[] = [
     body: "In the Student Portal, pick your application and request a correction, ask about payment or send another question. Replies appear in the portal.",
     category: "Support",
     href: "/student?view=support",
-    cta: "Open Student Support",
+    cta: "Student Support",
   },
   {
     id: "help-recovery",
