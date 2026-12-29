@@ -1,0 +1,27 @@
+/* "Host your program" page: hero with a clear next step, four benefit cards, a 4-step path and the enquiry form. */
+.host-hero{padding-top:30px;padding-bottom:6px}
+.host-hero .eyebrow{display:inline-block;margin-bottom:10px}
+.host-hero h1{margin:0 0 12px;max-width:20ch;font-size:clamp(2rem,5vw,3.1rem);line-height:1.08;letter-spacing:-.01em}
+.host-lead{margin:0;max-width:60ch;font-size:clamp(1rem,2vw,1.15rem);line-height:1.6;color:var(--muted)}
+.host-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.host-cta .btn{min-height:var(--tap);display:inline-flex;align-items:center;justify-content:center}
+.host-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:30px 0 0;padding:0}
+.host-benefit{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:18px 18px 20px;min-width:0}
+.host-benefit .glance-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);margin-bottom:14px}
+.host-benefit dt{font-weight:700;color:var(--ink);margin:0 0 6px;font-size:1.02rem}
+.host-benefit dd{margin:0;color:var(--muted);font-size:.95rem;line-height:1.55}
+.host-section{padding-top:44px}
+.host-section>h2{margin:0 0 18px;font-size:clamp(1.5rem,3vw,2rem)}
+.host-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:host-step}
+.host-steps li{position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-card);padding:18px 18px 20px;min-width:0}
+.host-steps li::before{counter-increment:host-step;content:counter(host-step);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:750;margin-bottom:12px}
+.host-steps li:not(:last-child)::after{content:"";position:absolute;top:35px;left:calc(18px + 34px + 8px);right:-14px;height:2px;background:var(--line-strong);z-index:0}
+.host-steps strong{display:block;color:var(--ink);font-size:1rem;line-height:1.45;font-weight:650}
+.host-enquiry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:start}
+.host-enquiry-side h2{margin:0 0 10px;font-size:clamp(1.5rem,3vw,2rem)}
+.host-enquiry-side p{margin:0 0 10px;color:var(--muted);line-height:1.6}
+.host-enquiry .panel{margin:0}
+.host-form-end{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:6px}
+.host-form-end .admin-field-hint{margin:0}
+@media(max-width:980px){.host-benefits,.host-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.host-steps li::after{display:none}.host-enquiry{grid-template-columns:1fr}}
+@media(max-width:560px){.host-benefits,.host-steps{grid-template-columns:1fr}.host-cta .btn{width:100%}.host-hero{padding-top:18px}}

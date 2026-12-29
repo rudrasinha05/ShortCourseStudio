@@ -1,4 +1,5 @@
 import "@/app/public-restyle.css";
+import "./host-page.css";
 import {Frame} from "@/app/ui";
 import {INSTITUTION_KINDS} from "@/lib/institution-enquiries";
 import {publicPageMetadata} from "@/lib/seo";
@@ -27,13 +28,14 @@ export default async function Host({searchParams}:{searchParams:Promise<{status?
  const {status}=await searchParams;
  const msg=status?messages[status]:undefined;
  return <Frame hideInstitution>
-  <section className="wrap home-section"><span className="eyebrow">FOR INSTITUTIONS</span><h1>Host your program on Short Course Studio</h1>
-   <p>Colleges, schools and institutes can run their own short-term courses on emerging technologies without building a platform.</p>
-   <dl className="glance-facts">{POINTS.map(({icon:Icon,title,body})=><div className="glance-card" key={title}><span className="glance-icon" aria-hidden="true"><Icon size={21}/></span><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
+  <section className="wrap host-hero"><span className="eyebrow">FOR INSTITUTIONS</span><h1>Host your program on Short Course Studio</h1>
+   <p className="host-lead">Colleges, schools and institutes can run their own short-term courses on emerging technologies without building a platform.</p>
+   <div className="host-cta"><a className="btn primary" href="#enquiry">Send an enquiry</a><a className="btn secondary" href="#how">See how it works</a></div>
+   <dl className="host-benefits">{POINTS.map(({icon:Icon,title,body})=><div className="host-benefit" key={title}><span className="glance-icon" aria-hidden="true"><Icon size={21}/></span><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
   </section>
-  <section className="wrap home-section"><h2>How it works</h2><ol className="contact-steps">{STEPS.map((t,i)=><li key={t}><span>{i+1}</span><div><strong>{t}</strong></div></li>)}</ol></section>
-  <section className="wrap home-section" id="enquiry"><h2>Send an enquiry</h2>
-   {msg&&<p className={msg[1]?"success":"mutedbox"} role={msg[1]?"status":"alert"}>{msg[0]}</p>}
+  <section className="wrap host-section" id="how"><h2>How it works</h2><ol className="host-steps">{STEPS.map(t=><li key={t}><strong>{t}</strong></li>)}</ol></section>
+  <section className="wrap host-section host-enquiry" id="enquiry"><div className="host-enquiry-side"><h2>Send an enquiry</h2><p>Tell us about your institution and the program you have in mind. We will call or email you to take it forward.</p></div>
+   <div>{msg&&<p className={msg[1]?"success":"mutedbox"} role={msg[1]?"status":"alert"}>{msg[0]}</p>}
    <form action="/host/submit" method="post" className="panel formpanel">
     <div className="portal-fields">
      <label>Institution name<input name="institution" required minLength={2} maxLength={160}/></label>
@@ -48,9 +50,9 @@ export default async function Host({searchParams}:{searchParams:Promise<{status?
     </div>
     <label>Tell us about the program you want to run<textarea name="message" required minLength={10} maxLength={1500}/></label>
     <div aria-hidden="true" style={{position:"absolute",left:"-9999px",height:0,overflow:"hidden"}}><label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-    <p className="admin-field-hint">We use these details only to reply to your enquiry.</p>
-    <button className="btn primary">Send enquiry</button>
-   </form>
+    <div className="host-form-end"><p className="admin-field-hint">We use these details only to reply to your enquiry.</p>
+    <button className="btn primary">Send enquiry</button></div>
+   </form></div>
   </section>
  </Frame>;
 }
