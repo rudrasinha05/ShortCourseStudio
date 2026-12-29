@@ -34,7 +34,7 @@ export default async function StepPage(){
     <p>The Skill Training and Enhancement Program (STEP) by {INSTITUTE} empowers students through faculty-led, industry-aligned certification courses that bridge academic learning and real-world application. Through hands-on training and CodeChef-verified assessments, STEP strengthens technical expertise, validates competencies and enhances career readiness.</p>
     <div className="actions"><a className="btn primary" href="/courses?program=step">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={brochure} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
    </div>
-   <Hero3D chips={["Faculty-led courses","Industry-aligned","CodeChef-verified assessments"]}/>
+   <Hero3D logo="/gl-bajaj-emblem.png" chips={["Faculty-led courses","Industry-aligned","CodeChef-verified assessments"]}/>
   </div></section>
 
   <section className="wrap home-section home-glance" data-reveal id="step-facts"><aside className="programme-glance" aria-labelledby="step-facts-title">
@@ -44,7 +44,7 @@ export default async function StepPage(){
 
   <CertificatePreview/>
 
-  <GlBajajAtAGlance/>
+  <GlBajajAtAGlance program="STEP"/>
 
   <section className="programme" id="programme-overview" data-reveal><div className="wrap programme-content">
    <section aria-label="Departments">

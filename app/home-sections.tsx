@@ -45,9 +45,9 @@ export function SubjectTracks({courses}:{courses:Listed[]}){
 }
 
 /** About GL Bajaj, built only from facts the institute publishes on its own website. */
-export function GlBajajAtAGlance(){
+export function GlBajajAtAGlance({program}:{program?:string}={}){
  return <section className="home-glb" data-reveal id="gl-bajaj" aria-labelledby="glb-title"><div className="wrap">
-  <div className="section-head"><div><span className="eyebrow">YOUR INSTITUTE</span><h2 id="glb-title">About GL Bajaj</h2></div><a className="textlink" href={GLB_SITE} target="_blank" rel="noopener noreferrer">Visit glbitm.org <ExternalLink size={14} aria-hidden="true"/></a></div>
+  <div className="section-head"><div><span className="eyebrow">{program?program+" · YOUR INSTITUTE":"YOUR INSTITUTE"}</span><h2 id="glb-title">{program?program+" at GL Bajaj":"About GL Bajaj"}</h2></div><a className="textlink" href={GLB_SITE} target="_blank" rel="noopener noreferrer">Visit glbitm.org <ExternalLink size={14} aria-hidden="true"/></a></div>
   <p className="home-glb-intro">{INSTITUTE} is in Knowledge Park 3, Greater Noida. These short courses are offered with its Department of Computer Science and Engineering (Artificial Intelligence) and the Career Development Cell.</p>
   <ul className="home-glb-badges" aria-label="Recognition">{GLB_RECOGNITION.map(([big,title,note])=><li key={title}><strong>{big}</strong><span>{title}</span><small>{note}</small></li>)}</ul>
   <div className="home-glb-grid">

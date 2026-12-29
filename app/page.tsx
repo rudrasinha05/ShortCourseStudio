@@ -61,6 +61,9 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const todayIst=istToday();
  const tipSlides=toSlides(pickDailyTips(TIPS.length,todayIst).map(i=>({n:i+1,text:TIPS[i][1],chapter:TIP_CHAPTERS[TIPS[i][0]]})));
  const notices=[...(content.notices??[])].filter(n=>n.date<=todayIst).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ const toolCount=new Map<string,{name:string;n:number}>();
+ for(const c of courses)for(const raw of (c.tools||"").split(/[,;\n]|\band\b/i)){const name=raw.trim().replace(/\.$/,"");if(name.length<2||name.length>40||/announced|^tbd$|^none$/i.test(name))continue;const k=name.toLowerCase();const e=toolCount.get(k);if(e)e.n++;else toolCount.set(k,{name,n:1});}
+ const tools=[...toolCount.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).slice(0,18);
  const partners=content.partners?.length?content.partners:DEFAULT_PARTNERS;
  const stats=[[String(listed.length),"Courses"],["Instructor-led","Short courses"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
 
@@ -120,10 +123,15 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
 
 
   <section className="home-partners" data-reveal aria-label="Partners"><div className="wrap">
-   <div className="section-head"><div><span className="eyebrow">CONNECTED PLATFORMS</span><h2>Learn on tools the industry uses</h2></div></div>
+   <div className="section-head"><div><span className="eyebrow">CONNECTED PLATFORMS</span><h2>Where you learn and get assessed</h2></div></div>
    <ul className="partner-row">{partners.map(p=>{const brand=p.logo?"":/code ?chef/i.test(p.name)?"codechef":/webex/i.test(p.name)?"webex":"";const body=<><span className={"partner-logo"+(p.logo||brand?" has-logo":"")}>{p.logo?<img src={p.logo} alt="" aria-hidden="true" width={44} height={44} loading="lazy"/>:brand?<BrandMark brand={brand}/>:/code/i.test(p.name)?<CodeXml size={30} aria-hidden="true"/>:/webex|cisco|meet|zoom/i.test(p.name)?<Video size={30} aria-hidden="true"/>:<Building2 size={30} aria-hidden="true"/>}</span><strong className="partner-mark">{p.name}</strong><small>{p.role}</small></>;
     return <li key={p.name}><PartnerSpinCard href={p.url}>{body}</PartnerSpinCard></li>;})}</ul>
   </div></section>
+
+  {tools.length>0&&<section className="wrap home-section home-tools" data-reveal aria-labelledby="home-tools-title">
+   <div className="section-head"><div><span className="eyebrow">TOOLS IN OUR COURSES</span><h2 id="home-tools-title">Learn on tools the industry uses</h2></div></div>
+   <ul className="home-tools-chips">{tools.map(t=><li key={t.name}>{t.name}</li>)}</ul>
+  </section>}
 
   <section className="wrap home-section home-step" data-reveal id="step"><div className="programme-glance">
    <div className="glance-header"><div><span className="eyebrow">PROGRAMME</span><h2>STEP: Skill Training and Enhancement Program</h2><p className="glance-subtitle">Faculty-led, industry-aligned certification courses with hands-on training and CodeChef-verified assessments, so what you study turns into skills you can show.</p></div><a className="btn primary" href="/programs/step">Know about STEP <ArrowRight size={16} aria-hidden="true"/></a></div>

@@ -1842,3 +1842,5 @@ html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible 
 .program-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .program-card{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line,#e5e7eb);border-top:4px solid var(--program-colour,#0f766e);border-radius:14px;background:var(--panel,#fff);text-decoration:none;color:inherit}
 .program-card h3{margin:0}.program-card small{opacity:.75}
+.home-tools-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.home-tools-chips li{padding:10px 16px;border:1px solid var(--line,#d1d5db);border-radius:999px;background:var(--panel,#fff);font-weight:600}
