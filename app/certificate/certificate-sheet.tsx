@@ -8,6 +8,8 @@ export type CertificateSheetProps={
  duration?:string;coursePeriod?:string;verifyUrl?:string;qr?:CertificateQr|null;sample?:boolean;
  // Retained for compatibility with existing callers; not displayed on the certificate.
  courseId?:string;batchId?:string;
+ // Programme the certificate belongs to. Defaults to STEP with the GL Bajaj marks.
+ programName?:string;glb?:boolean;
 };
 const SAMPLE_VERIFY_URL="https://www.shortcoursestudio.in/certificate";
 const SAMPLE_QR=qrSvgPath(encodeQrMatrix(SAMPLE_VERIFY_URL));
@@ -17,7 +19,7 @@ function fittedFont(value:string,base:number,min:number,limit:number){
  return `${Math.max(min,Math.min(base,base*limit/Math.max(value.length,1)))}cqw`;
 }
 
-export function CertificateSheet({name,course,issuedOn,certId,duration,coursePeriod,verifyUrl,qr,sample=false}:CertificateSheetProps){
+export function CertificateSheet({name,course,issuedOn,certId,duration,coursePeriod,verifyUrl,qr,sample=false,programName="STEP",glb=true}:CertificateSheetProps){
  const verification=verifyUrl||SAMPLE_VERIFY_URL;
  const shortUrl=verification.replace(/^https?:\/\//,"");
  const shownQr=sample?SAMPLE_QR:qr;
@@ -33,7 +35,7 @@ export function CertificateSheet({name,course,issuedOn,certId,duration,coursePer
   {["tl","tr","bl","br"].map(c=><span key={c} className={"cs-corner "+c} aria-hidden="true"/>)}
   <div className="cs-body">
    <header className="cs-head">
-    <div className="cs-brand"><img src="/gl-bajaj-emblem.png" alt="GL Bajaj emblem" width="420" height="423"/><strong>GL Bajaj</strong><span>Institute of Technology &amp; Management</span></div>
+    {glb?<div className="cs-brand"><img src="/gl-bajaj-emblem.png" alt="GL Bajaj emblem" width="420" height="423"/><strong>GL Bajaj</strong><span>Institute of Technology &amp; Management</span></div>:<div className="cs-brand"><strong>Short Course Studio</strong></div>}
     <div className="cs-brand cs-brand-center"><img src="/logo-shield.svg" alt="Short Course Studio shield" width="64" height="64"/><strong>Short Course Studio</strong><span>Classroom to career-ready skills</span></div>
     <div className="cs-brand cs-brand-codechef"><img src="/certificate-codechef.webp" alt="CodeChef" width="258" height="100"/></div>
    </header>
@@ -45,11 +47,11 @@ export function CertificateSheet({name,course,issuedOn,certId,duration,coursePer
    <p className="cs-name" style={{fontSize:fittedFont(displayedName,5,2.6,36)}}>{displayedName}</p>
    <p className="cs-lead">for successfully completing the instructor-led short-term course</p>
    <p className="cs-course" style={{fontSize:fittedFont(displayedCourse,3.4,1.8,48)}}>{displayedCourse}</p>
-   <p className="cs-requirements">and meeting the prescribed learning and assessment requirements under STEP,<br/>including guided practical training, course assessments and the final assessment on CodeChef.</p>
+   <p className="cs-requirements">and meeting the prescribed learning and assessment requirements under {programName},<br/>including guided practical training, course assessments and the final assessment{glb?" on CodeChef":""}.</p>
    <dl className="cs-meta" style={{gridTemplateColumns:`repeat(${metadata.length||1}, minmax(0, 1fr))`}}>
     {metadata.map(field=><div key={field.label}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}
    </dl>
-   <div className="cs-signatures">{authorities.map(authority=><div className="cs-sign" key={authority}><i/><strong>{authority}</strong><span>GL Bajaj Institute of Technology &amp; Management</span></div>)}</div>
+   <div className="cs-signatures">{authorities.map(authority=><div className="cs-sign" key={authority}><i/><strong>{authority}</strong><span>{glb?"GL Bajaj Institute of Technology & Management":"Short Course Studio"}</span></div>)}</div>
    <footer className="cs-foot">
     <div className="cs-credential"><span>Credential ID</span><strong>{sample?"SCS-SAMPLE-0001":certId}</strong>{sample&&<b>Specimen - not issued</b>}</div>
     <div className="cs-verify-copy"><strong>Verify a certificate online</strong><a href={verification}>{sample?"www.shortcoursestudio.in/certificate":shortUrl}</a>{sample&&<><span>Sample QR opens the verification portal only.</span><span>Signature and logo usage subject to institutional approval.</span></>}</div>

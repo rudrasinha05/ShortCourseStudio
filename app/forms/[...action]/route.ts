@@ -11,6 +11,7 @@ import {writeLearningProfile} from "@/lib/student-learning-profile";
 import {financeCsv,financeData,financeFilters,staffFinanceUrl} from "@/lib/finance";
 import {adminTarget,adminUrl} from "@/lib/admin-navigation";
 import {isAllowed,openSupport,respondSupport,saveStaff,setStaffAccess,type StaffRole} from "@/lib/staff";
+import {saveProgram,setCourseProgram} from "@/lib/programs";
 import {actorFor,addApplicantNote,audit,certificateAction,markProposalRevision,recordLearning,recordOfflinePayment,restoreSettings,saveBatchRules,saveCatalogueCourse,saveMaterials,saveNotices,saveWebsite,switchBatch,updateFacultyProfile} from "@/lib/admin-controls";
 import {setBatchIntake,setSiteControls} from "@/lib/intake-admin";
 import {authorizedAdmin,db,getApplication,lookup} from "@/lib/enrollment";
@@ -99,7 +100,7 @@ export async function POST(req:Request){
   "/forms/admin/control/faculty-profile":"faculty-directory","/forms/admin/control/proposal-revision":"faculty-proposals",
   "/forms/admin/sessions":"class-schedule","/forms/admin/banner":slug===CRASH_SLUG?"crash-banner":"course-banner",
   "/forms/admin/intake":"enrollment-controls","/forms/admin/site-controls":"site-controls",
-  "/forms/admin/control/batch-rules":"batch-rules","/forms/admin/control/batch-switch":"batch-rules","/forms/admin/control/catalogue":"catalogue-controls",
+  "/forms/admin/control/batch-rules":"batch-rules","/forms/admin/control/batch-switch":"batch-rules","/forms/admin/control/catalogue":"catalogue-controls","/forms/admin/control/program":"catalogue-controls","/forms/admin/control/course-program":"catalogue-controls",
   "/forms/admin/control/content":"website-content","/forms/admin/control/notices":"notice-templates","/forms/admin/control/materials":"learning-materials","/forms/admin/control/assessment":"learning-materials","/forms/admin/control/assessment-reset":"applications",
   "/forms/admin/control/staff":"staff-access","/forms/admin/control/support":"support-requests","/forms/admin/control/restore":"change-history",
   "/forms/admin/control/note":"applications","/forms/admin/control/learning":"applications","/forms/admin/control/certificate":"applications",
@@ -191,6 +192,8 @@ export async function POST(req:Request){
     op==="batch-rules"?[await saveBatchRules(actor,val),"batch-rules"]:
     op==="batch-switch"?[await switchBatch(actor,val),"batch-rules"]:
     op==="catalogue"?[await saveCatalogueCourse(actor,val),"catalogue-controls"]:
+    op==="program"?[await saveProgram(actor,{slug:val("slug").trim().toLowerCase(),name:val("name"),tagline:val("tagline"),description:val("description"),audience:val("audience"),stageOrder:Number(val("stageOrder")||100),colour:val("colour")||"#0f766e",glb:val("glb")==="yes",visible:val("visible")!=="no"}),"catalogue-controls"]:
+    op==="course-program"?[await setCourseProgram(actor,val("slug"),val("program")),"catalogue-controls"]:
     op==="content"?[await saveWebsite(actor,val),"website-content"]:
     op==="notices"?[await saveNotices(actor,val),"notice-templates"]:
     op==="restore"?[await restoreSettings(actor,val("event")),"change-history"]:

@@ -7,6 +7,7 @@ import { cDayNumber, CRASH_SLUG, CRASH_TITLE, PAISE, type Course, type Day } fro
 import { z } from "zod";
 import {learningPreferencesSchema} from "./learning-preferences";
 import {flagEnabled} from "./feature-flags";
+import {courseProgramLinks,DEFAULT_PROGRAM} from "./programs";
 import {sendTransactional,paymentReceiptEmail} from "./transactional-email";
 import {whatsappNoticeForApplication} from "./whatsapp-notify";
 export const cfg=env as Cloudflare.Env;
@@ -99,6 +100,7 @@ export async function getCourses(){
  }
  const custom=catalogue.flatMap(r=>r.definition?[JSON.parse(r.definition) as Course]:[]);
  const now=new Date().toISOString();
+ const programLinks=await courseProgramLinks();
  return [...uploaded,...custom].map(course=>{
   const o=rows.find(x=>x.slug===course.slug);
   const batch=o?.batch||"batch-1";
@@ -114,7 +116,7 @@ export async function getCourses(){
   // Older saved batches may still use the original display title. Keep other custom titles.
   const title=course.slug===CRASH_SLUG&&o?.title?.trim().toLowerCase()==="c by horesh sir"?CRASH_TITLE:o?.title??course.title;
   const visibility=catalogue.find(x=>x.slug===course.slug)?.visibility??"published";
-  return applyCourseCopy({...course,instructor,facultyProfile,teachingDetails,intakePaused,visibility,intakeConstraint:constraint,feePaise:rules?.fee_paise??PAISE,needsInstructor:!!course.exclusive&&!course.instructor,title,blurb:o?.blurb??course.blurb,outcome:o?.outcome??course.outcome,days:o?.days?JSON.parse(o.days) as Day[]:course.days,schedule:o?.schedule||"",mode:o?.mode||"",batch,status},o?.blurb);
+  return applyCourseCopy({...course,program:programLinks.get(course.slug)||course.program||DEFAULT_PROGRAM,instructor,facultyProfile,teachingDetails,intakePaused,visibility,intakeConstraint:constraint,feePaise:rules?.fee_paise??PAISE,needsInstructor:!!course.exclusive&&!course.instructor,title,blurb:o?.blurb??course.blurb,outcome:o?.outcome??course.outcome,days:o?.days?JSON.parse(o.days) as Day[]:course.days,schedule:o?.schedule||"",mode:o?.mode||"",batch,status},o?.blurb);
  });
 }
 export function publicCatalogue<T extends {slug:string;visibility?:string}>(courses:T[]){const bySlug=new Map(courses.map(c=>[c.slug,c]));return courses.filter(c=>c.visibility!=="draft"&&c.visibility!=="archived"&&c.visibility!=="deleted"&&(!cDayNumber(c.slug)||bySlug.get(CRASH_SLUG)?.visibility==="published"));}

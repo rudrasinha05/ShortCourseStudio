@@ -406,3 +406,8 @@ export const conductCases=sqliteTable("conduct_cases",{
  status:text().notNull().default("open"),outcome:text().notNull().default(""),openedBy:text("opened_by").notNull(),
  createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
 },t=>[index("conduct_cases_status_idx").on(t.status,t.createdAt)]);
+export const programs=sqliteTable("programs",{
+ slug:text().primaryKey(),name:text().notNull(),tagline:text().notNull().default(""),description:text().notNull().default(""),audience:text().notNull().default(""),
+ stageOrder:integer("stage_order").notNull().default(100),colour:text().notNull().default("#0f766e"),glb:integer().notNull().default(0),visible:integer().notNull().default(1),createdAt:text("created_at").notNull().default(""),
+});
+export const courseProgramLinks=sqliteTable("course_programs",{slug:text().primaryKey(),program:text().notNull()});

@@ -7,6 +7,7 @@ import {ProfileBanner} from "./profile-reminder";
 import {ThemeToggle} from "./theme-toggle";
 import {ProfileMenu} from "./profile-menu";
 import {ProgramsMenu} from "./programs-menu";
+import {visiblePrograms} from "@/lib/programs";
 import {MenuToggle} from "./menu-toggle";
 import {profileGaps,studentAccountId} from "@/lib/onboarding";
 import {unreadCount} from "@/lib/student-notifications";
@@ -17,6 +18,7 @@ export type PortalRole="Student"|"Faculty"|"Admin"|"Staff";
 type PortalHeader={role:PortalRole;path:string;signedIn?:boolean};
 export async function Header({portal,homeNavigation=false,headerSearch,hideInstitution=false}:{portal?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode;hideInstitution?:boolean}={}){
  const [content,homeUser]=await Promise.all([getSiteContent(),getSiteUser()]);
+ const programs=(await visiblePrograms()).map(p=>({slug:p.slug,name:p.name}));
  const studentId=studentAccountId(homeUser?.userId??"");
  const [gaps,unread]=studentId&&(!portal||portal.signedIn||portal.role==="Student")?await Promise.all([profileGaps(studentId).catch(()=>[]),unreadCount(studentId).catch(()=>0)]):[[],0];
  const login=homeNavigation?{role:"Student",path:"/student"}:portal&&!portal.signedIn?portal:undefined;
@@ -30,7 +32,7 @@ export async function Header({portal,homeNavigation=false,headerSearch,hideInsti
    </a>
    <MenuToggle/>
    {headerSearch&&<div className="header-course-search">{headerSearch}</div>}
-   <nav aria-label="Main"><a href="/">Home</a><a href="/courses">Courses</a><ProgramsMenu/><a className="programs-m" href="/programs/step">STEP</a>{studentId&&(!portal||portal.signedIn)&&<a href="/student">Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
+   <nav aria-label="Main"><a href="/">Home</a><a href="/courses">Courses</a><ProgramsMenu programs={programs}/>{programs.map(p=><a key={p.slug} className="programs-m" href={"/programs/"+p.slug}>{p.name}</a>)}{studentId&&(!portal||portal.signedIn)&&<a href="/student">Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
     <ThemeToggle/>{studentId&&(!portal||portal.signedIn)&&<a className="notify-nav" href="/student/notifications" aria-label={unread?"Notifications, "+unread+" unread":"Notifications"} title="Notifications"><Bell size={19} aria-hidden="true"/>{unread>0&&<span className="notify-badge">{unread>9?"9+":unread}</span>}</a>}
     {homeUser&&(!portal||portal.signedIn)?<><a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a><ProfileMenu avatar={<ProfileAvatar/>} dashboard={!!studentId}/></>:homeNavigation?<a className="navbutton portal-auth-link" href={portalLoginPath("/student")} target="_top"><UserRound size={16} aria-hidden="true"/> Sign in / Sign up</a>:portal?.signedIn?(portal.role==="Faculty"?null:<a className="navbutton portal-auth-link" href="/contact#site-portals">Portals</a>):<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
    {homeNavigation&&homeUser&&<form className="header-signout" action="/session/logout" method="post"><button className="navbutton" type="submit" aria-label="Sign out of your student account">Sign out</button></form>}

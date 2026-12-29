@@ -35,7 +35,7 @@ export const TRACK_DETAILS: Record<Track,{id:string;tag:string;label:string;desc
  "Business Administration":{id:"business-administration",tag:"MBA",label:"Business Administration",description:"Explore short courses in business administration."},
  "Business Analytics":{id:"business-analytics",tag:"BA",label:"Business Analytics",description:"Explore short courses in business analytics."}
 };
-export type Course = { slug: string; track: Track; title: string; blurb: string; outcome: string; level: string; tools: string; days: Day[]; objectives?:string[]; instructor?:string; exclusive?:true; duration?:string };
+export type Course = { slug: string; track: Track; title: string; blurb: string; outcome: string; level: string; tools: string; days: Day[]; objectives?:string[]; instructor?:string; exclusive?:true; duration?:string; program?:string };
 export const FEE = 2500;
 export const PAISE = FEE * 100;
 export const CRASH_SLUG="c-by-horesh-sir";

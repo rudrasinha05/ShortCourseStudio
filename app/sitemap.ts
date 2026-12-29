@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { COURSES } from "@/lib/courses";
 import { getCourses, publicCatalogue } from "@/lib/enrollment";
 import { getSiteBaseUrl } from "@/lib/seo";
+import { visiblePrograms } from "@/lib/programs";
 import { courseHref } from "@/lib/wishlist";
 
 const PUBLIC_STATIC_ROUTES: Array<{
@@ -11,6 +12,7 @@ const PUBLIC_STATIC_ROUTES: Array<{
 }> = [
   { path: "/", changeFrequency: "daily", priority: 1.0 },
   { path: "/courses", changeFrequency: "daily", priority: 0.9 },
+  { path: "/programs", changeFrequency: "monthly", priority: 0.7 },
   { path: "/programs/step", changeFrequency: "monthly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
   { path: "/faq", changeFrequency: "monthly", priority: 0.7 },
@@ -60,6 +62,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     });
   }
+
+  try{for(const pr of (await visiblePrograms())){const url=`${origin}/programs/${pr.slug}`;if(seen.has(url))continue;seen.add(url);entries.push({url,changeFrequency:"monthly",priority:0.7});}}catch{}
 
   return entries;
 }

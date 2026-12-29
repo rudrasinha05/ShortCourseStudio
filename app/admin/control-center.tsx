@@ -1,3 +1,4 @@
+import {getPrograms} from "@/lib/programs";
 import "./s3-admin.css";
 import {readLearningPreferences,skillLevels} from "@/lib/learning-preferences";
 import {adminTarget} from "@/lib/admin-navigation";
@@ -22,6 +23,7 @@ type Course=Awaited<ReturnType<typeof getCourses>>[number];
 const Field=({name,label,value="",max=90}:{name:string;label:string;value?:string;max?:number})=><label>{label}<input name={name} maxLength={max} defaultValue={value}/></label>;
 export async function ControlCenter({courses,selected,view,audit={}}:{courses:Course[];selected:Course;view:string;audit?:AuditFilters}){
  const c=cDayNumber(selected.slug)?courses.find(x=>x.slug===CRASH_SLUG)!:selected;
+ const programs=await getPrograms();
  const [content,notices,rules,history,log,reports,materials,tests,portalData,idMap,currentBatchCode,sessionRows]=await Promise.all([
   view==="content"?getSiteContent():null,view==="messages"?getNoticeTemplates():null,
   view==="batch"?getBatchRules(c.slug,c.batch):null,view==="batch"?batchHistory(c.slug):[],
@@ -92,6 +94,26 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
     <p>Publishing does not open applications. Hiding a course closes its current intake and preserves existing records.</p>
     <button className="btn primary">Save catalogue visibility</button>
    </form>
+   <form action="/forms/admin/control/course-program" method="post" className="panel formpanel">
+    <input type="hidden" name="slug" value={c.slug}/>
+    <label>Program for {c.title}<select name="program" defaultValue={c.program||"step"}>{programs.map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
+    <p>The program decides where the course is listed and which program name students see. Existing applications are not changed.</p>
+    <button className="btn primary">Save program</button>
+   </form>
+   <details className="panel formpanel"><summary>Programs ({programs.length})</summary>
+    <p className="admin-field-hint">A program is a stream of courses for one audience, for example STEP for B.Tech students. Use a new URL name to add one; use an existing one to edit it. Programs are never deleted; untick “Show on website” to hide one.</p>
+    {programs.map(p=><p key={p.slug}><strong>{p.name}</strong> <code>{p.slug}</code> · {p.audience||"no audience set"}{p.visible?"":" · hidden"}</p>)}
+    <form action="/forms/admin/control/program" method="post" className="formpanel">
+     <label>URL name (lowercase letters, numbers, hyphens)<input name="slug" required pattern="[a-z][a-z0-9\-]{1,39}" maxLength={40}/></label>
+     <Field name="name" label="Program name" max={60}/><Field name="tagline" label="Tagline" max={120}/><Field name="audience" label="Who it is for" max={120}/>
+     <label>Description<textarea name="description" maxLength={600}/></label>
+     <label>Stage order (smaller shows first)<input name="stageOrder" type="number" defaultValue={100} min={0} max={999}/></label>
+     <label>Colour<input name="colour" type="color" defaultValue="#0f766e"/></label>
+     <label><input type="checkbox" name="glb" value="yes"/> Show “in association with GL Bajaj”</label>
+     <label>Show on website<select name="visible" defaultValue="yes"><option value="yes">Yes</option><option value="no">No, hide it</option></select></label>
+     <button className="btn primary">Save program</button>
+    </form>
+   </details>
    <details className="panel formpanel"><summary>Create a course draft</summary>
     <form action="/forms/admin/control/catalogue" method="post" className="formpanel">
      <input type="hidden" name="visibility" value="draft"/><input type="hidden" name="create" value="yes"/>
@@ -99,6 +121,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
      <Field name="title" label="Course title" max={100}/>
      <p className="admin-field-hint">An uppercase Course ID (for example <code>CPF</code>) is auto-created from the course title when saved.</p>
      <label>Subject<select name="track">{Object.keys(TRACK_DETAILS).map(k=><option key={k}>{k}</option>)}</select></label>
+     <label>Program<select name="program" defaultValue="step">{programs.map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
      <label>Format<select name="format"><option value="regular">Regular</option><option value="exclusive">Exclusive</option></select></label>
      <label>Summary<textarea name="summary" maxLength={450} required/></label><Field name="outcome" label="Learning outcome" max={300}/><Field name="instructor" label="Instructor" max={100}/><Field name="tools" label="Tools" max={150}/>
      <CurriculumFields base={0} ownName="dayTotal" label="Day"/>

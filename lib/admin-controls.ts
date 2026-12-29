@@ -5,6 +5,7 @@ import {safeUrl} from "./class-sessions";
 import {FINAL_DAY,LEGACY_FINAL_DAY,courseDayCount,dayList} from "./course-days";
 import {z} from "zod";
 import {nextCertificateNumber,certificatePattern,batchKeyPattern,nextBatchKey,courseIdFor,courseCode} from "./ids";
+import {setCourseProgram} from "./programs";
 import {db,enrolledSql,getCourses,lookup,paidStatesSql,paymentAmount,type Application} from "./enrollment";
 import {PAISE,registrationSlug} from "./courses";
 import {readAdminSchedule} from "./batch-schedule";
@@ -202,6 +203,15 @@ export async function verifyCertificate(id:string){
  if(!certificatePattern.test(id))return null;
  return await db().prepare("SELECT issued_at,issued_name,issued_course FROM learning_records WHERE certificate_id=?").bind(id).first<Pick<Learning,"issued_at"|"issued_name"|"issued_course">>();
 }
+/** Programme that a certificate belongs to (STEP when the course has no saved link). */
+export async function certificateProgram(id:string){
+ if(!certificatePattern.test(id))return null;
+ try{
+  const row=await db().prepare("SELECT cp.program AS program FROM learning_records l JOIN applications a ON a.id=l.application_id LEFT JOIN course_programs cp ON cp.slug=a.slug WHERE l.certificate_id=?").bind(id).first<{program:string|null}>();
+  const {getProgram,STEP_PROGRAM}=await import("./programs");
+  return (await getProgram(row?.program||"step"))??STEP_PROGRAM;
+ }catch{return null;}
+}
 export async function verifyCertificateRevocation(id:string){
  if(!certificatePattern.test(id))return null;
  return await db().prepare("SELECT created_at,target FROM admin_audit WHERE action='revoke certificate' AND previous=? ORDER BY id DESC LIMIT 1").bind(id).first<{created_at:string;target:string}>();
@@ -223,6 +233,8 @@ export async function saveCatalogueCourse(actor:string,val:Reader){
   const r=await d.prepare("INSERT INTO course_catalogue(slug,visibility,definition) VALUES(?,'draft',?) ON CONFLICT(slug) DO NOTHING").bind(slug,JSON.stringify({slug,title,track,blurb:summary,outcome,days,level:"All levels",tools:tools||"To be announced",instructor:instructor||undefined,exclusive:format==="exclusive"||undefined})).run();
   if(r.meta.changes){
    await courseCode(slug,title);
+   const prog=val("program");
+   if(prog&&prog!=="step")await setCourseProgram(actor,slug,prog);
    await audit(actor,"create course",slug);
   }
   return !!r.meta.changes;

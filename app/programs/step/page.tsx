@@ -32,7 +32,7 @@ export default async function StepPage(){
     <span className="eyebrow">STEP · GL Bajaj · CSE (AI) · Career Development Cell</span>
     <h1>Skill Training and Enhancement Program (STEP)</h1>
     <p>The Skill Training and Enhancement Program (STEP) by {INSTITUTE} empowers students through faculty-led, industry-aligned certification courses that bridge academic learning and real-world application. Through hands-on training and CodeChef-verified assessments, STEP strengthens technical expertise, validates competencies and enhances career readiness.</p>
-    <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={brochure} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
+    <div className="actions"><a className="btn primary" href="/courses?program=step">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={brochure} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
    </div>
    <Hero3D chips={["Faculty-led courses","Industry-aligned","CodeChef-verified assessments"]}/>
   </div></section>

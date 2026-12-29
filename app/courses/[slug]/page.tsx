@@ -21,6 +21,7 @@ import {PosterTheme} from "@/app/poster-theme";
 import {CourseDescription} from "@/app/course-description";
 import {courseCardImage} from "@/lib/course-card-artwork";
 import "@/app/detail-poster.css";
+import {getPrograms,programName} from "@/lib/programs";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const course=await lookup((await params).slug);
@@ -46,6 +47,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
  const modules=c.exclusive&&!cShortCourse&&getCourse(c.slug)?regularModules(c.track):[];
  const backHref=exclusive&&!cShortCourse?"/courses#exclusive-subjects":c.track==="C Programming"&&!cShortCourse?"/courses#regular-c-programming":"/courses#"+anchor;
  const trackTag=TRACK_DETAILS[c.track].tag;
+ const programLabel=programName(await getPrograms(),c.program);
  const regStatus=intakeStatus(registration??c);
  const regSchedule=registration?.schedule?scheduleLabel(registration.schedule,now):"To be announced";
  const regMode=registration?.mode||"Live online";
@@ -64,6 +66,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
     <BackLink className="back" href={backHref}><ArrowLeft size={16}/> Back to {c.track}</BackLink>
     <div className="k-detail-chips">
      <Badge status={regStatus}/>
+     <a className="k-pill" href={"/programs/"+(c.program||"step")}>{programLabel}</a>
      <span className="k-pill mono-outline">{trackTag}{registration?.batch?` · ${registration.batch.toUpperCase()}`:""}</span>
      <span className="k-pill muted">{day?(registration?publicCourseTitle(registration):CRASH_TITLE).toUpperCase()+" · DAY "+day:exclusive?"EXCLUSIVE SHORT-TERM COURSE":"REGULAR SHORT-TERM COURSE"}</span>
     </div>
