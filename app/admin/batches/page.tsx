@@ -101,7 +101,7 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
     <h3>Clone this batch</h3>
     <form method="post" action="/admin/batches/action" className="formpanel"><input type="hidden" name="op" value="clone"/><input type="hidden" name="slug" value={sel.slug}/><input type="hidden" name="batch" value={sel.batch}/>
      <p>Creates the next batch with the same mode, fee, form questions, seat limit and faculty. Close applications of this batch first. The new batch starts closed; open it when ready.</p>
-     <label>New start (IST)<input type="datetime-local" name="start" required/></label><label>Application deadline (optional)<input type="datetime-local" name="closesAt"/></label><label>Seat limit (blank = same)<input name="limit" inputMode="numeric"/></label>
+     <label>New class start (IST, optional)<input type="datetime-local" name="start"/></label><label>Application deadline (optional)<input type="datetime-local" name="closesAt"/></label><label>Seat limit (blank = same)<input name="limit" inputMode="numeric"/></label>
      <button className="btn primary" type="submit">Clone batch</button></form>
     </div>
    </section>}

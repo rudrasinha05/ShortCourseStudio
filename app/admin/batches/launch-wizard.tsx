@@ -18,11 +18,6 @@ export function LaunchWizard({courses,faculty,preset}:{courses:LaunchCourse[];fa
  const next=()=>{
   setErr("");
   if(step===0&&blocked){setErr("This course has an open batch. Close its applications first, then launch the next batch.");return;}
-  if(step===1&&action==="new"){
-   const f=document.getElementById("launch-wizard") as HTMLFormElement|null;
-   const v=(f?.elements.namedItem("batchStart") as HTMLInputElement|null)?.value;
-   if(!v){setErr("Choose the start date and time of the batch.");return;}
-  }
   setStep(s=>Math.min(3,s+1));
  };
  return <form id="launch-wizard" method="post" action="/admin/batches/action" className="lw">

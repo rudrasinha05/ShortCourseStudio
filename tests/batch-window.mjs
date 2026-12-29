@@ -39,5 +39,11 @@ try{
  // 5. With more than 2 days left there is no countdown.
  await req("/forms/admin/course",{...base,status:"open",opensAt:"",closesAtWindow:ist(now+9*86400000)},admin);
  assert.doesNotMatch(await (await req("/courses/"+slug)).text(),/Applications close in/);
- console.log("PASS: batch window dates, optional class start, auto open, 2-day deadline countdown");
+ // 6. A new batch can be launched without a class start date; its ID is generated from the course ID.
+ await db.prepare("UPDATE course_settings SET status='closed' WHERE slug=?").bind(slug).run();
+ r=await req("/admin/batches/action",{op:"launch",slug,batch,batchAction:"new",nextBatch:"",structuredSchedule:"1",batchStart:"",deliveryMode:"",venue:"",fee:"",applicationLimit:"0",closesAt:"",paymentPaused:"no",faculty:"",openApplications:"no"},admin);
+ assert.equal(r.status,303);
+ const fresh=await db.prepare("SELECT batch,schedule,status FROM course_settings WHERE slug=?").bind(slug).first();
+ assert.match(fresh.batch,/^[a-z0-9]+-\d{4}-\d{2}$/);assert.equal(fresh.schedule,"");assert.equal(fresh.status,"soon");
+ console.log("PASS: batch window dates, optional class start, auto open, 2-day deadline countdown, launch without class date");
 }finally{await mf.dispose();}

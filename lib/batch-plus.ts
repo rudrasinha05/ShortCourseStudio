@@ -149,7 +149,7 @@ export async function launchBatch(actor:string,slug:string,val:(k:string)=>strin
  const f:Record<string,string>={slug,batch:c.batch};
  for(const k of launchFields)f[k]=val(k);
  f.structuredSchedule="1";
- if(!validBatchStart(f.batchStart.trim())&&f.batchAction!=="restore")return bad("Enter a valid start date and time.");
+ if(f.batchStart.trim()&&!validBatchStart(f.batchStart.trim()))return bad("Enter a valid class start date and time, or leave it blank for now.");
  if(!await switchBatch(actor,k=>f[k]??""))return bad("The batch could not be launched. Check the dates, batch ID and seat limit.");
  const fresh=await lookup(slug);
  if(!fresh||fresh.batch===c.batch)return bad("The batch could not be launched.");
@@ -168,7 +168,7 @@ export async function cloneBatch(actor:string,slug:string,input:{start:string;cl
  const c=await lookup(slug);
  if(!c)return bad("Course not found.");
  if(c.status==="open")return bad("Close applications of the current batch first.");
- if(!validBatchStart(input.start.trim()))return bad("Enter a valid start date and time for the new batch.");
+ if(input.start.trim()&&!validBatchStart(input.start.trim()))return bad("Enter a valid class start date and time, or leave it blank for now.");
  if(input.closesAt.trim()&&!istToIso(input.closesAt.trim()))return bad("Enter a valid application deadline.");
  const before=await getBatchRules(slug,c.batch),oldExtras=await getExtras(slug,c.batch);
  const {delivery,venue}=readDeliveryMode(c.mode);
