@@ -4,6 +4,9 @@ import "./s3-admin.css";
 import {redirect} from "next/navigation";
 import {LaunchReadiness} from "./launch-readiness";
 import {BatchScheduleFields} from "./batch-schedule-fields";
+import {BatchFlow} from "./batch-flow";
+import {batchFlow} from "@/lib/batch-phase";
+import {readBatchStart} from "@/lib/batch-schedule";
 import {CourseOverview,CourseStrip} from "./course-overview";
 import {OverviewCharts} from "./overview-charts";
 import {StudentDirectory,type DirectoryParams} from "./student-directory";
@@ -284,8 +287,13 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   </section>
  </div>;
 }
+function courseFlow(c:Course,closesAt:string,x:{opensAt?:string;completedAt?:string;cancelledAt?:string},enrolled:number){
+ const start=readBatchStart(c.schedule);
+ return batchFlow({status:c.status,opensAt:x.opensAt,closesAt,startAt:start?Date.parse(start+"+05:30"):undefined,completedAt:x.completedAt,cancelledAt:x.cancelledAt,enrolled,intakeConstraint:c.intakeConstraint,now:Date.now()});
+}
 async function CourseEditor({c}:{c:Course}){
- const [windowRules,windowExtras]=await Promise.all([getBatchRules(c.slug,c.batch),import("@/lib/batch-extras").then(m=>m.getExtras(c.slug,c.batch))]);
+ const [windowRules,windowExtras,windowRoster]=await Promise.all([getBatchRules(c.slug,c.batch),import("@/lib/batch-extras").then(m=>m.getExtras(c.slug,c.batch)),batchRoster(c.slug,c.batch)]);
+ const flowStages=courseFlow(c,windowRules.closes_at,windowExtras,windowRoster.enrolled);
  const istLocal=(iso:string)=>iso&&Number.isFinite(Date.parse(iso))?new Date(Date.parse(iso)+330*60000).toISOString().slice(0,16):"";
  return <section className="portal-section" id="course-management"><h2>Course details &amp; syllabus</h2><p>Edit what students see on the course page.</p>
  <form key={c.slug+"/"+c.batch} className="panel formpanel" action="/forms/admin/course" method="post">
@@ -297,7 +305,8 @@ async function CourseEditor({c}:{c:Course}){
  </fieldset>
  <input type="hidden" name="dayTotal" value={c.days.length}/>
  {c.days.map(([topic,practical],i)=><fieldset className="admin-fieldset admin-day" key={i}><legend>{cDayNumber(c.slug)?"Topic":"Day"} {i+1} of {c.days.length}</legend><label>Lecture topic<input name={"topic"+i} required minLength={2} maxLength={140} defaultValue={topic}/></label><label>Practical<textarea name={"practical"+i} required minLength={2} maxLength={320} defaultValue={practical}/></label></fieldset>)}
- <details className="admin-detail"><summary>Batch and application settings</summary><div className="formpanel"><p>Each batch has 4 steps: applications open, applications close, students are assigned, then classes start. Class start date can be added after applications close.</p>
+ <details className="admin-detail"><summary>Batch and application settings</summary><div className="formpanel"><BatchFlow stages={flowStages}/>
+ <p>Every batch runs in this order. Set when applications open and close here. Add the class start date after applications close.</p>
  <input type="hidden" name="windowForm" value="1"/>
  <div className="portal-fields">
   <label>Applications open from (IST)<input type="datetime-local" name="opensAt" defaultValue={istLocal(windowExtras.opensAt??"")} min="2000-01-01T00:00" max="2099-12-31T23:59"/><small className="admin-field-hint">Keep the status below on &quot;not open yet&quot; and applications open by themselves at this time.</small></label>

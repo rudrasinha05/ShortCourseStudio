@@ -121,3 +121,29 @@ test("only a pass issued with the seat option gives a seat",()=>{
  assert.equal(passGivesSeat(x,"b"),false);
  assert.equal(passGivesSeat(x,"zzz"),false);
 });
+
+// ---- batch flow and application window ----
+import {batchFlow,windowError} from "../lib/batch-phase.ts";
+test("batch flow reads in one direction and marks the current stage",()=>{
+ const now=Date.parse("2027-01-10T00:00:00Z"),day=86400000;
+ const flow=(o)=>batchFlow({status:"open",enrolled:0,now,...o}).map(s=>s.state).join(",");
+ assert.equal(flow({status:"soon"}),"next,todo,todo,todo,todo");
+ assert.equal(flow({status:"open",closesAt:new Date(now+3*day).toISOString()}),"now,next,todo,todo,todo");
+ assert.equal(flow({status:"closed"}),"done,done,now,next,todo");
+ assert.equal(flow({status:"open",closesAt:new Date(now-day).toISOString()}),"done,done,now,next,todo");
+ assert.equal(flow({status:"closed",startAt:now-day}),"done,done,done,now,next");
+ assert.equal(flow({status:"closed",startAt:now-5*day,completedAt:new Date(now-day).toISOString()}),"done,done,done,done,done");
+ assert.equal(flow({status:"open",cancelledAt:new Date(now).toISOString()}),"todo,todo,todo,todo,todo");
+ const s=batchFlow({status:"closed",enrolled:12,closesAt:"2027-01-09T18:30:00.000Z",now});
+ assert.equal(s[1].detail,"10 Jan 2027, 12:00 AM IST");assert.equal(s[2].detail,"12 students enrolled");assert.equal(s[3].detail,"To be announced");
+});
+test("a new batch needs a close date and an open time",()=>{
+ const now=Date.parse("2027-01-10T00:00:00Z");
+ assert.match(windowError(true,"","",now),/close date/);
+ assert.match(windowError(true,"","2027-01-05T10:00",now),/future/);
+ assert.match(windowError(false,"","2027-02-05T10:00",now),/when applications open/);
+ assert.match(windowError(false,"2027-02-06T10:00","2027-02-05T10:00",now),/close after they open/);
+ assert.match(windowError(true,"","2027-02-30T10:00",now),/valid/);
+ assert.equal(windowError(true,"","2027-02-05T10:00",now),null);
+ assert.equal(windowError(false,"2027-01-20T10:00","2027-02-05T10:00",now),null);
+});

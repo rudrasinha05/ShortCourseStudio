@@ -29,12 +29,12 @@ test("batch automation: launch from Batches, close at start, auto-complete, tick
   assert.notEqual((await req("/admin/batches")).status,200);
   assert.equal((await form("/admin/batches/action",{op:"launch",slug:"dbms"})).status,403);
   const page=await html("/admin/batches",owner);
-  assert.match(page,/Launch a batch/);assert.match(page,/id="launch-wizard"/);assert.match(page,/Admission open/);
+  assert.match(page,/Start an application round/);assert.match(page,/id="launch-wizard"/);assert.match(page,/Admission open/);
 
   // 1. Launch from the Batches section. A bad start is refused with a clear message.
   const bad=await act({op:"launch",slug:"dbms",batch:"batch-1",batchAction:"new",batchStart:""});
-  assert.equal(bad.ok,false);assert.match(bad.msg,/start date/i);
-  const ok=await act({op:"launch",slug:"dbms",batch:"batch-1",batchAction:"new",nextBatch:"",structuredSchedule:"1",batchStart:"2031-03-10T18:00",deliveryMode:"online",applicationLimit:"30",fee:"999",minStudents:"5",autoClose:"1",autoComplete:"1",openApplications:"no"});
+  assert.equal(bad.ok,false);assert.match(bad.msg,/close date/i);
+  const ok=await act({op:"launch",slug:"dbms",batch:"batch-1",batchAction:"new",nextBatch:"",structuredSchedule:"1",batchStart:"2031-03-10T18:00",deliveryMode:"online",applicationLimit:"30",fee:"999",minStudents:"5",autoClose:"1",autoComplete:"1",openApplications:"no",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00"});
   assert.equal(ok.ok,true,ok.msg);
   const made=(await db.prepare("SELECT batch FROM course_settings WHERE slug='dbms'").first()).batch;
   assert.notEqual(made,"batch-1");

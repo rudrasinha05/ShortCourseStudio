@@ -26,7 +26,7 @@ export async function POST(req:Request){
     case "transfer":r=await transferApplication(actor,v("application").trim(),v("target"),v("reason"));break;
     case "waitlist":r=await rollWaitlist(actor,slug,batch);break;
     case "launch":r=await launchBatch(actor,slug,v);break;
-    case "clone":r=await cloneBatch(actor,slug,{start:v("start"),closesAt:v("closesAt"),limit:v("limit")});break;
+    case "clone":r=await cloneBatch(actor,slug,{start:v("start"),closesAt:v("closesAt"),limit:v("limit"),opensAt:v("opensAt")});break;
     default:return text("Unknown action.",400);
   }
   const q=new URLSearchParams({course:slug,ok:r.ok?"1":"0",msg:(r.ok?r.message:r.error).slice(0,240)});

@@ -131,3 +131,48 @@ export function describeTimeChange(before:{day:number;starts_at:string;ends_at:s
  return out;
 }
 
+
+// ---- one-direction batch flow: applications open, applications close, students enrolled, classes start, completed ----
+export type FlowStage={id:"open"|"close"|"enrolled"|"start"|"done";label:string;detail:string;state:"done"|"now"|"next"|"todo"};
+export type FlowInput={status:string;opensAt?:string;closesAt?:string;startAt?:number;completedAt?:string;cancelledAt?:string;enrolled:number;intakeConstraint?:string|null;now:number};
+const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+export function flowDate(value:string|number|undefined){
+ const ms=typeof value==="number"?value:value?Date.parse(value):NaN;
+ if(!Number.isFinite(ms))return "";
+ const d=new Date(ms+330*60000),h=d.getUTCHours();
+ return d.getUTCDate()+" "+months[d.getUTCMonth()]+" "+d.getUTCFullYear()+", "+(h%12||12)+":"+String(d.getUTCMinutes()).padStart(2,"0")+" "+(h<12?"AM":"PM")+" IST";
+}
+export function batchFlow(i:FlowInput):FlowStage[]{
+ const closesMs=i.closesAt?Date.parse(i.closesAt):NaN;
+ const completed=!!i.completedAt,cancelled=!!i.cancelledAt;
+ const started=i.startAt!==undefined&&Number.isFinite(i.startAt)&&i.startAt<=i.now&&i.status!=="soon";
+ const closed=i.status==="closed"||i.intakeConstraint==="deadline"||(Number.isFinite(closesMs)&&closesMs<=i.now);
+ // Index of the stage that is happening now. -1 means applications have not opened yet.
+ const idx=completed?5:started?3:closed?2:i.status==="open"?0:-1;
+ const detail:Record<FlowStage["id"],string>={
+  open:i.opensAt?flowDate(i.opensAt):i.status==="open"||closed||started?"Opened":"Date not set",
+  close:i.closesAt?flowDate(i.closesAt):"Date not set",
+  enrolled:i.enrolled+(i.enrolled===1?" student enrolled":" students enrolled"),
+  start:i.startAt!==undefined?flowDate(i.startAt):"To be announced",
+  done:completed?flowDate(i.completedAt):cancelled?"Batch cancelled":"After the last class",
+ };
+ const labels:[FlowStage["id"],string][]=[["open","Applications open"],["close","Applications close"],["enrolled","Students enrolled"],["start","Classes start"],["done","Completed"]];
+ return labels.map(([id,label],n)=>({id,label,detail:detail[id],state:cancelled?"todo":n<idx||completed?"done":n===idx?"now":n===idx+1?"next":"todo"}));
+}
+
+// ---- a new batch is an application round ----------------------------------------------
+const istLocal=/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const istIsoOf=(v:string)=>{if(!istLocal.test(v))return null;const t=new Date(v+"+05:30");return Number.isFinite(t.valueOf())&&new Date(v+"Z").toISOString().slice(0,16)===v?t.toISOString():null;};
+/** A new batch needs a close date in the future and an open time (now, or a date before the close). Returns the problem in plain words, or null. */
+export function windowError(openNow:boolean,opensAt:string,closesAt:string,now=Date.now()):string|null{
+ const close=closesAt.trim(),open=opensAt.trim();
+ if(!close)return "Set the application close date. Every batch is an application round with an open and a close date.";
+ const closeIso=istIsoOf(close);
+ if(!closeIso)return "Enter a valid application close date.";
+ if(Date.parse(closeIso)<=now)return "The application close date must be in the future.";
+ if(!openNow&&!open)return "Choose when applications open: now, or on a date.";
+ const openIso=open?istIsoOf(open):"";
+ if(open&&!openIso)return "Enter a valid application open date.";
+ if(openIso&&openIso>=closeIso)return "Applications must close after they open.";
+ return null;
+}

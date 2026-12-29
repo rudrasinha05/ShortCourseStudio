@@ -246,6 +246,8 @@ test("launch readiness gaps: waived CRASH_SLUG records, YYMM-NN certs and the co
      nextBatch: "",
      schedule: "Starts 10 January 2027 at 6:00 PM IST",
      deliveryMode: "Online",
+     opensAt: "2099-12-01T10:00",
+     closesAt: "2099-12-31T10:00",
     },
     ownerHeaders,
    );

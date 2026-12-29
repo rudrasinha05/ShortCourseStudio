@@ -1866,3 +1866,17 @@ html:root :is(.home-hero,.home-cta) .btn.primary[href="/courses"]:focus-visible 
 .home-tool-logo img{width:34px;height:34px;object-fit:contain}
 .home-tools-grid strong{font-size:.95rem}
 .home-host p{margin:0 0 12px}.home-host-list{margin:0 0 16px;padding-left:18px;display:grid;gap:6px}
+
+/* Batch flow: applications open, close, students enrolled, classes start, completed */
+.batch-flow{display:flex;gap:.5rem;list-style:none;margin:.5rem 0 1rem;padding:0;counter-reset:bf}
+.batch-flow li{position:relative;flex:1 1 0;min-width:0;display:grid;gap:.15rem;padding:.7rem .75rem .75rem;border:1px solid var(--line-soft,#e3dccf);border-radius:12px;background:var(--surface,transparent);color:var(--muted,#6b665c)}
+.batch-flow li strong{font-size:.86rem;line-height:1.25;color:var(--ink,inherit)}
+.batch-flow li small{font-size:.76rem;line-height:1.3;overflow-wrap:anywhere}
+.batch-flow .bf-dot{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:999px;font-size:.74rem;font-weight:700;background:var(--line-soft,#e3dccf);color:var(--muted,#6b665c);margin-bottom:.2rem}
+.batch-flow li:not(:last-child)::after{content:"\2192";position:absolute;right:-.62rem;top:50%;transform:translateY(-50%);font-size:.8rem;color:var(--muted,#6b665c);background:var(--bg,#fff);line-height:1;z-index:1}
+.batch-flow li.done{background:var(--accent-soft,#e6f2ef)}
+.batch-flow li.done .bf-dot{background:var(--accent,#0f766e);color:var(--on-accent,#fff)}
+.batch-flow li.now{border-color:var(--accent,#0f766e);box-shadow:0 0 0 2px var(--accent-soft,#e6f2ef)}
+.batch-flow li.now .bf-dot{background:var(--accent,#0f766e);color:var(--on-accent,#fff)}
+.batch-flow li.next{border-style:dashed}
+@media (max-width:700px){.batch-flow{flex-direction:column}.batch-flow li{grid-template-columns:auto 1fr;column-gap:.6rem;align-items:center}.batch-flow li .bf-dot{grid-row:span 2;margin:0}.batch-flow li:not(:last-child)::after{content:"\2193";right:auto;left:1.05rem;top:auto;bottom:-.7rem;transform:none}}

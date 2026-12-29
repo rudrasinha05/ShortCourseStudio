@@ -1,7 +1,7 @@
 // Batch operations that sit on top of the existing rules: settings, completion, late admission,
 // transfer, waitlist offers, clone and the admin overview. No new tables: extra settings live in admin_settings.
 import {audit,getBatchRules,priceText,switchBatch} from "./admin-controls";
-import {batchPhase,admissionState,minStudentsAlert,WAITLIST_OFFER_HOURS,type BatchExtras} from "./batch-phase";
+import {batchPhase,admissionState,minStudentsAlert,windowError,WAITLIST_OFFER_HOURS,type BatchExtras} from "./batch-phase";
 import {checkLatePass,consumeLatePass,createLatePass,getExtras,saveExtras} from "./batch-extras";
 import {readBatchStart,readDeliveryMode,validBatchStart} from "./batch-schedule";
 import {applicationCountSql,db,enrolledSql,lookup,paidStatesSql,getCourses} from "./enrollment";
@@ -139,8 +139,9 @@ export async function rollWaitlist(actor:string,slug:string,batch:string,now=Dat
  return okay(next.length?next.length+" waitlist offer(s) sent, first in line first.":"Nobody is waiting.");
 }
 
+
 // ---- launch (new or restored batch), the single place to start a batch --------------
-const launchFields=["batchAction","nextBatch","structuredSchedule","batchStart","deliveryMode","venue","applicationLimit","closesAt","fee","paymentPaused","faculty","openApplications"];
+const launchFields=["batchAction","nextBatch","structuredSchedule","batchStart","deliveryMode","venue","applicationLimit","closesAt","opensAt","fee","paymentPaused","faculty","openApplications"];
 export async function launchBatch(actor:string,slug:string,val:(k:string)=>string):Promise<Result>{
  const c=await lookup(slug);
  if(!c)return bad("Pick a course.");
@@ -150,6 +151,10 @@ export async function launchBatch(actor:string,slug:string,val:(k:string)=>strin
  for(const k of launchFields)f[k]=val(k);
  f.structuredSchedule="1";
  if(f.batchStart.trim()&&!validBatchStart(f.batchStart.trim()))return bad("Enter a valid class start date and time, or leave it blank for now.");
+ if(f.batchAction==="new"){
+  const bad_=windowError(f.openApplications==="yes",f.opensAt,f.closesAt);
+  if(bad_)return bad(bad_);
+ }
  if(!await switchBatch(actor,k=>f[k]??""))return bad("The batch could not be launched. Check the dates, batch ID and seat limit.");
  const fresh=await lookup(slug);
  if(!fresh||fresh.batch===c.batch)return bad("The batch could not be launched.");
@@ -160,21 +165,22 @@ export async function launchBatch(actor:string,slug:string,val:(k:string)=>strin
  if(val("autoComplete")==="1")extra.autoComplete=true;
  await saveExtras(slug,fresh.batch,extra);
  await audit(actor,"batch launched",slug+"/"+fresh.batch);
- return okay("Batch "+fresh.batch+" launched for "+fresh.title+(fresh.status==="open"?" and applications are open.":". Applications are still closed; open them when ready."),fresh.batch);
+ return okay("Application round "+fresh.batch+" started for "+fresh.title+(fresh.status==="open"?": applications are open.":": applications open on the date you set."),fresh.batch);
 }
 
 // ---- clone -------------------------------------------------------------------------
-export async function cloneBatch(actor:string,slug:string,input:{start:string;closesAt:string;limit:string}):Promise<Result>{
+export async function cloneBatch(actor:string,slug:string,input:{start:string;closesAt:string;limit:string;opensAt?:string}):Promise<Result>{
  const c=await lookup(slug);
  if(!c)return bad("Course not found.");
  if(c.status==="open")return bad("Close applications of the current batch first.");
  if(input.start.trim()&&!validBatchStart(input.start.trim()))return bad("Enter a valid class start date and time, or leave it blank for now.");
- if(input.closesAt.trim()&&!istToIso(input.closesAt.trim()))return bad("Enter a valid application deadline.");
+ const cloneOpens=(input.opensAt??"").trim(),windowProblem=windowError(!cloneOpens,cloneOpens,input.closesAt);
+ if(windowProblem)return bad(windowProblem);
  const before=await getBatchRules(slug,c.batch),oldExtras=await getExtras(slug,c.batch);
  const {delivery,venue}=readDeliveryMode(c.mode);
  const limit=input.limit.trim()||(before.application_limit?String(before.application_limit):"");
  const fields:Record<string,string>={slug,batch:c.batch,batchAction:"new",nextBatch:"",structuredSchedule:"1",batchStart:input.start.trim(),deliveryMode:delivery,venue,
-  applicationLimit:limit,closesAt:input.closesAt.trim(),fee:before.fee_paise?String(before.fee_paise/100):"",paymentPaused:"no",faculty:c.facultyProfile?.id??"",openApplications:"no"};
+  applicationLimit:limit,closesAt:input.closesAt.trim(),fee:before.fee_paise?String(before.fee_paise/100):"",paymentPaused:"no",faculty:c.facultyProfile?.id??"",opensAt:cloneOpens,openApplications:cloneOpens?"no":"yes"};
  if(!await switchBatch(actor,k=>fields[k]??""))return bad("The new batch could not be created. Check the dates and the seat limit.");
  const fresh=await lookup(slug);
  if(!fresh||fresh.batch===c.batch)return bad("The new batch could not be created.");
@@ -184,13 +190,13 @@ export async function cloneBatch(actor:string,slug:string,input:{start:string;cl
  const carry:BatchExtras={};
  if(oldExtras.minStudents)carry.minStudents=oldExtras.minStudents;
  if(oldExtras.attendanceMin)carry.attendanceMin=oldExtras.attendanceMin;
- if(Object.keys(carry).length)await saveExtras(slug,fresh.batch,carry);
+ if(Object.keys(carry).length)await saveExtras(slug,fresh.batch,{...(await getExtras(slug,fresh.batch)),...carry});
  await audit(actor,"clone batch "+c.batch+" to "+fresh.batch,slug);
- return okay("New batch "+fresh.batch+" created from "+c.batch+". Open applications when ready.",fresh.batch);
+ return okay("New application round "+fresh.batch+" started from "+c.batch+(fresh.status==="open"?": applications are open.":": applications open on the date you set."),fresh.batch);
 }
 
 // ---- admin overview -------------------------------------------------------------------
-export type BatchRow={slug:string;title:string;batch:string;phase:string;admission:string;seats:string;enrolled:number;applications:number;paid:number;revenuePaise:number;refundedPaise:number;waiting:number;latePayments:number;refunds:number;closesAt:string;alert:string|null;minStudents:number|null;attendanceMin:number|null;opensAt:string;completedAt:string;autoClose:boolean;autoComplete:boolean;confirmedAt:string;feeText:string}
+export type BatchRow={slug:string;title:string;batch:string;phase:string;admission:string;seats:string;enrolled:number;applications:number;paid:number;revenuePaise:number;refundedPaise:number;waiting:number;latePayments:number;refunds:number;closesAt:string;startAt:number|null;cancelledAt:string;alert:string|null;minStudents:number|null;attendanceMin:number|null;opensAt:string;completedAt:string;autoClose:boolean;autoComplete:boolean;confirmedAt:string;feeText:string}
 export async function batchOverview(now=Date.now()):Promise<BatchRow[]>{
  const d=db(),seatHold=await flagEnabled(d,"seat_hold");
  const courses=(await getCourses()).filter(c=>c.visibility!=="deleted"&&!/^c-day-/.test(c.slug));
@@ -210,7 +216,7 @@ export async function batchOverview(now=Date.now()):Promise<BatchRow[]>{
   const enrolled=a.enrolled??0;
   out.push({slug:c.slug,title:c.title,batch:c.batch,phase:batchPhase({status:c.status,startAt:startOf(c.schedule),visibility:c.visibility,intakePaused:c.intakePaused,intakeConstraint:c.intakeConstraint},x,now),admission:admissionState({status:c.status,intakePaused:c.intakePaused,intakeConstraint:c.intakeConstraint},x),
    seats:rule.application_limit?used_+" / "+rule.application_limit:used_+" (no limit)",enrolled,applications:a.applications??0,paid:a.paid??0,revenuePaise:a.revenue??0,refundedPaise:r.refunded??0,
-   waiting:(wait?.results?.[0] as {n?:number}|undefined)?.n??0,latePayments:(late?.results?.[0] as {n?:number}|undefined)?.n??0,refunds:r.n??0,closesAt:rule.closes_at,
+   waiting:(wait?.results?.[0] as {n?:number}|undefined)?.n??0,latePayments:(late?.results?.[0] as {n?:number}|undefined)?.n??0,refunds:r.n??0,closesAt:rule.closes_at,startAt:startOf(c.schedule)??null,cancelledAt:x.cancelledAt??"",
    alert:minStudentsAlert(x,enrolled,rule.closes_at,now),minStudents:x.minStudents??null,attendanceMin:x.attendanceMin??null,opensAt:x.opensAt??"",completedAt:x.completedAt??"",autoClose:!!x.autoClose,autoComplete:!!x.autoComplete,confirmedAt:x.confirmedAt??"",feeText:priceText(c.feePaise)});
  }
  return out;

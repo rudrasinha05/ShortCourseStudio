@@ -18,6 +18,7 @@ try{
  const days=Object.fromEntries(Array.from({length:5},(_,i)=>["topic"+i,"Topic "+(i+1)]).concat(Array.from({length:5},(_,i)=>["practical"+i,"Practical work "+(i+1)])));
  const base={slug,batch,title:"Python for Data Analytics",blurb:"A short practical course on data analysis.",outcome:"Analyse data with Python.",dayTotal:"5",...days,structuredSchedule:"1",batchStart:"",deliveryMode:"",venue:"",windowForm:"1",status:"soon"};
  const page=await (await req("/admin?section=courses&view=syllabus&course="+slug,null,admin)).text();
+ assert.match(page,/aria-label="Batch flow"/);assert.match(page,/Students enrolled/);assert.match(page,/Batch ID: /);
  assert.match(page,/Applications open from \(IST\)/);assert.match(page,/Applications close on \(IST\)/);
  // 1. Dates are saved without a class start date or delivery mode.
  const now=Date.now();
@@ -42,6 +43,9 @@ try{
  // 6. A new batch can be launched without a class start date; its ID is generated from the course ID.
  await db.prepare("UPDATE course_settings SET status='closed' WHERE slug=?").bind(slug).run();
  r=await req("/admin/batches/action",{op:"launch",slug,batch,batchAction:"new",nextBatch:"",structuredSchedule:"1",batchStart:"",deliveryMode:"",venue:"",fee:"",applicationLimit:"0",closesAt:"",paymentPaused:"no",faculty:"",openApplications:"no"},admin);
+ assert.equal(r.status,303);
+ assert.equal((await db.prepare("SELECT batch FROM course_settings WHERE slug=?").bind(slug).first()).batch,batch,"a batch without an application window is refused");
+ r=await req("/admin/batches/action",{op:"launch",slug,batch,batchAction:"new",nextBatch:"",structuredSchedule:"1",batchStart:"",deliveryMode:"",venue:"",fee:"",applicationLimit:"0",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00",paymentPaused:"no",faculty:"",openApplications:"no"},admin);
  assert.equal(r.status,303);
  const fresh=await db.prepare("SELECT batch,schedule,status FROM course_settings WHERE slug=?").bind(slug).first();
  assert.match(fresh.batch,/^[a-z0-9]+-\d{4}-\d{2}$/);assert.equal(fresh.schedule,"");assert.equal(fresh.status,"soon");

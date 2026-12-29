@@ -136,7 +136,7 @@ test("batch system: auto-open, completed lock, late admission, transfer, waitlis
   assert.ok(refund,"refund queued");assert.equal(refund.amount,50000);assert.equal(refund.status,"requested");
 
   // 10. Clone: closed batch becomes the base of the next one.
-  const clone=await act({op:"clone",slug:"dbms",batch:B,start:"2031-03-01T10:00",closesAt:"",limit:"7"});
+  const clone=await act({op:"clone",slug:"dbms",batch:B,start:"2031-03-01T10:00",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00",limit:"7"});
   assert.equal(clone.ok,true,clone.msg);
   const next=await db.prepare("SELECT batch,status,schedule FROM course_settings WHERE slug='dbms'").first();
   assert.notEqual(next.batch,B);assert.equal(next.status,"soon");assert.match(next.schedule,/2031/);

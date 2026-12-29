@@ -148,7 +148,7 @@ test("admin UX: overview queues, course/batch IDs, unified launch-a-batch + both
   await req("/forms/admin/intake",{slug:"dbms",batch:settings.batch,structuredSchedule:"1",batchStart:"2027-01-15T18:30",deliveryMode:"hybrid",venue:"Hall B",faculty:"",status:"closed"});
   const secondLaunch=await req("/forms/admin/control/batch-switch",{
    slug:"dbms",batch:settings.batch,batchAction:"new",nextBatch:"",
-   structuredSchedule:"1",batchStart:"2027-02-10T18:00",deliveryMode:"online",openApplications:"no",
+   structuredSchedule:"1",batchStart:"2027-02-10T18:00",deliveryMode:"online",openApplications:"no",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00",
   });
   assert.match(secondLaunch.headers.get("location"),/controlMessage=saved/);
   const secondSettings=await db.prepare("SELECT batch,status FROM course_settings WHERE slug='dbms'").first();

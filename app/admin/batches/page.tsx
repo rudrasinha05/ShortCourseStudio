@@ -9,7 +9,8 @@ import {portalRoleHeader} from "@/lib/portal-session";
 import {batchOverview,type BatchRow} from "@/lib/batch-plus";
 import {runBatchTick} from "@/lib/batch-tick";
 import {adminDashboard} from "@/lib/portals";
-import {LATE_PASS_HOURS,WAITLIST_OFFER_HOURS,lifecycle,type Admission,type Phase} from "@/lib/batch-phase";
+import {LATE_PASS_HOURS,WAITLIST_OFFER_HOURS,batchFlow,lifecycle,type Admission,type Phase} from "@/lib/batch-phase";
+import {BatchFlow} from "../batch-flow";
 import {LaunchWizard} from "./launch-wizard";
 export const dynamic="force-dynamic";
 export const metadata={title:"Batches",robots:{index:false,follow:false},referrer:"same-origin" as const};
@@ -20,6 +21,7 @@ const when=(iso:string)=>iso?new Date(iso).toLocaleString("en-IN",{timeZone:"Asi
 const local=(iso:string)=>iso?new Date(Date.parse(iso)+19800000).toISOString().slice(0,16):"";
 const seatNums=(r:BatchRow)=>{const m=/^(\d+) \/ (\d+)$/.exec(r.seats);return m?{used:+m[1],limit:+m[2]}:null;};
 const pillTone=(a:string)=>a==="open"?"":a==="full"||a==="paused"?"warn":"muted";
+const flowOf=(r:BatchRow)=>batchFlow({status:r.admission==="not-yet-open"?"soon":r.admission==="closed"?"closed":"open",opensAt:r.opensAt,closesAt:r.closesAt,startAt:r.startAt??undefined,completedAt:r.completedAt,cancelledAt:r.cancelledAt,enrolled:r.enrolled,now:Date.now()});
 const Timeline=({phase,admission,compact}:{phase:string;admission:string;compact?:boolean})=>{
   const st=lifecycle(phase as Phase,admission as Admission);
   return compact?<><ul className="bm-life" aria-hidden="true">{st.map(x=><li key={x.id} className={x.state}/>)}</ul><div className="bm-lifelabels"><span>Draft</span><span>Running</span><span>Done</span></div></>
@@ -65,11 +67,12 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
      <dl className="bm-nums"><div><dt>Seats</dt><dd>{n?n.used+(n.limit?"/"+n.limit:""):"-"}</dd></div><div><dt>Enrolled</dt><dd>{r.enrolled}</dd></div><div><dt>Paid</dt><dd>{r.paid}</dd></div><div><dt>Waiting</dt><dd>{r.waiting}</dd></div></dl>
     </article>;})}</div>:<p className="bm-empty">No courses yet.</p>}
    </section>
-   <section id="launch" className="panel bo-card s3a-card" aria-labelledby="bm-launch"><div className="s3a-card-head"><h2 id="bm-launch">Launch a batch</h2><span className="s3a-badge s3a-badge--muted">4 steps</span></div>
-    <p className="mutedbox">Pick the course, set the schedule, seats and fee, then go live. The previous batch must be closed first. Old applications stay on their own batch.</p>
+   <section id="launch" className="panel bo-card s3a-card" aria-labelledby="bm-launch"><div className="s3a-card-head"><h2 id="bm-launch">Start an application round</h2><span className="s3a-badge s3a-badge--muted">4 steps</span></div>
+    <p className="mutedbox">Every batch is an application round. Set when applications open and close, then seats, fee and faculty. Add the class start date later, after applications close. The previous batch must be closed first. Old applications stay on their own batch.</p>
     <LaunchWizard courses={launchCourses} faculty={faculty} preset={q.course}/></section>
    {sel&&<section id="one" className="panel bo-card s3a-card" aria-labelledby="bm-one"><div className="s3a-card-head"><h2 id="bm-one">{sel.title} · {sel.batch}</h2><span className="s3a-badge">{label(sel.phase)} · {label(sel.admission)}</span></div>
     <Timeline phase={sel.phase} admission={sel.admission}/>
+    <BatchFlow stages={flowOf(sel)}/>
     <dl className="bo-stats"><div><dt>Seats used</dt><dd>{sel.seats}</dd></div><div><dt>Enrolled</dt><dd>{sel.enrolled}</dd></div><div><dt>Paid</dt><dd>{sel.paid}</dd></div><div><dt>Revenue</dt><dd>{rupees(sel.revenuePaise)}</dd></div><div><dt>Refunded</dt><dd>{rupees(sel.refundedPaise)}</dd></div><div><dt>Waiting</dt><dd>{sel.waiting}</dd></div></dl>
     <p>Deadline: {sel.closesAt?when(sel.closesAt):"Not set"}. Opens: {when(sel.opensAt)}. {sel.confirmedAt&&<>Confirmed to run: {when(sel.confirmedAt)}. </>}{sel.completedAt&&<>Completed: {when(sel.completedAt)}.</>}</p>
     <p><a className="textlink" href="/admin#batch-rules">Seat limit, fee, deadline and faculty</a> · <a className="textlink" href="/admin/batch-ops">Postpone, cancel or message this batch</a> · <a className="textlink" href="/admin/payments/flags">Late payments, refunds</a></p>
@@ -98,11 +101,12 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
      <p>Move one application to another batch of this course.</p>
      <label>Application reference<input name="application" required maxLength={40} placeholder="SCS-…"/></label><label>Target batch ID<input name="target" required maxLength={30}/></label><label>Reason<input name="reason" required maxLength={200}/></label>
      <button className="btn secondary" type="submit">Move application</button></form>
-    <h3>Clone this batch</h3>
+    <h3>Start the next round from this batch</h3>
     <form method="post" action="/admin/batches/action" className="formpanel"><input type="hidden" name="op" value="clone"/><input type="hidden" name="slug" value={sel.slug}/><input type="hidden" name="batch" value={sel.batch}/>
-     <p>Creates the next batch with the same mode, fee, form questions, seat limit and faculty. Close applications of this batch first. The new batch starts closed; open it when ready.</p>
-     <label>New class start (IST, optional)<input type="datetime-local" name="start"/></label><label>Application deadline (optional)<input type="datetime-local" name="closesAt"/></label><label>Seat limit (blank = same)<input name="limit" inputMode="numeric"/></label>
-     <button className="btn primary" type="submit">Clone batch</button></form>
+     <p>Creates the next batch with the same mode, fee, form questions, seat limit and faculty. Close applications of this batch first. Both dates below are needed.</p>
+     <label>Applications open on (IST, blank = open right away)<input type="datetime-local" name="opensAt"/></label>
+     <label>New class start (IST, optional)<input type="datetime-local" name="start"/></label><label>Applications close on (IST)<input type="datetime-local" name="closesAt" required/></label><label>Seat limit (blank = same)<input name="limit" inputMode="numeric"/></label>
+     <button className="btn primary" type="submit">Start next round</button></form>
     </div>
    </section>}
    <section className="panel bo-card s3a-card" aria-labelledby="bm-act"><div className="s3a-card-head"><h2 id="bm-act">Recent batch activity</h2></div>

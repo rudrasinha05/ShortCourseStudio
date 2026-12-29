@@ -228,10 +228,10 @@ try{
  assert.match(await html("/student",student),/Enrolled courses/);
  assert.match(await op("catalogue",{visibility:"published"}),/controlMessage=saved/);
  assert.doesNotMatch(await html(apply),/Submit application/);
- assert.match(await op("batch-switch",{batch,nextBatch:"batch-2",batchAction:"new"}),/controlMessage=saved/);
+ assert.match(await op("batch-switch",{batch,nextBatch:"batch-2",batchAction:"new",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00"}),/controlMessage=saved/);
  assert.match(await op("batch-switch",{batch:"batch-2",nextBatch:batch,batchAction:"restore"}),/controlMessage=saved/);
  // A blank Batch ID is generated (course ID + YYMM + serial) and the optional start and delivery are kept.
- assert.match(await op("batch-switch",{batch,nextBatch:"",batchAction:"new",schedule:"Starts 5 January 2027 at 6:00 PM IST",deliveryMode:"Online"}),/controlMessage=saved/);
+ assert.match(await op("batch-switch",{batch,nextBatch:"",batchAction:"new",schedule:"Starts 5 January 2027 at 6:00 PM IST",deliveryMode:"Online",opensAt:"2099-12-01T10:00",closesAt:"2099-12-31T10:00"}),/controlMessage=saved/);
  const made=await db.prepare("SELECT batch,schedule,mode,status FROM course_settings WHERE slug=?").bind(slug).first();
  assert.match(made.batch,/^[a-z0-9]{2,6}-\d{4}-01$/);assert.equal(made.schedule,"Starts 5 January 2027 at 6:00 PM IST");assert.equal(made.mode,"Online");assert.equal(made.status,"soon");
  assert.match(await op("batch-switch",{batch:made.batch,nextBatch:batch,batchAction:"restore"}),/controlMessage=saved/);

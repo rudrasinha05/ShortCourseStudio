@@ -289,6 +289,14 @@ export async function switchBatch(actor:string,val:Reader){
  if(facultyId&&!z.string().uuid().safeParse(facultyId).success)return false;
  const openWanted=val("openApplications")==="yes"||val("status")==="open";
  const c=await lookup(slug);if(!c||c.batch!==from||c.status==="open")return false;
+ // Every new batch is an application round: it needs a close date in the future and an open time (now, or a set date before the close).
+ const rawOpens=val("opensAt").trim(),opens=rawOpens?windowIso(rawOpens):"";
+ if(opens===null)return false;
+ if(mode==="new"){
+  if(!close||Date.parse(close)<=Date.now())return false;
+  if(!openWanted&&!opens)return false;
+  if(opens&&opens>=close)return false;
+ }
  const d=db();
  let facultyProfile:{id:string;name:string;qualification:string;bio:string}|null=null;
  if(facultyId){
@@ -331,6 +339,10 @@ export async function switchBatch(actor:string,val:Reader){
  if(!r[1].meta.changes)return false;
  if(facultyProfile){
   await assignFacultyToBatch(slug,to,facultyProfile.id,actor);
+ }
+ if(opens&&!openWanted){
+  const {getExtras,saveExtras}=await import("./batch-extras");
+  await saveExtras(slug,to,{...(await getExtras(slug,to)),opensAt:opens});
  }
  await audit(actor,mode+" batch",slug+"/"+to);
  return true;
