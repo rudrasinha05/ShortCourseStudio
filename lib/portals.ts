@@ -196,25 +196,25 @@ function paise(value:string){
 export async function recordAssignment(val:(name:string)=>string,actor="owner API"){
  const slug=val("slug"),batch=val("batch"),faculty=val("faculty"),earned=paise(val("earned")),paid=paise(val("paid"));
  if(!uuid.safeParse(faculty).success||earned===null||paid===null||paid>earned||cDayNumber(slug))return false;
- const course=(await getCourses()).find(c=>c.slug===slug&&c.batch===batch);
- if(!course)return false;
  const d=db();
+ const course=(await getCourses()).find(c=>c.slug===slug&&c.batch===batch)||(await getCourses()).find(c=>c.slug===slug&&!!batch)&&await d.prepare("SELECT 1 AS ok FROM batch_archive WHERE slug=? AND batch=? AND status='running'").bind(slug,batch).first();
+ if(!course)return false;
  const write=d.prepare(`INSERT INTO faculty_assignments (slug,batch,faculty_id,earned,paid)
    SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1)
-   AND COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=?
+   AND (COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? OR EXISTS(SELECT 1 FROM batch_archive WHERE slug=? AND batch=? AND status='running'))
    ON CONFLICT(slug,batch) DO UPDATE SET faculty_id=excluded.faculty_id,earned=excluded.earned,paid=excluded.paid
    WHERE faculty_assignments.faculty_id=excluded.faculty_id OR (
      faculty_assignments.earned=0 AND faculty_assignments.paid=0 AND NOT EXISTS
        (SELECT 1 FROM faculty_progress p WHERE p.slug=excluded.slug AND p.batch=excluded.batch)
-   )`).bind(slug,batch,faculty,earned,paid,faculty,slug,batch);
+   )`).bind(slug,batch,faculty,earned,paid,faculty,slug,batch,slug,batch);
  const log=d.prepare(`INSERT INTO faculty_payout_log(slug,batch,faculty_id,actor,created_at,earned_before,earned_after,paid_before,paid_after)
  SELECT ?,?,?,?,?,COALESCE(a.earned,0),?,COALESCE(a.paid,0),?
  FROM (SELECT 1) seed LEFT JOIN faculty_assignments a ON a.slug=? AND a.batch=?
  WHERE (COALESCE(a.earned,0)<>? OR COALESCE(a.paid,0)<>?)
  AND EXISTS (SELECT 1 FROM faculty_profiles WHERE id=? AND active=1)
- AND COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=?
+ AND (COALESCE((SELECT batch FROM course_settings WHERE slug=?),'batch-1')=? OR EXISTS(SELECT 1 FROM batch_archive WHERE slug=? AND batch=? AND status='running'))
  AND (a.faculty_id IS NULL OR a.faculty_id=? OR (a.earned=0 AND a.paid=0 AND NOT EXISTS
- (SELECT 1 FROM faculty_progress p WHERE p.slug=? AND p.batch=?)))`).bind(slug,batch,faculty,actor,new Date().toISOString(),earned,paid,slug,batch,earned,paid,faculty,slug,batch,faculty,slug,batch);
+ (SELECT 1 FROM faculty_progress p WHERE p.slug=? AND p.batch=?)))`).bind(slug,batch,faculty,actor,new Date().toISOString(),earned,paid,slug,batch,earned,paid,faculty,slug,batch,slug,batch,faculty,slug,batch);
  const [,r]=await d.batch([log,write]);
  return !!r.meta.changes;
 }

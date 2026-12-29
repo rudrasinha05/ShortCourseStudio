@@ -6,12 +6,13 @@ import {redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
 import {db,getCourses,isAdminIdentity} from "@/lib/enrollment";
 import {portalRoleHeader} from "@/lib/portal-session";
-import {batchOverview,type BatchRow} from "@/lib/batch-plus";
+import {batchOverview,unassignedApplicants,type BatchRow} from "@/lib/batch-plus";
 import {runBatchTick} from "@/lib/batch-tick";
 import {adminDashboard} from "@/lib/portals";
 import {LATE_PASS_HOURS,WAITLIST_OFFER_HOURS,batchFlow,lifecycle,type Admission,type Phase} from "@/lib/batch-phase";
 import {BatchFlow} from "../batch-flow";
 import {LaunchWizard} from "./launch-wizard";
+import {ApplicantPicker} from "./applicant-picker";
 export const dynamic="force-dynamic";
 export const metadata={title:"Batches",robots:{index:false,follow:false},referrer:"same-origin" as const};
 type Q={[k:string]:string|undefined};
@@ -38,12 +39,16 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
   const activity=(await db().prepare("SELECT actor,action,target,created_at FROM admin_audit WHERE (action LIKE 'batch%' OR action LIKE 'admission%' OR action LIKE 'waitlist%' OR action LIKE 'late admission%' OR action LIKE 'transfer%' OR action LIKE 'clone batch%') ORDER BY created_at DESC LIMIT 8").all<{actor:string;action:string;target:string;created_at:string}>().catch(()=>({results:[]}))).results;
   const kp={running:rows.filter(r=>r.phase==="running").length,open:rows.filter(r=>r.admission==="open").length,enrolled:rows.reduce((a,r)=>a+r.enrolled,0),revenue:rows.reduce((a,r)=>a+r.revenuePaise,0)};
   const launchCourses=all.filter(c=>c.visibility!=="deleted"&&!/^c-day-/.test(c.slug)).map(c=>({slug:c.slug,title:c.title,batch:c.batch,status:c.status,feeText:rows.find(r=>r.slug===c.slug)?.feeText??""}));
+  const pickSlug=q.course&&launchCourses.some(c=>c.slug===q.course)?q.course:"";
+  const applicants=pickSlug?await unassignedApplicants(pickSlug,{q:q.bq,college:q.bcollege}):[];
+  const colleges=pickSlug?[...new Set((await unassignedApplicants(pickSlug)).map(a=>a.college).filter(Boolean))].sort():[];
+  const running=pickSlug?(await db().prepare("SELECT a.batch,a.schedule,(SELECT COUNT(*) FROM applications x WHERE x.slug=a.slug AND x.batch=a.batch AND x.review_state<>'declined') AS students FROM batch_archive a WHERE a.slug=? AND a.status='running' ORDER BY a.batch").bind(pickSlug).all<{batch:string;schedule:string;students:number}>()).results:[];
   const faculty=(portal?.faculty??[]).filter(f=>f.active).map(f=>({id:f.id,name:f.name,email:f.email}));
   return <Frame portalHeader={{role:"Admin",path:"/admin/batches",signedIn:true}}><div className="wrap portal batch-ops s3a-page-shell">
    <a className="textlink s3a-back-link" href="/admin">Back to admin</a>
    <div className="s3a-page-head bm-head"><div className="s3a-page-head-copy"><span className="s3a-badge">Batch management</span><h1>Batches</h1>
     <p>Launch, run and close every course batch from one place. Admission, completion and waitlist steps run automatically.</p></div>
-    <a className="btn primary" href="#launch">Launch a batch</a></div>
+    <a className="btn secondary" href="#launch">Announce a course</a> <a className="btn primary" href="#create-batch">Create a batch</a></div>
    {q.msg&&<p role={q.ok==="1"?"status":"alert"} className={q.ok==="1"?"bo-note":"bo-error"}>{q.msg}</p>}
    <dl className="bm-kpis" aria-label="Summary">
     <div className="bm-kpi"><dt>Courses</dt><dd>{rows.length}</dd></div>
@@ -70,6 +75,17 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
    <section id="launch" className="panel bo-card s3a-card" aria-labelledby="bm-launch"><div className="s3a-card-head"><h2 id="bm-launch">Announce a course for applications</h2><span className="s3a-badge s3a-badge--muted">3 steps</span></div>
     <p className="mutedbox">Announce the course with an open date, a close date and the mode (online or offline). Students apply. Then you create batches from the students who applied. Class dates are set per batch.</p>
     <LaunchWizard courses={launchCourses} faculty={faculty} preset={q.course}/></section>
+   <section id="create-batch" className="panel bo-card s3a-card" aria-labelledby="bm-create"><div className="s3a-card-head"><h2 id="bm-create">Create a batch from applicants</h2></div>
+    <p className="mutedbox">Students who applied and paid wait here. Pick a course, filter if you need to, select students and create a batch. Left-out students can go into the next batch. One course can have many batches.</p>
+    <form method="get" action="/admin/batches" className="formpanel">
+     <label>Course<select name="course" defaultValue={pickSlug}>{!pickSlug&&<option value="">Choose a course</option>}{launchCourses.map(c=><option key={c.slug} value={c.slug}>{c.title}</option>)}</select></label>
+     <label>Search name or email<input name="bq" defaultValue={q.bq??""} maxLength={80}/></label>
+     <label>College<select name="bcollege" defaultValue={q.bcollege??""}><option value="">All colleges</option>{colleges.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+     <button className="btn secondary" type="submit">Show students</button></form>
+    {pickSlug&&<>
+     {running.length>0&&<><h3>Batches already running</h3><ul className="bm-feed log">{running.map(b=><li key={b.batch}><span className="dot" aria-hidden="true"/><span><strong>{b.batch.toUpperCase()}</strong><small>{b.students} students{b.schedule?" · "+b.schedule:""}</small></span></li>)}</ul></>}
+     <ApplicantPicker key={pickSlug+(q.bq??"")+(q.bcollege??"")} slug={pickSlug} applicants={applicants.map(a=>({id:a.id,name:a.name,email:a.email,college:a.college,createdAt:a.createdAt}))} faculty={faculty}/></>}
+   </section>
    {sel&&<section id="one" className="panel bo-card s3a-card" aria-labelledby="bm-one"><div className="s3a-card-head"><h2 id="bm-one">{sel.title} · {sel.batch}</h2><span className="s3a-badge">{label(sel.phase)} · {label(sel.admission)}</span></div>
     <Timeline phase={sel.phase} admission={sel.admission}/>
     <BatchFlow stages={flowOf(sel)}/>

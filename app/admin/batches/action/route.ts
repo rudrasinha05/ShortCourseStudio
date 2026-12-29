@@ -1,7 +1,7 @@
 import {authorizedAdmin} from "@/lib/enrollment";
 import {actorFor} from "@/lib/admin-controls";
 import {approvedFormOrigin} from "@/lib/same-origin-form";
-import {launchBatch,cloneBatch,issueLatePass,markCompleted,reopenCompleted,rollWaitlist,saveBatchSettings,transferApplication,type Result} from "@/lib/batch-plus";
+import {launchBatch,cloneBatch,issueLatePass,markCompleted,reopenCompleted,rollWaitlist,createBatchFromApplicants,saveBatchSettings,transferApplication,type Result} from "@/lib/batch-plus";
 import {back,text} from "@/lib/batch-ops-route";
 
 export const dynamic="force-dynamic";
@@ -12,7 +12,7 @@ export async function POST(req:Request){
   if(!approvedFormOrigin(req))return text("Invalid request origin.",403);
   if(!(req.headers.get("content-type")?.toLowerCase()??"").startsWith("application/x-www-form-urlencoded"))return text("Unsupported content type.",415);
   const raw=await req.text();
-  if(raw.length>16384)return text("Request too large.",413);
+  if(raw.length>65536)return text("Request too large.",413);
   const f=new URLSearchParams(raw),v=(k:string)=>f.get(k)??"";
   const actor=actorFor(req),slug=v("slug"),batch=v("batch"),op=v("op");
   if(!/^[a-z0-9-]{1,90}$/.test(slug)||(batch&&!/^[A-Za-z0-9_-]{1,30}$/.test(batch)))return text("Invalid batch.",400);
@@ -25,6 +25,7 @@ export async function POST(req:Request){
     case "pass":r=await issueLatePass(actor,slug,batch,v("email"),origin,v("seat")==="1");break;
     case "transfer":r=await transferApplication(actor,v("application").trim(),v("target"),v("reason"));break;
     case "waitlist":r=await rollWaitlist(actor,slug,batch);break;
+    case "createBatch":r=await createBatchFromApplicants(actor,slug,f.getAll("application"),{start:v("start"),faculty:v("faculty")});break;
     case "launch":r=await launchBatch(actor,slug,v);break;
     case "clone":r=await cloneBatch(actor,slug,{start:v("start"),closesAt:v("closesAt"),limit:v("limit"),opensAt:v("opensAt")});break;
     default:return text("Unknown action.",400);

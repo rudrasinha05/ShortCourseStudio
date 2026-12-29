@@ -6,6 +6,8 @@ import {checkLatePass,consumeLatePass,createLatePass,getExtras,saveExtras} from 
 import {readBatchStart,readDeliveryMode,validBatchStart} from "./batch-schedule";
 import {applicationCountSql,db,enrolledSql,lookup,paidStatesSql,getCourses} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
+import {courseIdFor,nextBatchKey} from "./ids";
+import {assignFacultyToBatch} from "./portals";
 import {sendTransactional} from "./transactional-email";
 
 export type Result={ok:true;message:string;data?:string}|{ok:false;error:string};
@@ -110,6 +112,56 @@ export async function transferApplication(actor:string,applicationId:string,targ
  if(n)await n.run();
  await audit(actor,"transfer "+row.batch+" to "+t+": "+reason.trim().slice(0,150),row.id);
  return okay("Application moved to batch "+t+".");
+}
+
+
+// ---- create a batch from applicants -------------------------------------------------------
+// A batch is a group of students who already applied and paid. Many batches can run for one course.
+// Running batches live in batch_archive (status "running"); the course's current batch stays the open intake.
+export type Applicant={id:string;name:string;email:string;college:string;batch:string;review:string;payment:string;createdAt:string};
+const runningBatches=async(slug:string)=>(await db().prepare("SELECT batch FROM batch_archive WHERE slug=? AND status='running'").bind(slug).all<{batch:string}>()).results.map(r=>r.batch);
+// Paid students of the course who are not in a running batch yet.
+export async function unassignedApplicants(slug:string,filters:{q?:string;college?:string}={}):Promise<Applicant[]>{
+ const d=db(),running=await runningBatches(slug);
+ const rows=(await d.prepare("SELECT id,name,email,college,batch,review_state,payment_state,created_at FROM applications WHERE slug=? AND review_state<>'declined' AND payment_state IN ("+paidStatesSql()+") ORDER BY created_at").bind(slug).all<{id:string;name:string;email:string;college:string;batch:string;review_state:string;payment_state:string;created_at:string}>()).results;
+ const q=(filters.q??"").trim().toLowerCase(),col=(filters.college??"").trim().toLowerCase();
+ return rows.filter(r=>!running.includes(r.batch)&&(!q||(r.name+" "+r.email).toLowerCase().includes(q))&&(!col||r.college.toLowerCase()===col))
+  .map(r=>({id:r.id,name:r.name,email:r.email,college:r.college,batch:r.batch,review:r.review_state,payment:r.payment_state,createdAt:r.created_at}));
+}
+export async function createBatchFromApplicants(actor:string,slug:string,ids:string[],input:{start?:string;faculty?:string}={}):Promise<Result>{
+ const c=await lookup(slug);
+ if(!c)return bad("Course not found.");
+ const unique=[...new Set(ids.map(i=>i.trim()).filter(Boolean))];
+ if(!unique.length)return bad("Select at least one student.");
+ if(unique.length>500)return bad("Select at most 500 students for one batch.");
+ const start=(input.start??"").trim();
+ if(start&&!validBatchStart(start))return bad("Enter a valid class start date and time, or leave it blank for now.");
+ const d=db(),pool=new Set((await unassignedApplicants(slug)).map(a=>a.id));
+ if(unique.some(i=>!pool.has(i)))return bad("Some selected students are not available (not paid, declined, or already in a batch). Reload and try again.");
+ const taken=[c.batch,...(await d.prepare("SELECT batch FROM batch_archive WHERE slug=?").bind(slug).all<{batch:string}>()).results.map(r=>r.batch),
+  ...(await d.prepare("SELECT DISTINCT batch FROM applications WHERE slug=?").bind(slug).all<{batch:string}>()).results.map(r=>r.batch)];
+ const key=nextBatchKey(await courseIdFor(slug,c.title),taken);
+ const {delivery,venue}=readDeliveryMode(c.mode);
+ const schedule=start?"Starts "+new Date(start+":00+05:30").toLocaleString("en-IN",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"}).replace(/ (am|pm)$/i,m=>m.toUpperCase())+" IST":"";
+ await d.prepare("INSERT INTO batch_archive(slug,batch,schedule,mode,status) VALUES(?,?,?,?,'running')").bind(slug,key,schedule,c.mode).run();
+ await d.prepare("INSERT INTO batch_rules(slug,batch,application_limit,closes_at,payment_paused,fee_paise,form_fields,form_version) VALUES(?,?,0,'',1,NULL,'[]',0) ON CONFLICT(slug,batch) DO NOTHING").bind(slug,key).run();
+ let moved=0;
+ for(const id of unique){
+  const row=await d.prepare("SELECT student_user_id FROM applications WHERE id=? AND slug=?").bind(id,slug).first<{student_user_id:string|null}>();
+  const r=await d.prepare("UPDATE applications SET batch=? WHERE id=? AND slug=?").bind(key,id,slug).run().catch(()=>null);
+  if(!r||!r.meta.changes)continue;
+  moved++;
+  await d.prepare("UPDATE seat_holds SET batch=? WHERE application_id=?").bind(key,id).run().catch(()=>null);
+  const n=note(row?.student_user_id,"You are in a batch","You have been placed in batch "+key.toUpperCase()+" of "+c.title+". Class details will appear in your dashboard.","/student");
+  if(n)await n.run();
+ }
+ if(!moved){await d.prepare("DELETE FROM batch_archive WHERE slug=? AND batch=?").bind(slug,key).run();await d.prepare("DELETE FROM batch_rules WHERE slug=? AND batch=?").bind(slug,key).run();return bad("No student could be moved. Reload and try again.");}
+ const x:BatchExtras={...(await getExtras(slug,key))};
+ await saveExtras(slug,key,x);
+ const fac=(input.faculty??"").trim();
+ if(fac)await assignFacultyToBatch(slug,key,fac,actor).catch(()=>null);
+ await audit(actor,"batch created from applicants",slug+"/"+key+" ("+moved+" students)");
+ return okay("Batch "+key.toUpperCase()+" created with "+moved+" student"+(moved===1?"":"s")+".",key);
 }
 
 // ---- waitlist: first in line -------------------------------------------------------
