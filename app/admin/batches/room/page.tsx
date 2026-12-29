@@ -10,6 +10,10 @@ import {adminDashboard} from "@/lib/portals";
 import {getMaterials} from "@/lib/admin-controls";
 import {getClassSessions,getSharedClassLink} from "@/lib/class-sessions";
 import {courseDayCount,dayList,FINAL_DAY} from "@/lib/course-days";
+import {getAssessments} from "@/lib/assessments";
+import {TestBuilder} from "@/app/test-builder";
+import {PenaltyField} from "@/app/penalty-field";
+import {DayTabs} from "@/app/day-tabs";
 export const dynamic="force-dynamic";
 export const metadata={title:"Batch room",robots:{index:false,follow:false},referrer:"same-origin" as const};
 type Q={[k:string]:string|undefined};
@@ -22,10 +26,11 @@ export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}
   const course=(await getCourses()).find(c=>c.slug===slug);
   if(!course||!await batchIsLive(slug,batch))notFound();
   const d=db();
-  const [students,sessions,shared,materials,dayCount,passed]=await Promise.all([
+  const [students,sessions,shared,materials,dayCount,passed,tests]=await Promise.all([
     d.prepare("SELECT id,name,email,college,payment_state,review_state FROM applications WHERE slug=? AND batch=? AND review_state<>'declined' ORDER BY name").bind(slug,batch).all<{id:string;name:string;email:string;college:string;payment_state:string;review_state:string}>().then(r=>r.results),
     getClassSessions(slug,batch,true),getSharedClassLink(slug,batch),getMaterials(slug,batch),courseDayCount(slug),
     d.prepare("SELECT SUM(CASE WHEN l.certificate_id IS NULL THEN 1 ELSE 0 END) AS waiting,SUM(CASE WHEN l.certificate_id IS NOT NULL THEN 1 ELSE 0 END) AS issued FROM applications a JOIN learning_records l ON l.application_id=a.id WHERE a.slug=? AND a.batch=? AND "+enrolledSql("a.")+" AND l.result='passed'").bind(slug,batch).first<{waiting:number|null;issued:number|null}>(),
+    getAssessments(slug,batch),
   ]);
   const faculty=((await adminDashboard().catch(()=>null))?.faculty??[]).filter(f=>f.active);
   const assigned=(await d.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch=?").bind(slug,batch).first<{faculty_id:string}>())?.faculty_id??"";
@@ -68,6 +73,9 @@ export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}
       <label>Assessment title<input name={"assignmentTitle"+FINAL_DAY} defaultValue={final?.assignment_title??""} maxLength={120}/></label>
       <label>Assessment link (codechef.com)<input type="url" name={"assignmentUrl"+FINAL_DAY} defaultValue={final?.assignment_url??""}/></label></fieldset>
      <button className="btn primary" type="submit">Save resources</button></form></section>
+   <section className="panel bo-card s3a-card" aria-labelledby="rm-tests"><div className="s3a-card-head"><h2 id="rm-tests">Day tests</h2></div>
+    <p className="mutedbox">Auto-graded multiple-choice tests that students of this batch take after each class.</p>
+    <DayTabs name="day-tests" tabs={days.map(day=>{const t=tests.find(x=>x.day===day);return {key:String(day),label:"Day "+day,note:t?t.questions.length+" questions · "+t.duration_minutes+" min":"Not set",set:!!t};})} panels={days.map(day=>{const t=tests.find(x=>x.day===day);return <TestBuilder key={day} slug={slug} batch={batch} day={day} initial={{title:t?.title??"",pass:t?.pass_percent??50,minutes:t?.duration_minutes??30,questions:(t?.questions??[]).map(q=>({q:q.q,options:q.options,answer:q.answer}))}} extra={<PenaltyField slug={slug} batch={batch} day={day}/>}/>;})}/></section>
    <section className="panel bo-card s3a-card" aria-labelledby="rm-cert"><div className="s3a-card-head"><h2 id="rm-cert">Certificates</h2></div>
     <p className="mutedbox">{passed?.issued??0} issued · {passed?.waiting??0} passed and waiting. Certificates are numbered with this batch ID.</p>
     <form method="post" action="/admin/batches/room/action" className="formpanel"><input type="hidden" name="op" value="certificates"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>

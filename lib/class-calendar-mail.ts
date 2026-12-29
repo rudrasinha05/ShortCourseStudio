@@ -1,4 +1,4 @@
-import {db,enrolledSql,lookup} from "./enrollment";
+import {batchIsLive,db,enrolledSql,lookup} from "./enrollment";
 import {flagEnabled} from "./feature-flags";
 import {sendTransactional,classCalendarEmail} from "./transactional-email";
 import {courseCalendarFile} from "./course-calendar";
@@ -23,8 +23,9 @@ export async function mailClassCalendarToStudent(course:Course,email:string,name
 // Whole batch, after an admin saves the class schedule. The same saved schedule is mailed only once.
 export async function mailClassCalendarToBatch(slug:string,batch:string){
  try{
-  const course=await lookup(slug);
-  if(!course||course.batch!==batch)return 0;
+  const base=await lookup(slug);
+  if(!base||!await batchIsLive(slug,batch))return 0;
+  const course={...base,batch};
   const cal=await confirmedCalendar(course);
   if(!cal)return 0;
   const key="calendar_mail:"+slug+":"+batch;

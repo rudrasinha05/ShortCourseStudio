@@ -61,6 +61,10 @@ try{
  r=await room({op:"faculty",slug,batch:b1,faculty:"11111111-1111-4111-8111-111111111111"});assert.match(dec(r),/ok=1.*Faculty assigned/);
  assert.equal((await db.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch=?").bind(slug,b1).first()).faculty_id,"11111111-1111-4111-8111-111111111111");
  assert.match(await (await req("/admin/batches/room?course="+slug+"&batch="+b1,null,admin)).text(),/Room Faculty/);
+ assert.match(await (await req("/admin/batches/room?course="+slug+"&batch="+b1,null,admin)).text(),/Day tests/);
+ r=await scopedFetch(mf,"https://site.test/forms/admin/control/assessment",{method:"POST",redirect:"manual",headers:{...admin,"Content-Type":"application/x-www-form-urlencoded",Origin:"https://site.test"},body:new URLSearchParams({slug,batch:b1,day:"1",title:"Day 1 quiz",questions:"Q: One?\nA) a\nB) b\nAnswer: A",pass:"50",minutes:"20"}).toString()});
+ assert.match(r.headers.get("Location")||"",/saved/);
+ assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM assessments WHERE slug=? AND batch=?").bind(slug,b1).first()).n,1,"a day test can be saved for a created batch");
  r=await room({op:"complete",slug,batch:b1});assert.match(dec(r),/ok=1.*completed/);
  assert.equal((await db.prepare("SELECT status FROM batch_archive WHERE slug=? AND batch=?").bind(slug,b1).first()).status,"completed");
  r=await room({op:"complete",slug,batch:b1});assert.match(dec(r),/ok=0/);

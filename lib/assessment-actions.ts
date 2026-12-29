@@ -1,5 +1,5 @@
 import {MAX_COURSE_DAYS} from "@/lib/course-days";
-import {db,lookup} from "./enrollment";
+import {batchIsLive,db,lookup} from "./enrollment";
 import {saveAssessment,resetAttempt,parsePenalty,setPenalty} from "./assessments";
 import {readFlags} from "./feature-flags";
 import type {Faculty} from "./portals";
@@ -24,7 +24,7 @@ async function savePenalty(slug:string,batch:string,day:string,penalty:string){
 }
 export async function saveAdminAssessment(_actor:string,val:Reader){
  const slug=val("slug"),batch=val("batch"),c=await lookup(slug);
- if(!c||c.batch!==batch)return false;
+ if(!c||!await batchIsLive(slug,batch))return false;
  const ok=await saveAssessment(slug,batch,val("day"),val("title"),val("questions"),val("pass"),val("minutes"));
  if(ok)await savePenalty(slug,batch,val("day"),val("penalty"));
  if(ok)await audit(_actor,"save day test",slug+"/"+batch+"/day"+val("day"));
