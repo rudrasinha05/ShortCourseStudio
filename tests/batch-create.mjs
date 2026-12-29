@@ -57,6 +57,10 @@ try{
  assert.equal((await db.prepare("SELECT resource_url FROM batch_learning_material WHERE slug=? AND batch=? AND day=1").bind(slug,b1).first()).resource_url,"https://example.com/notes");
  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM batch_learning_material WHERE slug=? AND batch=?").bind(slug,b2).first()).n,0);
  r=await room({op:"certificates",slug,batch:b1});assert.match(dec(r),/ok=1.*0 certificates issued/);
+ await db.prepare("INSERT INTO faculty_profiles(id,email,name,department,designation,active,created_at) VALUES (?,?,?,?,?,1,?)").bind("11111111-1111-4111-8111-111111111111","fac@example.com","Room Faculty","CSE","Assistant Professor",new Date().toISOString()).run();
+ r=await room({op:"faculty",slug,batch:b1,faculty:"11111111-1111-4111-8111-111111111111"});assert.match(dec(r),/ok=1.*Faculty assigned/);
+ assert.equal((await db.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch=?").bind(slug,b1).first()).faculty_id,"11111111-1111-4111-8111-111111111111");
+ assert.match(await (await req("/admin/batches/room?course="+slug+"&batch="+b1,null,admin)).text(),/Room Faculty/);
  r=await room({op:"complete",slug,batch:b1});assert.match(dec(r),/ok=1.*completed/);
  assert.equal((await db.prepare("SELECT status FROM batch_archive WHERE slug=? AND batch=?").bind(slug,b1).first()).status,"completed");
  r=await room({op:"complete",slug,batch:b1});assert.match(dec(r),/ok=0/);

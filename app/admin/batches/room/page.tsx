@@ -6,6 +6,7 @@ import {notFound,redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
 import {batchIsLive,db,enrolledSql,getCourses,isAdminIdentity} from "@/lib/enrollment";
 import {portalRoleHeader} from "@/lib/portal-session";
+import {adminDashboard} from "@/lib/portals";
 import {getMaterials} from "@/lib/admin-controls";
 import {getClassSessions,getSharedClassLink} from "@/lib/class-sessions";
 import {courseDayCount,dayList,FINAL_DAY} from "@/lib/course-days";
@@ -26,6 +27,8 @@ export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}
     getClassSessions(slug,batch,true),getSharedClassLink(slug,batch),getMaterials(slug,batch),courseDayCount(slug),
     d.prepare("SELECT SUM(CASE WHEN l.certificate_id IS NULL THEN 1 ELSE 0 END) AS waiting,SUM(CASE WHEN l.certificate_id IS NOT NULL THEN 1 ELSE 0 END) AS issued FROM applications a JOIN learning_records l ON l.application_id=a.id WHERE a.slug=? AND a.batch=? AND "+enrolledSql("a.")+" AND l.result='passed'").bind(slug,batch).first<{waiting:number|null;issued:number|null}>(),
   ]);
+  const faculty=((await adminDashboard().catch(()=>null))?.faculty??[]).filter(f=>f.active);
+  const assigned=(await d.prepare("SELECT faculty_id FROM faculty_assignments WHERE slug=? AND batch=?").bind(slug,batch).first<{faculty_id:string}>())?.faculty_id??"";
   const days=dayList(dayCount),mat=(day:number)=>materials.find(m=>m.day===day),ses=(day:number)=>(sessions as {day:number;starts_at:string;ends_at:string;live_url:string;replay_url:string}[]).find(s=>s.day===day);
   const final=mat(FINAL_DAY);
   const state=(await d.prepare("SELECT status FROM batch_archive WHERE slug=? AND batch=?").bind(slug,batch).first<{status:string}>())?.status??"current";
@@ -36,6 +39,10 @@ export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}
    {q.msg&&<p role={q.ok==="1"?"status":"alert"} className={q.ok==="1"?"bo-note":"bo-error"}>{q.msg}</p>}
    <section className="panel bo-card s3a-card" aria-labelledby="rm-students"><div className="s3a-card-head"><h2 id="rm-students">Students</h2></div>
     {students.length?<ul className="bm-feed log">{students.map(s=><li key={s.id}><span className="dot" aria-hidden="true"/><span>{s.name}<small>{s.email} · {s.college||"College not given"}</small></span></li>)}</ul>:<p className="bm-empty">No students yet.</p>}</section>
+   <section className="panel bo-card s3a-card" aria-labelledby="rm-fac"><div className="s3a-card-head"><h2 id="rm-fac">Faculty</h2></div>
+    <form method="post" action="/admin/batches/room/action" className="formpanel"><input type="hidden" name="op" value="faculty"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
+     <label>Faculty of this batch<select name="faculty" defaultValue={assigned}><option value="">Not assigned</option>{faculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select></label>
+     <button className="btn secondary" type="submit">Save faculty</button></form></section>
    <section className="panel bo-card s3a-card" aria-labelledby="rm-sched"><div className="s3a-card-head"><h2 id="rm-sched">Class schedule</h2></div>
     <form method="post" action="/admin/batches/room/action" className="formpanel"><input type="hidden" name="op" value="sessions"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
      <label>One class link for every day (optional, https://)<input name="sharedLive" type="url" defaultValue={shared} maxLength={1500}/></label>
