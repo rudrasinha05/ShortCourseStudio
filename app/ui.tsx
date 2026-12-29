@@ -6,6 +6,7 @@ import {Bell,Heart,UserRound} from "lucide-react";
 import {ProfileBanner} from "./profile-reminder";
 import {ThemeToggle} from "./theme-toggle";
 import {ProfileMenu} from "./profile-menu";
+import {ProgramsMenu} from "./programs-menu";
 import {MenuToggle} from "./menu-toggle";
 import {profileGaps,studentAccountId} from "@/lib/onboarding";
 import {unreadCount} from "@/lib/student-notifications";
@@ -14,7 +15,7 @@ import {applicationsStatus} from "@/lib/enrollment";
 import {CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_URL,INSTITUTE,POWERED_BY,SITE_NAME} from "@/lib/programme";
 export type PortalRole="Student"|"Faculty"|"Admin"|"Staff";
 type PortalHeader={role:PortalRole;path:string;signedIn?:boolean};
-export async function Header({portal,homeNavigation=false,headerSearch}:{portal?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode}={}){
+export async function Header({portal,homeNavigation=false,headerSearch,hideInstitution=false}:{portal?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode;hideInstitution?:boolean}={}){
  const [content,homeUser]=await Promise.all([getSiteContent(),getSiteUser()]);
  const studentId=studentAccountId(homeUser?.userId??"");
  const [gaps,unread]=studentId&&(!portal||portal.signedIn||portal.role==="Student")?await Promise.all([profileGaps(studentId).catch(()=>[]),unreadCount(studentId).catch(()=>0)]):[[],0];
@@ -29,13 +30,13 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
    </a>
    <MenuToggle/>
    {headerSearch&&<div className="header-course-search">{headerSearch}</div>}
-   <nav aria-label="Main"><a href="/">Home</a><a href="/courses">Courses</a>{studentId&&(!portal||portal.signedIn)&&<a href="/student">Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
+   <nav aria-label="Main"><a href="/">Home</a><a href="/courses">Courses</a><ProgramsMenu/><a className="programs-m" href="/programs/step">STEP</a>{studentId&&(!portal||portal.signedIn)&&<a href="/student">Dashboard</a>}{portal?.role==="Student"&&portal.signedIn&&<a className="wishlist-nav-link" href="/student?view=wishlist"><Heart size={15} aria-hidden="true"/> Wishlist</a>}<a href="/help">Help</a>
     <ThemeToggle/>{studentId&&(!portal||portal.signedIn)&&<a className="notify-nav" href="/student/notifications" aria-label={unread?"Notifications, "+unread+" unread":"Notifications"} title="Notifications"><Bell size={19} aria-hidden="true"/>{unread>0&&<span className="notify-badge">{unread>9?"9+":unread}</span>}</a>}
     {homeUser&&(!portal||portal.signedIn)?<><a className="profile-nav" href="/profile" aria-label="Open my profile" title="My profile"><ProfileAvatar/></a><ProfileMenu avatar={<ProfileAvatar/>} dashboard={!!studentId}/></>:homeNavigation?<a className="navbutton portal-auth-link" href={portalLoginPath("/student")} target="_top"><UserRound size={16} aria-hidden="true"/> Sign in / Sign up</a>:portal?.signedIn?(portal.role==="Faculty"?null:<a className="navbutton portal-auth-link" href="/contact#site-portals">Portals</a>):<a className="navbutton portal-auth-link" href={login?.role==="Admin"&&login.path!=="/admin/login"?"/admin/login":privatePortal?"#portal-sign-in":portalLoginPath(login?.path??"/student")} target={privatePortal?undefined:"_top"}><UserRound size={16} aria-hidden="true"/>{privatePortal?" "+login?.role+" sign in":" Sign in / Sign up"}</a>}
    {homeNavigation&&homeUser&&<form className="header-signout" action="/session/logout" method="post"><button className="navbutton" type="submit" aria-label="Sign out of your student account">Sign out</button></form>}
    </nav>
   </div></div>
-  <div className="institution-strip"><div className="wrap institution-inner">
+  {!hideInstitution&&<div className="institution-strip"><div className="wrap institution-inner">
    <a className="institution-mark" href="https://www.glbitm.org/" target="_blank" rel="noopener noreferrer" aria-label={POWERED_BY+" (opens the GL Bajaj website)"} title="Visit the GL Bajaj website">
     {content.instituteLogo
      ?<span className="crest3d custom"><img className="institution-logo" src={content.instituteLogo} alt="" aria-hidden="true" width={74} height={62}/></span>
@@ -43,7 +44,7 @@ export async function Header({portal,homeNavigation=false,headerSearch}:{portal?
     <div><span>Powered by</span><strong>GL Bajaj</strong></div>
    </a>
    <ul className="institution-departments" aria-label="Departments"><li>{DEPARTMENT}</li><li>Career Development Cell</li></ul>
-  </div></div>
+  </div></div>}
  </header>;
 }
 const footerSocialLinks = [
@@ -72,7 +73,7 @@ function FooterSocialLinks(){
 export async function Footer(){
  const content=await getSiteContent();
  const groups=[
-  {title:"Explore",links:[["About us","/about"],["Course catalogue","/courses"],["Programme brochure",content.brochure||"/brochure.pdf?v=network-builder-final-20261222"],["Department website",DEPARTMENT_URL],["CDC overview",CAREER_DEPARTMENT_URL]]},
+  {title:"Explore",links:[["About us","/about"],["Course catalogue","/courses"],["STEP programme","/programs/step"],["Programme brochure",content.brochure||"/brochure.pdf?v=network-builder-final-20261222"],["Department website",DEPARTMENT_URL],["CDC overview",CAREER_DEPARTMENT_URL]]},
   {title:"Support",links:[["Student guidelines","/guidelines/students"],["FAQ","/faq"],["Help & support","/help"],["Contact us","/contact"],["Verify a certificate","/certificate"]]},
   {title:"Policies",links:[["Terms & conditions","/terms"],["Fee policy","/fee-policy"],["Privacy notice","/privacy"]]},
  ];
@@ -82,6 +83,6 @@ export async function Footer(){
   <small className="footer-status">Independently organised · Udyam Reg. No. UDYAM-UP-28-0259680</small>
  </div></footer>;
 }
-export function Frame({children,portalHeader,homeNavigation,headerSearch,hideBack}:{children:React.ReactNode;portalHeader?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode;hideBack?:boolean}){return <><a href="#main" className="skip">Skip to content</a><Header portal={portalHeader} homeNavigation={homeNavigation} headerSearch={headerSearch}/>{!hideBack&&<BackButton/>}<main id="main">{children}</main><Footer/></>}
+export function Frame({children,portalHeader,homeNavigation,headerSearch,hideBack,hideInstitution}:{children:React.ReactNode;portalHeader?:PortalHeader;homeNavigation?:boolean;headerSearch?:React.ReactNode;hideBack?:boolean;hideInstitution?:boolean}){return <><a href="#main" className="skip">Skip to content</a><Header portal={portalHeader} homeNavigation={homeNavigation} headerSearch={headerSearch} hideInstitution={hideInstitution}/>{!hideBack&&<BackButton/>}<main id="main">{children}</main><Footer/></>}
 export function Badge({status}:{status:string}){return <span className={"badge "+status}><i/>{applicationsStatus(status)}</span>}
 export function Facts({fee=feeText}:{fee?:string}={}){return <dl className="facts"><div><dt>Duration</dt><dd>Set by instructor</dd></div><div><dt>Daily schedule</dt><dd>As per course plan</dd></div><div><dt>Fee per course</dt><dd>{fee}</dd></div></dl>}

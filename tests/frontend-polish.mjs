@@ -143,8 +143,7 @@ test("rendered pages pass SSR image-dimension, table-wrapper, and error-free inv
       }
     }
 
-    const homeHtml = await (await scopedFetch(mf, "https://site.test/")).text();
-    assert.match(homeHtml, /gl-bajaj-emblem\.png[^>]*loading="lazy"/);
+    const homeHtml = await (await scopedFetch(mf, "https://site.test/programs/step")).text();
     assert.match(homeHtml, /sample-certificate\.webp[^>]*loading="lazy"/);
 
     // Portal routes with tables & layouts

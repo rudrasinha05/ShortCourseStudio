@@ -1,7 +1,7 @@
 import "@/app/public-restyle.css";
 import {JsonLd} from "@/app/json-ld";
 import {headers} from "next/headers";
-import {BrandMark,CertificatePreview,GlBajajAtAGlance,StudentReviews,SubjectTracks} from "./home-sections";
+import {BrandMark,StudentReviews,SubjectTracks} from "./home-sections";
 import {CourseRail} from "./course-rail";
 import {PartnerSpinCard} from "./partner-spin-card";
 import {CourseCardArtwork} from "./course-card-artwork";
@@ -23,14 +23,14 @@ import {HomepageSignOutReturn} from "./homepage-signout-return";
 import {canApply,getCourses,getSiteControls,intakeStatus,publicCatalogue} from "@/lib/enrollment";
 import {TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {courseHref} from "@/lib/wishlist";
-import {CAREER_DEPARTMENT,CAREER_DEPARTMENT_ABOUT,CAREER_DEPARTMENT_URL,DEPARTMENT,DEPARTMENT_ABOUT,DEPARTMENT_URL,SITE_NAME,publicCourseTitle} from "@/lib/programme";
+import {SITE_NAME,publicCourseTitle} from "@/lib/programme";
 import {publicPageMetadata} from "@/lib/seo";
 import {durationText} from "@/lib/duration";
 
 export const dynamic="force-dynamic";
 export const metadata=publicPageMetadata({
  absoluteTitle:SITE_NAME,
- description:"Practical short courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate from GL Bajaj.",
+ description:"Practical short courses with live online classes, daily tests, a CodeChef final assessment and a verifiable certificate.",
  path:"/",
 });
 
@@ -38,7 +38,6 @@ export const metadata=publicPageMetadata({
 const DEFAULT_PARTNERS=[
  {name:"CodeChef",role:"Final assessment platform",logo:"",url:"https://www.codechef.com"},
  {name:"Cisco Webex",role:"Live online classes",logo:"",url:"https://www.webex.com"},
- {name:"GL Bajaj",role:"Institution and certifying partner",logo:"/gl-bajaj-emblem.png",url:DEPARTMENT_URL},
 ];
 const JOURNEY=[
  {icon:UserPlus,title:"Apply",text:"Pick a course and apply when its batch opens. Track your application any time."},
@@ -65,7 +64,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
  const partners=content.partners?.length?content.partners:DEFAULT_PARTNERS;
  const stats=[[String(listed.length),"Courses"],["Instructor-led","Short courses"],[String(open),"Open for applications"],["Live","Classes on Cisco Webex"]];
 
- return <Frame homeNavigation headerSearch={<HomeCourseDiscovery courses={discoveryList(courses)}/>}>
+ return <Frame homeNavigation hideInstitution headerSearch={<HomeCourseDiscovery courses={discoveryList(courses)}/>}>
   <JsonLd data={{"@context":"https://schema.org","@graph":[
    {"@type":"EducationalOrganization","@id":"https://www.shortcoursestudio.in/#org",name:"Short Course Studio",url:"https://www.shortcoursestudio.in/",logo:"https://www.shortcoursestudio.in/logo-shield.svg",description:"Practical short courses with live online classes, daily tests and a verifiable certificate, built by GL Bajaj for students who learn by doing.",parentOrganization:{"@type":"CollegeOrUniversity",name:"GL Bajaj Institute of Technology & Management"}},
    {"@type":"WebSite","@id":"https://www.shortcoursestudio.in/#site",url:"https://www.shortcoursestudio.in/",name:"Short Course Studio",inLanguage:"en-IN",publisher:{"@id":"https://www.shortcoursestudio.in/#org"}},
@@ -75,9 +74,9 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   {controls.announcement&&<p className="site-announcement"><span className="wrap">{controls.announcement}</span></p>}
   <section className="home-hero"><div className="wrap home-hero-grid">
    <div className="home-hero-copy">
-    <span className="eyebrow">GL Bajaj · CSE (AI) · Career Development Cell</span>
+    <span className="eyebrow">Short Course Studio · Live online courses</span>
     <h1>{content.headline||"One skill. Proof you can show."}</h1>
-    <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Built by GL Bajaj for students who learn by doing."}</p>
+    <p>{content.intro||"Live classes on Cisco Webex, a proctored test after every session, a final assessment on CodeChef and a certificate anyone can verify. Made for students who learn by doing."}</p>
     <div className="actions"><a className="btn primary" href="/courses">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={content.brochure||"/brochure.pdf?v=network-builder-final-20261222"} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
     <ul className="home-hero-points"><li><CalendarDays size={16} aria-hidden="true"/> Instructor-led format</li><li><MonitorPlay size={16} aria-hidden="true"/> Live on Cisco Webex</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificate</li></ul>
    </div>
@@ -116,11 +115,9 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
   </section>
 
 
-  <CertificatePreview/>
 
   <StudentReviews reviews={content.reviews??[]}/>
 
-  <GlBajajAtAGlance/>
 
   <section className="home-partners" data-reveal aria-label="Partners"><div className="wrap">
    <div className="section-head"><div><span className="eyebrow">CONNECTED PLATFORMS</span><h2>Learn on tools the industry uses</h2></div></div>
@@ -128,14 +125,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     return <li key={p.name}><PartnerSpinCard href={p.url}>{body}</PartnerSpinCard></li>;})}</ul>
   </div></section>
 
-  <section className="programme" id="programme-overview" data-reveal><div className="wrap programme-content">
-   <section aria-label="Departments">
-    <span className="eyebrow">DEPARTMENTS</span>
-    <div className="programme-grid">
-     <div><h2>{DEPARTMENT}</h2><p>{DEPARTMENT_ABOUT}</p><a className="textlink" href={DEPARTMENT_URL}>About the department <ArrowRight size={15}/></a></div>
-     <div><h2>{CAREER_DEPARTMENT}</h2><p>{CAREER_DEPARTMENT_ABOUT}</p><a className="textlink" href={CAREER_DEPARTMENT_URL}>About the CDC <ArrowRight size={15}/></a></div>
-    </div>
-   </section>
+  <section className="wrap home-section home-step" data-reveal id="step"><div className="programme-glance">
+   <div className="glance-header"><div><span className="eyebrow">PROGRAMME</span><h2>STEP: Skill Training and Enhancement Program</h2><p className="glance-subtitle">Faculty-led, industry-aligned certification courses with hands-on training and CodeChef-verified assessments, so what you study turns into skills you can show.</p></div><a className="btn primary" href="/programs/step">Know about STEP <ArrowRight size={16} aria-hidden="true"/></a></div>
   </div></section>
 
   <section className="home-cta" data-reveal><div className="wrap"><h2>Ready to pick your first course?</h2><p>Browse the syllabus, check the prerequisites and apply when your batch opens.</p>
