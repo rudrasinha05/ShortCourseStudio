@@ -411,3 +411,4 @@ export const programs=sqliteTable("programs",{
  stageOrder:integer("stage_order").notNull().default(100),colour:text().notNull().default("#0f766e"),glb:integer().notNull().default(0),visible:integer().notNull().default(1),createdAt:text("created_at").notNull().default(""),
 });
 export const courseProgramLinks=sqliteTable("course_programs",{slug:text().primaryKey(),program:text().notNull()});
+export const courseSubjects=sqliteTable("course_subjects",{slug:text().primaryKey(),track:text().notNull()});

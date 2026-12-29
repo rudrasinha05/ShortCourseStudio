@@ -5,7 +5,7 @@ import {adminTarget} from "@/lib/admin-navigation";
 import {getClassSessions} from "@/lib/class-sessions";
 import {RowListEditor} from "./row-list-editor";
 import {istToday,batchHistory,batchReports,formFields,getAudit,type AuditFilters,getBatchRules,getMaterials,getNoticeTemplates,getSiteContent,priceText,type Learning,type Note} from "@/lib/admin-controls";
-import {CRASH_SLUG,TRACK_DETAILS,cDayNumber} from "@/lib/courses";
+import {CORE_TRACKS,CRASH_SLUG,GL_BAJAJ_TRACKS,TRACK_DETAILS,cDayNumber} from "@/lib/courses";
 import {getAssessments} from "@/lib/assessments";
 import {getCourses} from "@/lib/enrollment";
 import {PenaltyField} from "@/app/penalty-field";
@@ -93,6 +93,12 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
     <label>Visibility for {c.title}<select name="visibility" defaultValue={c.visibility}><option value="draft">Draft · hidden</option><option value="published">Published · listed</option><option value="archived">Archived · hidden</option></select></label>
     <p>Publishing does not open applications. Hiding a course closes its current intake and preserves existing records.</p>
     <button className="btn primary">Save catalogue visibility</button>
+   </form>
+   <form action="/forms/admin/control/course-subject" method="post" className="panel formpanel">
+    <input type="hidden" name="slug" value={c.slug}/>
+    <label>Subject for {c.title}<select name="track" defaultValue={c.track}><optgroup label="Subjects">{CORE_TRACKS.map(k=><option key={k}>{k}</option>)}</optgroup><optgroup label="Departments (streams)">{GL_BAJAJ_TRACKS.map(k=><option key={k}>{k}</option>)}</optgroup></select></label>
+    <p>The subject is the topic the course teaches (for example Cloud &amp; DevOps). A department such as Computer Science and Engineering is a stream, not a subject.</p>
+    <button className="btn primary">Save subject</button>
    </form>
    <form action="/forms/admin/control/course-program" method="post" className="panel formpanel">
     <input type="hidden" name="slug" value={c.slug}/>

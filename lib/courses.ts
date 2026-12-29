@@ -1,6 +1,6 @@
 
 export type Day = [topic: string, practical: string];
-export const CORE_TRACKS = ["C Programming","Data Analytics","Database Management Systems","Computer Networks","Computer Organisation & Architecture","Theory of Computation"] as const;
+export const CORE_TRACKS = ["C Programming","Data Analytics","Database Management Systems","Computer Networks","Computer Organisation & Architecture","Theory of Computation","Cloud Computing & DevOps","Operating Systems","Software Engineering","Web Development","Python Programming","Cybersecurity","Machine Learning","Data Structures & Algorithms"] as const;
 export const GL_BAJAJ_TRACKS = [
  "Computer Science and Engineering",
  "Artificial Intelligence",
@@ -22,6 +22,14 @@ export const TRACK_DETAILS: Record<Track,{id:string;tag:string;label:string;desc
  "Computer Networks":{id:"networks",tag:"CN",label:"Computer Networks",description:"Plan networks, configure switching and routing, and troubleshoot in a simulator."},
  "Computer Organisation & Architecture":{id:"coa",tag:"CA",label:"COA",description:"Explore the datapath, assembly language, arithmetic, memory and processor performance."},
  "Theory of Computation":{id:"toc",tag:"TC",label:"TOC",description:"Build automata, design grammars and examine what machines can compute."},
+ "Cloud Computing & DevOps":{id:"cloud-devops",tag:"CD",label:"Cloud & DevOps",description:"Containerise, automate and deploy applications on the cloud with industry tools."},
+ "Operating Systems":{id:"operating-systems",tag:"OS",label:"Operating Systems",description:"Understand processes, memory, scheduling, files and concurrency through hands-on labs."},
+ "Software Engineering":{id:"software-engineering",tag:"SE",label:"Software Engineering",description:"Plan, build, test and ship software the way teams do in industry."},
+ "Web Development":{id:"web-development",tag:"WD",label:"Web Development",description:"Build and deploy responsive websites and web apps."},
+ "Python Programming":{id:"python-programming",tag:"PY",label:"Python Programming",description:"Write clear, tested Python from the basics to real projects."},
+ "Cybersecurity":{id:"cybersecurity",tag:"SEC",label:"Cybersecurity",description:"Learn how systems are attacked and defended through practical exercises."},
+ "Machine Learning":{id:"machine-learning",tag:"ML",label:"Machine Learning",description:"Train, evaluate and use machine learning models on real data."},
+ "Data Structures & Algorithms":{id:"dsa",tag:"DSA",label:"Data Structures & Algorithms",description:"Solve problems with the right data structure and algorithm."},
  "C Programming":{id:"c-programming",tag:"C",label:"C Programming",description:"Build tested C programs, from control flow and strings to memory management, file handling and data structures."},
  "Computer Science and Engineering":{id:"computer-science-and-engineering",tag:"CSE",label:"Computer Science and Engineering",description:"Explore short courses in computer science and engineering."},
  "Artificial Intelligence":{id:"artificial-intelligence",tag:"AI",label:"Artificial Intelligence",description:"Explore short courses in artificial intelligence."},

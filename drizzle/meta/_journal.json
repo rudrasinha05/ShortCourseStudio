@@ -316,6 +316,13 @@
       "when": 1797500000000,
       "tag": "0045_programs",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "6",
+      "when": 1797600000000,
+      "tag": "0046_course_subjects",
+      "breakpoints": true
     }
   ]
 }

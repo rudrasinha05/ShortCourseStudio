@@ -51,3 +51,19 @@ export async function setCourseProgram(actor:string,slug:string,program:string){
  ]);
  return true;
 }
+
+/** Subject (track) overrides saved by admin. Falls back to the track the course was created with. */
+export async function courseSubjectLinks():Promise<Map<string,string>>{
+ try{return new Map((await db().prepare("SELECT slug,track FROM course_subjects").all<{slug:string;track:string}>()).results.map(r=>[r.slug,r.track]));}
+ catch{return new Map();}
+}
+export async function setCourseSubject(actor:string,slug:string,track:string){
+ const {TRACKS}=await import("./courses");
+ if(!(TRACKS as readonly string[]).includes(track))return false;
+ const d=db(),now=new Date().toISOString();
+ await d.batch([
+  d.prepare("INSERT INTO course_subjects(slug,track) VALUES(?,?) ON CONFLICT(slug) DO UPDATE SET track=excluded.track").bind(slug,track),
+  d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,next) VALUES(?,?,?,?,?)").bind(actor,"set course subject",slug,now,track),
+ ]);
+ return true;
+}
