@@ -108,9 +108,8 @@ export async function POST(req:Request){
  } as Record<string,string>)[path]??"":"",{course:slug,message}));
  try{
   if(path==="/forms/student/reminder-contact"){
-   if(!user)return text("Student sign-in is required.",403);
-   const saved=await saveReminderContact(user.id,val("enabled")==="yes",val("whatsapp"));
-   return move("/student?view=support&message="+(saved?"reminders-saved":"reminders-invalid"));
+   // Numbers are verified with a code on the profile page; a separate unverified WhatsApp number is no longer accepted.
+   return text("Reminder numbers are managed from your verified profile.",410);
   }
   if(path==="/forms/faculty/profile"){
    if(!faculty)return text("Active faculty access is required.",403);

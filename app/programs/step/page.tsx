@@ -35,7 +35,6 @@ export default async function StepPage(){
   <RevealOnScroll/>
   <section className="step-hero"><div className="wrap">
    <div className="step-hero-copy">
-    <img className="step-hero-emblem" src="/gl-bajaj-emblem.png" alt="GL Bajaj emblem" width={72} height={72}/>
     <span className="eyebrow">STEP · GL Bajaj · CSE (AI) · Career Development Cell</span>
     <h1>Skill Training and Enhancement Program (STEP)</h1>
     <p>The Skill Training and Enhancement Program (STEP) by {INSTITUTE} empowers students through faculty-led, industry-aligned certification courses that bridge academic learning and real-world application. Through hands-on training and CodeChef-verified assessments, STEP strengthens technical expertise, validates competencies and enhances career readiness.</p>
