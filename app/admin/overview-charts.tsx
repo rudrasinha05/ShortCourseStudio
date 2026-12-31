@@ -6,8 +6,9 @@ const dayKey=(t:number)=>new Date(t+19800000).toISOString().slice(0,10);
 const short=(k:string)=>new Date(k+"T00:00:00Z").toLocaleDateString("en-IN",{day:"numeric",month:"short",timeZone:"UTC"});
 const rupees=(paise:number)=>"₹"+Math.round(paise/100).toLocaleString("en-IN");
 const series=(n:number,now:number)=>Array.from({length:n},(_,i)=>({k:dayKey(now-(n-1-i)*DAY),n:0}));
-const fill=(s:{k:string;n:number}[],stamps:number[],weight?:number[])=>{stamps.forEach((t,i)=>{const x=s.find(y=>y.k===dayKey(t));if(x)x.n+=weight?weight[i]:1;});return s;};
-const ms=(v:number)=>v>0&&v<1e12?v*1000:v;
+// Per-day totals come from SQL (one small row per day), never one row per application or account.
+const fillDays=(s:{k:string;n:number}[],rows:{k:string;n:number}[])=>{rows.forEach(r=>{const x=s.find(y=>y.k===r.k);if(x)x.n+=r.n;});return s;};
+const istDay=(col:string)=>`strftime('%Y-%m-%d',datetime(${col},'+330 minutes'))`;
 type Slice={l:string;n:number;c:string};
 
 function Bars({data,label,money}:{data:{k:string;n:number}[];label:string;money?:boolean}){
@@ -56,13 +57,14 @@ export async function OverviewCharts({titles}:{titles:Record<string,string>}){
  const now=Date.now();
  const d=db(),since30=new Date(now-30*DAY).toISOString();
  const [apps,paidRows,funnel,mix,review,courseRows,students,college,tests,hist,certs,support,seats]=await Promise.all([
-  d.prepare("SELECT created_at FROM applications WHERE created_at>=?").bind(since30).all<{created_at:string}>(),
-  d.prepare(`SELECT created_at,amount FROM applications WHERE created_at>=? AND payment_state IN (${paidStatesSql()})`).bind(since30).all<{created_at:string;amount:number}>(),
+  d.prepare(`SELECT ${istDay("created_at")} AS k,COUNT(*) AS n FROM applications WHERE created_at>=? GROUP BY k`).bind(since30).all<{k:string;n:number}>(),
+  d.prepare(`SELECT ${istDay("created_at")} AS k,COALESCE(SUM(amount),0) AS n FROM applications WHERE created_at>=? AND payment_state IN (${paidStatesSql()}) GROUP BY k`).bind(since30).all<{k:string;n:number}>(),
   d.prepare(`SELECT COUNT(*) AS total,SUM(CASE WHEN review_state='accepted' THEN 1 ELSE 0 END) AS accepted,SUM(CASE WHEN ${enrolledSql()} THEN 1 ELSE 0 END) AS enrolled,SUM(CASE WHEN payment_state IN (${paidStatesSql()},'waived') THEN 1 ELSE 0 END) AS paid FROM applications`).first<{total:number;accepted:number|null;enrolled:number|null;paid:number|null}>(),
   d.prepare(`SELECT SUM(CASE WHEN payment_state IN (${paidStatesSql()}) THEN 1 ELSE 0 END) AS paid,SUM(CASE WHEN payment_state='waived' THEN 1 ELSE 0 END) AS waived,SUM(CASE WHEN payment_state='unpaid' AND review_state<>'declined' THEN 1 ELSE 0 END) AS unpaid,SUM(CASE WHEN review_state='declined' THEN 1 ELSE 0 END) AS declined FROM applications`).first<{paid:number|null;waived:number|null;unpaid:number|null;declined:number|null}>(),
   d.prepare("SELECT SUM(CASE WHEN review_state IN ('submitted','under_review') THEN 1 ELSE 0 END) AS pending,SUM(CASE WHEN review_state='accepted' THEN 1 ELSE 0 END) AS accepted,SUM(CASE WHEN review_state='declined' THEN 1 ELSE 0 END) AS declined FROM applications").first<{pending:number|null;accepted:number|null;declined:number|null}>(),
   d.prepare(`SELECT slug,COUNT(*) AS applied,SUM(CASE WHEN ${enrolledSql()} THEN 1 ELSE 0 END) AS enrolled FROM applications GROUP BY slug ORDER BY applied DESC LIMIT 8`).all<{slug:string;applied:number;enrolled:number|null}>(),
-  d.prepare("SELECT created_at FROM student_accounts").all<{created_at:number}>(),
+  // created_at is stored in milliseconds (older rows may hold seconds); only the last 30 days are charted.
+  d.prepare("SELECT strftime('%Y-%m-%d',CASE WHEN created_at<1000000000000 THEN created_at ELSE created_at/1000 END,'unixepoch','+330 minutes') AS k,COUNT(*) AS n FROM student_accounts WHERE created_at>=? OR (created_at<1000000000000 AND created_at*1000>=?) GROUP BY k").bind(now-31*DAY,now-31*DAY).all<{k:string;n:number}>(),
   d.prepare("SELECT SUM(CASE WHEN college_type='glbajaj' THEN 1 ELSE 0 END) AS glb,SUM(CASE WHEN college_type<>'glbajaj' THEN 1 ELSE 0 END) AS other FROM student_onboarding").first<{glb:number|null;other:number|null}>(),
   d.prepare("SELECT COUNT(*) AS taken,AVG(score_percent) AS avg,SUM(CASE WHEN violations>0 THEN 1 ELSE 0 END) AS flagged FROM assessment_attempts").first<{taken:number;avg:number|null;flagged:number|null}>(),
   d.prepare("SELECT MIN(4,score_percent/20) AS bucket,COUNT(*) AS n FROM assessment_attempts GROUP BY bucket").all<{bucket:number;n:number}>(),
@@ -71,9 +73,9 @@ export async function OverviewCharts({titles}:{titles:Record<string,string>}){
   d.prepare("SELECT r.slug,r.batch,r.application_limit AS lim,(SELECT COUNT(*) FROM applications a WHERE a.slug=r.slug AND a.batch=r.batch AND a.review_state<>'declined') AS used FROM batch_rules r WHERE r.application_limit>0 ORDER BY used DESC LIMIT 8").all<{slug:string;batch:string;lim:number;used:number}>(),
  ]);
  const name=(slug:string)=>(titles[slug]??slug).replace(/\s*[:\-–].*$/,"").slice(0,26);
- const appsDay=fill(series(14,now),apps.results.map(r=>new Date(r.created_at).getTime()));
- const revDay=fill(series(30,now),paidRows.results.map(r=>new Date(r.created_at).getTime()),paidRows.results.map(r=>r.amount));
- const signDay=fill(series(30,now),students.results.map(r=>ms(Number(r.created_at))));
+ const appsDay=fillDays(series(14,now),apps.results);
+ const revDay=fillDays(series(30,now),paidRows.results);
+ const signDay=fillDays(series(30,now),students.results);
  const rev30=revDay.reduce((a,b)=>a+b.n,0),apps14=appsDay.reduce((a,b)=>a+b.n,0),sign30=signDay.reduce((a,b)=>a+b.n,0);
  const f=[["Applied",funnel?.total??0],["Accepted",funnel?.accepted??0],["Enrolled",funnel?.enrolled??0],["Paid or waived",funnel?.paid??0]] as const;
  const fMax=Math.max(1,f[0][1]);

@@ -70,7 +70,9 @@ export async function getCourses(){
    db().prepare("SELECT p.id,p.title,p.track,p.format,p.summary,p.outcome,p.level,p.tools,p.days,f.name AS instructor,f.id AS faculty_id,f.qualification,f.department,f.designation,f.active AS faculty_active FROM faculty_proposals p JOIN faculty_profiles f ON p.faculty_id=f.id WHERE p.status='approved' ORDER BY p.created_at"),
    db().prepare("SELECT intake_paused FROM site_controls WHERE id=1"),
    db().prepare("SELECT * FROM course_catalogue"),
-   db().prepare("SELECT r.slug,r.batch,r.application_limit,r.closes_at,r.fee_paise,"+applicationCountSql("r",seatHold)+" AS applications FROM batch_rules r"),
+   // Seats used are only read for a batch that has a seat limit (below, `applications` matters only when application_limit is set),
+   // so batches without a limit no longer cost an applications count on every page that lists courses.
+   db().prepare("SELECT r.slug,r.batch,r.application_limit,r.closes_at,r.fee_paise,CASE WHEN r.application_limit>0 THEN "+applicationCountSql("r",seatHold)+" ELSE 0 END AS applications FROM batch_rules r"),
    db().prepare("SELECT a.slug,a.batch,f.id,f.name,f.qualification,f.department,f.designation FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id WHERE f.active=1"),
    db().prepare("SELECT key,value FROM admin_settings WHERE key LIKE ?").bind(teachingDetailsPrefix+"%"),
    db().prepare("SELECT key,value FROM admin_settings WHERE key LIKE ?").bind(BATCH_EXTRAS_PREFIX+"%"),

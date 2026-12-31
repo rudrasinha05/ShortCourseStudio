@@ -130,7 +130,17 @@ export async function adjustQuestion(desk:Desk,slug:string,batch:string,day:numb
   d.prepare("INSERT INTO assessment_question_adjustments(id,slug,batch,day,question_index,action,previous_answer,new_answer,reason,affected_attempts,actor,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(uid(),slug,batch,day,qi,action,String(q.answer),action==="void"?"void":String(nextAnswer),reason,changed.length,desk.actor,now),
   d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) VALUES(?,?,?,?,?,?)").bind(desk.actor,action==="void"?"void test question":"re-score test question",target,now,before,JSON.stringify(action==="void"?{void:true}:{answer:nextAnswer})),
  ]);
- for(const c of changed){const sid=await studentIdOf(c.id);if(sid)await notify(sid,"assessment","Day "+day+" test score updated","One question was "+(action==="void"?"removed":"re-scored")+". Your score is now "+c.correct+"/"+c.total+" ("+c.percent+"%).","/student/assessment?course="+c.id+"&day="+day);}
+ // Notices for every changed attempt: owners are looked up 90 at a time and the notices are written in D1 batches of 40,
+ // instead of two sequential queries per student (a 500-student batch used to be ~1,000 queries after the re-score).
+ const owners=new Map<string,string>();
+ for(let i=0;i<changed.length;i+=90){
+  const ids=changed.slice(i,i+90).map(c=>c.id);
+  const rows=(await d.prepare("SELECT id,student_user_id FROM applications WHERE id IN ("+ids.map(()=>"?").join(",")+")").bind(...ids).all<{id:string;student_user_id:string|null}>()).results;
+  for(const r of rows)if(r.student_user_id)owners.set(r.id,studentAccountId(r.student_user_id)||r.student_user_id);
+ }
+ const notices=changed.filter(c=>owners.has(c.id));
+ for(let i=0;i<notices.length;i+=40)await d.batch(notices.slice(i,i+40).map(c=>d.prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) VALUES(?,?,?,?,?,?,?)")
+  .bind(crypto.randomUUID(),owners.get(c.id) as string,"assessment",("Day "+day+" test score updated").slice(0,140),("One question was "+(action==="void"?"removed":"re-scored")+". Your score is now "+c.correct+"/"+c.total+" ("+c.percent+"%).").slice(0,400),("/student/assessment?course="+c.id+"&day="+day).slice(0,300),Date.now())));
  return {affected:changed.length} as const;
 }
 export async function listAdjustments(desk:Desk){

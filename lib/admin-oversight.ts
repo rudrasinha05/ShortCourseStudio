@@ -36,11 +36,12 @@ export async function revenue(){
  const d=db(),paid=paidStatesSql();
  const [byBatch,all,mix]=await Promise.all([
   d.prepare(`SELECT slug,batch,COUNT(*) AS paid_count,COALESCE(SUM(amount),0) AS paid_paise FROM applications WHERE payment_state IN (${paid}) GROUP BY slug,batch ORDER BY slug,batch`).all<{slug:string;batch:string;paid_count:number;paid_paise:number}>(),
-  d.prepare(`SELECT created_at,amount FROM applications WHERE payment_state IN (${paid})`).all<{created_at:string;amount:number}>(),
+  // One row per IST month (same bucketing as istMonth above), not one row per paid application.
+  d.prepare(`SELECT COALESCE(strftime('%Y-%m',datetime(created_at,'+330 minutes')),'unknown') AS m,COUNT(*) AS n,COALESCE(SUM(amount),0) AS paise FROM applications WHERE payment_state IN (${paid}) GROUP BY m`).all<{m:string;n:number;paise:number}>(),
   d.prepare(`SELECT SUM(CASE WHEN payment_state IN (${paid}) THEN 1 ELSE 0 END) AS paid, SUM(CASE WHEN payment_state='waived' THEN 1 ELSE 0 END) AS waived, COALESCE(SUM(CASE WHEN payment_state='waived' THEN amount ELSE 0 END),0) AS waived_paise FROM applications`).first<{paid:number|null;waived:number|null;waived_paise:number}>(),
  ]);
  const months=new Map<string,RevenueRow>(),courses=new Map<string,RevenueRow>();
- for(const r of all.results){const m=istMonth(r.created_at),x=months.get(m)??{key:m,paid_count:0,paid_paise:0};x.paid_count++;x.paid_paise+=r.amount;months.set(m,x);}
+ for(const r of all.results){const x=months.get(r.m)??{key:r.m,paid_count:0,paid_paise:0};x.paid_count+=r.n;x.paid_paise+=r.paise;months.set(r.m,x);}
  for(const r of byBatch.results){const x=courses.get(r.slug)??{key:r.slug,paid_count:0,paid_paise:0};x.paid_count+=r.paid_count;x.paid_paise+=r.paid_paise;courses.set(r.slug,x);}
  return {
   batches:byBatch.results,

@@ -19,10 +19,15 @@ export async function announceBatch(slug:string,batch:string,subject:string,body
  const d=db();
  const rows=(await d.prepare("SELECT email,student_user_id FROM applications WHERE slug=? AND batch=? AND "+enrolledSql()).bind(slug,batch).all<{email:string;student_user_id:string|null}>()).results;
  const now=new Date().toISOString();
- // In-app notes go in groups of 50 so a large batch does not cost one database call per student.
- const notes=rows.filter(r=>r.student_user_id?.startsWith("student:")).map(r=>d.prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),r.student_user_id!.slice(8),"batch",subject.slice(0,120),body.slice(0,400),href,now));
- for(let i=0;i<notes.length;i+=50)await d.batch(notes.slice(i,i+50)).catch(()=>null);
- for(const r of rows)await sendTransactional(r.email,subject,body).catch(()=>null);
+ // In-app notices go in as D1 batches of 40 (a failed group falls back to one insert per student, as before).
+ const linked=rows.filter(r=>r.student_user_id?.startsWith("student:"));
+ const noteOf=(r:{student_user_id:string|null})=>d.prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),(r.student_user_id as string).slice(8),"batch",subject.slice(0,120),body.slice(0,400),href,now);
+ for(let i=0;i<linked.length;i+=40){
+  const part=linked.slice(i,i+40);
+  try{await d.batch(part.map(noteOf));}catch{for(const r of part)await noteOf(r).run().catch(()=>null);}
+ }
+ // Emails: 5 at a time (each send is an outside call; one after another made 500 students take 500 round trips).
+ for(let i=0;i<rows.length;i+=5)await Promise.all(rows.slice(i,i+5).map(r=>sendTransactional(r.email,subject,body).catch(()=>null)));
  return rows.length;
 }
 

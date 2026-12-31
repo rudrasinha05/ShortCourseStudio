@@ -120,14 +120,20 @@ export async function transferApplication(actor:string,applicationId:string,targ
 // A batch is a group of students who already applied and paid. Many batches can run for one course.
 // Running batches live in batch_archive (status "running"); the course's current batch stays the open intake.
 export type Applicant={id:string;name:string;email:string;college:string;batch:string;review:string;payment:string;createdAt:string};
-const runningBatches=async(slug:string)=>(await db().prepare("SELECT batch FROM batch_archive WHERE slug=? AND status IN ('running','completed')").bind(slug).all<{batch:string}>()).results.map(r=>r.batch);
 // Paid students of the course who are not in a running batch yet.
 export async function unassignedApplicants(slug:string,filters:{q?:string;college?:string}={}):Promise<Applicant[]>{
- const d=db(),running=await runningBatches(slug);
- const rows=(await d.prepare("SELECT id,name,email,college,batch,review_state,payment_state,created_at FROM applications WHERE slug=? AND review_state<>'declined' AND payment_state IN ("+paidStatesSql()+") ORDER BY created_at").bind(slug).all<{id:string;name:string;email:string;college:string;batch:string;review_state:string;payment_state:string;created_at:string}>()).results;
+ return filterApplicants(await unassignedPool(slug),filters);
+}
+// The whole pool of a course (one query), for callers that filter and page it themselves.
+export async function unassignedPool(slug:string):Promise<Applicant[]>{
+ const d=db();
+ // Students already in a running or completed batch are left out in SQL, so only the waiting students are read.
+ const rows=(await d.prepare("SELECT id,name,email,college,batch,review_state,payment_state,created_at FROM applications WHERE slug=? AND review_state<>'declined' AND payment_state IN ("+paidStatesSql()+") AND batch NOT IN (SELECT batch FROM batch_archive WHERE slug=? AND status IN ('running','completed')) ORDER BY created_at").bind(slug,slug).all<{id:string;name:string;email:string;college:string;batch:string;review_state:string;payment_state:string;created_at:string}>()).results;
+ return rows.map(r=>({id:r.id,name:r.name,email:r.email,college:r.college,batch:r.batch,review:r.review_state,payment:r.payment_state,createdAt:r.created_at}));
+}
+export function filterApplicants(rows:Applicant[],filters:{q?:string;college?:string}={}):Applicant[]{
  const q=(filters.q??"").trim().toLowerCase(),col=(filters.college??"").trim().toLowerCase();
- return rows.filter(r=>!running.includes(r.batch)&&(!q||(r.name+" "+r.email).toLowerCase().includes(q))&&(!col||r.college.toLowerCase()===col))
-  .map(r=>({id:r.id,name:r.name,email:r.email,college:r.college,batch:r.batch,review:r.review_state,payment:r.payment_state,createdAt:r.created_at}));
+ return rows.filter(r=>(!q||(r.name+" "+r.email).toLowerCase().includes(q))&&(!col||r.college.toLowerCase()===col));
 }
 export async function createBatchFromApplicants(actor:string,slug:string,ids:string[],input:{start?:string;faculty?:string}={}):Promise<Result>{
  const c=await lookup(slug);
@@ -146,16 +152,32 @@ export async function createBatchFromApplicants(actor:string,slug:string,ids:str
  const schedule=start?"Starts "+new Date(start+":00+05:30").toLocaleString("en-IN",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"}).replace(/ (am|pm)$/i,m=>m.toUpperCase())+" IST":"";
  await d.prepare("INSERT INTO batch_archive(slug,batch,schedule,mode,status) VALUES(?,?,?,?,'running')").bind(slug,key,schedule,c.mode).run();
  await d.prepare("INSERT INTO batch_rules(slug,batch,application_limit,closes_at,payment_paused,fee_paise,form_fields,form_version) VALUES(?,?,0,'',1,NULL,'[]',0) ON CONFLICT(slug,batch) DO NOTHING").bind(slug,key).run();
- let moved=0;
- for(const id of unique){
+ // Move students in groups of 20 (3 statements each, one D1 batch per group) instead of 4 sequential queries per student:
+ // 500 students used to be ~2,000 queries in one request, which is past the per-request query limit.
+ const NOTE_TITLE="You are in a batch",NOTE_BODY="You have been placed in batch "+key.toUpperCase()+" of "+c.title+". Class details will appear in your dashboard.";
+ const placed=new Set<string>();
+ const moveOne=async(id:string)=>{ // the original one-student path, used only if a group fails as a whole
   const row=await d.prepare("SELECT student_user_id FROM applications WHERE id=? AND slug=?").bind(id,slug).first<{student_user_id:string|null}>();
   const r=await d.prepare("UPDATE applications SET batch=? WHERE id=? AND slug=?").bind(key,id,slug).run().catch(()=>null);
-  if(!r||!r.meta.changes)continue;
-  moved++;
+  if(!r||!r.meta.changes)return;
+  placed.add(id);
   await d.prepare("UPDATE seat_holds SET batch=? WHERE application_id=?").bind(key,id).run().catch(()=>null);
-  const n=note(row?.student_user_id,"You are in a batch","You have been placed in batch "+key.toUpperCase()+" of "+c.title+". Class details will appear in your dashboard.","/student");
+  const n=note(row?.student_user_id,NOTE_TITLE,NOTE_BODY,"/student");
   if(n)await n.run();
+ };
+ for(let i=0;i<unique.length;i+=20){
+  const part=unique.slice(i,i+20);
+  const stamp=new Date().toISOString();
+  try{
+   const out=await d.batch(part.flatMap(id=>[
+    d.prepare("UPDATE applications SET batch=? WHERE id=? AND slug=?").bind(key,id,slug),
+    d.prepare("UPDATE seat_holds SET batch=? WHERE application_id=? AND EXISTS (SELECT 1 FROM applications WHERE id=? AND slug=? AND batch=?)").bind(key,id,id,slug,key),
+    d.prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) SELECT ?,substr(student_user_id,9),'batch',?,?,?,? FROM applications WHERE id=? AND slug=? AND batch=? AND student_user_id LIKE 'student:%'").bind(crypto.randomUUID(),NOTE_TITLE,NOTE_BODY.slice(0,400),"/student",stamp,id,slug,key),
+   ]));
+   part.forEach((id,j)=>{if(out[j*3].meta.changes)placed.add(id);});
+  }catch{for(const id of part)await moveOne(id);}
  }
+ const moved=placed.size;
  if(!moved){await d.prepare("DELETE FROM batch_archive WHERE slug=? AND batch=?").bind(slug,key).run();await d.prepare("DELETE FROM batch_rules WHERE slug=? AND batch=?").bind(slug,key).run();return bad("No student could be moved. Reload and try again.");}
  const x:BatchExtras={...(await getExtras(slug,key))};
  await saveExtras(slug,key,x);
@@ -257,8 +279,8 @@ export type BatchRow={slug:string;title:string;batch:string;phase:string;admissi
 export async function batchOverview(now=Date.now()):Promise<BatchRow[]>{
  const d=db(),seatHold=await flagEnabled(d,"seat_hold");
  const courses=(await getCourses()).filter(c=>c.visibility!=="deleted"&&!/^c-day-/.test(c.slug));
- const out:BatchRow[]=[];
- for(const c of courses){
+ // Courses are read side by side (D1 runs several queries at once) instead of one course after another.
+ const out:BatchRow[]=await Promise.all(courses.map(async c=>{
   const x=await getExtras(c.slug,c.batch),rule=await getBatchRules(c.slug,c.batch);
   const [apps,wait,late,ref,used]=await d.batch([
    d.prepare("SELECT COUNT(*) AS applications,SUM(CASE WHEN "+enrolledSql()+" THEN 1 ELSE 0 END) AS enrolled,SUM(CASE WHEN payment_state IN ("+paidStatesSql()+") THEN 1 ELSE 0 END) AS paid,SUM(CASE WHEN payment_state IN ("+paidStatesSql()+") THEN amount ELSE 0 END) AS revenue FROM applications WHERE slug=? AND batch=?").bind(c.slug,c.batch),
@@ -271,11 +293,11 @@ export async function batchOverview(now=Date.now()):Promise<BatchRow[]>{
   const r=(ref?.results?.[0]??{}) as {n?:number;refunded?:number};
   const used_=((used?.results?.[0]??{}) as {used?:number}).used??0;
   const enrolled=a.enrolled??0;
-  out.push({slug:c.slug,title:c.title,batch:c.batch,phase:batchPhase({status:c.status,startAt:startOf(c.schedule),visibility:c.visibility,intakePaused:c.intakePaused,intakeConstraint:c.intakeConstraint},x,now),admission:admissionState({status:c.status,intakePaused:c.intakePaused,intakeConstraint:c.intakeConstraint},x),
+  return {slug:c.slug,title:c.title,batch:c.batch,phase:batchPhase({status:c.status,startAt:startOf(c.schedule),visibility:c.visibility,intakePaused:c.intakePaused,intakeConstraint:c.intakeConstraint},x,now),admission:admissionState({status:c.status,intakePaused:c.intakePaused,intakeConstraint:c.intakeConstraint},x),
    seats:rule.application_limit?used_+" / "+rule.application_limit:used_+" (no limit)",enrolled,applications:a.applications??0,paid:a.paid??0,revenuePaise:a.revenue??0,refundedPaise:r.refunded??0,
    waiting:(wait?.results?.[0] as {n?:number}|undefined)?.n??0,latePayments:(late?.results?.[0] as {n?:number}|undefined)?.n??0,refunds:r.n??0,closesAt:rule.closes_at,startAt:startOf(c.schedule)??null,cancelledAt:x.cancelledAt??"",
-   alert:minStudentsAlert(x,enrolled,rule.closes_at,now),minStudents:x.minStudents??null,attendanceMin:x.attendanceMin??null,opensAt:x.opensAt??"",completedAt:x.completedAt??"",autoClose:!!x.autoClose,autoComplete:!!x.autoComplete,confirmedAt:x.confirmedAt??"",feeText:priceText(c.feePaise)});
- }
+   alert:minStudentsAlert(x,enrolled,rule.closes_at,now),minStudents:x.minStudents??null,attendanceMin:x.attendanceMin??null,opensAt:x.opensAt??"",completedAt:x.completedAt??"",autoClose:!!x.autoClose,autoComplete:!!x.autoComplete,confirmedAt:x.confirmedAt??"",feeText:priceText(c.feePaise)};
+ }));
  return out;
 }
 

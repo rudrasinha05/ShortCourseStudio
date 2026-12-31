@@ -6,7 +6,7 @@ import {redirect} from "next/navigation";
 import {Frame} from "@/app/ui";
 import {db,getCourses,isAdminIdentity} from "@/lib/enrollment";
 import {portalRoleHeader} from "@/lib/portal-session";
-import {batchOverview,unassignedApplicants,type BatchRow} from "@/lib/batch-plus";
+import {batchOverview,filterApplicants,unassignedPool,type BatchRow} from "@/lib/batch-plus";
 import {runBatchTick} from "@/lib/batch-tick";
 import {readFlags} from "@/lib/feature-flags";
 import {adminDashboard} from "@/lib/portals";
@@ -43,8 +43,14 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
   const kp={running:rows.filter(r=>r.phase==="running").length,open:rows.filter(r=>r.admission==="open").length,enrolled:rows.reduce((a,r)=>a+r.enrolled,0),revenue:rows.reduce((a,r)=>a+r.revenuePaise,0)};
   const launchCourses=all.filter(c=>c.visibility!=="deleted"&&!/^c-day-/.test(c.slug)).map(c=>({slug:c.slug,title:c.title,batch:c.batch,status:c.status,feeText:rows.find(r=>r.slug===c.slug)?.feeText??""}));
   const pickSlug=q.course&&launchCourses.some(c=>c.slug===q.course)?q.course:"";
-  const applicants=pickSlug?await unassignedApplicants(pickSlug,{q:q.bq,college:q.bcollege}):[];
-  const colleges=pickSlug?[...new Set((await unassignedApplicants(pickSlug)).map(a=>a.college).filter(Boolean))].sort():[];
+  // One read of the waiting students, filtered and shown 500 at a time (500 is also the most one batch can take).
+  const pool=pickSlug?await unassignedPool(pickSlug):[];
+  const filtered=filterApplicants(pool,{q:q.bq,college:q.bcollege});
+  const colleges=[...new Set(pool.map(a=>a.college).filter(Boolean))].sort();
+  const pageSize=500,pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));
+  const bpage=Math.min(pageCount,Math.max(1,Math.trunc(Number(q.bpage))||1));
+  const applicants=filtered.slice((bpage-1)*pageSize,bpage*pageSize);
+  const pageLink=(n:number)=>"/admin/batches?"+new URLSearchParams({course:pickSlug,...(q.bq?{bq:q.bq}:{}),...(q.bcollege?{bcollege:q.bcollege}:{}),bpage:String(n)}).toString()+"#create-batch";
   const running=pickSlug?(await db().prepare("SELECT a.batch,a.schedule,(SELECT COUNT(*) FROM applications x WHERE x.slug=a.slug AND x.batch=a.batch AND x.review_state<>'declined') AS students FROM batch_archive a WHERE a.slug=? AND a.status='running' ORDER BY a.batch").bind(pickSlug).all<{batch:string;schedule:string;students:number}>()).results:[];
   const faculty=(portal?.faculty??[]).filter(f=>f.active).map(f=>({id:f.id,name:f.name,email:f.email}));
   return <Frame portalHeader={{role:"Admin",path:"/admin/batches",signedIn:true}}><div className="wrap portal batch-ops s3a-page-shell">
@@ -87,7 +93,8 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
      <button className="btn secondary" type="submit">Show students</button></form>
     {pickSlug&&<>
      {running.length>0&&<><h3>Batches already running</h3><ul className="bm-feed log">{running.map(b=><li key={b.batch}><span className="dot" aria-hidden="true"/><span><a className="textlink" href={"/admin/batches/room?course="+pickSlug+"&batch="+b.batch}><strong>{b.batch.toUpperCase()}</strong></a><small>{b.students} students{b.schedule?" · "+b.schedule:""} · Open room</small></span></li>)}</ul></>}
-     <ApplicantPicker key={pickSlug+(q.bq??"")+(q.bcollege??"")} slug={pickSlug} applicants={applicants.map(a=>({id:a.id,name:a.name,email:a.email,college:a.college,createdAt:a.createdAt}))} faculty={faculty}/></>}
+     {pageCount>1&&<nav className="bm-pager" aria-label="Waiting students pages" style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}><span>Students {(bpage-1)*pageSize+1}–{Math.min(filtered.length,bpage*pageSize)} of {filtered.length}</span>{bpage>1&&<a className="textlink" href={pageLink(bpage-1)}>Previous</a>}{bpage<pageCount&&<a className="textlink" href={pageLink(bpage+1)}>Next</a>}</nav>}
+     <ApplicantPicker key={pickSlug+(q.bq??"")+(q.bcollege??"")+bpage} slug={pickSlug} applicants={applicants.map(a=>({id:a.id,name:a.name,email:a.email,college:a.college,createdAt:a.createdAt}))} faculty={faculty}/></>}
    </section>
    {sel&&<section id="one" className="panel bo-card s3a-card" aria-labelledby="bm-one"><div className="s3a-card-head"><h2 id="bm-one">{sel.title} · {sel.batch}</h2><span className="s3a-badge">{label(sel.phase)} · {label(sel.admission)}</span></div>
     <Timeline phase={sel.phase} admission={sel.admission}/>

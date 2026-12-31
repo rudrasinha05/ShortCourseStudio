@@ -8,7 +8,9 @@ export async function notify(studentId:string,kind:string,title:string,body="",h
 // Notify every student enrolled in a batch (accepted, class access on) about something new.
 export async function notifyBatch(slug:string,batch:string,kind:string,title:string,body:string,href:string){
  const rows=(await db().prepare("SELECT DISTINCT student_user_id FROM applications WHERE slug=? AND batch=? AND review_state='accepted' AND class_access=1 AND student_user_id LIKE 'student:%'").bind(slug,batch).all<{student_user_id:string}>()).results;
- for(const r of rows)await notify(r.student_user_id.slice(8),kind,title,body,href);
+ // One D1 batch per 40 students (same row each notify() would write) instead of one query per student.
+ for(let i=0;i<rows.length;i+=40)await db().batch(rows.slice(i,i+40).map(r=>db().prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) VALUES(?,?,?,?,?,?,?)")
+  .bind(crypto.randomUUID(),r.student_user_id.slice(8),kind,title.slice(0,140),body.slice(0,400),href.slice(0,300),Date.now())));
 }
 export async function notificationsFor(studentId:string){
  return (await db().prepare("SELECT id,kind,title,body,href,created_at,read_at FROM student_notifications WHERE student_id=? ORDER BY created_at DESC LIMIT 60").bind(studentId).all<Notice>()).results;

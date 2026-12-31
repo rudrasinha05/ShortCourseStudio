@@ -20,30 +20,56 @@ export function contactDetails(raw:string){
 }
 const protectedExpr=(alias="")=>`(${alias}payment_state<>'unpaid' OR ${alias}payment_id IS NOT NULL OR ${alias}order_id IS NOT NULL OR ${alias}class_access<>0 OR ${alias}review_state='accepted' OR EXISTS(SELECT 1 FROM learning_records l WHERE l.application_id=${alias}id))`;
 export async function listStudents({search,course,status,page}:{search:string;course:string;status:string;page:number}){
+ const term=search.trim().toLowerCase();
+ // Default view (no search, course or status filter): cut the page of people first, then count their applications.
+ // The general query below has to look at every application to rank and count; this one reads one page.
+ if(!term&&!course&&!status)return listStudentsPage(page);
  // The application email is the contact identity. A matching name is never used to merge applicants.
- const sql=`WITH ranked AS (
+ // `matching` runs first and the ranking and counting only read the matching people (through the lower(trim(email)) index).
+ const sql=`WITH matching AS (
+  SELECT DISTINCT lower(trim(email)) AS contact FROM applications WHERE (?='' OR slug=?)
+   AND (?='' OR instr(lower(id||' '||name||' '||email||' '||college||' '||
+    CASE WHEN json_valid(form_answers) THEN COALESCE(json_extract(form_answers,'$.details.phone'),'') ELSE '' END),?)>0)
+ ), ranked AS (
   SELECT id,name,email,college,created_at,form_answers,student_user_id,lower(trim(email)) AS contact,
    ROW_NUMBER() OVER (PARTITION BY lower(trim(email)) ORDER BY created_at DESC,id DESC) AS idx
-  FROM applications
+  FROM applications WHERE lower(trim(email)) IN (SELECT contact FROM matching)
  ), groups AS (
   SELECT lower(trim(email)) AS contact,COUNT(*) AS applications,
    SUM(CASE WHEN ${enrolledSql()} THEN 1 ELSE 0 END) AS enrollments,
    SUM(CASE WHEN ${protectedExpr()} THEN 1 ELSE 0 END) AS protectedCount,
    GROUP_CONCAT(DISTINCT CASE WHEN ${enrolledSql()} THEN slug END) AS course_title_slugs
-  FROM applications GROUP BY lower(trim(email))
- ), matching AS (
-  SELECT DISTINCT lower(trim(email)) AS contact FROM applications WHERE (?='' OR slug=?)
-   AND (?='' OR instr(lower(id||' '||name||' '||email||' '||college||' '||
-    CASE WHEN json_valid(form_answers) THEN COALESCE(json_extract(form_answers,'$.details.phone'),'') ELSE '' END),?)>0)
+  FROM applications WHERE lower(trim(email)) IN (SELECT contact FROM matching) GROUP BY lower(trim(email))
  ), filtered AS (
   SELECT r.*,g.applications,g.enrollments,g.protectedCount,COALESCE(g.course_title_slugs,'') AS course_title_slugs
-  FROM ranked r JOIN groups g ON g.contact=r.contact JOIN matching m ON m.contact=r.contact
+  FROM ranked r JOIN groups g ON g.contact=r.contact
   WHERE r.idx=1 AND (?='' OR (?='enrolled' AND g.enrollments>0) OR (?='not-enrolled' AND g.enrollments=0))
  )
  SELECT *,COUNT(*) OVER () AS total FROM filtered ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?`;
- const term=search.trim().toLowerCase();
  const result=await db().prepare(sql).bind(course,course,term,term,status,status,status,directoryPageSize,(page-1)*directoryPageSize).all<DirectoryRow&{total:number}>();
  return {rows:result.results,total:result.results[0]?.total??0};
+}
+
+// The unfiltered directory: one row per person (their newest application), newest first. Same rows, order and counts as the general query.
+async function listStudentsPage(page:number){
+ const d=db();
+ const [newest,count]=await Promise.all([
+  d.prepare(`SELECT a.id,a.name,a.email,a.college,a.created_at,a.form_answers,a.student_user_id,lower(trim(a.email)) AS contact
+   FROM applications a
+   WHERE a.id=(SELECT b.id FROM applications b WHERE lower(trim(b.email))=lower(trim(a.email)) ORDER BY b.created_at DESC,b.id DESC LIMIT 1)
+   ORDER BY a.created_at DESC,a.id DESC LIMIT ? OFFSET ?`).bind(directoryPageSize,(page-1)*directoryPageSize).all<IdentityRow&{contact:string}>(),
+  d.prepare("SELECT COUNT(DISTINCT lower(trim(email))) AS n FROM applications").first<{n:number}>(),
+ ]);
+ const people=newest.results;
+ if(!people.length)return {rows:[] as DirectoryRow[],total:count?.n??0};
+ const marks=people.map(()=>"?").join(",");
+ const groups=(await d.prepare(`SELECT lower(trim(email)) AS contact,COUNT(*) AS applications,
+   SUM(CASE WHEN ${enrolledSql()} THEN 1 ELSE 0 END) AS enrollments,
+   SUM(CASE WHEN ${protectedExpr()} THEN 1 ELSE 0 END) AS protectedCount,
+   GROUP_CONCAT(DISTINCT CASE WHEN ${enrolledSql()} THEN slug END) AS course_title_slugs
+  FROM applications WHERE lower(trim(email)) IN (${marks}) GROUP BY lower(trim(email))`).bind(...people.map(p=>p.contact)).all<{contact:string;applications:number;enrollments:number;protectedCount:number;course_title_slugs:string|null}>()).results;
+ const byContact=new Map(groups.map(g=>[g.contact,g]));
+ return {rows:people.map(p=>{const g=byContact.get(p.contact);return {...p,applications:g?.applications??0,enrollments:g?.enrollments??0,protectedCount:g?.protectedCount??0,course_title_slugs:g?.course_title_slugs??""};}) as DirectoryRow[],total:count?.n??0};
 }
 
 export async function getStudentHistory(reference:string){
@@ -69,10 +95,13 @@ export async function listRegisteredStudentAccounts(page:number){
  const limit=15,offset=(Math.max(1,page)-1)*limit;
  const d=db();
  const [result,total]=await Promise.all([
-  d.prepare(`SELECT id,full_name,email,created_at,
+  // The page of accounts is cut first, so the two per-person counts run for 15 rows, not for every account
+  // (a SELECT-list subquery is evaluated before ORDER BY/LIMIT: with ~100,000 accounts that was ~100,000 scans of applications).
+  d.prepare(`SELECT a.id,a.full_name,a.email,a.created_at,
    (SELECT COUNT(*) FROM applications p WHERE lower(trim(p.email))=lower(trim(a.email))) AS applications,
    (SELECT COUNT(*) FROM applications p WHERE lower(trim(p.email))=lower(trim(a.email)) AND ${protectedExpr("p.")}) AS protectedCount
-   FROM student_accounts a ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?`)
+   FROM (SELECT id,full_name,email,created_at FROM student_accounts ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?) a
+   ORDER BY a.created_at DESC,a.id DESC`)
   .bind(limit,offset).all<{id:string;full_name:string;email:string;created_at:number;applications:number;protectedCount:number}>(),
   d.prepare("SELECT COUNT(*) AS total FROM student_accounts").first<{total:number}>(),
  ]);
