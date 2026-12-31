@@ -7,6 +7,7 @@ const go=(path:string)=>new Response(null,{status:303,headers:{location:path,"ca
 // Public enquiry from an institution that wants to host a program.
 export async function POST(req:Request){
  if(!approvedFormOrigin(req))return new Response("This form must be submitted from Short Course Studio.",{status:403});
+ if(Number(req.headers.get("content-length")??0)>262144)return new Response("This form is too large.",{status:413});
  let f:FormData;
  try{f=await req.formData();}catch{return go("/host?status=invalid#enquiry");}
  const val=(k:string)=>{const v=f.get(k);return typeof v==="string"?v:"";};

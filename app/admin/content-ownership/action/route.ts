@@ -1,4 +1,5 @@
-import {authorizedAdmin} from "@/lib/enrollment";
+
+import {ownerOnlyAdmin} from "@/lib/owner-gate";
 import {actorFor} from "@/lib/admin-controls";
 import {approvedFormOrigin} from "@/lib/same-origin-form";
 import {updateOwnership} from "@/lib/content-ownership";
@@ -8,7 +9,7 @@ export const dynamic="force-dynamic";
 
 // Administrators only (backend check).
 export async function POST(req:Request){
- if(!await authorizedAdmin(req))return text("Administrator access is required.",403);
+ if(!await ownerOnlyAdmin(req))return text("Administrator access is required.",403);
  if(!approvedFormOrigin(req))return text("Invalid request origin.",403);
  const f=await req.formData();
  const val=(k:string)=>{const v=f.get(k);return typeof v==="string"?v:"";};

@@ -1,4 +1,5 @@
-import {authorizedAdmin} from "@/lib/enrollment";
+
+import {ownerOnlyAdmin} from "@/lib/owner-gate";
 import {actorFor} from "@/lib/admin-controls";
 import {approvedFormOrigin} from "@/lib/same-origin-form";
 import {launchBatch,cloneBatch,issueLatePass,markCompleted,reopenCompleted,rollWaitlist,createBatchFromApplicants,saveBatchSettings,transferApplication,type Result} from "@/lib/batch-plus";
@@ -8,7 +9,7 @@ export const dynamic="force-dynamic";
 
 // Administrators only. One endpoint for the Batches page; every action returns to the page with a message.
 export async function POST(req:Request){
-  if(!await authorizedAdmin(req))return text("Administrator access is required.",403);
+  if(!await ownerOnlyAdmin(req))return text("Administrator access is required.",403);
   if(!approvedFormOrigin(req))return text("Invalid request origin.",403);
   if(!(req.headers.get("content-type")?.toLowerCase()??"").startsWith("application/x-www-form-urlencoded"))return text("Unsupported content type.",415);
   const raw=await req.text();

@@ -3,6 +3,7 @@ import {notFound} from "next/navigation";
 import {ArrowLeft,ArrowRight,BookOpen,Building2,GraduationCap} from "lucide-react";
 import {Frame} from "@/app/ui";
 import {lookup} from "@/lib/enrollment";
+import {isExternalExpert} from "@/lib/public-instructor";
 import {publicCourseTitle} from "@/lib/programme";
 import {durationText} from "@/lib/duration";
 import styles from "./instructor.module.css";
@@ -13,7 +14,7 @@ export const metadata={title:"Course instructor"};
 export default async function InstructorPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
  const course=await lookup(slug);
- if(!course||course.visibility!=="published"||!course.facultyProfile)notFound();
+ if(!course||course.visibility!=="published"||!course.facultyProfile||await isExternalExpert(course.facultyProfile.id))notFound();
  const {name,qualification,department,designation}=course.facultyProfile;
  const title=publicCourseTitle(course), courseUrl="/courses/"+slug;
  const initials=name.replace(/^(?:Mr|Ms|Mrs|Dr|Prof)\.?\s+/i,"").trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();

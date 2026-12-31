@@ -1,10 +1,11 @@
-import {authorizedAdmin} from "@/lib/enrollment";
+
+import {ownerOnlyAdmin} from "@/lib/owner-gate";
 import {deleteStudent,getStudentDeletionTarget} from "@/lib/student-deletion";
 export const dynamic="force-dynamic";
 const common={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
 const MAX=50,ids=/^[A-Za-z0-9-]{1,64}$/;
 export async function POST(req:Request){
- if(!await authorizedAdmin(req))return new Response("Administrator access is required.",{status:403,headers:common});
+ if(!await ownerOnlyAdmin(req))return new Response("Administrator access is required.",{status:403,headers:common});
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site"),url=new URL(req.url);
  if(site==="cross-site"||(origin!==url.origin&&((origin!==null&&origin!=="null")||site!=="same-origin")))return new Response("Invalid request origin.",{status:403,headers:common});
  if(!req.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))return new Response("Invalid form.",{status:415,headers:common});

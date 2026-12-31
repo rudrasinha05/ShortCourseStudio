@@ -1,6 +1,6 @@
 // Shared by /admin/engagements/action (owner) and /staff/engagements/action (finance staff, whose portal session cannot reach /admin).
-import {authorizedAdmin} from "./enrollment";
-import {isAllowed} from "./staff";
+import {ownerOnlyAdmin} from "./owner-gate";
+import {staffRole} from "./staff";
 import {actorFor} from "./admin-controls";
 import {approvedFormOrigin} from "./same-origin-form";
 import {back,text} from "./batch-ops-route";
@@ -15,7 +15,7 @@ import {parseBps,parseRupees} from "./engagement-input";
 //  - programme coordinator: create engagements and propose terms for their own programme.
 // Nothing here moves money. Payouts are records with an external payment reference.
 export async function engagementAction(req:Request){
-  const owner=await authorizedAdmin(req),finance=!owner&&await isAllowed(req,["finance"]);
+  const owner=await ownerOnlyAdmin(req),finance=!owner&&await staffRole(req.headers)==="finance";
   const email=req.headers.get("oai-authenticated-user-email")?.trim().toLowerCase()??"";
   if(!owner&&!finance&&!email)return text("Sign in to continue.",403);
   if(!approvedFormOrigin(req))return text("Invalid request origin.",403);

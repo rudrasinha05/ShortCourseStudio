@@ -2,6 +2,8 @@ import "@/app/public-restyle.css";
 import {Frame} from "@/app/ui";
 import {verifyCertificate,certificateProgram,verifyCertificateRevocation} from "@/lib/admin-controls";
 import {db} from "@/lib/enrollment";
+import {checkRateLimit} from "@/lib/rate-limit";
+import {headers} from "next/headers";
 import {flagEnabled} from "@/lib/feature-flags";
 import {certificateLifecycleFor} from "@/lib/academic-extensions";
 import {encodeQrMatrix,qrSvgPath} from "@/lib/qr-svg";
@@ -15,6 +17,9 @@ export const metadata={title:"Verify a certificate",robots:{index:false,follow:f
 const issuedLong=(v?:string|null)=>{const d=v?new Date(v):null;return d&&!isNaN(+d)?d.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}):v?.slice(0,10)};
 export default async function Certificate({searchParams}:{searchParams:Promise<{id?:string}>}){
  const p=await searchParams,id=typeof p.id==="string"?p.id.trim().toUpperCase():"";
+ // Certificate numbers follow a pattern, so lookups are limited per visitor to make bulk harvesting of names slow.
+ const lookupAllowed=!id||await checkRateLimit(await headers(),{action:"certificate-verify",ipLimit:60,unknownIpLimit:300});
+ if(!lookupAllowed)return <Frame><section className="wrap prose cs-page"><h1>Certificate verification</h1><p role="alert">Too many verification requests from this connection. Please wait a few minutes and try again.</p></section></Frame>;
  const record=id?await verifyCertificate(id):null;
  const prog=id&&record?await certificateProgram(id):null;
  const indep=id&&record?await independentCertificate(id):null;

@@ -13,6 +13,7 @@ import {Badge,Facts,Frame} from "@/app/ui";
 import {getCourse,TRACK_DETAILS,CRASH_TITLE,cDayNumber,registrationSlug,isCShortCourse,C_DAY_SLUGS,regularModules} from "@/lib/courses";
 import {canApply,cfg,db,enrollmentUnavailable,intakeStatus,lookup,paymentMode} from "@/lib/enrollment";
 import {readBatchStart,scheduleLabel} from "@/lib/batch-schedule";
+import {isExternalExpert} from "@/lib/public-instructor";
 import {flagEnabled} from "@/lib/feature-flags";
 import {WaitlistSlot} from "@/app/waitlist-slot";
 import {courseBrief,DEPARTMENT,pythonDetails,publicCourseTitle} from "@/lib/programme";
@@ -44,6 +45,8 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
  const defaults=getCourse(c.slug)??c;
  const anchor=TRACK_DETAILS[c.track].id;
  const day=cDayNumber(c.slug),cShortCourse=isCShortCourse(c.slug),registration=day?await lookup(registrationSlug(c.slug)):c;
+ // External experts stay internal: no name, qualification, photo or instructor page on the public course page.
+ const externalInstructor=await isExternalExpert(c.facultyProfile?.id),publicFaculty=externalInstructor?undefined:c.facultyProfile;
  const exclusive=!!day||!!c.exclusive;
  const modules=c.exclusive&&!cShortCourse&&getCourse(c.slug)?regularModules(c.track):[];
  const backHref=exclusive&&!cShortCourse?"/courses#exclusive-subjects":c.track==="C Programming"&&!cShortCourse?"/courses#regular-c-programming":"/courses#"+anchor;
@@ -125,9 +128,9 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
     <section className="k-detail-section" aria-labelledby="who-teaches-heading">
      <h2 id="who-teaches-heading">Who teaches</h2>
      <div className="k-teacher-card">
-      <div className="k-teacher-avatar" aria-hidden="true"><FacultyPortrait facultyId={c.facultyProfile?.id} fallback="F"/></div>
+      <div className="k-teacher-avatar" aria-hidden="true"><FacultyPortrait facultyId={publicFaculty?.id} fallback="F"/></div>
       <div>
-       {c.facultyProfile?<><a className="textlink" href={"/courses/"+c.slug+"/instructor"}>{c.facultyProfile.name}</a>{c.facultyProfile.qualification&&<p style={{margin:"3px 0 0",fontSize:14}}>{c.facultyProfile.qualification}</p>}</>:<><strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong><p style={{margin:"3px 0 0",fontSize:14}}>A faculty member from {DEPARTMENT}, GL Bajaj. The assigned instructor is confirmed when the batch opens.</p></>}
+       {publicFaculty?<><a className="textlink" href={"/courses/"+c.slug+"/instructor"}>{publicFaculty.name}</a>{publicFaculty.qualification&&<p style={{margin:"3px 0 0",fontSize:14}}>{publicFaculty.qualification}</p>}</>:externalInstructor?<><strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Industry expert</strong><p style={{margin:"3px 0 0",fontSize:14}}>The instructor is an approved subject expert. Details are shared with enrolled students.</p></>:<><strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong><p style={{margin:"3px 0 0",fontSize:14}}>A faculty member from {DEPARTMENT}, GL Bajaj. The assigned instructor is confirmed when the batch opens.</p></>}
       </div>
      </div>
     </section>

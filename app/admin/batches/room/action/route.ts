@@ -1,4 +1,5 @@
-import {authorizedAdmin,batchIsLive} from "@/lib/enrollment";
+import {batchIsLive} from "@/lib/enrollment";
+import {ownerOnlyAdmin} from "@/lib/owner-gate";
 import {actorFor,audit,certificateAction,saveMaterials} from "@/lib/admin-controls";
 import {saveClassSessions} from "@/lib/class-sessions";
 import {approvedFormOrigin} from "@/lib/same-origin-form";
@@ -11,7 +12,7 @@ export const dynamic="force-dynamic";
 
 // Administrators only. Actions of one batch room: class schedule, resources and slides, certificates.
 export async function POST(req:Request){
-  if(!await authorizedAdmin(req))return text("Administrator access is required.",403);
+  if(!await ownerOnlyAdmin(req))return text("Administrator access is required.",403);
   if(!approvedFormOrigin(req))return text("Invalid request origin.",403);
   const type=req.headers.get("content-type")?.toLowerCase()??"";
   if(!type.startsWith("multipart/form-data")&&!type.startsWith("application/x-www-form-urlencoded"))return text("Unsupported content type.",415);

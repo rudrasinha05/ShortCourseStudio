@@ -1,5 +1,6 @@
 import {actorFor} from "@/lib/admin-controls";
-import {authorizedAdmin,db} from "@/lib/enrollment";
+import {ownerOnlyAdmin} from "@/lib/owner-gate";
+import {db} from "@/lib/enrollment";
 import {flagUpdateFromForm,saveFlags,type FlagUpdate,FLAG_NAMES} from "@/lib/feature-flags";
 
 export const dynamic="force-dynamic";
@@ -7,7 +8,7 @@ const common={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosn
 
 // Admin-only. Staff, students and faculty get 403. Same-origin checks match /admin/payments/reset.
 export async function POST(req:Request){
- if(!await authorizedAdmin(req))return new Response("Administrator access is required.",{status:403,headers:common});
+ if(!await ownerOnlyAdmin(req))return new Response("Administrator access is required.",{status:403,headers:common});
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site"),url=new URL(req.url);
  if(site==="cross-site"||(origin!==url.origin&&((origin!==null&&origin!=="null")||site!=="same-origin"))){
   return new Response("Invalid request origin.",{status:403,headers:common});
