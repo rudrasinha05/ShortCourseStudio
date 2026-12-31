@@ -170,8 +170,14 @@ export async function markPaid(row:Application,paymentId:string){
  // application was declined. Only the first capture grants access, so repeated callbacks
  // cannot undo a later administrator revocation.
  const enroll=1;
- const result=await db().prepare("UPDATE applications SET review_state=CASE WHEN ?=1 AND payment_state='unpaid' AND review_state<>'declined' THEN 'accepted' ELSE review_state END, class_access=CASE WHEN ?=1 AND payment_state='unpaid' AND review_state<>'declined' THEN 1 ELSE class_access END, payment_id=?, payment_state=? WHERE id=? AND order_id=? AND amount=? AND payment_order_mode=? AND ((payment_state='unpaid' AND payment_id IS NULL) OR (payment_state=? AND payment_id=?))").bind(enroll,enroll,paymentId,next,row.id,row.order_id,row.amount,mode,next,paymentId).run();
- if(result.meta.changes===1&&next==="paid"){const c=await lookup(row.slug).catch(()=>null);
+ // Only the one statement that moves unpaid -> paid may enroll and notify. A repeated webhook, verify or reconcile
+ // for the same payment (or one that lost a race) is a no-op that still reports success, and sends nothing again.
+ const result=await db().prepare("UPDATE applications SET review_state=CASE WHEN ?=1 AND payment_state='unpaid' AND review_state<>'declined' THEN 'accepted' ELSE review_state END, class_access=CASE WHEN ?=1 AND payment_state='unpaid' AND review_state<>'declined' THEN 1 ELSE class_access END, payment_id=?, payment_state=? WHERE id=? AND order_id=? AND amount=? AND payment_order_mode=? AND payment_state='unpaid' AND payment_id IS NULL").bind(enroll,enroll,paymentId,next,row.id,row.order_id,row.amount,mode).run();
+ if(result.meta.changes!==1){
+  const same=await db().prepare("SELECT 1 AS ok FROM applications WHERE id=? AND order_id=? AND amount=? AND payment_order_mode=? AND payment_state=? AND payment_id=?").bind(row.id,row.order_id,row.amount,mode,next,paymentId).first();
+  return !!same;
+ }
+ if(next==="paid"){const c=await lookup(row.slug).catch(()=>null);
   const m=paymentReceiptEmail({name:row.name,course:c?.title??row.slug,ref:row.id,paymentId,amountPaise:row.amount});await sendTransactional(row.email,m.subject,m.text);if(c)await import("./class-calendar-mail").then(x=>x.mailClassCalendarToStudent(c,row.email,row.name)).catch(()=>null);await whatsappNoticeForApplication(row.id,"PAYMENT_RECEIVED",n=>[n,String(row.amount/100),c?.title??row.slug,row.id]);}
  return result.meta.changes===1;
 }

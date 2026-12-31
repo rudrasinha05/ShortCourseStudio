@@ -4,7 +4,9 @@ import {audit} from "./admin-controls";
 
 type D1=import("@cloudflare/workers-types").D1Database;
 // Tables that are never touched by the wipe.
-export const KEEP=new Set(["admin_audit","admin_settings","admin_staff","delegated_admins","owner_admin_credentials","owner_admin_google_attempts","site_controls","support_reply_templates","staff_handover_notes"]);
+export const KEEP=new Set(["admin_audit","admin_settings","admin_staff","delegated_admins","owner_admin_credentials","owner_admin_google_attempts","site_controls","support_reply_templates","staff_handover_notes",
+ // Expert engagement terms, adjustments and payouts are an append-only money ledger (database triggers refuse deletes), so a wipe never touches them.
+ "course_engagements","engagement_terms","engagement_terms_notes","engagement_adjustments","engagement_adjustment_decisions","engagement_payouts"]);
 // Sign-in and token tables: excluded from the backup file (short-lived secrets).
 const NO_BACKUP=new Set(["portal_sessions","faculty_auth_sessions","faculty_email_verifications","faculty_oauth_attempts","faculty_auth_rate","student_google_attempts","owner_admin_google_attempts","password_reset_tokens","contact_otps","owner_admin_credentials"]);
 export const CONFIRM_PHRASE="WIPE ALL DATA";

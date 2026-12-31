@@ -47,6 +47,8 @@ export async function savePolicy(actor:string,slug:string,input:Partial<Policy>)
  const num=(n:number,max:number)=>Number.isInteger(n)&&n>=0&&n<=max;
  if(!num(p.minPaid,100000)||!num(p.maxCapacity,100000)||!num(p.minDays,365)||!num(p.maxDays,365)||(p.maxCapacity>0&&p.minPaid>p.maxCapacity)||!num(p.attendancePercent,100)||!num(p.certificatePassMark,100)
   ||!p.deliveryModes.every(m=>deliveryModeList.includes(m as never))||!p.facultyCategories.every(m=>facultyCategories.includes(m as never))||!["full_upfront","installments"].includes(p.payment))return false;
+ // Independent programmes are always paid in full upfront, whichever caller saves the policy.
+ if((p.payment!=="full_upfront"||p.installments)&&(await getProfile(slug))?.kind==="independent")return false;
  const now=new Date().toISOString();
  await db().batch([
   db().prepare("INSERT INTO programme_policies(slug,json,version,updated_by,updated_at) VALUES(?,?,1,?,?) ON CONFLICT(slug) DO UPDATE SET json=excluded.json,version=version+1,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(slug,JSON.stringify(p),actor,now),

@@ -19,16 +19,16 @@ export async function announceBatch(slug:string,batch:string,subject:string,body
  const d=db();
  const rows=(await d.prepare("SELECT email,student_user_id FROM applications WHERE slug=? AND batch=? AND "+enrolledSql()).bind(slug,batch).all<{email:string;student_user_id:string|null}>()).results;
  const now=new Date().toISOString();
- for(const r of rows){
-  if(r.student_user_id?.startsWith("student:"))await d.prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),r.student_user_id.slice(8),"batch",subject.slice(0,120),body.slice(0,400),href,now).run().catch(()=>null);
-  await sendTransactional(r.email,subject,body).catch(()=>null);
- }
+ // In-app notes go in groups of 50 so a large batch does not cost one database call per student.
+ const notes=rows.filter(r=>r.student_user_id?.startsWith("student:")).map(r=>d.prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),r.student_user_id!.slice(8),"batch",subject.slice(0,120),body.slice(0,400),href,now));
+ for(let i=0;i<notes.length;i+=50)await d.batch(notes.slice(i,i+50)).catch(()=>null);
+ for(const r of rows)await sendTransactional(r.email,subject,body).catch(()=>null);
  return rows.length;
 }
 
-export type TickReport={ran:boolean;closed:string[];completed:string[];confirmed:string[];offers:number};
+export type TickReport={ran:boolean;closed:string[];completed:string[];confirmed:string[];offers:number;failed:string[]};
 export async function runBatchTick(opts:{force?:boolean;now?:number}={}):Promise<TickReport>{
- const report:TickReport={ran:false,closed:[],completed:[],confirmed:[],offers:0};
+ const report:TickReport={ran:false,closed:[],completed:[],confirmed:[],offers:0,failed:[]};
  if(running)return report;
  const now=opts.now??Date.now(),d=db();
  try{
@@ -42,6 +42,8 @@ export async function runBatchTick(opts:{force?:boolean;now?:number}={}):Promise
   const rows=(await d.prepare("SELECT slug,batch,status,schedule FROM course_settings").all<{slug:string;batch:string;status:string;schedule:string}>()).results;
   const {rollWaitlist}=await import("./batch-plus");
   for(const r of rows){
+   // One batch with a fault must never stop the others: it is skipped now and tried again at the next window.
+   try{
    const x=await getExtras(r.slug,r.batch),start=startMs(r.schedule??"");
    // 1. Close admission when the batch starts.
    // Independent programmes: a batch below its minimum paid students is never started or finished automatically (an admin decides).
@@ -77,6 +79,7 @@ export async function runBatchTick(opts:{force?:boolean;now?:number}={}):Promise
     const waiting=(await d.prepare("SELECT COUNT(*) AS n FROM course_waitlist WHERE slug=? AND batch=? AND status IN ('waiting','notified')").bind(r.slug,r.batch).first<number>("n"))??0;
     if(waiting){const res=await rollWaitlist("system",r.slug,r.batch,now).catch(()=>null);if(res?.ok&&/offer\(s\) sent/.test(res.message))report.offers+=Number(res.message.split(" ")[0])||0;}
    }
+   }catch{report.failed.push(r.slug+"/"+r.batch);}
   }
  }catch{/* The tick must never break a page. It simply tries again at the next window. */}
  finally{running=false;}
