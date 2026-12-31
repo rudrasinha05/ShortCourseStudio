@@ -10,7 +10,7 @@ const steps=[
 export function HowItWorks(){
  return <aside className="programme-glance" aria-labelledby="how-it-works-title">
   <div className="glance-header"><div><span className="eyebrow">HOW IT WORKS</span><h2 id="how-it-works-title">From first click to certificate</h2><p className="glance-subtitle">Four simple steps, the same for every program.</p></div></div>
-  <dl className="glance-facts">{steps.map(({icon:Icon,kicker,title,body})=><div className="glance-card" key={title}><span className="glance-icon" aria-hidden="true"><Icon size={21}/></span><span className="glance-kicker">{kicker}</span><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
+  <dl className="glance-facts">{steps.map(({icon:Icon,kicker,title,body})=><div className="glance-card" key={title}><dt><span className="glance-icon" aria-hidden="true"><Icon size={21}/></span><span className="glance-kicker">{kicker}</span><span className="glance-term">{title}</span></dt><dd>{body}</dd></div>)}</dl>
   <div className="glance-footer"><span>Find a course that matches your interests and learning goals.</span><a className="btn primary" href="/courses">Explore courses <ArrowRight size={16} aria-hidden="true"/></a></div>
  </aside>;
 }

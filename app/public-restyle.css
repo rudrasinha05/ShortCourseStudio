@@ -208,6 +208,11 @@
   color: var(--accent);
 }
 
+/* The icon and kicker live inside <dt> (valid definition list); keep the spacing they had before. */
+.programme-glance .glance-card dt .glance-kicker {
+  line-height: 1.55;
+}
+
 .programme-glance .glance-card dt {
   font-family: var(--font-head);
   font-size: 17px;

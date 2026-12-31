@@ -19,6 +19,7 @@
 .bm-pill.muted{background:var(--line-soft);color:var(--muted)}
 .bm-pill.warn{background:var(--marigold-soft);color:var(--marigold-ink)}
 .bm-pill.bad{background:var(--danger-soft);color:var(--danger-ink)}
+:root[data-theme="dark"] .bm-pill:not(.muted):not(.warn):not(.bad){color:var(--accent)}
 .bm-life{display:flex;list-style:none;margin:0;padding:0;gap:3px}
 .bm-life li{flex:1;height:6px;border-radius:3px;background:var(--line-soft)}
 .bm-life li.done{background:var(--accent)}

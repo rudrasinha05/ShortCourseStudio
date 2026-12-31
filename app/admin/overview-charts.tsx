@@ -15,7 +15,7 @@ function Bars({data,label,money}:{data:{k:string;n:number}[];label:string;money?
  const every=data.length>16?5:2;
  return <svg viewBox="0 0 420 150" role="img" aria-label={label}>
   {[0.25,0.5,0.75,1].map(g=><line key={g} x1="0" x2="420" y1={120-g*100} y2={120-g*100} className="ovc-grid-line"/>)}
-  {data.map((x,i)=>{const h=Math.round(x.n/max*100);return <g key={x.k}><rect x={i*step+(step-bw)/2} y={120-h} width={bw} height={Math.max(h,x.n?2:0)} rx="2.5" className="ovc-bar"><title>{short(x.k)}: {money?rupees(x.n):x.n}</title></rect>
+  {data.map((x,i)=>{const h=Math.round(x.n/max*100);return <g key={x.k}><rect x={i*step+(step-bw)/2} y={120-h} width={bw} height={Math.max(h,x.n?2:0)} rx="2.5" className="ovc-bar"><title>{`${short(x.k)}: ${money?rupees(x.n):x.n}`}</title></rect>
    {x.n>0&&data.length<=16&&<text x={i*step+step/2} y={116-h} textAnchor="middle" className="ovc-val">{money?Math.round(x.n/100):x.n}</text>}
    {(data.length-1-i)%every===0&&<text x={i*step+step/2} y="140" textAnchor="middle" className="ovc-lbl">{short(x.k).replace(" ","\u00a0")}</text>}</g>;})}
  </svg>;
@@ -27,7 +27,7 @@ function Line({data,label,money}:{data:{k:string;n:number}[];label:string;money?
  return <svg viewBox="0 0 420 150" role="img" aria-label={label}>
   {[0.25,0.5,0.75,1].map(g=><line key={g} x1="0" x2="420" y1={120-g*100} y2={120-g*100} className="ovc-grid-line"/>)}
   <path d={path+" L420 120 L0 120 Z"} className="ovc-area"/><path d={path} className="ovc-line"/>
-  {pts.map(([x,y],i)=>data[i].n>0&&<circle key={i} cx={x} cy={y} r="2.6" className="ovc-dot"><title>{short(data[i].k)}: {money?rupees(data[i].n):data[i].n}</title></circle>)}
+  {pts.map(([x,y],i)=>data[i].n>0&&<circle key={i} cx={x} cy={y} r="2.6" className="ovc-dot"><title>{`${short(data[i].k)}: ${money?rupees(data[i].n):data[i].n}`}</title></circle>)}
   {data.map((x,i)=>(data.length-1-i)%7===0&&<text key={x.k} x={Math.min(Math.max(i*step,14),406)} y="140" textAnchor="middle" className="ovc-lbl">{short(x.k).replace(" ","\u00a0")}</text>)}
  </svg>;
 }
@@ -36,7 +36,7 @@ function Donut({slices,center,sub}:{slices:Slice[];center?:string;sub?:string}){
  return <div className="ovc-donut">
   <svg viewBox="0 0 120 120" role="img" aria-label={slices.map(s=>s.l+" "+s.n).join(", ")}>
    <circle cx="60" cy="60" r={R} fill="none" stroke="var(--line)" strokeWidth="16"/>
-   {sum>0&&slices.filter(s=>s.n>0).map(s=>{const len=s.n/sum*C;const el=<circle key={s.l} cx="60" cy="60" r={R} fill="none" stroke={s.c} strokeWidth="16" strokeDasharray={len+" "+(C-len)} strokeDashoffset={-off} transform="rotate(-90 60 60)"><title>{s.l}: {s.n}</title></circle>;off+=len;return el;})}
+   {sum>0&&slices.filter(s=>s.n>0).map(s=>{const len=s.n/sum*C;const el=<circle key={s.l} cx="60" cy="60" r={R} fill="none" stroke={s.c} strokeWidth="16" strokeDasharray={len+" "+(C-len)} strokeDashoffset={-off} transform="rotate(-90 60 60)"><title>{`${s.l}: ${s.n}`}</title></circle>;off+=len;return el;})}
    <text x="60" y="58" textAnchor="middle" className="ovc-big">{center??sum}</text><text x="60" y="73" textAnchor="middle" className="ovc-lbl">{sub??"total"}</text>
   </svg>
   <ul>{slices.map(s=><li key={s.l}><i style={{background:s.c}}/>{s.l}<b>{s.n}</b></li>)}</ul>
@@ -98,7 +98,7 @@ export async function OverviewCharts({titles}:{titles:Record<string,string>}){
    <Card title="Test scores" hint={tests?.taken?"Average "+Math.round(tests.avg??0)+"% · "+tests.taken+" tests":"No tests yet"}>
     <svg viewBox="0 0 420 150" role="img" aria-label={"Test score spread. "+buckets.map(b=>b.k+": "+b.n).join(", ")}>
      {[0.5,1].map(g=><line key={g} x1="0" x2="420" y1={120-g*100} y2={120-g*100} className="ovc-grid-line"/>)}
-     {buckets.map((b,i)=>{const h=Math.round(b.n/hMax*100);return <g key={b.k}><rect x={i*84+14} y={120-h} width="56" height={Math.max(h,b.n?2:0)} rx="3" className={i<2?"ovc-bar warn":"ovc-bar"}><title>{b.k}%: {b.n}</title></rect>{b.n>0&&<text x={i*84+42} y={116-h} textAnchor="middle" className="ovc-val">{b.n}</text>}<text x={i*84+42} y="140" textAnchor="middle" className="ovc-lbl">{b.k}%</text></g>;})}
+     {buckets.map((b,i)=>{const h=Math.round(b.n/hMax*100);return <g key={b.k}><rect x={i*84+14} y={120-h} width="56" height={Math.max(h,b.n?2:0)} rx="3" className={i<2?"ovc-bar warn":"ovc-bar"}><title>{`${b.k}%: ${b.n}`}</title></rect>{b.n>0&&<text x={i*84+42} y={116-h} textAnchor="middle" className="ovc-val">{b.n}</text>}<text x={i*84+42} y="140" textAnchor="middle" className="ovc-lbl">{b.k}%</text></g>;})}
     </svg>{(tests?.flagged??0)>0&&<p className="ovc-note">{tests?.flagged} attempt{tests?.flagged===1?"":"s"} had proctoring violations.</p>}
    </Card>
    <Card title="Results and certificates" hint="Per student"><Donut slices={[{l:"Certificate issued",n:certs?.issued??0,c:"var(--accent)"},{l:"Passed, not issued",n:certs?.ready??0,c:"var(--marigold)"},{l:"Not passed",n:certs?.failed??0,c:"var(--danger-ink)"},{l:"In progress",n:certs?.pending??0,c:"var(--line-strong)"}]}/></Card>

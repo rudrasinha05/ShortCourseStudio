@@ -8,6 +8,7 @@ import {db,getCourses,isAdminIdentity} from "@/lib/enrollment";
 import {portalRoleHeader} from "@/lib/portal-session";
 import {batchOverview,unassignedApplicants,type BatchRow} from "@/lib/batch-plus";
 import {runBatchTick} from "@/lib/batch-tick";
+import {readFlags} from "@/lib/feature-flags";
 import {adminDashboard} from "@/lib/portals";
 import {LATE_PASS_HOURS,WAITLIST_OFFER_HOURS,batchFlow,lifecycle,type Admission,type Phase} from "@/lib/batch-phase";
 import {BatchFlow} from "../batch-flow";
@@ -35,6 +36,8 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
   await runBatchTick({force:true});
   const [rows,all,portal]=await Promise.all([batchOverview(),getCourses(),adminDashboard().catch(()=>null)]);
   const sel=rows.find(r=>r.slug===q.course)??null;
+  // /admin/batch-ops answers 404 until one of these flags is on, so only link to it when it opens.
+  const fl=await readFlags(db()).catch(()=>null),batchOpsOn=!!fl&&(fl.batch_postpone_cancel||fl.bulk_messages||fl.waitlist_notify);
   const alerts=rows.filter(r=>r.alert||r.latePayments||r.refunds);
   const activity=(await db().prepare("SELECT actor,action,target,created_at FROM admin_audit WHERE (action LIKE 'batch%' OR action LIKE 'admission%' OR action LIKE 'waitlist%' OR action LIKE 'late admission%' OR action LIKE 'transfer%' OR action LIKE 'clone batch%') ORDER BY created_at DESC LIMIT 8").all<{actor:string;action:string;target:string;created_at:string}>().catch(()=>({results:[]}))).results;
   const kp={running:rows.filter(r=>r.phase==="running").length,open:rows.filter(r=>r.admission==="open").length,enrolled:rows.reduce((a,r)=>a+r.enrolled,0),revenue:rows.reduce((a,r)=>a+r.revenuePaise,0)};
@@ -91,7 +94,7 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
     <BatchFlow stages={flowOf(sel)}/>
     <dl className="bo-stats"><div><dt>Seats used</dt><dd>{sel.seats}</dd></div><div><dt>Enrolled</dt><dd>{sel.enrolled}</dd></div><div><dt>Paid</dt><dd>{sel.paid}</dd></div><div><dt>Revenue</dt><dd>{rupees(sel.revenuePaise)}</dd></div><div><dt>Refunded</dt><dd>{rupees(sel.refundedPaise)}</dd></div><div><dt>Waiting</dt><dd>{sel.waiting}</dd></div></dl>
     <p>Deadline: {sel.closesAt?when(sel.closesAt):"Not set"}. Opens: {when(sel.opensAt)}. {sel.confirmedAt&&<>Confirmed to run: {when(sel.confirmedAt)}. </>}{sel.completedAt&&<>Completed: {when(sel.completedAt)}.</>}</p>
-    <p><a className="textlink" href="/admin#batch-rules">Seat limit, fee, deadline and faculty</a> · <a className="textlink" href="/admin/batch-ops">Postpone, cancel or message this batch</a> · <a className="textlink" href="/admin/payments/flags">Late payments, refunds</a></p>
+    <p><a className="textlink" href="/admin#batch-rules">Seat limit, fee, deadline and faculty</a>{batchOpsOn&&<> · <a className="textlink" href="/admin/batch-ops">Postpone, cancel or message this batch</a></>} · <a className="textlink" href="/admin/payments/flags">Late payments, refunds</a></p>
     <div className="bm-actions">
     <h3>Settings and automation</h3>
     {sel.completedAt?<form method="post" action="/admin/batches/action" className="formpanel"><input type="hidden" name="op" value="reopen"/><input type="hidden" name="slug" value={sel.slug}/><input type="hidden" name="batch" value={sel.batch}/>

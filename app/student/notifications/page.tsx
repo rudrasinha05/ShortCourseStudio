@@ -29,7 +29,7 @@ export default async function Notifications(){
    {unread>0&&<form method="post" action="/student/notifications/read"><button className="btn secondary">Mark all as read</button></form>}
   </header>
   <p><a className="textlink" href="/notifications/preferences">Manage browser push notifications</a></p>
-  {gaps.length>0&&<section className="panel portal-panel s3-callout-card" aria-label="Profile reminder">
+  {gaps.length>0&&<section className="panel portal-panel s3-callout-card" aria-label="Profile details needed">
    <div className="s3-callout-copy">
     <span className="k-next-step-kicker">Action recommended</span>
     <h2>Complete your profile</h2>

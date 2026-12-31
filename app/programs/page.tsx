@@ -15,7 +15,7 @@ export default async function ProgramsIndex(){
    <p>Each program is made for one kind of learner and has its own courses and certificate.</p>
    <div className="program-card-grid">{programs.map(p=>{const n=courses.filter(c=>(c.program||"step")===p.slug).length;
     return <a key={p.slug} className="program-card" href={"/programs/"+p.slug} style={{"--program-colour":p.colour} as React.CSSProperties}>
-     <h3>{p.name}</h3><small>{p.audience}</small><p>{p.tagline||p.description}</p><span>{n} {n===1?"course":"courses"} <ArrowRight size={15} aria-hidden="true"/></span>
+     <h3 aria-level={2}>{p.name}</h3><small>{p.audience}</small><p>{p.tagline||p.description}</p><span>{n} {n===1?"course":"courses"} <ArrowRight size={15} aria-hidden="true"/></span>
     </a>;})}</div>
   </section>
  </Frame>;

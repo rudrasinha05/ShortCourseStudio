@@ -24,10 +24,10 @@ export default async function AddCourse({searchParams}:{searchParams:Promise<{st
   {status&&messages[status]&&<p className="mutedbox" role="alert">{messages[status]}</p>}
   <form action="/admin/add-course/submit" method="post" encType="multipart/form-data" className="panel formpanel faculty-proposal-form">
    <input type="hidden" name="submissionMode" value="online"/>
-   <section className="faculty-proposal-part"><h4>Programme</h4>
+   <section className="faculty-proposal-part"><h4 aria-level={2}>Programme</h4>
     <label>Select Programme<select name="program" required defaultValue=""><option value="" disabled>Select a programme</option>{programmes.map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
     <p>Only active programmes are listed. Independent programmes need instructor and terms approval before applications can open; STEP courses are unaffected.</p></section>
-   <section className="faculty-proposal-part"><h4>01 Course information</h4>
+   <section className="faculty-proposal-part"><h4 aria-level={2}>01 Course information</h4>
     <div className="portal-fields">
      <label>Faculty name<input name="facultyName" maxLength={120} required/></label>
      <label>Email ID<input name="email" type="email" maxLength={254} required/></label>
@@ -43,13 +43,13 @@ export default async function AddCourse({searchParams}:{searchParams:Promise<{st
      <label>Mode of delivery<select name="delivery"><option>Online</option><option>Offline</option><option>Hybrid</option></select></label>
     </div>
    </section>
-   <section className="faculty-proposal-part"><h4>02 Course overview</h4>
+   <section className="faculty-proposal-part"><h4 aria-level={2}>02 Course overview</h4>
     <label>Course purpose, scope and relevance (50–100 words)<textarea name="summary" rows={4} required minLength={2} maxLength={800}/></label></section>
-   <section className="faculty-proposal-part"><h4>03 What will students gain from this course?</h4>
+   <section className="faculty-proposal-part"><h4 aria-level={2}>03 What will students gain from this course?</h4>
     {teachingDays.map(day=><label key={day}>CO{day}<textarea name={"co"+day} rows={2} maxLength={350} required/></label>)}</section>
-   <section className="faculty-proposal-part"><h4>04 Detailed course curriculum</h4>
+   <section className="faculty-proposal-part"><h4 aria-level={2}>04 Detailed course curriculum</h4>
     <p>Theory and practical hours for each unit must add up to the total hours.</p><CurriculumFields hours followName="daysCount"/></section>
-   <section className="faculty-proposal-part"><h4>05 Practical implementation and deliverables</h4>
+   <section className="faculty-proposal-part"><h4 aria-level={2}>05 Practical implementation and deliverables</h4>
     <label>Software / tools required<input name="tools" required minLength={2} maxLength={250}/></label>
     <label>Hardware / lab requirements<textarea name="hardware" rows={2} maxLength={500}/></label>
     <label>Hands-on activities<textarea name="activities" rows={2} maxLength={600}/></label>
@@ -60,11 +60,11 @@ export default async function AddCourse({searchParams}:{searchParams:Promise<{st
      <label>Supporting syllabus PDF (optional)<input name="syllabus" type="file" accept={pdf}/></label>
      <label>Assignment list PDF (optional)<input name="assignmentsPdf" type="file" accept={pdf}/></label>
     </div><p>Each upload can be up to 2 MB.</p></section>
-   <section className="faculty-proposal-part"><h4>06 Faculty supporting credentials</h4><p>For internal verification only.</p>
+   <section className="faculty-proposal-part"><h4 aria-level={2}>06 Faculty supporting credentials</h4><p>For internal verification only.</p>
     <label>Relevant project or previous work<input name="work" maxLength={500}/></label>
     <label>GitHub / portfolio / demonstration<input name="portfolio" maxLength={500}/></label>
     <label>Relevant publication or certification<input name="credential" maxLength={500}/></label></section>
-   <section className="faculty-proposal-part"><h4>07 Submission and approval</h4>
+   <section className="faculty-proposal-part"><h4 aria-level={2}>07 Submission and approval</h4>
     <div className="portal-fields">
      <label>Submitted by (faculty name)<input name="signedBy" maxLength={120} required/></label>
      <label>Submission date<input name="signedOn" type="date" required/></label>

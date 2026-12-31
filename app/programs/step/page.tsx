@@ -46,7 +46,7 @@ export default async function StepPage(){
 
   <section className="wrap home-section home-glance" data-reveal id="step-facts"><aside className="programme-glance" aria-labelledby="step-facts-title">
    <div className="glance-header"><div><span className="eyebrow">WHAT STEP GIVES YOU</span><h2 id="step-facts-title">STEP at a glance</h2><p className="glance-subtitle">Short courses that connect what you study with what employers look for.</p></div></div>
-   <dl className="glance-facts">{FACTS.map(({icon:Icon,kicker,title,body})=><div className="glance-card" key={title}><span className="glance-icon" aria-hidden="true"><Icon size={21}/></span><span className="glance-kicker">{kicker}</span><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
+   <dl className="glance-facts">{FACTS.map(({icon:Icon,kicker,title,body})=><div className="glance-card" key={title}><dt><span className="glance-icon" aria-hidden="true"><Icon size={21}/></span><span className="glance-kicker">{kicker}</span><span className="glance-term">{title}</span></dt><dd>{body}</dd></div>)}</dl>
   </aside></section>
 
   <section className="wrap home-section home-glance" data-reveal id="programme"><ProgrammeGlance brochure={brochure}/></section>
