@@ -11,6 +11,7 @@ import {applicationSchema,db,getCourses,paymentMode,razorpay,authorizedAdmin,sec
 import { createApplication,saveCourse } from "@/lib/form-workflows";
 import { checkRateLimit } from "@/lib/rate-limit";
 import {readFlags,type FeatureFlags} from "@/lib/feature-flags";
+import {healthResponse} from "@/lib/health";
 import {acquireSeatHold,anyPaymentFlag,applyCapture,bankDeclined,disputePattern,handleDisputeWebhook,handleRefundWebhook,holdForBank,holdMessage,refundPattern,rememberWebhook,webhookSeen} from "@/lib/payment-lifecycle";
 export const dynamic = "force-dynamic";
 const ref=z.object({id:z.string().max(30),token:z.string().max(80).optional()});
@@ -94,6 +95,7 @@ async function rawBody(req:Request){
 }
 export async function GET(req:Request){
  const url=new URL(req.url),path=url.pathname;
+ if(path==="/api/health")return healthResponse();
  const origin=req.headers.get("origin"),site=req.headers.get("sec-fetch-site");
  if(site==="cross-site"||site==="same-site"||(origin&&origin!==url.origin&&site!=="same-origin"))return fail("Invalid request origin.",403);
  if(path==="/api/faculty-syllabus"){

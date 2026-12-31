@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Miniflare } from "miniflare";
 import { activatePortal } from "./helpers/scoped-fetch.mjs";
+import { seedFixtureCourses } from "./helpers/seed-courses.mjs";
 
 const CHROME_PATH =
   process.env.CHROME_PATH ||
@@ -207,6 +208,8 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
   try {
     const db = await mf.getD1Database("DB");
     await migrate(db);
+    // The site has no built-in courses: seed the catalogue the way an approved course is stored.
+    await seedFixtureCourses(db, { cOpen: false });
 
     // Seed courses, active faculty, enrolled student application, and portal sessions.
     await db
@@ -564,6 +567,16 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
       sessionId,
     );
     await navigate("/", "light", {});
+    // Wait for React to hydrate the button; clicking before hydration does nothing (slow sandbox race).
+    await evalPage(`new Promise((resolve) => {
+      const started = Date.now();
+      const tick = () => {
+        const b = document.querySelector('.theme-toggle');
+        if ((b && Object.keys(b).some((k) => k.startsWith('__reactProps'))) || Date.now() - started > 15000) resolve(true);
+        else setTimeout(tick, 100);
+      };
+      tick();
+    })`);
     const afterToggle = await evalPage(`(() => {
       const btn = document.querySelector('.theme-toggle');
       if (!btn) return null;

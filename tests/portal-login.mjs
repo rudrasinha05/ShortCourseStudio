@@ -45,7 +45,9 @@ try{
  assert.match(homepage,/<a class="navbutton portal-auth-link" href="\/login\?return_to=%2Fstudent" target="_top">.*?Sign in \/ Sign up<\/a>/s);
  assert.match(homepage.match(/<footer[\s\S]*?<\/footer>/)?.[0]??"",/host short-term courses and programs/);
  assert.doesNotMatch(homepage,/Choose your portal|id="portals"/);
- for(const p of ["/student","/faculty","/admin"])assert.ok(homepage.includes('href="'+p+'"'));
+ // The homepage no longer lists portals (no "Choose your portal" block); the faculty, staff and admin portal links live on the public contact page; students use the header "Sign in / Sign up" link asserted above.
+ const contact=await html("/contact");
+ for(const p of ["/faculty","/staff","/admin"])assert.ok(contact.includes('href="'+p+'"'),"contact page links "+p);
  const unenteredOwner={...owner,"scs-active-portal":"admin"};
  assert.doesNotMatch(await html("/student",unenteredOwner),studentNav);
  assert.doesNotMatch(await html("/faculty",unenteredOwner),facultyNav);
