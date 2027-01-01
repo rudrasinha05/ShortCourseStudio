@@ -11,16 +11,34 @@ Tests were run against a local Miniflare build (`npm run build`, then `node --te
 | Test | Cause (diagnosed) | Action |
 |---|---|---|
 | `tests/portal-login.mjs` | **Outdated test.** It asserted `/student`, `/faculty`, `/admin` links on the homepage. The homepage intentionally has no portal chooser any more (the same test asserts "Choose your portal" is absent; footer was made platform-neutral in `11a102d`). Faculty/Staff/Admin links live on `/contact#site-portals`; students use the header "Sign in / Sign up" link, which the test already asserts. | **Fixed the test**: it now asserts the faculty, staff and admin links on `/contact`. Passes. |
-| `tests/qa-browser.mjs` (Headless Chrome CDP) | Two stale parts and one open issue. (a) It never seeded the course catalogue, but the site has no built-in courses, so `/courses/dbms` was 404. (b) It clicked the theme toggle before React had hydrated the button. | **Fixed (a) and (b)** in the test (seed `seedFixtureCourses`; wait for hydration). The walkthrough now gets through every page and the overflow checks. It still fails on the final "zero page errors" assertion, see finding F-1. |
-| `tests/workflows.mjs` | **Outdated test, not fixed.** It asserts the old built-in catalogue: 36 courses, five `/faculty-courses/*` template pages, 30 "Course summary" cards, "Duration set by instructor", ₹2,500 template pages. Those built-in/template courses were removed on purpose ("no built-in courses", commit `8c3c867`). The first failing line (C poster must not link to `/apply`) is also stale: the seeded C batch is open, so its poster correctly shows "Apply now". More assertions below it would fail the same way. | Left as is. Not weakened or deleted. Needs a rewrite against the fixture catalogue; I did not want to half-patch 300 lines and call it green. |
+| `tests/qa-browser.mjs` (Headless Chrome CDP) | **Update (follow-up):** passes now, see the note under F-1 below. Original text: two stale parts and one open issue. (a) It never seeded the course catalogue, but the site has no built-in courses, so `/courses/dbms` was 404. (b) It clicked the theme toggle before React had hydrated the button. | **Fixed (a) and (b)** in the test (seed `seedFixtureCourses`; wait for hydration). The walkthrough now gets through every page and the overflow checks. It still fails on the final "zero page errors" assertion, see finding F-1. |
+| `tests/workflows.mjs` | **Update (follow-up): rewritten against the fixture catalogue and passing**, see "workflows.mjs rewrite" below. Original text: outdated test, not fixed. It asserts the old built-in catalogue: 36 courses, five `/faculty-courses/*` template pages, 30 "Course summary" cards, "Duration set by instructor", ₹2,500 template pages. Those built-in/template courses were removed on purpose ("no built-in courses", commit `8c3c867`). The first failing line (C poster must not link to `/apply`) is also stale: the seeded C batch is open, so its poster correctly shows "Apply now". More assertions below it would fail the same way. | Left as is. Not weakened or deleted. Needs a rewrite against the fixture catalogue; I did not want to half-patch 300 lines and call it green. |
 | `tests/swarm4-brainstorm.mjs` | Passes on current `develop`. | none |
 | `tests/swarm4-bug-sweep.mjs` | Passes alone (4/4, ~30 s). It hit my 240 s per-file limit once on a loaded machine. | none |
 
-Still failing: `tests/workflows.mjs` (stale, see above) and `tests/qa-browser.mjs` (finding F-1).
+Still failing at the time of this audit: `tests/workflows.mjs` (stale) and `tests/qa-browser.mjs` (finding F-1). Both were closed in a follow-up, see below.
+
+### Follow-up: `tests/workflows.mjs` rewrite
+Same intent and same flow (home and catalogue, exclusive courses, C launch course, banners, application, receipt, review, class access, replays, CSV, open/close), with every case kept. Changes, each tied to a deliberate product change:
+
+| Old assertion | Now | Why |
+|---|---|---|
+| fixture courses seeded with the C batch already open | seeded with `{cOpen:false}` | the test starts from "C announced but not open", as before |
+| five `/faculty-courses/*` template links and pages | the five cards in the exclusive grid link to `/courses/<slug>`; each page is checked (5 sessions in the listed order, fee, "Announcement soon", "EXCLUSIVE SHORT-TERM COURSE") | template pages no longer exist (commit `8c3c867`) |
+| per-module "Topics covered in this session" disclosure | session titles listed in order | there are no built-in regular modules to condense (`regularModules` returns `[]`) |
+| banner photo `/horesh-sir.webp` accepted | rejected (`banner-invalid`); an https URL is accepted | `photoIsValid` now requires an absolute https URL |
+| strip assertions read from the home page | read from `/courses`; the home page is asserted to have no strip | home uses `hideInstitution` |
+| 30 cards with duration/fee rows | 35 (30 regular + 5 exclusive) | exclusive cards share the same meta row |
+| `<section class="track" id=...>` subject sections | subject anchor ids on the first card of each subject in one regular grid, same order; C-01..C-05 cards | catalogue layout changed |
+| C "day plan" courses map to the C parent (`parent-course` error, "Day n" cards, selector excludes them) | the five C module courses are ordinary courses; the C launch course itself is applied to, blocked until opened, then duplicate-checked | `C_DAY_SLUGS` is empty |
+| opening without a start date fails with `message=schedule` | saves | commit `cb7cf0e` (open without start date/mode) |
+
+### Follow-up: `tests/qa-browser.mjs` (F-1)
+The /admin hydration error #418 does not reproduce any more: page errors are empty on all routes (phone and desktop, light and dark, including `/admin`, `/admin/batches`, `/admin?section=finance`, and now the faculty directory). The only remaining failure was the console-error check counting `net::ERR_TUNNEL_CONNECTION_FAILED` for `fonts.googleapis.com`, a third-party stylesheet that this sandbox cannot reach. The test now ignores network-level failures of third-party hosts (and prints which hosts), and still fails on any script error, any console error and any failure of a resource served by the site itself. Not run with React development mode: the dev server needs a local D1 and portal cookies that this harness does not have; the production build reports errors by number, and none appeared.
 
 New tests: `tests/audit-ops.mjs` (health endpoint, error pages, graceful degradation with no optional secrets, logging, env-inventory completeness).
 
-### F-1 (medium, not fixed): React hydration error #418 on admin pages
+### F-1 (medium): React hydration error #418 on admin pages. Fixed by the frontend audit (area F, chart tooltips); confirmed gone in the follow-up below
 
 In headless Chrome (production build), `/admin` and `/admin/batches?course=dbms` log "Minified React error #418" (server HTML differs from the first client render). React recovers by re-rendering on the client, so pages work, but it is a real defect and the only thing left failing in `qa-browser`. The server HTML has no invalid nesting (checked: no `a` in `a`, `form` in `form`, `p` containing blocks, bad table structure). The cause needs a non-minified (dev) build to locate. Not fixed because there is no safe small guess. Repro: `node --test tests/qa-browser.mjs` (needs Chrome at `CHROME_PATH` or `/usr/bin/google-chrome`).
 
@@ -33,9 +51,11 @@ In headless Chrome (production build), `/admin` and `/admin/batches?course=dbms`
 | `next` 16.3.4 | critical (RCE in `next/og`, image optimisation, `use cache`/ISR cache issues, dev-server MCP leak, others) | direct, pinned exact | 16.5.3 (minor) | **Updated to 16.5.3** (exact pin kept). Build and tests re-run (see section 8). Note: this app runs on `vinext` on Workers; several of those advisories concern features this deployment probably does not use (image optimisation, ISR, dev server). **Not verified** which apply. |
 | `sharp` | high (librsvg CVE) | transitive; **pinned by `overrides` to 0.35.4** | needs 0.35.5+ | Not changed: the override is deliberate and changing it affects the platform image build. Owner/Jarvis decision. |
 | `zod` 3.25.76 | high (memory exhaustion on huge collections) | direct | 4.6.7 = **major** | Not changed: major upgrade touches every validator. Mitigation in code: request bodies are size-capped (40 KB on `/api`). |
-| `es-toolkit` | high | transitive (recharts) | `npm audit fix` | Not changed (lockfile-only change, to be done in a quiet window together with a rebuild). |
-| `source-map-js` | high | transitive (build tool) | `npm audit fix` | same |
-| `semver`, `fast-uri`, `baseline-browser-mapping` | moderate | transitive | `npm audit fix` | same |
+| `es-toolkit` | high | transitive (recharts) | `npm audit fix` | **Done (follow-up):** 1.50.0 to 1.54.0 (minor), lockfile only. |
+| `source-map-js` | high | transitive (build tool) | `npm audit fix` | **Done:** 1.2.1 to 1.3.0 (minor). |
+| `semver`, `fast-uri`, `baseline-browser-mapping` | moderate | transitive | `npm audit fix` | **Done:** semver 7.8.0/7.8.5 to 7.8.6 and 6.3.1 to 6.3.2, fast-uri 3.1.7 to 3.1.9, baseline-browser-mapping 2.10.30 to 2.11.46. |
+
+Follow-up: only those five packages were updated (`npm update <five> --package-lock-only`, then `npm ci`); `package.json` is unchanged, the `sharp` override and zod 3 are untouched. The full `npm audit` (including dev dependencies) went from 36 to 31 findings (1 low, 15 moderate, 12 high, 3 critical). What remains needs a major or a platform decision: `zod` (major 4), `sharp` (the override), the `vite` / `vinext` / `wrangler` / `miniflare` / `@cloudflare/vite-plugin` / `undici` / `ws` / `react-server-dom-webpack` chain (fix is `@cloudflare/vite-plugin` 1.72.4, `vite` 8.4.6, `vinext` 1.4.9, `react-server-dom-webpack` 19.3.1: framework upgrade that needs its own release and a hosting check), `drizzle-kit` (major, dev tool), and dev-only tooling with non-breaking fixes that were deliberately left out of this change (`@babel/core`, `@typescript-eslint/*`, `brace-expansion`, `browserslist`, `cross-spawn`, `fflate`, `js-yaml`, `minimatch`, `terser`).
 
 Outdated, not critical (no action taken): `vinext` 1.0.0-beta.5 → 1.4.9, `wrangler` 4.92 → 4.177, `@cloudflare/vite-plugin` 1.37 → 2.2, `typescript` 5.9 → 7, `eslint` 9 → 10, `react` 19.2.6 → 19.3.1. These are majors or beta-framework changes and need their own release.
 

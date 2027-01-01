@@ -22,7 +22,7 @@ export default async function Withdraw({searchParams}:{searchParams:Promise<{cou
  const state=await withdrawState(row);
  const notice=p.notice&&Object.hasOwn(notes,p.notice)?p.notice:"";
  const statusLabel=state.refund?(refundLabels[state.refund.status]??state.refund.status):state.eligible?"Eligible for request":"Not eligible";
- return <Frame portalHeader={{role:"Student",path:"/student/withdraw",signedIn:true}}><div className="wrap portal s3-shell">
+ return <Frame hideInstitution portalHeader={{role:"Student",path:"/student/withdraw",signedIn:true}}><div className="wrap portal s3-shell">
   <div className="s3-back-row">
    <a className="s3-back-link" href="/student?view=courses">← Back to my courses</a>
   </div>

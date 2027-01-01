@@ -40,7 +40,7 @@ export default async function Assessment({searchParams}:{searchParams:Promise<{c
  const passed=attempt?attempt.score_percent>=test.pass_percent:false;
  const penalty=await activePenalty(app.slug,app.batch,day),wrong=attempt&&penalty>0?scoreAnswers(test.questions,attempt.answers,penalty).wrong:0;
  const takenSlugs=(await studentApplications(user)).map(r=>r.slug);
- return <Frame portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}><div className="wrap portal admin-shell s3-shell">
+ return <Frame hideInstitution portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}><div className="wrap portal admin-shell s3-shell">
   <div className="s3-back-row"><a className="textlink s3-back-link" href={back}>← Back to course</a></div>
   <header className="admin-hero s3-page-head">
    <div className="s3-page-head-copy">

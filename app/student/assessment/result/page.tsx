@@ -40,7 +40,7 @@ export default async function AssessmentResultPage({
  if(lookup.kind==="not_found")notFound();
 
  if(lookup.kind==="empty"){
-  return <Frame portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}>
+  return <Frame hideInstitution portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}>
    <div className="wrap res-shell">
     <a className="res-back" href="/student?view=courses">← Back to my courses</a>
     <section className="res-empty" aria-labelledby="res-empty-heading">
@@ -58,7 +58,7 @@ export default async function AssessmentResultPage({
  const {attempt,test,certificate,nextStep}=data;
  const certChipClass=certificate.status==="issued"?"res-chip-pass":certificate.status==="held"||certificate.status==="not_eligible"?"res-chip-fail":"res-chip-warn";
 
- return <Frame portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}>
+ return <Frame hideInstitution portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}>
   <div className="wrap res-shell">
    <a className="res-back" href={data.courseHref}>← Back to course</a>
 

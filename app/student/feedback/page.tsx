@@ -24,7 +24,7 @@ export default async function Feedback({searchParams}:{searchParams:Promise<{cou
  if(!app)redirect("/student?view=courses");
  const state=await feedbackEligible(app.id,app.slug,app.batch),message=p.notice&&Object.hasOwn(notices,p.notice)?notices[p.notice]:"";
  const scale=[1,2,3,4,5];
- return <Frame portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}><div className="wrap portal admin-shell s3-shell">
+ return <Frame hideInstitution portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}><div className="wrap portal admin-shell s3-shell">
   <div className="s3-back-row"><a className="textlink s3-back-link" href={"/student?view=courses&course="+encodeURIComponent(app.id)}>← Back to course</a></div>
   <header className="s3-page-head">
    <div className="s3-page-head-copy">

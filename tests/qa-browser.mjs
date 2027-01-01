@@ -324,6 +324,7 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
     await cdp.send("Network.enable", {}, sessionId);
 
     const consoleErrors = [];
+    const externalNetworkFailures = new Set();
     const pageErrors = [];
     const serverErrors = [];
 
@@ -353,7 +354,18 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
       "Log.entryAdded",
       (params) => {
         if (params.entry?.level === "error") {
-          consoleErrors.push(params.entry.text || "Browser log error");
+          // A third-party asset (Google Fonts, CDN) that the machine running the test cannot reach fails with a
+          // network-level error (e.g. ERR_TUNNEL_CONNECTION_FAILED in a sandbox or CI with an egress proxy).
+          // That is the test environment, not the site, so it is reported but not counted. A failure of a
+          // resource served by the site itself (same origin) or any script error still fails the test.
+          const entry = params.entry;
+          const external =
+            entry.source === "network" &&
+            /net::ERR_/.test(entry.text || "") &&
+            entry.url &&
+            new URL(entry.url).origin !== new URL(baseUrl).origin;
+          if (external) externalNetworkFailures.add(new URL(entry.url).host);
+          else consoleErrors.push(entry.text || "Browser log error");
         }
       },
       sessionId,
@@ -463,6 +475,12 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
         path: "/admin?section=courses&view=catalogue&course=dbms",
         headers: { ...adminHeaders, cookie: admCookie },
         selector: "#catalogue-controls",
+      },
+      {
+        // Faculty directory cards are a client component (hydration is checked by the zero-error assertion below).
+        path: "/admin?section=faculty&view=directory",
+        headers: { ...adminHeaders, cookie: admCookie },
+        selector: "#faculty-list .admin-faculty-card",
       },
       {
         path: "/admin?section=finance",
@@ -634,6 +652,8 @@ test("Headless Chrome CDP walkthrough: phone (390x844) & desktop (1280x800), lig
       `Server 5xx errors during browser walkthrough: ${serverErrors.join("; ")}`,
     );
 
+    if (externalNetworkFailures.size)
+      console.log(`Ignored unreachable third-party hosts (test environment): ${[...externalNetworkFailures].join(", ")}`);
     console.log(
       `PASS: Headless Chrome CDP walkthrough (${checksCount} viewport/theme/route checks across public, student, faculty, admin; 0 console/page/5xx errors; 0 horizontal overflow; playwright not installed, covered via Node 24 WebSocket CDP).`,
     );

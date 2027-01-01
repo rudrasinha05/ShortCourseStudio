@@ -10,12 +10,12 @@ Branch `develop`. Everything was run locally (Miniflare D1, synthetic keys, loca
 | F2 | Medium | The owner "clear data" tool failed completely once any expert engagement adjustment or approved term existed (the 0052 append-only triggers refuse the delete, so the whole batch aborts). | **Fixed** |
 | F3 | Medium | The batch tick (auto-close, auto-complete, batch-confirmed notice, waitlist) stopped at the first batch that raised an error, so every later batch was skipped, and the 10-minute window was already used up. | **Fixed** |
 | F4 | Low | `savePolicy` (the shared saver) would accept installments for an independent programme if called from anywhere except the admin route that already blocks it. | **Fixed** (defence in depth) |
-| F5 | Low | `batch_postpone_cancel` (flag off by default): the claim row is written before the effects, so a failure half-way leaves a batch that says "already applied" with the change missing. | Not fixed, see below |
+| F5 | Low | `batch_postpone_cancel` (flag off by default): the claim row is written before the effects, so a failure half-way leaves a batch that says "already applied" with the change missing. | **Fixed** (flag stays OFF). Test `audit-lifecycle-atomic` |
 | F6 | Low | Five tables hold an `application_id` with no foreign key (`assessment_attempts`, `assessment_sessions`, `device_check_logs`, `conduct_reports`, `final_assessment_results`). Student deletion only removes unprotected (unpaid, unaccepted) students, so only `device_check_logs` can be left behind there. | Not fixed, see below |
 | F7 | Low | A very large batch (hundreds of students) sends one e-mail request per student inside the tick, which runs inside an ordinary page load. On Workers this can hit the per-request subrequest limit. In-app notes were one database call per student; they are now grouped in 50s. | Partly fixed (notes). E-mail loop not changed, see below |
 | F8 | Info | Out-of-order delivery (a refund event arriving before its capture) is parked and replayed only when `refund_flow` / `chargeback_dispute` is on. With the flags off (default) the legacy handler only logs it. | Not fixed, by design |
 
-Counts: 0 High, 3 Medium (all fixed), 4 Low + 1 Info (1 fixed, 4 not fixed with reasons).
+Counts: 0 High, 3 Medium (all fixed), 4 Low + 1 Info (2 fixed, 3 not fixed with reasons).
 
 ## How it was verified
 
@@ -25,6 +25,7 @@ Counts: 0 High, 3 Medium (all fixed), 4 Low + 1 Info (1 fixed, 4 not fixed with 
 | `tests/audit-data-and-jobs.mjs` | 5 | unique constraints, certificate numbers under concurrency, owner reset with ledger rows, batch tick isolation and repeat safety, capacity not oversold |
 | `tests/audit-migrations.mjs` | 4 | all migrations apply, later ones additive and re-run safe, 0047 data survives unchanged, journal order, the checker itself detects a lost or changed row |
 | `tests/audit-skew.mjs` | 1 | new code on an un-migrated 0047 database does not crash |
+| `tests/audit-lifecycle-atomic.mjs` | 1 | F5: postpone/cancel is all-or-nothing at its core and repeat-safe with failure injection at each later step |
 
 Regression evidence (tests were first run against the original build): F1 showed **3 receipts for 3 deliveries of one capture**; F2 returned **409 "Nothing was deleted"**; F3 left the healthy batch **open** after a faulty batch. After the fixes the same tests pass.
 
@@ -75,7 +76,8 @@ Full evidence and the production procedure are in `docs/audit/migration-runbook.
 
 ## Not fixed, and why
 
-* **F5** (batch postpone/cancel claim written first): behind `batch_postpone_cancel`, which is off by default and would need the claim and the effects to share one transaction or a compensating delete. Recommend fixing before the flag is ever turned on.
+* **F5** (batch postpone/cancel claim written first): **fixed** in `lib/batch-operations.ts` `applyLifecycle`, no migration. (1) The audit row, the schedule/status change and the claim row (`batch_lifecycle_events`) are now one `db.batch` transaction, and the first two are guarded by "no claim for this key yet", so a failure leaves nothing behind and a concurrent double submit changes nothing. (2) The follow-ups (student notices, refund review audit rows, `cancelledAt`, refund requests) run after it and are idempotent: notices use the fixed id `lifecycle:<key>:<student>` with `INSERT OR IGNORE`, audit rows use `NOT EXISTS`, refund requests already derive a fixed id from application + key. (3) The last step writes one audit row `batch change completed` (next = key). A request key whose event row exists but has no such row is an unfinished change: submitting the same key again finishes it from the stored record (same action, slug, batch, message) and reports `applied`; a finished key is still reported as a duplicate; a key reused for a different change is refused. Student notice time is the event time, so a resumed notice looks the same as the first attempt. Events created by the old code would have no completion row, but the flag has been off since it was added, so none exist in production (not verified against the live database). The `refund review needed` audit text now ends with the request key, which is what makes that row repeat-safe.
+  Failure-injection test `tests/audit-lifecycle-atomic.mjs` (SQLite triggers abort one kind of write while a switch is set): core failure leaves no claim/schedule/audit change; notice failure, refund failure and completion-row failure are each repeated with the same key and end with exactly one notice per student, one refund request per paid student, one `cancel batch` audit row and one completion row; the test fails on the old code. The flag is still OFF.
 * **F6** (`application_id` without foreign key): fixing needs a table rebuild, which cannot be done additively. The reachable leftover is advisory device-check telemetry for a student deleted while unpaid. Owner decision whether to purge it by hand.
 * **F7** (e-mail loop for very large batches): a proper fix is a queue or a scheduled job, which this platform does not offer. Until then, keep `transactional_emails` off, or announce batches larger than about 200 students from an external schedule.
 * **F8**: the parking of early refund/dispute events is part of the flagged lifecycle by design; turning that on is a policy decision.

@@ -19,7 +19,7 @@ export default async function StudentData({searchParams}:{searchParams:Promise<{
  const user=studentFrom(h);
  if(!user)redirect("/login?return_to=%2Fstudent%2Fdata");
  const requests=await listOwnRequests(user.id);
- return <Frame portalHeader={{role:"Student",path:"/student/data",signedIn:true}}><div className="wrap portal s3-shell">
+ return <Frame hideInstitution portalHeader={{role:"Student",path:"/student/data",signedIn:true}}><div className="wrap portal s3-shell">
   <div className="s3-back-row"><a className="textlink s3-back-link" href="/student?view=support#support">← Back to support</a></div>
   <header className="s3-page-head">
    <div className="s3-page-head-copy">

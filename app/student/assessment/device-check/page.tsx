@@ -21,7 +21,7 @@ export default async function DeviceCheckPage({searchParams}:{searchParams:Promi
  if(!app)redirect("/student?view=courses");
  const day=/^[1-5]$/.test(p.day??"")?p.day:"";
  const back=day?"/student/assessment?course="+encodeURIComponent(app.id)+"&day="+day:"/student?view=courses&course="+encodeURIComponent(app.id);
- return <Frame portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}><div className="wrap portal admin-shell s3-shell">
+ return <Frame hideInstitution portalHeader={{role:"Student",path:"/student?view=courses",signedIn:true}}><div className="wrap portal admin-shell s3-shell">
   <div className="s3-back-row"><a className="textlink s3-back-link" href={back}>← Back</a></div>
   <header className="s3-page-head">
    <div className="s3-page-head-copy">

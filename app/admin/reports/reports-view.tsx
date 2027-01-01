@@ -7,7 +7,7 @@ import {Frame} from "@/app/ui";
 import {db,isPortalAdmin} from "@/lib/enrollment";
 import {flagEnabled} from "@/lib/feature-flags";
 import {canViewReportsHeaders} from "@/lib/reports-access";
-import {adminStatements,assignmentChoices,batchesWithApplications,checklist,formatRupees,funnel,reconciliation,savedReconciliation,todayIst,validDay} from "@/lib/reports-insights";
+import {adminStatements,assignmentChoices,batchHasApplications,batchesWithApplications,cappedNote,checklist,formatRupees,funnel,funnelTotals,pageNumber,reconciliation,savedReconciliation,todayIst,validDay} from "@/lib/reports-insights";
 
 const messages:Record<string,string>={
  "recon-saved":"Reconciliation snapshot saved.","bad-date":"Enter a valid date.",
@@ -17,29 +17,24 @@ const messages:Record<string,string>={
 };
 const safe=/^[a-z0-9_.-]{1,100}$/i;
 
-export async function ReportsView({searchParams,base}:{searchParams:Promise<{date?:string;status?:string;slug?:string;batch?:string}>;base:"/admin/reports"|"/staff/reports"}){
+export async function ReportsView({searchParams,base}:{searchParams:Promise<{date?:string;status?:string;slug?:string;batch?:string;fpage?:string;bpage?:string;aq?:string;apage?:string}>;base:"/admin/reports"|"/staff/reports"}){
  const h=await headers(),d=db();
  const [reportsOn,payoutsOn]=await Promise.all([flagEnabled(d,"reports_insights"),flagEnabled(d,"payout_tds_statements")]);
  if(!reportsOn)notFound();
  if(!await canViewReportsHeaders(h))redirect(base==="/staff/reports"?"/login?return_to=%2Fstaff":"/admin/login");
  const admin=isPortalAdmin(h),p=await searchParams;
  const day=p.date&&validDay(p.date)?p.date:todayIst();
- const [recon,saved,rows,batches,ratingSummary,waiverMix]=await Promise.all([
+ const fpage=pageNumber(p.fpage),bpage=pageNumber(p.bpage),aq=(p.aq??"").slice(0,60),apage=pageNumber(p.apage);
+ const [recon,saved,funnelPage,batchPage,ratingSummary,waiverMix,agg]=await Promise.all([
   reconciliation(d,day),
   savedReconciliation(d,day),
-  funnel(d),
-  batchesWithApplications(d),
+  funnel(d,fpage),
+  batchesWithApplications(d,bpage),
   d.prepare("SELECT COUNT(*) AS n, ROUND(AVG(rating),1) AS avg_rating FROM course_feedback").first<{n:number;avg_rating:number|null}>(),
   d.prepare("SELECT SUM(CASE WHEN payment_state='waived' THEN 1 ELSE 0 END) AS waived_count, SUM(CASE WHEN payment_state IN ('paid','test_paid') THEN 1 ELSE 0 END) AS paid_count FROM applications").first<{waived_count:number|null;paid_count:number|null}>(),
+  funnelTotals(d),
  ]);
- const agg=rows.reduce((acc,r)=>({
-  submitted:acc.submitted+r.submitted,
-  accepted:acc.accepted+r.accepted,
-  paid_or_waived:acc.paid_or_waived+r.paid_or_waived,
-  attended:acc.attended+r.attended,
-  passed:acc.passed+r.passed,
-  certified:acc.certified+r.certified,
- }),{submitted:0,accepted:0,paid_or_waived:0,attended:0,passed:0,certified:0});
+ const rows=funnelPage.rows,batches=batchPage.rows;
  const stages=[
   {label:"Applied",count:agg.submitted,prev:null as number|null},
   {label:"Accepted",count:agg.accepted,prev:agg.submitted},
@@ -52,9 +47,14 @@ export async function ReportsView({searchParams,base}:{searchParams:Promise<{dat
  const waivedCount=waiverMix?.waived_count??0;
  const paidCount=waiverMix?.paid_count??0;
  const totalEnrolledMix=waivedCount+paidCount;
- const pick=batches.find(b=>b.slug===p.slug&&b.batch===p.batch&&safe.test(b.slug)&&safe.test(b.batch))??batches[0];
+ // A batch named in the link is used even when it is not on the visible page of the batch list.
+ const named=p.slug&&p.batch&&safe.test(p.slug)&&safe.test(p.batch)&&await batchHasApplications(d,p.slug,p.batch)?{slug:p.slug,batch:p.batch}:null;
+ const pick=named??batches[0];
  const list=pick?await checklist(d,pick.slug,pick.batch):null;
- const [statements,choices]=admin&&payoutsOn?await Promise.all([adminStatements(d),assignmentChoices(d)]):[[],[]];
+ const [statements,choicePage]=admin&&payoutsOn?await Promise.all([adminStatements(d),assignmentChoices(d,aq,apage)]):[[],null];
+ const choices=choicePage?.rows??[];
+ const pageLink=(key:"fpage"|"bpage"|"apage",n:number,hash:string)=>{const q=new URLSearchParams();if(p.date)q.set("date",p.date);if(p.slug&&p.batch){q.set("slug",p.slug);q.set("batch",p.batch);}if(aq)q.set("aq",aq);for(const k of ["fpage","bpage","apage"] as const){const v=k===key?n:pageNumber(p[k]);if(v>1)q.set(k,String(v));}return base+(q.size?"?"+q:"")+hash;};
+ const pager=(key:"fpage"|"bpage"|"apage",c:{page:number;pages:number},hash:string)=>c.pages>1?<p className="rp-note">Page {c.page} of {c.pages}. {c.page>1&&<a className="textlink rp-skip" href={pageLink(key,c.page-1,hash)}>Previous page</a>} {c.page<c.pages&&<a className="textlink rp-skip" href={pageLink(key,c.page+1,hash)}>Next page</a>}</p>:null;
  const t=recon.totals,status=p.status&&Object.hasOwn(messages,p.status)?messages[p.status]:"";
  return <Frame portalHeader={{role:base==="/admin/reports"?"Admin":"Staff",path:base,signedIn:true}}><div className="wrap portal rp-stack">
   <a className="textlink rp-skip" href={base==="/admin/reports"?"/admin":"/staff"}>Back</a>
@@ -107,6 +107,8 @@ export async function ReportsView({searchParams,base}:{searchParams:Promise<{dat
   <section className="panel formpanel am-card" aria-labelledby="funnel-h">
    <h2 id="funnel-h">Funnel by course and batch</h2>
    <p className="rp-note">Counts come from applications, payments and learning records.</p>
+   {cappedNote(funnelPage,"batches")&&<p role="status" className="rp-note" data-testid="funnel-capped">{cappedNote(funnelPage,"batches")} The totals in the funnel above include every batch.</p>}
+   {pager("fpage",funnelPage,"#funnel-h")}
    <div className="tablewrap"><table className="rp-table"><caption className="rp-note">Applicants at each step</caption><thead><tr><th scope="col">Course</th><th scope="col">Batch</th><th scope="col" className="num">Applied</th><th scope="col" className="num">Accepted</th><th scope="col" className="num">Paid or waived</th><th scope="col" className="num">Attended</th><th scope="col" className="num">Passed</th><th scope="col" className="num">Certified</th></tr></thead>
     <tbody>{rows.length?rows.map(r=><tr key={r.slug+"/"+r.batch}><td>{r.slug}</td><td>{r.batch}</td><td className="num">{r.submitted}</td><td className="num">{r.accepted}</td><td className="num">{r.paid_or_waived}</td><td className="num">{r.attended}</td><td className="num">{r.passed}</td><td className="num">{r.certified}</td></tr>):<tr><td colSpan={8}>No applications yet.</td></tr>}</tbody></table></div>
   </section>
@@ -114,6 +116,8 @@ export async function ReportsView({searchParams,base}:{searchParams:Promise<{dat
   <section id="checklist" className="panel formpanel am-card" aria-labelledby="check-h">
    <h2 id="check-h">Batch completion checklist</h2>
    {pick&&list?<>
+    {cappedNote(batchPage,"batches")&&<p role="status" className="rp-note" data-testid="batches-capped">{cappedNote(batchPage,"batches")} Use the page links to see the others.</p>}
+    {pager("bpage",batchPage,"#checklist")}
     <ul className="rp-note">{batches.map(b=><li key={b.slug+"/"+b.batch}><a className="textlink rp-skip" href={base+"?slug="+encodeURIComponent(b.slug)+"&batch="+encodeURIComponent(b.batch)+"#checklist"}>{b.slug} / {b.batch}</a></li>)}</ul>
     <p>{pick.slug} / {pick.batch}: {list.complete?<strong className="rp-done">Complete</strong>:<strong className="rp-open">Not complete</strong>}</p>
     <div className="tablewrap"><table className="rp-table"><caption className="rp-note">Checklist items</caption><thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Detail</th>{admin&&<th scope="col">Sign off</th>}</tr></thead><tbody>
@@ -125,6 +129,9 @@ export async function ReportsView({searchParams,base}:{searchParams:Promise<{dat
   {admin&&payoutsOn&&<section id="statements" className="panel formpanel am-card" aria-labelledby="stmt-h">
    <h2 id="stmt-h">Faculty payout statements</h2>
    <p className="rp-note">Gross is the paid amount not yet on a statement. TDS defaults to 10%. Bank details are never shown here.</p>
+   <form className="rp-row" method="get" action={base}><label>Find assignment<input type="search" name="aq" defaultValue={aq} maxLength={60} placeholder="Faculty, course or batch"/></label><button className="btn rp-btn">Filter</button></form>
+   {choicePage&&cappedNote(choicePage,"assignments")&&<p role="status" className="rp-note" data-testid="assignments-capped">{cappedNote(choicePage,"assignments")} Filter by name, course or batch, or use the page links.</p>}
+   {choicePage&&pager("apage",choicePage,"#statements")}
    <form className="rp-row" method="post" action={base+"/statements"}><input type="hidden" name="intent" value="issue"/>
     <label>Batch and faculty<select name="assignment" required aria-label="Batch and faculty" defaultValue="">{choices.length?null:<option value="">No assignments</option>}{choices.map(c=><option key={c.faculty_id+c.slug+c.batch} value={c.faculty_id+"|"+c.slug+"|"+c.batch}>{c.faculty_name}, {c.slug} / {c.batch}, paid Rs {formatRupees(c.paid)}</option>)}</select></label>
     <label>TDS percent<input name="tds_percent" inputMode="decimal" defaultValue="10" pattern="\d{1,2}(\.\d{1,2})?"/></label>

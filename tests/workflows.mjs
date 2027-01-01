@@ -11,7 +11,7 @@ try{
  for(const f of (await readdir("drizzle")).filter(x=>x.endsWith(".sql")).sort()){
    for(const s of (await readFile("drizzle/"+f,"utf8")).split("--> statement-breakpoint"))if(s.trim())await db.prepare(s.trim()).run();
  }
- await seedFixtureCourses(db);
+ await seedFixtureCourses(db,{cOpen:false});
  const student={"oai-authenticated-user-id":"workflow-student","oai-authenticated-user-email":"workflow-student@example.invalid"};
  const req=(path,body,headers=path==="/forms/apply"||path.startsWith("/apply?course=")?student:{})=>scopedFetch(mf,"https://site.test"+path,{method:body?"POST":"GET",headers:{...(body?{"Content-Type":"application/x-www-form-urlencoded","Origin":"https://site.test"}:{}),...headers},body:body?new URLSearchParams(body).toString():undefined,redirect:"manual"});
  const admin={"oai-authenticated-user-id":"test-owner","oai-authenticated-user-email":"owner@example.invalid"};
@@ -68,7 +68,9 @@ try{
  assert.match(crashBanner,/for \(;;\)/);
  assert.match(crashBanner,/Once in a Lifetime Opportunity/);
  assert.doesNotMatch(crashBanner,/Hello, world!/);
- const templateLinks=[...catalog.matchAll(/href="(\/faculty-courses\/[^"]+)"/g)].map(([,url])=>url);
+ // Exclusive courses are now ordinary catalogue courses: each card in the exclusive grid links to its own /courses/<slug> page.
+ const exclusiveGrid=cataloguePage.match(/<div class="grid scs-catalogue-grid exclusive-course-grid" id="exclusive-subjects">([\s\S]*?)<\/section>/)?.[1]??"";
+ const templateLinks=[...exclusiveGrid.matchAll(/class="scs-explore-course" href="(\/courses\/[^"]+)"/g)].map(([,url])=>url);
  assert.equal(new Set(templateLinks).size,5);
  assert.doesNotMatch(catalog,/Rudra Sinha|Abhishek|rudra-sinha|pre.apply/i);
  assert.match(catalog,/Regular Short-Term Courses/);
@@ -82,7 +84,11 @@ try{
   assert.match(detail,/₹2,500/);
   assert.match(detail,/Duration set by instructor/);
   assert.match(detail,/EXCLUSIVE SHORT-TERM COURSE/);
-  assert.equal((detail.match(/<details class="intensive-topics">/g)||[]).length,5);
+  // The five sessions of an exclusive course are listed in order (the old per-module "topics" disclosure no longer exists: there are no built-in regular modules to condense).
+  const exclusiveCourse=state.courses.find(item=>item.slug===url.split("/").pop());
+  assert.ok(exclusiveCourse&&exclusiveCourse.exclusive,"exclusive card links to an exclusive course");
+  let cursor=-1;
+  for(const [topic] of exclusiveCourse.days){const at=detail.indexOf("<h3>"+topic.replace(/&/g,"&amp;")+"</h3>",cursor+1);assert.ok(at>cursor,"session "+topic+" listed in order");cursor=at;}
   assert.doesNotMatch(detail,/Start application/);
   assert.doesNotMatch(detail,/Rudra Sinha|Abhishek|rudra-sinha/i);
  }
@@ -99,7 +105,9 @@ try{
  const coursesForBanners=state.courses.slice(0,2);
  const istAfter=(days)=>new Date(Date.now()+days*86400000+19800000).toISOString().slice(0,16);
  const updateBanner=(slug,batch,opts={})=>req("/forms/admin/banner",{slug,batch,visible:"yes",...opts},admin);
- assert.match((await updateBanner("c-by-horesh-sir","launch",{photo:"/horesh-sir.webp"})).headers.get("Location"),/message=banner-saved/);
+ // Banner photos must be absolute https URLs; the old local /horesh-sir.webp path is no longer accepted.
+ assert.match((await updateBanner("c-by-horesh-sir","launch",{photo:"/horesh-sir.webp"})).headers.get("Location"),/message=banner-invalid/);
+ assert.match((await updateBanner("c-by-horesh-sir","launch",{photo:"https://images.example.invalid/horesh.webp"})).headers.get("Location"),/message=banner-saved/);
  assert.equal((await req("/forms/admin/banner",{slug:coursesForBanners[0].slug,batch:coursesForBanners[0].batch})).status,403);
  assert.match((await updateBanner("c-by-horesh-sir","launch",{photo:"javascript:alert(1)"})).headers.get("Location"),/message=banner-invalid/);
  assert.match((await updateBanner("c-by-horesh-sir","launch",{faculty:"Horesh Sir",startsAt:istAfter(3),photo:"https://images.example.invalid/faculty.jpg"})).headers.get("Location"),/message=banner-saved/);
@@ -116,7 +124,9 @@ try{
  assert.match((await updateBanner("c-by-horesh-sir","launch",{visible:"no"})).headers.get("Location"),/message=banner-saved/);
  assert.doesNotMatch(await(await req("/")).text(),/<h2 class="poster-title"><span class="poster-letter">C<\/span>(?:<!-- -->)? <span class="poster-name">Programming<\/span><\/h2>/s);
  assert.match(catalog,/class="institution-mark"[^>]*aria-label="Powered by GL Bajaj/);
- const header=catalog.match(/<header class="top">.*?<\/header>/s)?.[0]??"";
+ // The homepage hides the GL Bajaj strip (hideInstitution), so the full header is read from the /courses page.
+ const header=cataloguePage.match(/<header class="top">.*?<\/header>/s)?.[0]??"";
+ assert.doesNotMatch((await(await req("/")).text()).match(/<header class="top">.*?<\/header>/s)?.[0]??"",/class="institution-strip"/);
  assert.match(header,/<a (?:class="brand" href="\/"|href="\/" class="brand")><span class="logo3d"><img class="brand-logo" src="\/favicon.svg"[^>]*><span class="logo-scs" aria-hidden="true">SCS<\/span><\/span><span><strong>Short Course Studio/);
  assert.match(header,/<a class="institution-mark"[^>]*><span class="crest3d"><img class="crest-emblem" src="\/gl-bajaj-emblem.png"[^>]*><img class="crest-ribbon" src="\/gl-bajaj-ribbon.png"[^>]*><\/span><div><span>Powered by<\/span><strong>GL Bajaj/);
  for(const [href,title] of [["/about","About us"],["/faq","FAQ"],["/help","Help &amp; support"]]){
@@ -126,7 +136,8 @@ try{
  assert.match(catalog,/Next featured course/);
  assert.doesNotMatch(catalog,/founders-heading|class="wrap founders"/i);
  assert.equal((catalog.match(/aria-label="Course summary"/g)||[]).length,30);
- assert.equal((catalog.match(/<li>Duration set by instructor<\/li><li>₹2,500<\/li>/g)||[]).length,30);
+ // 30 regular cards plus the 5 exclusive cards (the exclusive cards use the same duration/fee meta row).
+ assert.equal((catalog.match(/<li>Duration set by instructor<\/li><li>₹2,500<\/li>/g)||[]).length,35);
   assert.match(catalog,/<li>Department of Computer Science and Engineering \(Artificial Intelligence\)<\/li><li>Career Development Cell<\/li><\/ul>/);
  assert.match(catalog,/GL Bajaj Institute of Technology/);
  for(const track of ["Data Analytics","Database Management Systems","Computer Networks","Computer Organisation & Architecture","Theory of Computation","C Programming"]){
@@ -139,18 +150,22 @@ try{
  for(const id of ["c-programming","exclusive-data-analytics","exclusive-dbms"])assert.equal(catalog.split('id="'+id+'"').length,2);
   assert.match(catalog,/<article[^>]+id="exclusive-data-analytics"[^>]*>[\s\S]*?<h4>Data Analytics<\/h4>/);
 
- assert.deepEqual([...catalog.matchAll(/<section class="track" id="([^"]+)"/g)].map(([,id])=>id),expectedOrder);
+ // The regular catalogue is one grid; the first card of each subject carries the subject anchor id, in this order.
+ const regularGrid=cataloguePage.match(/<div class="grid scs-catalogue-grid regular-course-grid">([\s\S]*?)<\/section>/)?.[1]??"";
+ assert.deepEqual([...regularGrid.matchAll(/<article class="course wishlist-course-card"[^>]*? id="([^"]+)"/g)].map(([,id])=>id).filter(id=>!id.startsWith("regular-")),expectedOrder);
  assert.doesNotMatch(catalog,/Faculty-led intensives|Each listing is a complete course with a five-session plan/);
- const exclusiveCards=catalog.match(/<div class="grid exclusive-course-grid" id="exclusive-subjects">([\s\S]*?)<\/div><\/section>/)?.[1]??"";
+ const exclusiveCards=catalog.match(/<div class="grid scs-catalogue-grid exclusive-course-grid" id="exclusive-subjects">([\s\S]*?)<\/section>/)?.[1]??"";
  assert.equal((exclusiveCards.match(/<article class="course wishlist-course-card"[^>]*>/g)||[]).length,5);
  const cSection=catalog.match(/<section class="track exclusive-c-track" id="c-programming">(.*?)<\/section>/s)?.[1]??"";
- assert.deepEqual([...cSection.matchAll(/class="course-code">Day (?:<!-- -->)?([1-5])</g)].map(([,day])=>day),["1","2","3","4","5"]);
+ // The five C day cards are regular-catalogue cards (C-01..C-05); the exclusive C section only carries the launch course heading.
+ assert.deepEqual([...regularGrid.matchAll(/class="course-code">(C-0[1-5])</g)].map(([,code])=>code),["C-01","C-02","C-03","C-04","C-05"]);
  assert.match(cSection,/<h4><a href="\/courses\/c-by-horesh-sir">/);
  assert.doesNotMatch(cSection,/exclusive-actions|₹2,500|View full course|This batch is no longer accepting applications/);
  assert.doesNotMatch(cSection,/C-0[1-5]|<li>Duration set by instructor<\/li>/);
  assert.doesNotMatch(cSection,/href="\/apply\?course=c-by-horesh-sir"/);
  for(const c of state.courses){
-  const crash=c.slug==="c-by-horesh-sir",free=c.track==="C Programming";
+  // Only the launch parent gets the C-programme layout now; the five C module courses are ordinary catalogue courses.
+  const crash=c.slug==="c-by-horesh-sir",free=crash;
   if(!c.exclusive)assert.ok(catalog.includes('href="/courses/'+c.slug+'"'));
   assert.equal(c.days.length,5);
   const detail=await req("/courses/"+c.slug);
@@ -177,7 +192,8 @@ try{
    const apply=await(await req("/apply?course="+c.slug)).text();
    assert.doesNotMatch(apply,/action="\/forms\/apply"|name="name"/);
    assert.match(apply,/Applications open once the batch is announced/);
-   assert.doesNotMatch(apply,/value="c-programming-foundations"/);
+   // The C module courses are ordinary catalogue courses now, so they may appear in the course selector; the parent stays closed until announced.
+   assert.match(apply,/Announcement soon/);
   }else{
    assert.match(html,/₹2,500/);
    assert.match(html,/Applications open once the batch is announced/);
@@ -185,7 +201,8 @@ try{
   }
  }
  assert.equal((await req("/courses/does-not-exist")).status,404);
- const freeForm={slug:"c-programming-foundations",name:"C Test Applicant",email:"c-pilot@example.invalid",college:"Example College",consent:"yes",privacy_version:"2026-12-02"};
+ // The C launch course is applied to directly (C module courses are ordinary catalogue courses, no longer "day plans" mapped to the parent).
+ const freeForm={slug:"c-by-horesh-sir",name:"C Test Applicant",email:"c-pilot@example.invalid",college:"Example College",consent:"yes",privacy_version:"2026-12-02"};
  const jsonPost=(path,body,headers=path==="/api/applications"?student:{})=>scopedFetch(mf,"https://site.test"+path,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body)});
  const blocked=await req("/forms/apply",freeForm);
  assert.match(blocked.headers.get("Location"),/error=not-open/);
@@ -194,8 +211,6 @@ try{
  assert.equal(await db.prepare("SELECT count(*) FROM applications").first("count(*)"),0);
  const editFor=(course,fields={})=>({slug:course.slug,title:course.title,blurb:course.blurb,outcome:course.outcome,batch:course.batch,status:"open",schedule:"1–5 December",mode:"Online",...Object.fromEntries(course.days.flatMap(([topic,practical],i)=>[["topic"+i,topic],["practical"+i,practical]])),...fields});
  const cParent=state.courses.find(item=>item.slug==="c-by-horesh-sir");
- const cDay=state.courses.find(item=>item.slug===freeForm.slug);
- assert.match((await req("/forms/admin/course",editFor(cDay),admin)).headers.get("Location"),/message=parent-course/);
  assert.match((await req("/forms/admin/course",editFor(cParent),admin)).headers.get("Location"),/message=saved/);
  const openC=await(await req("/apply?course="+freeForm.slug)).text();
  assert.match(openC,/<option(?=[^>]*value="c-by-horesh-sir")(?=[^>]*selected)[^>]*>/);
@@ -210,7 +225,7 @@ try{
  assert.match(freeReceipt,/Application received/);
  assert.match(freeReceipt,/Not paid/);
  assert.doesNotMatch(freeReceipt,/Enrollment confirmed|Pay course fee/);
- assert.match((await req("/forms/apply",{...freeForm,slug:"c-arrays-and-strings"})).headers.get("Location"),/error=duplicate/);
+ assert.match((await req("/forms/apply",freeForm)).headers.get("Location"),/error=duplicate/);
  const paymentReq=(path)=>scopedFetch(mf,"https://site.test"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:freeId,token:freeCode})});
  assert.equal((await paymentReq("/api/payments/order")).status,503);
  assert.equal((await(await paymentReq("/api/applications/status")).json()).paymentState,"unpaid");
@@ -223,7 +238,8 @@ try{
  assert.match((await req("/forms/admin/course",editFor(intensive),admin)).headers.get("Location"),/message=saved/);
  assert.equal((await jsonPost("/api/applications",{...form,slug:intensive.slug,consent:true})).status,201);
  assert.doesNotMatch(await(await req("/apply?course="+c.slug)).text(),/action="\/forms\/apply"/);
- assert.match((await req("/forms/admin/course",editFor(c,{schedule:" "}),admin)).headers.get("Location"),/message=schedule/);
+ // Applications can open without a start date or mode (cb7cf0e); a blank schedule no longer blocks saving.
+ assert.match((await req("/forms/admin/course",editFor(c,{schedule:" "}),admin)).headers.get("Location"),/message=saved/);
  assert.match((await req("/forms/admin/course",editFor(c),admin)).headers.get("Location"),/message=saved/);
  assert.match((await req("/forms/apply",{...form,batch:"wrong-batch"})).headers.get("Location"),/error=not-open/);
  assert.doesNotMatch(await(await req("/apply?course="+other.slug)).text(),/action="\/forms\/apply"/);
@@ -296,7 +312,7 @@ try{
  assert.match(csv.headers.get("Content-Type"),/text\/csv/);
  assert.match(await csv.text(),/Synthetic Applicant.*accepted.*unpaid/);
  const edit={slug:c.slug,title:c.title,blurb:c.blurb,outcome:c.outcome,batch:c.batch,status:"open",...Object.fromEntries(c.days.flatMap(([topic,practical],i)=>[["topic"+i,topic],["practical"+i,practical]]))};
- assert.match((await req("/forms/admin/course",edit,admin)).headers.get("Location"),/message=schedule/);
+ assert.match((await req("/forms/admin/course",edit,admin)).headers.get("Location"),/message=saved/);
  assert.match((await req("/forms/admin/course",{...edit,schedule:"1–5 December",mode:"Online"},admin)).headers.get("Location"),/message=saved/);
  const announced=await(await req("/courses/"+c.slug)).text();
  assert.match(announced,/Applications open/);assert.match(announced,/1–5 December/);

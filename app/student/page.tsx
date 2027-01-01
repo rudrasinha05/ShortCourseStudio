@@ -103,7 +103,7 @@ export default async function Student({searchParams}:{searchParams:Promise<{mess
   return {past,node:past?pastCard(r):currentCard(r,{percent:prog.percent,line:prog.finished+" of "+tl.length+" classes finished · attended "+prog.attended+"/"+tl.length})};
  }):[];
  const stats=[{label:"Enrolled courses",value:enrolled.length,view:"courses"},{label:"Applications",value:rows.length,view:"applications"},{label:"Paid or waived",value:rows.filter(r=>isPaidState(r.payment_state)||r.payment_state==="waived").length,view:"applications"}] as const;
- return <Frame portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
+ return <Frame hideInstitution portalHeader={{role:"Student",path:studentUrl(view),signedIn:true}}><div className="wrap portal admin-shell student-shell">
   <h1 className="sr-only">Dashboard</h1>
   <div className="admin-layout">
    <StudentSidebar view={view} email={user.email}/>

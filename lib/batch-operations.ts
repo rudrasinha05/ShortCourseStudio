@@ -85,33 +85,60 @@ export async function previewLifecycle(input:LifecycleInput):Promise<Preview>{
   const message=clean(input.message,400)||defaultLifecycleMessage(input.action,course.title,newSchedule,reason);
   return {ok:true,title:course.title,message,newSchedule,previousSchedule:course.schedule??"",affected:people.filter(p=>p.student).length,withoutAccount:people.filter(p=>!p.student).length,paid:people.filter(p=>p.paid).length};
 }
-export async function applyLifecycle(actor:string,key:string,input:LifecycleInput):Promise<{ok:true;affected:number;notified:number;paid:number}|{ok:false;error:string;duplicate?:boolean}>{
-  if(!keyOk(key))return {ok:false,error:"Invalid request."};
-  const p=await previewLifecycle(input);
-  if(!p.ok)return p;
-  const d=db(),slug=input.slug.trim(),batch=input.batch.trim(),now=nowIso(),reason=clean(input.reason,300);
+type LifecycleEvent={id:string;slug:string;batch:string;action:string;reason:string;previous_schedule:string;new_schedule:string;affected_count:number;message_body:string;actor:string;created_at:string};
+// "Change applied and every follow-up finished" is recorded as one audit row written last. An event row without it means a follow-up failed and the same request key may be submitted again to finish.
+const DONE_ACTION="batch change completed";
+const lifecycleDone=async(key:string)=>!!await db().prepare("SELECT 1 AS one FROM admin_audit WHERE action=? AND next=? LIMIT 1").bind(DONE_ACTION,key).first();
+
+// Follow-ups of a lifecycle change. Every statement is idempotent (fixed ids, INSERT OR IGNORE, NOT EXISTS guards), so running it again after a failure completes what is missing and never duplicates a notice, audit row or refund request.
+async function finishLifecycle(ev:LifecycleEvent){
+  const d=db(),key=ev.id,slug=ev.slug,batch=ev.batch,now=ev.created_at;
   const people=await enrolled(slug,batch),linked=people.filter(x=>x.student),paid=people.filter(x=>x.paid);
-  // The event row is the claim: a second submit with the same key inserts nothing and stops here.
-  const claim=await d.prepare("INSERT OR IGNORE INTO batch_lifecycle_events(id,slug,batch,action,reason,previous_schedule,new_schedule,affected_count,message_body,actor,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
-   .bind(key,slug,batch,input.action,reason,p.previousSchedule,p.newSchedule,linked.length,p.message,actor,now).run();
-  if(!claim.meta.changes)return {ok:false,error:"This change was already applied.",duplicate:true};
-  const setting=input.action==="postpone"
-   ?d.prepare("UPDATE course_settings SET schedule=? WHERE slug=? AND batch=?").bind(p.newSchedule,slug,batch)
-   :d.prepare("UPDATE course_settings SET status='closed' WHERE slug=? AND batch=?").bind(slug,batch);
-  await d.batch([setting,d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) VALUES(?,?,?,?,?,?)").bind(actor,input.action+" batch",slug+"/"+batch,now,p.previousSchedule,input.action==="postpone"?p.newSchedule:"cancelled; "+linked.length+" notified")]);
-  const title=input.action==="postpone"?"Batch moved":"Batch cancelled";
-  for(const part of chunks(linked))await d.batch(part.map(r=>d.prepare("INSERT INTO student_notifications(id,student_id,kind,title,body,href,created_at) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),r.student as string,"batch",title,p.message.slice(0,400),"/student?view=courses",Date.now())));
-  // Cancel never touches applications or payments. Paid students are only flagged for the refund queue.
-  if(input.action==="cancel")for(const part of chunks(paid))await d.batch(part.map(r=>d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,next) VALUES(?,?,?,?,?)").bind(actor,"refund review needed",r.id,now,"batch cancelled "+slug+"/"+batch)));
-  if(input.action==="cancel"){
-   // Mark the batch cancelled and put every paid student in the refund queue (approval still needed).
-   await saveExtras(slug,batch,{...await getExtras(slug,batch),cancelledAt:now});
+  const title=ev.action==="postpone"?"Batch moved":"Batch cancelled";
+  for(const part of chunks(linked))await d.batch(part.map(r=>d.prepare("INSERT OR IGNORE INTO student_notifications(id,student_id,kind,title,body,href,created_at) VALUES(?,?,?,?,?,?,?)").bind("lifecycle:"+key+":"+r.student,r.student as string,"batch",title,ev.message_body.slice(0,400),"/student?view=courses",Date.parse(now)||Date.now())));
+  if(ev.action==="cancel"){
+   // Cancel never touches applications or payments. Paid students are only flagged for the refund queue (approval is still needed).
+   for(const part of chunks(paid))await d.batch(part.map(r=>d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,next) SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM admin_audit WHERE action=? AND target=? AND next=?)").bind(ev.actor,"refund review needed",r.id,now,"batch cancelled "+slug+"/"+batch+" ("+key+")","refund review needed",r.id,"batch cancelled "+slug+"/"+batch+" ("+key+")")));
+   const x=await getExtras(slug,batch);
+   if(!x.cancelledAt)await saveExtras(slug,batch,{...x,cancelledAt:now});
    for(const r of paid){
     const row=await d.prepare("SELECT amount FROM applications WHERE id=?").bind(r.id).first<{amount:number}>();
-    if(row&&row.amount>0)await requestRefund(actor,{id:r.id,amount:String(row.amount/100),reason:"Batch cancelled: "+reason,requestKey:key});
+    // requestRefund derives a fixed id from application + key, so a repeat is a no-op.
+    if(row&&row.amount>0)await requestRefund(ev.actor,{id:r.id,amount:String(row.amount/100),reason:"Batch cancelled: "+ev.reason,requestKey:key});
    }
   }
-  return {ok:true,affected:linked.length,notified:linked.length,paid:input.action==="cancel"?paid.length:0};
+  await d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,next) SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM admin_audit WHERE action=? AND next=?)").bind(ev.actor,DONE_ACTION,slug+"/"+batch,nowIso(),key,DONE_ACTION,key).run();
+  return {linked:linked.length,paid:ev.action==="cancel"?paid.length:0};
+}
+
+export async function applyLifecycle(actor:string,key:string,input:LifecycleInput):Promise<{ok:true;affected:number;notified:number;paid:number;resumed?:boolean}|{ok:false;error:string;duplicate?:boolean}>{
+  if(!keyOk(key))return {ok:false,error:"Invalid request."};
+  const d=db();
+  // The same request key again: finished changes are a duplicate; a change whose follow-ups failed half-way is finished now from its stored record.
+  const existing=await d.prepare("SELECT * FROM batch_lifecycle_events WHERE id=?").bind(key).first<LifecycleEvent>();
+  if(existing){
+   if(existing.slug!==input.slug.trim()||existing.batch!==input.batch.trim()||existing.action!==input.action)return {ok:false,error:"This request key belongs to a different change."};
+   if(await lifecycleDone(key))return {ok:false,error:"This change was already applied.",duplicate:true};
+   const r=await finishLifecycle(existing);
+   return {ok:true,affected:r.linked,notified:r.linked,paid:r.paid,resumed:true};
+  }
+  const p=await previewLifecycle(input);
+  if(!p.ok)return p;
+  const slug=input.slug.trim(),batch=input.batch.trim(),now=nowIso(),reason=clean(input.reason,300);
+  const people=await enrolled(slug,batch),linked=people.filter(x=>x.student);
+  // One transaction: the audit row, the schedule/status change and the claim row commit together or not at all. The first two are skipped when the claim already exists (a concurrent submit of the same key), and a failure leaves no claim behind, so the request can simply be repeated.
+  const unclaimed="NOT EXISTS(SELECT 1 FROM batch_lifecycle_events WHERE id=?)";
+  const setting=input.action==="postpone"
+   ?d.prepare("UPDATE course_settings SET schedule=? WHERE slug=? AND batch=? AND "+unclaimed).bind(p.newSchedule,slug,batch,key)
+   :d.prepare("UPDATE course_settings SET status='closed' WHERE slug=? AND batch=? AND "+unclaimed).bind(slug,batch,key);
+  const results=await d.batch([
+   d.prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) SELECT ?,?,?,?,?,? WHERE "+unclaimed).bind(actor,input.action+" batch",slug+"/"+batch,now,p.previousSchedule,input.action==="postpone"?p.newSchedule:"cancelled; "+linked.length+" notified",key),
+   setting,
+   d.prepare("INSERT OR IGNORE INTO batch_lifecycle_events(id,slug,batch,action,reason,previous_schedule,new_schedule,affected_count,message_body,actor,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(key,slug,batch,input.action,reason,p.previousSchedule,p.newSchedule,linked.length,p.message,actor,now),
+  ]);
+  if(!results[2].meta.changes)return {ok:false,error:"This change was already applied.",duplicate:true};
+  const r=await finishLifecycle({id:key,slug,batch,action:input.action,reason,previous_schedule:p.previousSchedule,new_schedule:p.newSchedule,affected_count:linked.length,message_body:p.message,actor,created_at:now});
+  return {ok:true,affected:r.linked,notified:r.linked,paid:r.paid};
 }
 export async function recentLifecycle(){
   return (await db().prepare("SELECT slug,batch,action,affected_count,created_at,actor FROM batch_lifecycle_events ORDER BY created_at DESC LIMIT 10").all<{slug:string;batch:string;action:string;affected_count:number;created_at:string;actor:string}>()).results;

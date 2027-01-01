@@ -121,7 +121,7 @@ const endpoints=[
  g("admin","/admin/content-ownership","admin: content ownership"),g("admin","/admin/message-previews","admin: message previews"),
  // staff
  g("staff","/staff","staff: home"),g("staffReports","/staff/reports","staff: reports"),g("staff","/staff/today","staff: today"),g("staff","/staff/batch-ops","staff: batch ops"),
- g("staffAcademic","/staff/proctoring","staff: proctoring"),g("staff","/staff/support-threads","staff: support threads"),g("staffReports","/staff/programme-reports","staff: programme reports"),
+ g("staffAcademic","/staff/proctoring","staff: proctoring"),g("staff","/staff/support-threads","staff: support threads"),g("staffFinance","/staff/programme-reports","staff: programme reports"),
  g("staffFinance","/staff/engagements","staff: engagements"),g("staffAcademic","/staff/academic","staff: academic"),
  // CSV exports (one page each: exports are paginated)
  g("admin","/forms/admin/export"+q({page:"1"}),"export: applications CSV page 1"),

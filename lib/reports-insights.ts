@@ -9,6 +9,18 @@ export const DAY_PATTERN=/^\d{4}-\d{2}-\d{2}$/;
 export const DEFAULT_TDS_BPS=1000;
 export const MAX_TDS_BPS=3000;
 
+// ---------- Capped lists ----------
+// Report tables read a bounded page so one page load stays small. A capped list is never silent: callers receive the total and show cappedNote.
+export const REPORT_ROW_LIMIT=300;
+export type Capped<T>={rows:T[];total:number;page:number;pages:number};
+export const cappedNote=(c:{rows:unknown[];total:number;page:number},what:string)=>{
+ if(c.total<=c.rows.length)return "";
+ const from=(c.page-1)*REPORT_ROW_LIMIT+1;
+ return c.page===1?`Showing the first ${c.rows.length} of ${c.total} ${what}.`:`Showing ${what} ${from} to ${from+c.rows.length-1} of ${c.total}.`;
+};
+export const pageNumber=(v:unknown)=>{const n=Math.trunc(Number(v));return Number.isSafeInteger(n)&&n>=1&&n<=100000?n:1;};
+const paged=<T,>(rows:T[],total:number,page:number):Capped<T>=>({rows,total,page,pages:Math.max(1,Math.ceil(total/REPORT_ROW_LIMIT))});
+
 // ---------- Dates (IST) ----------
 export const istDay=(iso:string|Date)=>new Date((typeof iso==="string"?new Date(iso):iso).getTime()+IST_MS).toISOString().slice(0,10);
 export const todayIst=()=>istDay(new Date());
@@ -120,8 +132,14 @@ export type StatementRow=Statement&{faculty_name:string;course:string};
 export async function adminStatements(d:Db){
  return (await d.prepare("SELECT s.*,f.name AS faculty_name,s.slug AS course FROM faculty_payout_statements s JOIN faculty_profiles f ON f.id=s.faculty_id ORDER BY s.issued_at DESC LIMIT 200").all<StatementRow>()).results;
 }
-export async function assignmentChoices(d:Db){
- return (await d.prepare("SELECT a.faculty_id,f.name AS faculty_name,a.slug,a.batch,a.earned,a.paid FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id ORDER BY f.name,a.slug,a.batch LIMIT 300").all<{faculty_id:string;faculty_name:string;slug:string;batch:string;earned:number;paid:number}>()).results;
+// q narrows by faculty name, course or batch so an assignment beyond the first page stays reachable.
+export async function assignmentChoices(d:Db,q="",page=1):Promise<Capped<{faculty_id:string;faculty_name:string;slug:string;batch:string;earned:number;paid:number}>>{
+ const term=q.trim().slice(0,60).replace(/[\\%_]/g,m=>"\\"+m),like="%"+term+"%";
+ const where=term?" WHERE f.name LIKE ? ESCAPE '\\' OR a.slug LIKE ? ESCAPE '\\' OR a.batch LIKE ? ESCAPE '\\'":"";
+ const args=term?[like,like,like]:[];
+ const total=(await d.prepare("SELECT COUNT(*) AS n FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id"+where).bind(...args).first<{n:number}>())?.n??0;
+ const rows=(await d.prepare("SELECT a.faculty_id,f.name AS faculty_name,a.slug,a.batch,a.earned,a.paid FROM faculty_assignments a JOIN faculty_profiles f ON f.id=a.faculty_id"+where+" ORDER BY f.name,a.slug,a.batch LIMIT ? OFFSET ?").bind(...args,REPORT_ROW_LIMIT,(page-1)*REPORT_ROW_LIMIT).all<{faculty_id:string;faculty_name:string;slug:string;batch:string;earned:number;paid:number}>()).results;
+ return paged(rows,total,page);
 }
 // A faculty member sees only approved statements that belong to their own profile. No bank data is read here.
 export async function facultyStatements(d:Db,facultyId:string){
@@ -130,14 +148,23 @@ export async function facultyStatements(d:Db,facultyId:string){
 
 // ---------- Funnel ----------
 export type FunnelRow={slug:string;batch:string;submitted:number;accepted:number;paid_or_waived:number;attended:number;passed:number;certified:number};
-export async function funnel(d:Db):Promise<FunnelRow[]>{
- return (await d.prepare(`SELECT a.slug,a.batch,COUNT(*) AS submitted,
-  SUM(CASE WHEN a.review_state='accepted' THEN 1 ELSE 0 END) AS accepted,
+const FUNNEL_SUMS=`SUM(CASE WHEN a.review_state='accepted' THEN 1 ELSE 0 END) AS accepted,
   SUM(CASE WHEN a.payment_state IN ('paid','test_paid','waived') THEN 1 ELSE 0 END) AS paid_or_waived,
   SUM(CASE WHEN l.attendance IS NOT NULL AND l.attendance<>'[]' THEN 1 ELSE 0 END) AS attended,
   SUM(CASE WHEN l.result='passed' THEN 1 ELSE 0 END) AS passed,
-  SUM(CASE WHEN l.certificate_id IS NOT NULL THEN 1 ELSE 0 END) AS certified
-  FROM applications a LEFT JOIN learning_records l ON l.application_id=a.id GROUP BY a.slug,a.batch ORDER BY a.slug,a.batch LIMIT 300`).all<FunnelRow>()).results;
+  SUM(CASE WHEN l.certificate_id IS NOT NULL THEN 1 ELSE 0 END) AS certified`;
+// One page of batches (REPORT_ROW_LIMIT per page) with the total number of batches, so the table can say what it leaves out.
+export async function funnel(d:Db,page=1):Promise<Capped<FunnelRow>>{
+ const total=(await d.prepare("SELECT COUNT(*) AS n FROM (SELECT 1 FROM applications GROUP BY slug,batch)").first<{n:number}>())?.n??0;
+ const rows=(await d.prepare(`SELECT a.slug,a.batch,COUNT(*) AS submitted,${FUNNEL_SUMS}
+  FROM applications a LEFT JOIN learning_records l ON l.application_id=a.id GROUP BY a.slug,a.batch ORDER BY a.slug,a.batch LIMIT ? OFFSET ?`).bind(REPORT_ROW_LIMIT,(page-1)*REPORT_ROW_LIMIT).all<FunnelRow>()).results;
+ return paged(rows,total,page);
+}
+// The overall funnel is computed over every application, never from the (paged) rows above.
+export async function funnelTotals(d:Db):Promise<Omit<FunnelRow,"slug"|"batch">>{
+ const r=await d.prepare(`SELECT COUNT(*) AS submitted,${FUNNEL_SUMS} FROM applications a LEFT JOIN learning_records l ON l.application_id=a.id`).first<Record<string,number|null>>();
+ const n=(k:string)=>Number(r?.[k]??0);
+ return {submitted:n("submitted"),accepted:n("accepted"),paid_or_waived:n("paid_or_waived"),attended:n("attended"),passed:n("passed"),certified:n("certified")};
 }
 
 // ---------- Batch completion checklist ----------
@@ -189,6 +216,11 @@ export async function setChecklistSign(d:Db,actor:string,slug:string,batch:strin
  ]);
  return true;
 }
-export async function batchesWithApplications(d:Db){
- return (await d.prepare("SELECT slug,batch,COUNT(*) AS n FROM applications GROUP BY slug,batch ORDER BY slug,batch LIMIT 300").all<{slug:string;batch:string;n:number}>()).results;
+export async function batchesWithApplications(d:Db,page=1):Promise<Capped<{slug:string;batch:string;n:number}>>{
+ const total=(await d.prepare("SELECT COUNT(*) AS n FROM (SELECT 1 FROM applications GROUP BY slug,batch)").first<{n:number}>())?.n??0;
+ const rows=(await d.prepare("SELECT slug,batch,COUNT(*) AS n FROM applications GROUP BY slug,batch ORDER BY slug,batch LIMIT ? OFFSET ?").bind(REPORT_ROW_LIMIT,(page-1)*REPORT_ROW_LIMIT).all<{slug:string;batch:string;n:number}>()).results;
+ return paged(rows,total,page);
+}
+export async function batchHasApplications(d:Db,slug:string,batch:string){
+ return !!await d.prepare("SELECT 1 AS x FROM applications WHERE slug=? AND batch=? LIMIT 1").bind(slug,batch).first();
 }

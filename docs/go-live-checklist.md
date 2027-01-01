@@ -14,7 +14,7 @@ Items marked *(not verified)* depend on platform behaviour that could not be pro
 - [ ] **Jarvis** — Read `docs/LIVE_STATE.md`. Production historically contained code that is **not** on `develop` (the faculty course-submission form) and the live site has a mobile bottom navigation that `develop` does not have. Compare the live tree with `develop` and list every difference.
 - [ ] **Jarvis** — Never publish the bare `develop` tree if it would remove live-only features. Apply this release on top of the live tree and keep live-only files (`app/faculty/` per `LIVE_STATE.md`, the mobile bottom nav).
 - [ ] **Owner** — Pick a quiet time (low traffic, not during a payment or class window) and tell the faculty/admins.
-- [ ] **Claude** — Confirm gates on the release commit: `npx tsc --noEmit`, `npm run lint` (exactly 1 known error in `app/student/student-sidebar.tsx`), `npm run build`, and the test suite. Known stale tests: `tests/workflows.mjs`, `tests/qa-browser.mjs` (see `docs/audit/ops-readiness.md`).
+- [ ] **Claude** — Confirm gates on the release commit: `npx tsc --noEmit`, `npm run lint` (exactly 1 known error in `app/student/student-sidebar.tsx`), `npm run build`, and the test suite. all 97 files in `tests/` pass when run one file at a time, including `tests/workflows.mjs` and `tests/qa-browser.mjs` (see `docs/audit/ops-readiness.md`).
 - [ ] **Jarvis** — Confirm what the platform lets you do with D1: export, point-in-time restore, who has the access. *(not verified)*
 
 ## 1. Backup (do this before touching the database)
@@ -105,4 +105,4 @@ Decide quickly: if `/api/health` is 503, student sign-in or payments fail, or ST
 
 - [ ] **Owner** — Daily look at Applications, Payments (exceptions) and Support.
 - [ ] **Jarvis** — Do one restore drill of the D1 export into a throwaway database and note how long it took (the restore path is unproven until this is done).
-- [ ] **Claude** — Open items from the audit: React hydration error #418 on admin pages, the stale `tests/workflows.mjs`, remaining `npm audit` items (`sharp` override, `zod` major, transitive packages).
+- [ ] **Claude** — Open items from the audit: remaining `npm audit` items (`sharp` override, `zod` major, vite/vinext/wrangler/`@cloudflare/vite-plugin` chain, dev-only packages; see `docs/audit/ops-readiness.md`). The #418 hydration error and the stale `tests/workflows.mjs` are closed.

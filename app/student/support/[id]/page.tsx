@@ -23,7 +23,7 @@ export default async function StudentThread({params,searchParams}:{params:Promis
  if(!thread)notFound();
  const {ticket,messages}=thread;
  const isOpen=ticket.status==="open";
- return <Frame portalHeader={{role:"Student",path:"/student/support/"+id,signedIn:true}}><div className="wrap portal s3-shell">
+ return <Frame hideInstitution portalHeader={{role:"Student",path:"/student/support/"+id,signedIn:true}}><div className="wrap portal s3-shell">
   <div className="s3-back-row"><a className="textlink s3-back-link" href="/student?view=support#support">← Back to support</a></div>
   <div className="s3-two-col">
    <section className="panel formpanel s3-card" aria-labelledby="thread-heading" style={{marginTop:0}}>
