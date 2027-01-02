@@ -125,7 +125,7 @@ export async function sendFacultyVerification(account:Account,origin:string){
  try{
   const r=await fetch("https://api.resend.com/emails",{method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),
    headers:{authorization:"Bearer "+env.RESEND_API_KEY,"content-type":"application/json"},
-   body:JSON.stringify({from:env.FACULTY_EMAIL_FROM,to:[account.email],subject:"Verify your Short Course Studio faculty email",text:"You requested a faculty account. While signed in to that account, confirm your email at "+link.href+" within 24 hours. If you did not make this request, ignore this message."})});
+   body:JSON.stringify({from:env.FACULTY_EMAIL_FROM,to:[account.email],subject:"Verify your Short Course Studio instructor email",text:"You requested an instructor account. While signed in to that account, confirm your email at "+link.href+" within 24 hours. If you did not make this request, ignore this message."})});
   if(r.ok)return "email-sent";
  }catch{ /* A live account can retry without exposing provider errors. */ }
  await db().prepare("DELETE FROM faculty_email_verifications WHERE key=?").bind(key).run();
@@ -171,7 +171,7 @@ export async function takeFacultyOAuth(p:Provider,state:string,h:HeaderReader){
 type ProviderProfile={email:string;subject:string;first_name:string;last_name:string;verified:boolean};
 async function providerJson(url:string,init:RequestInit){
  const r=await fetch(url,{...init,redirect:"manual",signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error("Faculty identity provider request failed");
+ if(!r.ok)throw Error("Instructor identity provider request failed");
  return r.json();
 }
 export async function facultyProviderProfile(p:Provider,origin:string,code:string,verifier:string):Promise<ProviderProfile|null>{

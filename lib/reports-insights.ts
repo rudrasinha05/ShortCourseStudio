@@ -173,7 +173,7 @@ export const CHECKLIST_ITEMS=[
  {key:"tests_graded",label:"Tests taken and graded",auto:true},
  {key:"results_entered",label:"Results entered for every student",auto:true},
  {key:"certificates_issued",label:"Certificates issued to passed students",auto:true},
- {key:"payouts_settled",label:"Faculty payouts settled",auto:true},
+ {key:"payouts_settled",label:"Instructor payouts settled",auto:true},
  {key:"final_review",label:"Administrator final review",auto:false},
 ] as const;
 export type ChecklistKey=typeof CHECKLIST_ITEMS[number]["key"];
@@ -195,7 +195,7 @@ export async function checklist(d:Db,slug:string,batch:string):Promise<{items:Ch
   tests_graded:{ok:n(tests.n)>0&&n(tests.attempted)===n(tests.n),detail:n(tests.attempted)+" of "+n(tests.n)+" tests have submitted attempts"},
   results_entered:{ok:n(people.n)>0&&n(people.entered)===n(people.n),detail:n(people.entered)+" of "+n(people.n)+" enrolled students have a result"},
   certificates_issued:{ok:n(people.passed)>0&&n(people.certified)===n(people.passed),detail:n(people.certified)+" of "+n(people.passed)+" passed students have a certificate"},
-  payouts_settled:{ok:n(pay.n)>0&&n(pay.open)===0,detail:n(pay.n)?n(pay.open)+" of "+n(pay.n)+" faculty payouts still open":"No faculty assigned"},
+  payouts_settled:{ok:n(pay.n)>0&&n(pay.open)===0,detail:n(pay.n)?n(pay.open)+" of "+n(pay.n)+" instructor payouts still open":"No instructor assigned"},
   final_review:{ok:false,detail:"Signed off by an administrator"},
  };
  const items=CHECKLIST_ITEMS.map(i=>{const signed=signs[i.key]===1||signs[i.key]===true;const c=computed[i.key];return {key:i.key,label:i.label,auto:i.auto,computed:c.ok,signed,done:c.ok||signed,detail:c.detail};});

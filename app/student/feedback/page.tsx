@@ -30,7 +30,7 @@ export default async function Feedback({searchParams}:{searchParams:Promise<{cou
    <div className="s3-page-head-copy">
     <div className="s3-chip-row"><span className="k-pill">Anonymous feedback</span><span className="k-pill muted">Takes one minute</span></div>
     <h1 id="feedback-heading">Course feedback</h1>
-    <p>Share how the classes and pace worked for you. Faculty see anonymous batch summaries only.</p>
+    <p>Share how the classes and pace worked for you. Instructors see anonymous batch summaries only.</p>
    </div>
   </header>
   <section className="s3-feedback-wrap ax-stack" aria-labelledby="feedback-heading">

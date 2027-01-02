@@ -120,7 +120,7 @@ try{
  assert.equal(page.status,200);
  const html=await page.text();
  assert.match(html,/Daily reconciliation/);
- assert.doesNotMatch(html,/Faculty payout statements/);
+ assert.doesNotMatch(html,/Instructor payout statements/);
  assert.match(await (await req("/admin",owner)).text(),/\/admin\/reports/);
 
  // ---- Funnel and checklist ----
@@ -137,7 +137,7 @@ try{
  assert.deepEqual(rowFor("rc"),[10,10,9,0,0,0]);
  const checkHtml=async()=>await (await req("/admin/reports?slug=fun&batch=b1",owner)).text();
  let c=await checkHtml();
- assert.match(c,/0 of 5 class days/);assert.match(c,/2 of 3 enrolled students have a result/);assert.match(c,/1 of 1 passed students have a certificate/);assert.match(c,/1 of 1 faculty payouts still open/);
+ assert.match(c,/0 of 5 class days/);assert.match(c,/2 of 3 enrolled students have a result/);assert.match(c,/1 of 1 passed students have a certificate/);assert.match(c,/1 of 1 instructor payouts still open/);
  assert.match(c,/Not complete/);
  await d.batch([
   d.prepare("INSERT INTO learning_records(application_id,attendance,result) VALUES('F4','[]','not_passed')"),
@@ -147,7 +147,7 @@ try{
   d.prepare("INSERT INTO assessment_attempts(application_id,slug,batch,day,answers,correct,total,score_percent,submitted_at) VALUES('F1','fun','b1',1,'[]',1,1,100,1)"),
  ]);
  c=await checkHtml();
- assert.match(c,/5 of 5 class days/);assert.match(c,/3 of 3 enrolled students/);assert.match(c,/0 of 1 faculty payouts still open/);assert.match(c,/1 of 1 tests/);
+ assert.match(c,/5 of 5 class days/);assert.match(c,/3 of 3 enrolled students/);assert.match(c,/0 of 1 instructor payouts still open/);assert.match(c,/1 of 1 tests/);
  assert.match(c,/Not complete/,"final review still open");
  assert.ok(!/checklist-saved/.test(loc(await req("/admin/reports/checklist",staffReports,{slug:"fun",batch:"b1",key:"final_review"}))??""));
  assert.match(loc(await req("/admin/reports/checklist",owner,{slug:"fun",batch:"b1",key:"final_review"})),/checklist-saved/);
@@ -208,7 +208,7 @@ try{
  assert.match(await (await req("/faculty?view=income",alpha)).text(),/payout-statement/);
  // Admin page lists statements for the admin, never for staff, and never shows bank data.
  const adminHtml=await (await req("/admin/reports",owner)).text();
- assert.match(adminHtml,/Faculty payout statements/);assert.match(adminHtml,new RegExp(rows[0].reference));
+ assert.match(adminHtml,/Instructor payout statements/);assert.match(adminHtml,new RegExp(rows[0].reference));
  assert.doesNotMatch(adminHtml,/account number|IFSC|encrypted_details/i);
  assert.equal((await d.prepare("SELECT COUNT(*) AS n FROM faculty_payout_accounts").first()).n,0);
  // More paid later: a new statement covers only the new amount.
@@ -219,7 +219,7 @@ try{
 
  // ---- Staff can view the report page content only if allowed role ----
  const sp=await req("/staff/reports?date="+DAY,staffReports),spHtml=await sp.text();
- assert.equal(sp.status,200);assert.match(spHtml,/Daily reconciliation/);assert.doesNotMatch(spHtml,/Save snapshot|Sign off|Faculty payout statements|Approve/);
+ assert.equal(sp.status,200);assert.match(spHtml,/Daily reconciliation/);assert.doesNotMatch(spHtml,/Save snapshot|Sign off|Instructor payout statements|Approve/);
  assert.match(await (await req("/staff/reports",staffFinance)).text(),/Daily reconciliation/);
  assert.doesNotMatch(await (await req("/staff/reports",staffAdm)).text(),/Daily reconciliation/);
  assert.doesNotMatch(await (await req("/staff/reports")).text(),/Daily reconciliation/);

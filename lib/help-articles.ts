@@ -8,8 +8,8 @@ export const FAQ_ITEMS: readonly (readonly [question: string, answer: string, ca
     "Account & sign-in",
   ],
   [
-    "How do faculty members sign up?",
-    "Open Faculty Login and register with an account or the available social sign-in method. Complete the private faculty profile popup. Teaching access still needs verified email and an active matching faculty record approved by the administrator.",
+    "How do instructors sign up?",
+    "Open Instructor Login and register with an account or the available social sign-in method. Complete the private instructor profile popup. Teaching access still needs verified email and an active matching instructor record approved by the administrator.",
     "Account & sign-in",
   ],
   [
@@ -106,7 +106,7 @@ export const HELP_TOPICS: readonly HelpArticle[] = [
   {
     id: "help-signin",
     title: "Sign-in help",
-    body: "Students should use the email they applied with. Faculty and staff should use the email registered by the administrator. If the wrong account is shown, sign out inside the portal and sign in again.",
+    body: "Students should use the email they applied with. Instructors and staff should use the email registered by the administrator. If the wrong account is shown, sign out inside the portal and sign in again.",
     category: "Account & sign-in",
     href: "/login",
     cta: "Open Sign in",

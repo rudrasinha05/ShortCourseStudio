@@ -39,7 +39,7 @@ export default async function StaffToday(){
       <span className={c.has_link?"k-fs-chip":"k-fs-chip warn"}>{c.has_link?"Link saved":"No link"}</span>
       <span className={c.has_backup?"k-fs-chip":"k-fs-chip neutral"}>{c.has_backup?"Backup saved":"No backup"}</span>
       {c.done&&<span className="k-fs-chip">Marked done</span>}</span></div>
-     <p className="k-fs-sub" style={{margin:0}}>{formatClassTime(c.starts_at)}{c.ends_at?" to "+formatClassTime(c.ends_at):""} · Faculty: {c.faculty??"not assigned"}</p>
+     <p className="k-fs-sub" style={{margin:0}}>{formatClassTime(c.starts_at)}{c.ends_at?" to "+formatClassTime(c.ends_at):""} · Instructor: {c.faculty??"not assigned"}</p>
     </div>)}
    </section>
   </section>

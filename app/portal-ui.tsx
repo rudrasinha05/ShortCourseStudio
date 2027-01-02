@@ -8,17 +8,18 @@ export function PortalAccount({email,facultyUsername,actions}:{email:string;path
  return <div className="portal-account">{identity}{actions?<div className="admin-account-actions">{actions}{signOut}</div>:signOut}</div>;
 }
 export function PortalFrame({role,heading,description,links,children,account}:{role:string;heading:string;description:string;links?:[string,string][];children:ReactNode;account?:{email:string;path:string}}){
+ const roleLabel=role==="Faculty"?"Instructor":role;
  const portalRole:PortalRole|undefined=role==="Student"||role==="Faculty"||role==="Admin"||role==="Staff"?role:undefined;
  return <Frame portalHeader={portalRole&&account?{role:portalRole,path:account.path,signedIn:true}:undefined}><div className="wrap portal">
   <section className="portal-hero">
-   <span className="eyebrow">{role} portal</span><h1>{heading}</h1><p>{description}</p>
+   <span className="eyebrow">{roleLabel} portal</span><h1>{heading}</h1><p>{description}</p>
    {account&&<PortalAccount {...account}/>}
-   {links&&<nav aria-label={role+" dashboard sections"} className="portal-nav">{links.map(([id,label])=><a href={"#"+id} key={id}>{label}</a>)}</nav>}
+   {links&&<nav aria-label={roleLabel+" dashboard sections"} className="portal-nav">{links.map(([id,label])=><a href={"#"+id} key={id}>{label}</a>)}</nav>}
   </section>{children}
  </div></Frame>;
 }
 export function PortalAccessDenied({role,path,email,children}:{role:string;path:string;email:string;children:ReactNode}){
- return <PortalFrame role={role} heading={role+" Portal"} description="This account does not have access to this portal." account={{email,path}}>
+ return <PortalFrame role={role} heading={(role==="Faculty"?"Instructor":role)+" Portal"} description="This account does not have access to this portal." account={{email,path}}>
    <div className="panel formpanel portal-auth-panel"><h2>Check your account</h2>{children}<p>To use a different account, sign out above, then choose another account from the sign-in page.</p><a className="textlink" href="/help#sign-in">Get sign-in help</a></div>
  </PortalFrame>;
 }

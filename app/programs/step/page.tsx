@@ -14,12 +14,12 @@ import {publicPageMetadata} from "@/lib/seo";
 export const dynamic="force-dynamic";
 export const metadata=publicPageMetadata({
  title:"STEP – Skill Training and Enhancement Program",
- description:"STEP by GL Bajaj Institute of Technology & Management: faculty-led, industry-aligned certification courses with hands-on training and CodeChef-verified assessments.",
+ description:"STEP by GL Bajaj Institute of Technology & Management: instructor-led, industry-aligned certification courses with hands-on training and CodeChef-verified assessments.",
  path:"/programs/step",
 });
 
 const FACTS=[
- {icon:Users,kicker:"FACULTY-LED",title:"Taught by faculty",body:"Certification courses led by faculty, built around what industry expects."},
+ {icon:Users,kicker:"INSTRUCTOR-LED",title:"Taught by instructors",body:"Certification courses led by instructors, built around what industry expects."},
  {icon:GraduationCap,kicker:"HANDS-ON",title:"Learn by doing",body:"Guided practical training that bridges academic learning and real-world application."},
  {icon:ClipboardCheck,kicker:"ASSESSED",title:"CodeChef-verified",body:"Final assessments on CodeChef that validate your competencies."},
  {icon:Award,kicker:"CERTIFIED",title:"Verifiable certificate",body:"A certificate with its own ID that anyone can verify on this site."},
@@ -37,7 +37,7 @@ export default async function StepPage(){
    <div className="step-hero-copy">
     <span className="eyebrow">STEP · GL Bajaj · CSE (AI) · Career Development Cell</span>
     <h1>Skill Training and Enhancement Program (STEP)</h1>
-    <p>The Skill Training and Enhancement Program (STEP) by {INSTITUTE} empowers students through faculty-led, industry-aligned certification courses that bridge academic learning and real-world application. Through hands-on training and CodeChef-verified assessments, STEP strengthens technical expertise, validates competencies and enhances career readiness.</p>
+    <p>The Skill Training and Enhancement Program (STEP) by {INSTITUTE} empowers students through instructor-led, industry-aligned certification courses that bridge academic learning and real-world application. Through hands-on training and CodeChef-verified assessments, STEP strengthens technical expertise, validates competencies and enhances career readiness.</p>
     <div className="actions"><a className="btn primary" href="/courses?program=step">Browse courses <ArrowRight size={18} aria-hidden="true"/></a><a className="btn hero-download" href={brochure} target="_blank" rel="noopener">Programme brochure <ArrowDownToLine size={17} aria-hidden="true"/></a></div>
    </div>
   </div></section>

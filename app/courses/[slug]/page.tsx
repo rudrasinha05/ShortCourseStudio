@@ -130,7 +130,7 @@ export default async function CoursePage({params,searchParams}:{params:Promise<{
      <div className="k-teacher-card">
       <div className="k-teacher-avatar" aria-hidden="true"><FacultyPortrait facultyId={publicFaculty?.id} fallback="F"/></div>
       <div>
-       {publicFaculty?<><a className="textlink" href={"/courses/"+c.slug+"/instructor"}>{publicFaculty.name}</a>{publicFaculty.qualification&&<p style={{margin:"3px 0 0",fontSize:14}}>{publicFaculty.qualification}</p>}</>:externalInstructor?<><strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Industry expert</strong><p style={{margin:"3px 0 0",fontSize:14}}>The instructor is an approved subject expert. Details are shared with enrolled students.</p></>:<><strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department faculty</strong><p style={{margin:"3px 0 0",fontSize:14}}>A faculty member from {DEPARTMENT}, GL Bajaj. The assigned instructor is confirmed when the batch opens.</p></>}
+       {publicFaculty?<><a className="textlink" href={"/courses/"+c.slug+"/instructor"}>{publicFaculty.name}</a>{publicFaculty.qualification&&<p style={{margin:"3px 0 0",fontSize:14}}>{publicFaculty.qualification}</p>}</>:externalInstructor?<><strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Industry expert</strong><p style={{margin:"3px 0 0",fontSize:14}}>The instructor is an approved subject expert. Details are shared with enrolled students.</p></>:<><strong style={{display:"block",fontSize:15,color:"var(--k-ink)"}}>Host department instructor</strong><p style={{margin:"3px 0 0",fontSize:14}}>An instructor from {DEPARTMENT}, GL Bajaj. The assigned instructor is confirmed when the batch opens.</p></>}
       </div>
      </div>
     </section>

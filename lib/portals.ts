@@ -81,7 +81,7 @@ export const maxSyllabusBytes=2*1024*1024;
 export const syllabusKey=(id:string)=>"faculty-syllabi/"+id+".pdf";
 export const proposalDetailFieldsFor=(units:number)=>[
  ["assignmentDetails","Assignment details"],
- ["facultyName","Faculty name"], ["email","Email ID"], ["phone","Phone number"],
+ ["facultyName","Instructor name"], ["email","Email ID"], ["phone","Phone number"],
  ["employer","Currently working at"], ["qualification","Highest qualification"],
  ["hours","Total hours"], ["daysCount","Number of days"], ["delivery","Mode of delivery"],
  ...teachingDays.map(day=>["co"+day,"CO"+day]),

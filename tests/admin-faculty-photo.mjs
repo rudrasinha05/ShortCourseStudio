@@ -23,7 +23,7 @@ try{
  await seedFixtureCourses(db);
  for(const [id,enabled,email] of [[active,1,"active@example.invalid"],[inactive,0,"inactive@example.invalid"]])await db.prepare("INSERT INTO faculty_profiles(id,email,name,department,designation,qualification,bio,active,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,email,"Photo Test Faculty","CSE","Assistant Professor","M.Tech","Unchanged biography",enabled,new Date().toISOString()).run();
  await db.prepare("INSERT INTO admin_staff(email,role,active,updated_at) VALUES(?,?,?,?)").bind("staff@example.invalid","admissions",1,new Date().toISOString()).run();
- const directory=await req("/admin?section=faculty&view=directory");assert.equal(directory.status,200);const html=await directory.text();assert.match(html,/Edit faculty profile/);assert.match(html,/Upload faculty photo/);assert.ok(html.includes("faculty-photo-"+active));assert.ok(html.includes("faculty-photo-"+inactive));assert.match(html,/Save faculty profile/);
+ const directory=await req("/admin?section=faculty&view=directory");assert.equal(directory.status,200);const html=await directory.text();assert.match(html,/Edit instructor profile/);assert.match(html,/Upload instructor photo/);assert.ok(html.includes("faculty-photo-"+active));assert.ok(html.includes("faculty-photo-"+inactive));assert.match(html,/Save instructor profile/);
  assert.equal((await req(endpoint(active),{})).status,403);
  for(const actor of [{},student,staff]){assert.equal((await upload(active,actor)).status,403);assert.equal((await remove(active,actor)).status,403);}
  assert.equal((await upload(active,admin,png1,{origin:"https://evil.test"})).status,403);
@@ -38,7 +38,7 @@ try{
  assert.equal((await req(endpoint(active),student)).status,403);
  const publicPhoto=await req("/faculty/photo/"+active,{});assert.equal(publicPhoto.status,200);assert.deepEqual(Buffer.from(await publicPhoto.arrayBuffer()),png1);
  assert.equal((await upload(active,admin,png2)).status,204);assert.deepEqual(Buffer.from(await (await req(endpoint(active))).arrayBuffer()),png2);
- const after=await (await req("/admin?section=faculty&view=directory")).text();assert.match(after,/Replace faculty photo/);assert.match(after,/Remove uploaded photo/);assert.ok(after.includes(endpoint(active)));
+ const after=await (await req("/admin?section=faculty&view=directory")).text();assert.match(after,/Replace instructor photo/);assert.match(after,/Remove uploaded photo/);assert.ok(after.includes(endpoint(active)));
  assert.equal((await upload(inactive)).status,204);assert.equal((await req(endpoint(inactive))).status,200);assert.equal((await req("/faculty/photo/"+inactive,{})).status,404);
  assert.equal((await remove(active,admin,{origin:"https://evil.test"})).status,403);
  assert.equal((await remove(active)).status,204);assert.equal((await req(endpoint(active))).status,404);assert.equal((await req("/faculty/photo/"+active,{})).status,404);

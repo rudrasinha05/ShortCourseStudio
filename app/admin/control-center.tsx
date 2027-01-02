@@ -46,7 +46,7 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
  return <>
   {view==="batch"&&rules&&<section id="batch-rules" className="portal-section">
    <div className="s3a-section-head">
-    <div><h2>Launch a batch &amp; batch rules</h2><p>Launch a new or restored batch with schedule, fee, seats, deadline and faculty in one step, or update rules for the active batch.</p></div>
+    <div><h2>Launch a batch &amp; batch rules</h2><p>Launch a new or restored batch with schedule, fee, seats, deadline and instructor in one step, or update rules for the active batch.</p></div>
     <span className="s3a-badge s3a-badge--mono">{currentBatchId}</span>
    </div>
    <div className="admin-grid">
@@ -66,13 +66,13 @@ export async function ControlCenter({courses,selected,view,audit={}}:{courses:Co
       <label>Course fee (₹, blank uses default)<input type="number" name="fee" min={1} max={999999.99} step=".01" defaultValue={rules.fee_paise===null?"":rules.fee_paise/100}/></label>
       <label>New online checkout orders<select name="paymentPaused" defaultValue={rules.payment_paused?"yes":"no"}><option value="no">Allow when checkout is configured</option><option value="yes">Pause new orders</option></select></label>
      </fieldset>
-     <fieldset id="batch-faculty" className="admin-fieldset"><legend>Assign faculty to this batch</legend>
-     <p>{assignedFaculty?<>Currently assigned: {assignedFaculty.name}{assignedFaculty.active?"":" (inactive)"}.</>:"No faculty assigned yet."}</p>
-     {activeFaculty.length>0?<><label>Faculty for batch {currentBatchId}<select form="save-batch-faculty" required name="faculty" defaultValue={assignedFaculty?.active?assignedFaculty.id:""}>
-      <option value="">Select a faculty member</option>
+     <fieldset id="batch-faculty" className="admin-fieldset"><legend>Assign instructor to this batch</legend>
+     <p>{assignedFaculty?<>Currently assigned: {assignedFaculty.name}{assignedFaculty.active?"":" (inactive)"}.</>:"No instructor assigned yet."}</p>
+     {activeFaculty.length>0?<><label>Instructor for batch {currentBatchId}<select form="save-batch-faculty" required name="faculty" defaultValue={assignedFaculty?.active?assignedFaculty.id:""}>
+      <option value="">Select an instructor</option>
       {activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}
      </select></label><p className="admin-field-hint">A batch with recorded income or completed classes cannot be reassigned.</p>
-     <button type="submit" form="save-batch-faculty" className="btn secondary">Save faculty assignment</button></>:<p className="admin-field-hint">Activate a faculty profile under <a className="textlink" href={adminTarget("faculty-directory")}>Faculty Directory</a> to assign them.</p>}
+     <button type="submit" form="save-batch-faculty" className="btn secondary">Save instructor assignment</button></>:<p className="admin-field-hint">Activate an instructor profile under <a className="textlink" href={adminTarget("faculty-directory")}>Instructor Directory</a> to assign them.</p>}
      </fieldset>
      <fieldset className="admin-fieldset"><legend>Application form</legend>
       <label>Extra application fields (optional, one label per line)<textarea name="customFields" maxLength={410} defaultValue={formFields(rules).map(f=>(f.required?"*":"")+f.label).join("\n")}/></label>

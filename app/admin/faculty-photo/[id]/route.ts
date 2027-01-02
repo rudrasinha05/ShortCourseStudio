@@ -11,9 +11,9 @@ type Context={params:Promise<{id:string}>};
 const maxBytes=2*1024*1024;
 async function target(req:Request,context:Context,write=false){
  if(!await authorizedAdmin(req))return respond(403,"Administrator access is required.");
- if(write&&!approvedFormOrigin(req))return respond(403,"Open the faculty directory and try again.");
+ if(write&&!approvedFormOrigin(req))return respond(403,"Open the instructor directory and try again.");
  const {id}=await context.params;
- if(!z.string().uuid().safeParse(id).success||!await db().prepare("SELECT 1 FROM faculty_profiles WHERE id=?").bind(id).first())return respond(404,"Faculty profile not found.");
+ if(!z.string().uuid().safeParse(id).success||!await db().prepare("SELECT 1 FROM faculty_profiles WHERE id=?").bind(id).first())return respond(404,"Instructor profile not found.");
  if(!cfg.BUCKET)return respond(503,"Photo storage is unavailable. Try again later.");
  return {id,bucket:cfg.BUCKET,key:facultyPhotoKey(id)};
 }

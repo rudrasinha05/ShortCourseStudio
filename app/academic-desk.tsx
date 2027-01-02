@@ -5,7 +5,7 @@ import {Frame} from "@/app/ui";
 import {certificateStates,feedbackSummary,flaggedAttempts,listAdjustments,listDisputes,listFlagReviews,listMakeups,type Desk} from "@/lib/academic-extensions";
 
 const base={admin:"/admin/academic",staff:"/staff/academic",faculty:"/faculty/academic"} as const;
-const back={admin:["/admin","Back to Admin"],staff:["/staff","Back to Staff"],faculty:["/faculty","Back to Faculty"]} as const;
+const back={admin:["/admin","Back to Admin"],staff:["/staff","Back to Staff"],faculty:["/faculty","Back to Instructor"]} as const;
 const roleName={admin:"Admin",staff:"Staff",faculty:"Faculty"} as const;
 const notices:Record<string,string>={saved:"Saved.",already:"Nothing changed. This was already done.",invalid:"Please check the form and try again.","no-certificate":"That application has no issued certificate."};
 const noticeText=(code?:string)=>{

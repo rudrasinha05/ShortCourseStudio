@@ -61,7 +61,7 @@ try{
  r=await post(A,policyForm({minPaid:"abc"}),owner);assert.match(loc(r),/ok=0.*whole numbers/);
  r=await post(A,policyForm({attendancePercent:"101"}),owner);assert.match(loc(r),/ok=0/);
  r=await post(A,{...policyForm(),deliveryModes:"teleport"},owner);assert.match(loc(r),/ok=0.*delivery/);
- r=await post(A,{...policyForm(),facultyCategories:"alien"},owner);assert.match(loc(r),/ok=0.*faculty/);
+ r=await post(A,{...policyForm(),facultyCategories:"alien"},owner);assert.match(loc(r),/ok=0.*instructor/);
  assert.equal((await one("SELECT version FROM programme_policies WHERE slug='scs-corporate'")).version,v0,"rejected policies save nothing");
  // Existing applicants are not touched by a policy change.
  await db.prepare("INSERT INTO applications(id,token_hash,slug,batch,name,email,college,created_at,amount,review_state,payment_state,order_id) VALUES ('SCS-P1','h','"+cslug+"','batch-1','Pri One','p1@example.com','Col','2026-01-01T00:00:00Z',123400,'verified','paid','op1')").run();

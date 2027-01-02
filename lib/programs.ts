@@ -6,7 +6,7 @@ const db=()=>{const d=(env as Cloudflare.Env).DB;if(!d)throw new Error("Missing 
 // Every course belongs to exactly one programme; a course with no saved link belongs to STEP.
 export type Program={slug:string;name:string;tagline:string;description:string;audience:string;stageOrder:number;colour:string;glb:boolean;visible:boolean};
 export const DEFAULT_PROGRAM="step";
-export const STEP_PROGRAM:Program={slug:"step",name:"STEP",tagline:"Skill Training and Enhancement Program",description:"Faculty-led, industry-aligned certification courses with hands-on training and CodeChef-verified assessments.",audience:"B.Tech students",stageOrder:50,colour:"#0f766e",glb:true,visible:true};
+export const STEP_PROGRAM:Program={slug:"step",name:"STEP",tagline:"Skill Training and Enhancement Program",description:"Instructor-led, industry-aligned certification courses with hands-on training and CodeChef-verified assessments.",audience:"B.Tech students",stageOrder:50,colour:"#0f766e",glb:true,visible:true};
 export const programSlugOk=(s:string)=>/^[a-z][a-z0-9-]{1,39}$/.test(s);
 export const programColourOk=(s:string)=>/^#[0-9a-fA-F]{6}$/.test(s);
 type Row={slug:string;name:string;tagline:string;description:string;audience:string;stage_order:number;colour:string;glb:number;visible:number};

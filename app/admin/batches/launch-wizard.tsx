@@ -45,13 +45,13 @@ export function LaunchWizard({courses,faculty,preset}:{courses:LaunchCourse[];fa
    <label>Applications close on (IST)<input type="datetime-local" name="closesAt"/><small className="admin-field-hint">Students see a countdown in the last 2 days.</small></label>
    <label>Mode<select name="deliveryMode" value={delivery} onChange={e=>setDelivery(e.target.value)}><option value="">Choose a mode</option>{deliveryModes.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
    {(delivery==="offline"||delivery==="hybrid")&&<label>Campus venue (optional)<input name="venue" maxLength={70}/></label>}
-   <p className="lw-hint">Applications need an open date, a close date and the mode. Class dates, faculty and students are set when you create a batch.</p>
+   <p className="lw-hint">Applications need an open date, a close date and the mode. Class dates, instructor and students are set when you create a batch.</p>
   </div>
   <div className="lw-pane" hidden={step!==2}>
    <label>Course fee in rupees (blank = default {course?.feeText})<input type="number" name="fee" min={1} max={999999.99} step=".01"/></label>
    <label>Seat limit (0 = unlimited)<input type="number" name="applicationLimit" min={0} max={100000} defaultValue={0}/></label>
    <label>Minimum students to run (optional)<input name="minStudents" inputMode="numeric" maxLength={5}/></label>
-   <label>Faculty (optional)<select name="faculty" defaultValue=""><option value="">Assign later</option>{faculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select></label>
+   <label>Instructor (optional)<select name="faculty" defaultValue=""><option value="">Assign later</option>{faculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select></label>
    <fieldset className="lw-auto"><legend>Automation</legend>
     <label className="lw-check"><input type="checkbox" name="autoClose" value="1" defaultChecked/> Close admission when the batch starts</label>
     <label className="lw-check"><input type="checkbox" name="autoComplete" value="1" defaultChecked/> Mark completed 24 hours after the last class</label>

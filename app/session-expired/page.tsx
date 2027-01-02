@@ -46,7 +46,7 @@ function loginDestination(role: PortalRoleSession, target: string): string {
 
 const ROLE_LABELS: Record<PortalRoleSession, string> = {
   student: "Student Portal",
-  faculty: "Faculty Portal",
+  faculty: "Instructor Portal",
   staff: "Staff Portal",
   admin: "Admin Portal",
 };

@@ -49,7 +49,7 @@ export async function ProgrammeReportsView({searchParams,base}:{searchParams:Pro
   <section className="panel formpanel am-card" aria-labelledby="pr-money-h"><h2 id="pr-money-h">Collections</h2>
    <ul className="rp-stats">{tile("Gross collections","Rs "+rupees(m.grossPaise))}{tile("Refunds processed","Rs "+rupees(m.refundPaise))}{tile("Net collections","Rs "+rupees(m.netPaise))}</ul></section>
   <section className="panel formpanel am-card" aria-labelledby="pr-exp-h"><h2 id="pr-exp-h">Expert remuneration</h2>
-   <p className="rp-note">Agreed amount covers approved fixed terms only{x.percentTerms?"; "+x.percentTerms+" percentage term(s) are not converted to money here":""}. Earned and paid come from faculty assignments.</p>
+   <p className="rp-note">Agreed amount covers approved fixed terms only{x.percentTerms?"; "+x.percentTerms+" percentage term(s) are not converted to money here":""}. Earned and paid come from instructor assignments.</p>
    <ul className="rp-stats">{tile("Agreed (fixed terms)","Rs "+rupees(x.agreedPaise))}{tile("Adjustments","Rs "+rupees(x.adjustmentsPaise))}{tile("Earned","Rs "+rupees(x.earnedPaise))}{tile("Payouts completed","Rs "+rupees(x.paidPaise))}{tile("Payouts outstanding","Rs "+rupees(x.outstandingPaise))}</ul></section>
   <section className="panel formpanel am-card" aria-labelledby="pr-rows-h"><h2 id="pr-rows-h">By course</h2>
    <div className="rp-row"><a className="btn rp-btn" href={base+"/export"+(qs?"?"+qs:"")}>Download CSV</a></div>

@@ -30,7 +30,7 @@ export async function POST(req:Request){
     const rows=(await db().prepare("SELECT a.id FROM applications a JOIN learning_records l ON l.application_id=a.id WHERE a.slug=? AND a.batch=? AND "+enrolledSql("a.")+" AND l.result='passed' AND l.certificate_id IS NULL").bind(slug,batch).all<{id:string}>()).results;
     let issued=0;for(const r of rows)if(await certificateAction(actor,r.id,"issue"))issued++;
     ok=true;msg=issued+" certificate"+(issued===1?"":"s")+" issued"+(issued<rows.length?" ("+(rows.length-issued)+" not eligible, for example attendance below the minimum).":".");
-  }else if(op==="faculty"){const r=await assignFacultyToBatch(slug,batch,val("faculty"),actor);ok=r==="saved"||r==="same";msg=r==="saved"?"Faculty assigned.":r==="same"?"That faculty is already assigned.":r==="none"?"Choose a faculty member.":"Faculty could not be assigned. Check that the profile is active.";if(r==="saved")await audit(actor,"assign faculty",slug+"/"+batch);
+  }else if(op==="faculty"){const r=await assignFacultyToBatch(slug,batch,val("faculty"),actor);ok=r==="saved"||r==="same";msg=r==="saved"?"Instructor assigned.":r==="same"?"That instructor is already assigned.":r==="none"?"Choose an instructor.":"Instructor could not be assigned. Check that the profile is active.";if(r==="saved")await audit(actor,"assign faculty",slug+"/"+batch);
   }else if(op==="complete"){const r=await completeRunningBatch(actor,slug,batch);ok=r.ok;msg=r.ok?r.message:r.error;}
   else return text("Unknown action.",400);
   return back("/admin/batches/room?"+new URLSearchParams({course:slug,batch,ok:ok?"1":"0",msg:msg.slice(0,240)}).toString());

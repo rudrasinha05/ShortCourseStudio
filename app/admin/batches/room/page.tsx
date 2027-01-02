@@ -59,10 +59,10 @@ export default async function BatchRoom({searchParams}:{searchParams:Promise<Q>}
      <button className="btn secondary" type="submit">Reschedule and notify</button></form>
     {history.length>0&&<><h3>Reschedule history</h3><ul className="portal-checklist">{history.map(x=>{const o=safeJson(x.old_schedule),n=safeJson(x.new_schedule);return <li key={x.id}><strong>{new Date(x.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} · {x.actor}</strong><span>{o.schedule||"No date"} → {n.schedule||"No date"}. Reason: {x.reason}</span></li>;})}</ul></>}
    </section>
-   <section className="panel bo-card s3a-card" aria-labelledby="rm-fac"><div className="s3a-card-head"><h2 id="rm-fac">Faculty</h2></div>
+   <section className="panel bo-card s3a-card" aria-labelledby="rm-fac"><div className="s3a-card-head"><h2 id="rm-fac">Instructor</h2></div>
     <form method="post" action="/admin/batches/room/action" className="formpanel"><input type="hidden" name="op" value="faculty"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
-     <label>Faculty of this batch<select name="faculty" defaultValue={assigned}><option value="">Not assigned</option>{faculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select></label>
-     <button className="btn secondary" type="submit">Save faculty</button></form></section>
+     <label>Instructor of this batch<select name="faculty" defaultValue={assigned}><option value="">Not assigned</option>{faculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select></label>
+     <button className="btn secondary" type="submit">Save instructor</button></form></section>
    <section className="panel bo-card s3a-card" aria-labelledby="rm-sched"><div className="s3a-card-head"><h2 id="rm-sched">Class schedule</h2></div>
     <form method="post" action="/admin/batches/room/action" className="formpanel"><input type="hidden" name="op" value="sessions"/><input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
      <label>One class link for every day (optional, https://)<input name="sharedLive" type="url" defaultValue={shared} maxLength={1500}/></label>

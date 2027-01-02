@@ -88,7 +88,7 @@ export async function FinanceWorkspace({courses,params,admin}:{courses:Course[];
    <div className="actions am-actions">
     <a className="btn secondary" href={link("finance-ledger",{financeCheck:"exceptions"})}>Review all payment exceptions <ArrowRight size={15} aria-hidden="true"/></a>
     <a className="textlink" href={link("finance-batches")}>View batch reconciliation</a>
-    {admin&&<a className="textlink" href={adminTarget("assignments")}>Faculty assignments and recorded payouts</a>}
+    {admin&&<a className="textlink" href={adminTarget("assignments")}>Instructor assignments and recorded payouts</a>}
    </div>
    <p className="am-note s3a-callout s3a-callout--muted">{refundNote}</p>
   </section>}

@@ -3,7 +3,7 @@ import {ArrowRight,Award,BookOpenCheck,MonitorPlay,UserPlus} from "lucide-react"
 const steps=[
  {icon:BookOpenCheck,kicker:"STEP 1",title:"Pick a course",body:"Read the syllabus, level, tools and fee on each course page."},
  {icon:UserPlus,kicker:"STEP 2",title:"Apply when the batch opens",body:"Apply online and pay the fee. You are told as soon as your seat is confirmed."},
- {icon:MonitorPlay,kicker:"STEP 3",title:"Attend live classes",body:"Learn live with your faculty and check your progress with tests along the way."},
+ {icon:MonitorPlay,kicker:"STEP 3",title:"Attend live classes",body:"Learn live with your instructor and check your progress with tests along the way."},
  {icon:Award,kicker:"STEP 4",title:"Finish and get certified",body:"Clear the final assessment and get a certificate anyone can verify online."},
 ];
 /** Home page: how a student goes from choosing a course to a verifiable certificate. */

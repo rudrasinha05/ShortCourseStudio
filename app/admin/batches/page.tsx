@@ -101,7 +101,7 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
     <BatchFlow stages={flowOf(sel)}/>
     <dl className="bo-stats"><div><dt>Seats used</dt><dd>{sel.seats}</dd></div><div><dt>Enrolled</dt><dd>{sel.enrolled}</dd></div><div><dt>Paid</dt><dd>{sel.paid}</dd></div><div><dt>Revenue</dt><dd>{rupees(sel.revenuePaise)}</dd></div><div><dt>Refunded</dt><dd>{rupees(sel.refundedPaise)}</dd></div><div><dt>Waiting</dt><dd>{sel.waiting}</dd></div></dl>
     <p>Deadline: {sel.closesAt?when(sel.closesAt):"Not set"}. Opens: {when(sel.opensAt)}. {sel.confirmedAt&&<>Confirmed to run: {when(sel.confirmedAt)}. </>}{sel.completedAt&&<>Completed: {when(sel.completedAt)}.</>}</p>
-    <p><a className="textlink" href="/admin#batch-rules">Seat limit, fee, deadline and faculty</a>{batchOpsOn&&<> · <a className="textlink" href="/admin/batch-ops">Postpone, cancel or message this batch</a></>} · <a className="textlink" href="/admin/payments/flags">Late payments, refunds</a></p>
+    <p><a className="textlink" href="/admin#batch-rules">Seat limit, fee, deadline and instructor</a>{batchOpsOn&&<> · <a className="textlink" href="/admin/batch-ops">Postpone, cancel or message this batch</a></>} · <a className="textlink" href="/admin/payments/flags">Late payments, refunds</a></p>
     <div className="bm-actions">
     <h3>Settings and automation</h3>
     {sel.completedAt?<form method="post" action="/admin/batches/action" className="formpanel"><input type="hidden" name="op" value="reopen"/><input type="hidden" name="slug" value={sel.slug}/><input type="hidden" name="batch" value={sel.batch}/>
@@ -129,7 +129,7 @@ export default async function Batches({searchParams}:{searchParams:Promise<Q>}){
      <button className="btn secondary" type="submit">Move application</button></form>
     <h3>Start the next round from this batch</h3>
     <form method="post" action="/admin/batches/action" className="formpanel"><input type="hidden" name="op" value="clone"/><input type="hidden" name="slug" value={sel.slug}/><input type="hidden" name="batch" value={sel.batch}/>
-     <p>Creates the next batch with the same mode, fee, form questions, seat limit and faculty. Close applications of this batch first. Both dates below are needed.</p>
+     <p>Creates the next batch with the same mode, fee, form questions, seat limit and instructor. Close applications of this batch first. Both dates below are needed.</p>
      <label>Applications open on (IST, blank = open right away)<input type="datetime-local" name="opensAt"/></label>
      <label>New class start (IST, optional)<input type="datetime-local" name="start"/></label><label>Applications close on (IST)<input type="datetime-local" name="closesAt" required/></label><label>Seat limit (blank = same)<input name="limit" inputMode="numeric"/></label>
      <button className="btn primary" type="submit">Start next round</button></form>

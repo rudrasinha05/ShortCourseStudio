@@ -88,8 +88,8 @@ export function LaunchBatchChecklist({
    <li><strong>Batch ID &amp; scope</strong><span>{batchReady?"Ready":"Enter a target batch ID"} · {snap.batchAction==="restore"?"Restore":"New batch"} <code>{(snap.targetBatch||"auto").toUpperCase()}</code> (archives {currentBatchId} / {currentBatch})</span></li>
    <li><strong>Class start &amp; delivery</strong><span>{snap.hasStart&&snap.delivery?"Set · Start date and "+snap.delivery+" delivery":"Optional now · add the class start date after applications close"}</span></li>
    <li><strong>Fee, seats &amp; deadline</strong><span>{snap.fee?"₹"+snap.fee:"Default "+defaultFeeText} · {snap.limit&&snap.limit!=="0"?snap.limit+" seats":"Unlimited seats"} · {snap.closesAt?"Closes "+snap.closesAt.replace("T"," ")+" IST":"No deadline"}</span></li>
-   <li><strong>Faculty</strong><span>{snap.facultyName?"Assigned · "+snap.facultyName:activeFacultyCount?(needsInstructor?"Required before opening":"Optional · assign now or later"):"No active faculty yet"}</span></li>
-   <li><strong>Admissions</strong><span>{currentStatus==="open"?"Close the current open batch first before launching":snap.openNow?(openBlocked?"Blocked — publish course and complete schedule"+(needsInstructor?" and faculty":"")+" to open":"Will open applications immediately on launch"):"Will launch as draft (applications locked)"}</span></li>
+   <li><strong>Instructor</strong><span>{snap.facultyName?"Assigned · "+snap.facultyName:activeFacultyCount?(needsInstructor?"Required before opening":"Optional · assign now or later"):"No active instructors yet"}</span></li>
+   <li><strong>Admissions</strong><span>{currentStatus==="open"?"Close the current open batch first before launching":snap.openNow?(openBlocked?"Blocked — publish course and complete schedule"+(needsInstructor?" and instructor":"")+" to open":"Will open applications immediately on launch"):"Will launch as draft (applications locked)"}</span></li>
   </ul>
  </fieldset>;
 }

@@ -103,7 +103,7 @@ export async function registerExpert(i:ExpertInput):Promise<{ok:true;id:string}|
    auditStmt("expert:"+v.email,"register expert",id,null,"submitted"),
   ]);
  }catch{return {ok:false,error:"duplicate"};}
- await emit({to:v.email,subject:"We received your expert registration",text:"Hello "+v.name+",\n\nThank you for registering as an expert with Short Course Studio. Our team will review your details and write to you. You can check the status any time after signing in to the Faculty Portal with this email address.\n\nShort Course Studio"});
+ await emit({to:v.email,subject:"We received your expert registration",text:"Hello "+v.name+",\n\nThank you for registering as an expert with Short Course Studio. Our team will review your details and write to you. You can check the status any time after signing in to the Instructor Portal with this email address.\n\nShort Course Studio"});
  for(const to of await reviewerEmails())await emit({to,subject:"New expert registration to review",text:"A new expert registration ("+v.name+") is waiting in the expert review desk."});
  return {ok:true,id};
 }
@@ -142,7 +142,7 @@ export async function assignableFaculty(){
 export type ReviewResult="saved"|"invalid"|"comment"|"transition"|"demo"|"missing"|"stale";
 const eventText:Record<string,string>={
  under_review:"Your registration is now under review.",additional_info_required:"We need some more information from you.",changes_requested:"We have asked for changes to your registration.",
- approved:"Your registration is approved. You can now add your payout details and submit course proposals from the Faculty Portal.",rejected:"We are unable to approve your registration.",suspended:"Your expert access has been suspended.",
+ approved:"Your registration is approved. You can now add your payout details and submit course proposals from the Instructor Portal.",rejected:"We are unable to approve your registration.",suspended:"Your expert access has been suspended.",
 };
 /** Reviewer moves an expert to a new status. A comment is required for every move and is stored in the history. */
 export async function reviewExpert(actor:string,facultyId:string,to:string,comment:string,demoDone=false):Promise<ReviewResult>{
@@ -163,7 +163,7 @@ export async function reviewExpert(actor:string,facultyId:string,to:string,comme
   db().prepare("INSERT INTO admin_audit(actor,action,target,created_at,previous,next) SELECT ?,?,?,?,?,? WHERE changes()=1").bind(actor,"expert "+to,facultyId,now,row.review_status,to),
  ]);
  if(!r[0].meta.changes)return "stale";
- await emit({to:row.email,subject:"Expert registration: "+expertStatusLabel[to],text:"Hello "+row.name+",\n\n"+eventText[to]+"\n\nReviewer comment: "+note+"\n\nSign in to the Faculty Portal to see the details.\n\nShort Course Studio"});
+ await emit({to:row.email,subject:"Expert registration: "+expertStatusLabel[to],text:"Hello "+row.name+",\n\n"+eventText[to]+"\n\nReviewer comment: "+note+"\n\nSign in to the Instructor Portal to see the details.\n\nShort Course Studio"});
  return "saved";
 }
 export async function setDemoRequired(actor:string,facultyId:string,on:boolean):Promise<ReviewResult>{
@@ -278,7 +278,7 @@ export async function decideExpertProposal(actor:string,id:string,decision:strin
   d.prepare("INSERT INTO expert_proposal_reviews(proposal_id,status,reviewer,comment,created_at) VALUES(?,?,?,?,?)").bind(id,decision,actor,note,now),
   auditStmt(actor,"expert proposal "+decision,id,"submitted",decision),
  ]);
- await emit({to:p.email,subject:"Course proposal "+(decision==="approved"?"approved":decision==="rejected"?"not approved":"needs changes")+": "+p.title,text:"Hello "+p.name+",\n\nReviewer comment: "+note+"\n\nSign in to the Faculty Portal to see the details.\n\nShort Course Studio"});
+ await emit({to:p.email,subject:"Course proposal "+(decision==="approved"?"approved":decision==="rejected"?"not approved":"needs changes")+": "+p.title,text:"Hello "+p.name+",\n\nReviewer comment: "+note+"\n\nSign in to the Instructor Portal to see the details.\n\nShort Course Studio"});
  return "saved";
 }
 export type ExpertProposalRow={id:string;faculty_id:string;title:string;track:string;status:string;summary:string;created_at:string;expert:string;objectives:string|null;curriculum:string|null;duration:string|null;delivery:string|null;prerequisites:string|null;assessment:string|null;proposed_dates:string|null;price_paise:number|null;links:string|null;note:string|null};

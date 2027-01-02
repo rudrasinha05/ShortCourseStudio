@@ -8,14 +8,14 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Expert registration",robots:{index:false,follow:false}};
 const categoryLabel=(c:string)=>c.replaceAll("_"," ").replace(/^./,m=>m.toUpperCase());
 const messages:Record<string,[string,boolean]>={
- sent:["Thank you. Your registration is submitted for review. After you sign in to the Faculty Portal with this same email address you can see the status and the reviewer's comments. No payment details are needed at this stage.",true],
+ sent:["Thank you. Your registration is submitted for review. After you sign in to the Instructor Portal with this same email address you can see the status and the reviewer's comments. No payment details are needed at this stage.",true],
  invalid:["Please check the form and try again.",false],
  name:["Enter your full name.",false],phone:["Enter a valid phone number (7 to 15 digits).",false],email:["Enter a valid email address.",false],
  organisation:["Enter your organisation.",false],designation:["Enter your designation.",false],qualification:["Enter your qualification.",false],
  experience:["Describe your experience.",false],expertise:["Describe your area of expertise.",false],category:["Choose a category.",false],availability:["Tell us when you are available.",false],
  portfolio:["The portfolio link must start with https://.",false],declaration:["Please accept the declaration to continue.",false],
- duplicate:["This email is already registered. Sign in to the Faculty Portal to see its status.",false],
- exists:["This email already belongs to a faculty account. Please contact the organiser instead.",false],
+ duplicate:["This email is already registered. Sign in to the Instructor Portal to see its status.",false],
+ exists:["This email already belongs to an instructor account. Please contact the organiser instead.",false],
  limit:["Too many attempts. Please try again later.",false],
  closed:["Expert registration is not open right now.",false],
 };
@@ -28,7 +28,7 @@ export default async function ExpertRegister({searchParams}:{searchParams:Promis
   <section className="wrap host-hero"><span className="eyebrow">FOR EXTERNAL EXPERTS</span><h1>Register as an expert</h1>
    <p className="host-lead">Industry professionals, researchers and trainers can apply to teach short courses with Short Course Studio. Our team reviews every registration. Payment details are asked only after approval.</p>
   </section>
-  <section className="wrap host-section host-enquiry" id="register"><div className="host-enquiry-side"><h2>Your details</h2><p>Use the email address you will use to sign in to the Faculty Portal. Your name and details are used only for review and teaching coordination.</p></div>
+  <section className="wrap host-section host-enquiry" id="register"><div className="host-enquiry-side"><h2>Your details</h2><p>Use the email address you will use to sign in to the Instructor Portal. Your name and details are used only for review and teaching coordination.</p></div>
    <div>{msg&&<p className={msg[1]?"success":"mutedbox"} role={msg[1]?"status":"alert"}>{msg[0]}</p>}
    {policy.externalExperts?<form action="/experts/register/submit" method="post" className="panel formpanel">
     <div className="portal-fields">

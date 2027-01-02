@@ -75,7 +75,7 @@ try{
  assert.doesNotMatch(fForm,/Verified sign-in email/);
  const fBad=await multipart("/profile/complete/save",{role:"faculty",next:"/faculty",department:"CSE AI",designation:"Assistant Professor",qualification:""},fCookie);
  assert.equal(loc(fBad),"/profile/complete?role=faculty&next=%2Ffaculty&error=faculty");
- assert.match(await html(await send(loc(fBad),{cookie:fCookie})),/Complete your faculty details, including qualification\./);
+ assert.match(await html(await send(loc(fBad),{cookie:fCookie})),/Complete your instructor details, including qualification\./);
  assert.match(loc(facSignup),/^\/profile\/complete\?role=faculty/);
  const fAgain=await urlForm("/faculty/auth/signin",{username:fac.username,password:fac.password,view:""});
  assert.equal(loc(fAgain),"/faculty");

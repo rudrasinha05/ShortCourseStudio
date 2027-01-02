@@ -61,8 +61,8 @@ ${n>ROW_LIMIT?`<p class="note">Showing the first ${ROW_LIMIT} of ${n} rows. Dele
 <div class="rowbar"><input form="${fid}" name="rconfirm" autocomplete="off" placeholder="Type ${ROWS_PHRASE}"><button class="btn danger" form="${fid}">Delete selected rows</button></div></div>`;
  };
  const cards=(await Promise.all(live.map(async([t,n],idx)=>`<details class="t" data-name="${esc(t)}"><summary><input type="checkbox" name="t" value="${esc(t)}" checked aria-label="Delete the whole table ${esc(t)}" onclick="event.stopPropagation()"><span class="name">${esc(t)}</span><span class="pill">${n} rows</span></summary>${await tbl(t,n,idx)}</details>`))).join("");
- return html(`<h1>Clear student, faculty and course data</h1>
-<p class="lead">Kept: admin sign-in, admin and staff lists, site settings, feature flags, the audit log and the expert engagement and payout ledger. Everything else listed below can be deleted for good. Courses exist only when admin approves a faculty proposal or adds one in the Add Course form.</p>
+ return html(`<h1>Clear student, instructor and course data</h1>
+<p class="lead">Kept: admin sign-in, admin and staff lists, site settings, feature flags, the audit log and the expert engagement and payout ledger. Everything else listed below can be deleted for good. Courses exist only when admin approves an instructor proposal or adds one in the Add Course form.</p>
 <div class="steps"><div class="card step"><h2><b>1</b>Download the backup</h2><p class="note">Do this first. It cannot be undone.</p><a class="btn primary" href="?download=1">Download backup file</a></div>
 <div class="card step"><h2><b>2</b>Pick what to delete</h2><p class="note">Either tick whole tables (bottom bar) or open a table and tick single rows.</p></div>
 <div class="card step"><h2><b>3</b>Confirm</h2><p class="note">Rows: type ${ROWS_PHRASE} next to the table. Whole tables: type ${CONFIRM_PHRASE} in the bottom bar.</p></div></div>
@@ -87,5 +87,5 @@ export async function POST(req:Request){
  let r;
  try{r=await wipeData(db(),actorFor(req),f.get("keep_faculty")??"",only);}catch{return html(`<p>Nothing was deleted: some ticked tables are linked to unticked ones. Tick the related tables too (for example students with their applications and payments), or use Select all.</p><p><a href="">Back</a></p>`,409);}
  const gone=Object.entries(r.before).filter(([,n])=>n>0).map(([t,n])=>`<li>${esc(t)}: ${n} → ${r.after[t]??0}</li>`).join("");
- return html(`<h1>Done</h1><p>Kept faculty: ${esc(r.keptFaculty.join(", ")||"none")}</p><ul>${gone}</ul><p><a href="/admin">Back to admin</a></p>`);
+ return html(`<h1>Done</h1><p>Kept instructors: ${esc(r.keptFaculty.join(", ")||"none")}</p><ul>${gone}</ul><p><a href="/admin">Back to admin</a></p>`);
 }

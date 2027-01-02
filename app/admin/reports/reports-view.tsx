@@ -12,7 +12,7 @@ import {adminStatements,assignmentChoices,batchHasApplications,batchesWithApplic
 const messages:Record<string,string>={
  "recon-saved":"Reconciliation snapshot saved.","bad-date":"Enter a valid date.",
  "statement-issued":"Statement created as a draft.","statement-exists":"That statement already exists. No new one was added.","statement-nothing":"There is no unstatemented paid amount for that batch.",
- "statement-approved":"Statement approved. The faculty member can now see it.","statement-invalid":"Check the statement details and try again.",
+ "statement-approved":"Statement approved. The instructor can now see it.","statement-invalid":"Check the statement details and try again.",
  "checklist-saved":"Checklist saved.","checklist-invalid":"Could not save the checklist.",
 };
 const safe=/^[a-z0-9_.-]{1,100}$/i;
@@ -127,16 +127,16 @@ export async function ReportsView({searchParams,base}:{searchParams:Promise<{dat
   </section>
 
   {admin&&payoutsOn&&<section id="statements" className="panel formpanel am-card" aria-labelledby="stmt-h">
-   <h2 id="stmt-h">Faculty payout statements</h2>
+   <h2 id="stmt-h">Instructor payout statements</h2>
    <p className="rp-note">Gross is the paid amount not yet on a statement. TDS defaults to 10%. Bank details are never shown here.</p>
-   <form className="rp-row" method="get" action={base}><label>Find assignment<input type="search" name="aq" defaultValue={aq} maxLength={60} placeholder="Faculty, course or batch"/></label><button className="btn rp-btn">Filter</button></form>
+   <form className="rp-row" method="get" action={base}><label>Find assignment<input type="search" name="aq" defaultValue={aq} maxLength={60} placeholder="Instructor, course or batch"/></label><button className="btn rp-btn">Filter</button></form>
    {choicePage&&cappedNote(choicePage,"assignments")&&<p role="status" className="rp-note" data-testid="assignments-capped">{cappedNote(choicePage,"assignments")} Filter by name, course or batch, or use the page links.</p>}
    {choicePage&&pager("apage",choicePage,"#statements")}
    <form className="rp-row" method="post" action={base+"/statements"}><input type="hidden" name="intent" value="issue"/>
-    <label>Batch and faculty<select name="assignment" required aria-label="Batch and faculty" defaultValue="">{choices.length?null:<option value="">No assignments</option>}{choices.map(c=><option key={c.faculty_id+c.slug+c.batch} value={c.faculty_id+"|"+c.slug+"|"+c.batch}>{c.faculty_name}, {c.slug} / {c.batch}, paid Rs {formatRupees(c.paid)}</option>)}</select></label>
+    <label>Batch and instructor<select name="assignment" required aria-label="Batch and instructor" defaultValue="">{choices.length?null:<option value="">No assignments</option>}{choices.map(c=><option key={c.faculty_id+c.slug+c.batch} value={c.faculty_id+"|"+c.slug+"|"+c.batch}>{c.faculty_name}, {c.slug} / {c.batch}, paid Rs {formatRupees(c.paid)}</option>)}</select></label>
     <label>TDS percent<input name="tds_percent" inputMode="decimal" defaultValue="10" pattern="\d{1,2}(\.\d{1,2})?"/></label>
     <button className="btn primary rp-btn">Create draft statement</button></form>
-   <div className="tablewrap"><table className="rp-table"><caption className="rp-note">Statements</caption><thead><tr><th scope="col">Reference</th><th scope="col">Faculty</th><th scope="col">Batch</th><th scope="col" className="num">Gross</th><th scope="col" className="num">TDS</th><th scope="col" className="num">Net</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>
+   <div className="tablewrap"><table className="rp-table"><caption className="rp-note">Statements</caption><thead><tr><th scope="col">Reference</th><th scope="col">Instructor</th><th scope="col">Batch</th><th scope="col" className="num">Gross</th><th scope="col" className="num">TDS</th><th scope="col" className="num">Net</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>
     {statements.length?statements.map(s=><tr key={s.id}><td>{s.reference}</td><td>{s.faculty_name}</td><td>{s.slug} / {s.batch}</td><td className="num">{formatRupees(s.gross_paise)}</td><td className="num">{formatRupees(s.tds_paise)} ({(s.tds_bps/100).toFixed(2)}%)</td><td className="num">{formatRupees(s.net_paise)}</td><td>{s.status}</td>
      <td>{s.status==="draft"?<form method="post" action={base+"/statements"}><input type="hidden" name="intent" value="approve"/><input type="hidden" name="id" value={s.id}/><button className="btn rp-btn">Approve</button></form>:null}</td></tr>):<tr><td colSpan={8}>No statements yet.</td></tr>}
    </tbody></table></div>

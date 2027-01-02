@@ -133,7 +133,7 @@ export async function createSlot(desk:Desk,slug:string,batch:string,start:string
  if(!r.meta.changes)return "already";
  await auditStmt(desk.actor,"create office hours slot",slug+"/"+batch,null,start).run();
  const when=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}).format(new Date(start+"+05:30"));
- await notifyBatch(slug,batch,"class","Doubt session slot: "+when,("Your faculty has opened an office hours slot."+(url?" Join: "+url:"")+(note?" "+note:"")).slice(0,380),"/student");
+ await notifyBatch(slug,batch,"class","Doubt session slot: "+when,("Your instructor has opened an office hours slot."+(url?" Join: "+url:"")+(note?" "+note:"")).slice(0,380),"/student");
  return "saved";
 }
 export async function cancelSlot(desk:Desk,id:string):Promise<Notice>{

@@ -76,7 +76,7 @@ test("rendered pages: no dead links from flag-gated pages, valid chart titles, h
     const slug="python-for-data-analytics";
     await db.prepare("INSERT INTO course_settings (slug,batch,status,schedule,mode) VALUES (?,?,'open','','online') ON CONFLICT(slug) DO UPDATE SET batch=excluded.batch,status='open'").bind(slug,"batch-1").run();
     html=await (await get("/admin/batches?course="+slug,owner)).text();
-    assert.match(html,/Seat limit, fee, deadline and faculty/,"batch summary rendered");
+    assert.match(html,/Seat limit, fee, deadline and instructor/,"batch summary rendered");
     assert.doesNotMatch(html,/href="\/admin\/batch-ops"/);
     assert.equal((await get("/admin/batch-ops",owner)).status,404);
     await setFlags({batch_postpone_cancel:true});

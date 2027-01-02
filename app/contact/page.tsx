@@ -20,7 +20,7 @@ const policies:[string,string,string,React.ReactNode][]=[
  ["Privacy notice","/privacy","How we handle your data",<Lock key="i" size={18} aria-hidden="true"/>],
 ];
 const access:[string,string,string,React.ReactNode][]=[
- ["Faculty Portal","/faculty","For teaching faculty",<BookOpen key="i" size={26} aria-hidden="true"/>],
+ ["Instructor Portal","/faculty","For teaching instructors",<BookOpen key="i" size={26} aria-hidden="true"/>],
  ["Staff Portal","/staff","For coordinators and support staff",<Users key="i" size={26} aria-hidden="true"/>],
  ["Admin Portal","/admin","For registered administrators",<ShieldCheck key="i" size={26} aria-hidden="true"/>],
 ];

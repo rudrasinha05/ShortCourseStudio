@@ -18,7 +18,7 @@ const messages:Record<string,[string,boolean]>={
 };
 const POINTS=[
  {icon:Building2,title:"Your own program",body:"A program page with your name, audience and course catalogue."},
- {icon:Users,title:"Your faculty teach",body:"Your faculty design and run the short courses; we run the platform."},
+ {icon:Users,title:"Your instructors teach",body:"Your instructors design and run the short courses; we run the platform."},
  {icon:ClipboardList,title:"We handle the rest",body:"Applications, payments, batches, live-class links, tests and results."},
  {icon:Award,title:"Verifiable certificates",body:"Each certificate has an ID that anyone can check online."},
 ];

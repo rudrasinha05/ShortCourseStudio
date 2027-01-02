@@ -112,7 +112,7 @@ export default async function StaffProctoringPage({searchParams}:{searchParams:P
 
    <div className="k-fs-mint-callout">
     <strong>Human decision required</strong>
-    Faculty or an admin makes the final call. Staff collect the evidence.
+    An instructor or an admin makes the final call. Staff collect the evidence.
    </div>
   </section>
  </Frame>;

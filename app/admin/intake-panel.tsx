@@ -14,15 +14,15 @@ type Course=Awaited<ReturnType<typeof getCourses>>[number];
 type IdMap=Map<string,{courseId:string;batchId:string}>;
 export const intakeMessages:Record<string,string>={
  "intake-saved":"Batch admissions settings saved.",
- "intake-faculty-saved":"Batch admissions settings and faculty assignment saved.",
- "intake-faculty-blocked":"Admissions settings saved, but the faculty was not changed. A batch that already has income or completed classes cannot be reassigned, and the faculty must be active.",
+ "intake-faculty-saved":"Batch admissions settings and instructor assignment saved.",
+ "intake-faculty-blocked":"Admissions settings saved, but the instructor was not changed. A batch that already has income or completed classes cannot be reassigned, and the instructor must be active.",
  "intake-stale":"The selected batch changed. Reload the batch and try again.",
  "intake-invalid":"Could not save batch admissions settings.",
  "schedule-invalid":"Choose a valid date, time and delivery mode.",
  "site-saved":"Website-wide settings saved.",
  "site-invalid":"Check the pause setting and announcement length.",
  schedule:"Enter a schedule and delivery mode before opening the batch.",
- instructor:"Assign a faculty to this batch (or add an instructor in Website → Course banners) before opening applications."
+ instructor:"Assign an instructor to this batch (or add an instructor in Website → Course banners) before opening applications."
 };
 export async function IntakePanel({courses,selected,ids}:{courses:Course[];selected?:Course;ids?:IdMap}){
  const [{faculty,assignments},idMap]=await Promise.all([adminDashboard(),ids??courseAndBatchIds(courses)]);
@@ -54,7 +54,7 @@ export async function IntakePanel({courses,selected,ids}:{courses:Course[];selec
    <div className="admin-panel-line s3a-card-head"><div><h3>{c.title}</h3><p>Course ID: <code>{idMap.get(c.slug)?.courseId}</code> · Batch ID: <code>{idMap.get(c.slug)?.batchId}</code>{c.batch!==(idMap.get(c.slug)?.batchId??"").toLowerCase()&&<> ({c.batch})</>}</p></div><Badge status={intakeStatus(c)}/></div>
    <input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="batch" value={c.batch}/>
    <BatchScheduleFields schedule={c.schedule} mode={c.mode}/>
-   {(()=>{const current=assignments.find(x=>x.slug===c.slug&&x.batch===c.batch);return <label>Faculty for this batch<select name="faculty" defaultValue={current?.faculty_id??""}><option value="">{current?"Keep current faculty":"Assign later"}</option>{activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email}){current?.faculty_id===f.id?" · assigned":""}</option>)}</select><small className="admin-field-hint">{activeFaculty.length?(current?"Currently assigned: "+(faculty.find(f=>f.id===current.faculty_id)?.name??"faculty")+". A batch that already has income or completed classes cannot be reassigned.":"Choose who teaches this batch. You can also do this later under Faculty → Assignments."):"No active faculty yet. Add one under Faculty first."}</small></label>;})()}
+   {(()=>{const current=assignments.find(x=>x.slug===c.slug&&x.batch===c.batch);return <label>Instructor for this batch<select name="faculty" defaultValue={current?.faculty_id??""}><option value="">{current?"Keep current instructor":"Assign later"}</option>{activeFaculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email}){current?.faculty_id===f.id?" · assigned":""}</option>)}</select><small className="admin-field-hint">{activeFaculty.length?(current?"Currently assigned: "+(faculty.find(f=>f.id===current.faculty_id)?.name??"faculty")+". A batch that already has income or completed classes cannot be reassigned.":"Choose who teaches this batch. You can also do this later under Instructors → Assignments."):"No active instructors yet. Add one under Instructors first."}</small></label>;})()}
    {c.status==="open"&&c.intakeConstraint&&<p className="notice-warn" role="status">Saved as open, but students see &quot;Applications closed&quot; because {c.intakeConstraint==="deadline"?"the application deadline has passed. Saving with status Open again clears that deadline.":"the application limit has been reached. Raise the limit in Batch rules."}</p>}
    <label>Application status<select name="status" defaultValue={c.status}><option value="soon">Not announced · no applications</option><option value="open">Announce and open applications</option><option value="closed">Close applications</option></select></label>
    <div className="actions"><button className="btn primary">Save admissions settings</button><a className="btn secondary" href={"/admin/batches?course="+c.slug+"#launch"}>Launch or configure batch</a><a className="btn secondary" href={adminTarget("applications",{course:c.slug,filter:c.slug})}>Review applicants</a><a className="textlink" href={canApply(c)?"/apply?course="+c.slug:"/courses/"+c.slug}>{canApply(c)?"View application form":"View course page"}</a></div>

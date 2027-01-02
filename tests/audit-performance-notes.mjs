@@ -46,7 +46,7 @@ try{
  // Before the change this page measured 786,869 bytes with this data; the card markup was also repeated in the streamed page data.
  assert.ok(html.length<560000,"faculty directory page is "+html.length+" bytes");
  assert.equal((html.match(/<li id="faculty-[0-9a-f-]{36}"/g)||[]).length,60,"one card per faculty");
- assert.equal((html.match(/Save faculty profile/g)||[]).length,60,"the edit form text appears once per card (not a second time in the streamed data)");
- for(const text of ["Edit faculty profile","Upload faculty photo","Assigned batches (4)","Manage access","₹20,000.00 earned","admin-faculty-card","data-q=\"faculty 1 faculty1@example.invalid cse assistant professor m.tech\""])assert.ok(html.replaceAll("<!-- -->","").includes(text),"still shows: "+text);
+ assert.equal((html.match(/Save instructor profile/g)||[]).length,60,"the edit form text appears once per card (not a second time in the streamed data)");
+ for(const text of ["Edit instructor profile","Upload instructor photo","Assigned batches (4)","Manage access","₹20,000.00 earned","admin-faculty-card","data-q=\"faculty 1 faculty1@example.invalid cse assistant professor m.tech\""])assert.ok(html.replaceAll("<!-- -->","").includes(text),"still shows: "+text);
  console.log("PASS: reports-role 307/403 is the designed rule; faculty directory page is "+html.length+" bytes (was 786,869) with identical markup");
 }finally{await mf.dispose();}

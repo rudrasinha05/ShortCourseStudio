@@ -22,7 +22,7 @@ export async function DuplicatesLink(){
 }
 export async function ConductReportsLink(){
  if(!await flagEnabled(db(),"conduct_reports"))return null;
- return <p><a className="btn secondary" href="/admin/conduct-reports">Conduct reports from faculty</a></p>;
+ return <p><a className="btn secondary" href="/admin/conduct-reports">Conduct reports from instructors</a></p>;
 }
 // Admin tools that were reachable only by typing the address. Feature flags is always shown; the others follow their flags.
 export async function AdminToolLinks(){

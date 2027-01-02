@@ -34,12 +34,12 @@ export const FLAG_LABELS:Record<FlagName,string>={
  student_withdraw:"Student withdraw and refund request",offline_payment:"Offline payment slip upload",payment_live_status:"Live payment status refresh",
  reports_insights:"Reports and insights",payout_tds_statements:"Payout TDS statements",
  forgot_password:"Forgot password",transactional_emails:"Status emails (receipt, application, certificate)",mail_center:"Staff mail centre (templates, send to students)",
- faculty_invites:"Faculty batch invites",faculty_agreement:"Faculty agreement e-sign",
+ faculty_invites:"Instructor batch invites",faculty_agreement:"Instructor agreement e-sign",
  staff_handover:"Staff shift handover",
  // Swarm 4 D1 platform additions.
  cookie_notice:"Essential cookie notice",help_search:"Help centre search",calendar_ics:"Calendar (.ics) download links",duplicate_review:"Duplicate student review (request merge)",
  test_next_steps:"Test attempt rules and next steps",negative_marking:"Negative marking in day tests",
- conduct_reports:"Faculty conflict and conduct reports",backup_class_link:"Backup class link",test_preview:"Faculty test preview and dry run",office_hours:"Faculty office hours",final_result_link:"External final assessment result entry",support_templates:"Support reply templates",staff_today:"Staff today dashboard",
+ conduct_reports:"Instructor conflict and conduct reports",backup_class_link:"Backup class link",test_preview:"Instructor test preview and dry run",office_hours:"Instructor office hours",final_result_link:"External final assessment result entry",support_templates:"Support reply templates",staff_today:"Staff today dashboard",
  admin_oversight:"Admin oversight checks (read-only)",conduct_cases:"Confidential conduct cases",
 };
 

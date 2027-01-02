@@ -15,7 +15,7 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
  const modal=useRef<HTMLDialogElement>(null);
  useEffect(()=>{if(!modal.current?.open)modal.current?.showModal();},[]);
  return <section className="wrap onboarding-page"><p className="eyebrow">SHORT COURSE STUDIO</p><h1>Set up your {role} profile</h1>
- <p>{role==="student"?"Answer a few quick questions to complete your profile.":"Tell us about your teaching background. This is private and used only to review faculty access."}</p>
+ <p>{role==="student"?"Answer a few quick questions to complete your profile.":"Tell us about your teaching background. This is private and used only to review instructor access."}</p>
  <dialog className="onboarding-dialog" ref={modal} aria-labelledby="onboarding-title" onCancel={e=>{e.preventDefault();window.location.assign(next);}}>
   <div className="onboarding-head"><span className="eyebrow">ACCOUNT SETUP</span><h2 id="onboarding-title">Complete your {role==="student"?"student":"faculty"} profile</h2></div>
   <form method="post" action="/profile/complete/save" encType="multipart/form-data" className="formpanel">
@@ -76,7 +76,7 @@ export function CompleteProfileModal({role,next,name,email,student,faculty,usern
     <label>Designation *<input name="designation" required minLength={2} maxLength={100} defaultValue={faculty?.designation??""} placeholder="Assistant Professor"/></label></div>
     <label>Highest qualification *<input name="qualification" required minLength={2} maxLength={160} defaultValue={faculty?.qualification??""} placeholder="M.Tech / Ph.D."/></label>
     <label>Brief teaching/research bio (optional)<textarea name="bio" maxLength={300} rows={3} defaultValue={faculty?.bio??""}/></label>
-    <p className="mutedbox">Verify your faculty email and complete this profile to open the Faculty Portal.</p>
+    <p className="mutedbox">Verify your instructor email and complete this profile to open the Instructor Portal.</p>
    </>}
    {role==="student"&&<StudentPrivacyConsent>I consent to Short Course Studio using my account and profile details to manage my student account and my course applications.</StudentPrivacyConsent>}
    <div className="actions"><button className="btn primary" type="submit">Save &amp; continue</button><a className="btn secondary" href={next.startsWith("/apply")?"/student":next}>Finish later</a></div>

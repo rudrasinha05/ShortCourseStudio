@@ -41,7 +41,7 @@ export function loginPathForRole(role:ForgotRole):string{
 
 export function roleDisplayName(role:ForgotRole):string{
  if(role==="admin")return "Admin";
- if(role==="faculty")return "Faculty";
+ if(role==="faculty")return "Instructor";
  if(role==="staff")return "Staff";
  return "Student";
 }

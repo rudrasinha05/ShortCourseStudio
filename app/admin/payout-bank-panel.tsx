@@ -12,6 +12,6 @@ export async function AdminPayoutBankPanel(){
    <span>{f.email}</span>
    <span>{f.updated_at?<>Bank details on file · Updated <time dateTime={f.updated_at}>{f.updated_at.slice(0,10)}</time></>:"Bank details not submitted"}</span>
    {f.updated_at&&ready&&<PayoutBankReveal facultyId={f.id}/>}
-  </li>)}</ul>:<p className="mutedbox">No faculty profiles to show.</p>}
+  </li>)}</ul>:<p className="mutedbox">No instructor profiles to show.</p>}
  </section>;
 }

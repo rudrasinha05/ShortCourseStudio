@@ -4,10 +4,10 @@ export const adminSections=[
  {id:"students",label:"Students",description:"Student directory, course history, applications and support"},
  {id:"courses",label:"Courses & batches",description:"Syllabus, admissions and batch settings"},
  {id:"classes",label:"Classes",description:"Timetable, recordings and materials"},
- {id:"faculty",label:"Faculty",description:"Profiles, course proposals and assignments"},
+ {id:"faculty",label:"Instructors",description:"Profiles, course proposals and assignments"},
  {id:"staff",label:"Staff",description:"Manage Staff Portal roles and access"},
  {id:"finance",label:"Finance",description:"Course fees, payment records and batch reconciliation"},
- {id:"permissions",label:"Permissions",description:"Review and control Faculty and Staff Portal access"},
+ {id:"permissions",label:"Permissions",description:"Review and control Instructor and Staff Portal access"},
  {id:"website",label:"Website",description:"Homepage, banners and student messages"},
  {id:"reports",label:"Reports & access",description:"Batch reports, administrator access and change history"},
 ] as const;

@@ -8,12 +8,12 @@ import {publicPageMetadata} from "@/lib/seo";
 export const dynamic="force-dynamic";
 export const metadata=publicPageMetadata({
  title:"Frequently asked questions",
- description:"Answers about student and faculty sign-up, applications, Razorpay payments and live classes.",
+ description:"Answers about student and instructor sign-up, applications, Razorpay payments and live classes.",
  path:"/faq",
 });
 const questions=[
  ["How do I sign up as a student?","Choose Student Login, then Create account or Continue with Google if configured. A Complete Profile popup opens for new accounts. You can update your profile later."],
- ["How do faculty members sign up?","Open Faculty Login and register with an account or the available social sign-in method. Complete the private faculty profile popup. Teaching access still needs verified email and an active matching faculty record approved by the administrator."],
+ ["How do instructors sign up?","Open Instructor Login and register with an account or the available social sign-in method. Complete the private instructor profile popup. Teaching access still needs verified email and an active matching instructor record approved by the administrator."],
  ["How long are Short Course Studio courses?","Course length depends on the course and is set by its instructor. The total hours and number of days are shown on each course page. Any separate institutional programme may have a different schedule."],
  ["When can I apply?","Only after the organiser announces and opens the batch. A published course listing alone does not mean its application window is open."],
  ["Do all students pay the same fee?","Yes. Every student, whichever college they study in, sees the fee specified for each announced batch and completes the same billing and Razorpay checkout when payment is enabled."],

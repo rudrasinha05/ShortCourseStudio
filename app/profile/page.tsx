@@ -68,7 +68,7 @@ export default async function Profile({searchParams}:{searchParams:Promise<{phot
       {onboarding&&<><dt>College</dt><dd>{onboarding.college_name}</dd>{onboarding.college_address&&<><dt>College address</dt><dd>{onboarding.college_address}</dd></>}</>}
       {faculty&&<><dt>Department</dt><dd>{faculty.department}</dd><dt>Designation</dt><dd>{faculty.designation}</dd></>}
      </dl>
-     <p className="s3-muted">{contactOnly?"The email shown here is your application contact address. Sign in with your username.":"Your name and email come from your sign-in account. Faculty details are managed by the administrator."}</p>
+     <p className="s3-muted">{contactOnly?"The email shown here is your application contact address. Sign in with your username.":"Your name and email come from your sign-in account. Instructor details are managed by the administrator."}</p>
     </section>
     <section className="panel profile-card s3-card">
      <h2>Your workspaces</h2>
@@ -76,7 +76,7 @@ export default async function Profile({searchParams}:{searchParams:Promise<{phot
      <div className="profile-links s3-workspace-links">
       <a href="/student">Dashboard →</a>
       <a href="/student?view=applications">My applications & payments →</a>
-      {faculty&&<a href="/faculty">Faculty teaching workspace →</a>}
+      {faculty&&<a href="/faculty">Instructor teaching workspace →</a>}
       {staff&&<a href="/staff">Staff workspace →</a>}
       {!contactOnly&&isAdminIdentity(h)&&<a href="/admin">Admin portal →</a>}
      </div>

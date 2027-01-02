@@ -123,7 +123,7 @@ export function ProctoredTest({course,day,title,count,minutes,pass,meta,penalty=
     <li><Clock size={18} className="s3-rule-icon" aria-hidden="true"/><span>{count} questions · {minutes} minutes · pass mark {pass}%. You can take this test <strong>once</strong>.</span></li>
     <li><Camera size={18} className="s3-rule-icon" aria-hidden="true"/><span>The test opens in <strong>full screen</strong> and your <strong>camera must stay on</strong>. Nothing is recorded or uploaded; the camera is only used to check that you are present.</span></li>
     <li><Maximize2 size={18} className="s3-rule-icon" aria-hidden="true"/><span>Do not switch tabs or windows, leave full screen, or open another tab with this test. Copy, paste and right-click are disabled.</span></li>
-    <li><ShieldAlert size={18} className="s3-rule-icon" aria-hidden="true"/><span>Each violation is recorded for your faculty. After <strong>3 violations</strong> the test ends and is graded on the answers saved so far.</span></li>
+    <li><ShieldAlert size={18} className="s3-rule-icon" aria-hidden="true"/><span>Each violation is recorded for your instructor. After <strong>3 violations</strong> the test ends and is graded on the answers saved so far.</span></li>
     <li><Save size={18} className="s3-rule-icon" aria-hidden="true"/><span>Your answers autosave. If your connection drops, reopen this page to resume with the time that is left.</span></li>
    </ul>
    {error&&<p role="alert" className="error">{error}</p>}

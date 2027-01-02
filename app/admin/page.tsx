@@ -52,7 +52,7 @@ const icons={overview:LayoutDashboard,students:Users,courses:BookOpen,classes:Ca
 const quickLinks=[
  {label:"Review applications",description:"Check new submissions and update application status.",anchor:"applications",icon:Users},
  {label:"Manage batch admissions",description:"Open or close applications for a course.",anchor:"enrollment-controls",icon:BookOpen},
- {label:"Add a faculty member",description:"Create an instructor profile with a short bio.",anchor:"add-faculty",icon:Plus},
+ {label:"Add an instructor",description:"Create an instructor profile with a short bio.",anchor:"add-faculty",icon:Plus},
  {label:"Set up a class",description:"Add class timings, live links or recordings.",anchor:"class-schedule",icon:CalendarDays},
 ] as const;
 export default async function Page({searchParams}:{searchParams:Promise<Params>}){
@@ -72,7 +72,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
  const financeFlags=section==="finance"&&(p.view==="refunds"||p.view==="chargebacks")?await readFlags(db()):null;
  const financeSpecialView=section==="finance"&&p.view==="refunds"&&financeFlags?.refund_flow?"refunds":section==="finance"&&p.view==="chargebacks"&&financeFlags?.chargeback_dispute?"chargebacks":"";
  const view=financeSpecialView||views.find(([id])=>id===p.view)?.[0]||(section==="students"&&applicationFilters?"applications":views[0]?.[0]??"");
- if(!courses.length)return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal"><h1>Admin Portal</h1><p>There are no courses yet. Add the first course from a completed Faculty Course Submission Form.</p><p><a className="btn primary" href="/admin/add-course">Add a course</a> <a className="btn secondary" href="/admin/data-reset">Data reset (owner)</a></p></div></Frame>;
+ if(!courses.length)return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal"><h1>Admin Portal</h1><p>There are no courses yet. Add the first course from a completed Instructor Course Submission Form.</p><p><a className="btn primary" href="/admin/add-course">Add a course</a> <a className="btn secondary" href="/admin/data-reset">Data reset (owner)</a></p></div></Frame>;
  const explicitCourse=courses.find(x=>x.slug===p.course);
  const selected=explicitCourse??courses.find(x=>x.slug===CRASH_SLUG)??courses[0];
  const c=cDayNumber(selected.slug)&&view!=="syllabus"?courses.find(x=>x.slug===CRASH_SLUG)??selected:selected;
@@ -85,20 +85,20 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
   catalogue:{label:"Course for catalogue visibility",button:"Load course visibility"},
   schedule:{label:"Course for class timetable",button:"Load timetable"},
   resources:{label:"Course for learning materials",button:"Load resources"},
-  assignments:{label:"Course for faculty assignment",button:"Load assignments"},
+  assignments:{label:"Course for instructor assignment",button:"Load assignments"},
   banners:{label:"Course for homepage banner",button:"Load banner"},
  } as Record<string,{label:string;button:string}>)[view];
  const intakeCourse=explicitCourse&&explicitCourse.visibility==="published"&&!cDayNumber(explicitCourse.slug)?explicitCourse:undefined;
  const notice=p.message?messages[p.message]:p.portalMessage?facultyMessages[p.portalMessage]:p.intakeMessage?intakeMessages[p.intakeMessage]:p.controlMessage?({
   saved:"Changes saved.",invalid:"Nothing was saved. Check the fields and try again.",
-  "faculty-updated":"Faculty profile updated.",
+  "faculty-updated":"Instructor profile updated.",
   "approval-saved":"Course approval updated.",
   "approval-blocked":"The approval step was not changed. See the reasons in the Approval panel.",
-  "batch-faculty-saved":"Batch faculty assignment saved.",
-  "batch-faculty-blocked":"Could not assign faculty. Check that the faculty profile and batch are active. A batch with recorded income or completed classes cannot be reassigned.",
-  "faculty-email-in-use":"That email is already used by another faculty profile.",
-  "faculty-email-confirm":"Confirm the new email belongs to this faculty member before saving.",
-  "faculty-profile-stale":"This faculty profile changed. Review the current email and try again.",
+  "batch-faculty-saved":"Batch instructor assignment saved.",
+  "batch-faculty-blocked":"Could not assign instructor. Check that the instructor profile and batch are active. A batch with recorded income or completed classes cannot be reassigned.",
+  "faculty-email-in-use":"That email is already used by another instructor profile.",
+  "faculty-email-confirm":"Confirm the new email belongs to this instructor before saving.",
+  "faculty-profile-stale":"This instructor profile changed. Review the current email and try again.",
  } as Record<string,string>)[p.controlMessage]:undefined;
  const ok=["courses-bulk-deleted","courses-bulk-restored","saved","reviewed","reviewed-refund","classes-saved","access-saved","banner-saved","faculty-added","faculty-updated","assignment-saved","proposal-reviewed","account-verified","account-removed","student-deleted","courses-bulk-saved","approval-saved","intake-saved","intake-faculty-saved","batch-faculty-saved","site-saved"].includes(p.message??p.portalMessage??p.intakeMessage??p.controlMessage??"");
  return <Frame portalHeader={{role:"Admin",path:"/admin",signedIn:true}}><div className="wrap portal admin-shell">
@@ -204,7 +204,7 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
  const stats=[
   ["Open batches",open,"enrollment-controls",{}],["Applications",t?.applications??0,"applications",{}],["New this week",t?.newWeek??0,"applications",{}],
   ["Awaiting review",t?.pending??0,"applications",{review:"pending"}],["Enrolled students",t?.enrolled??0,"applications",{}],["Student accounts",t?.students??0,"applications",{}],
-  ["Active faculty",t?.faculty??0,"faculty-directory",{}],["Verified payments",priceText(t?.verified??0),"batch-reports",{}],
+  ["Active instructors",t?.faculty??0,"faculty-directory",{}],["Verified payments",priceText(t?.verified??0),"batch-reports",{}],
  ] as const;
  const attention=[
   t?.pending?{text:t.pending+" application"+(t.pending===1?"":"s")+" waiting for review",href:adminTarget("applications",{review:"pending"})}:null,
@@ -254,7 +254,7 @@ async function Overview({courses,selected,ids:idMap}:{courses:Course[];selected:
   {(oversightLinks.oversight||oversightLinks.cases)&&<section className="portal-section" aria-labelledby="oversight-links-heading"><h2 id="oversight-links-heading">Oversight</h2>
    <ul className="panel portal-checklist">
     {oversightLinks.oversight&&<li><strong>Admin oversight</strong><span>Administrator cover, safe-to-publish check, test and live mode check, revenue and webhook health.</span><a className="textlink" href="/admin/oversight">Open oversight</a></li>}
-    {oversightLinks.cases&&<li><strong>Conduct cases</strong><span>Confidential log of complaints against students, staff or faculty.</span><a className="textlink" href="/admin/conduct-cases">Open conduct cases</a></li>}
+    {oversightLinks.cases&&<li><strong>Conduct cases</strong><span>Confidential log of complaints against students, staff or instructors.</span><a className="textlink" href="/admin/conduct-cases">Open conduct cases</a></li>}
    </ul>
   </section>}
   <section className="portal-section"><h2>Classes</h2>
@@ -299,7 +299,7 @@ async function CourseEditor({c}:{c:Course}){
  const istLocal=(iso:string)=>iso&&Number.isFinite(Date.parse(iso))?new Date(Date.parse(iso)+330*60000).toISOString().slice(0,16):"";
  return <section className="portal-section" id="course-management"><h2>Course details &amp; syllabus</h2><p>Edit what students see on the course page.</p>
  <form key={c.slug+"/"+c.batch} className="panel formpanel" action="/forms/admin/course" method="post">
- <h2>Edit course</h2>{c.facultyProfile&&<p>Assigned faculty <a className="textlink" href={adminTarget("faculty-directory").split("#")[0]+"#faculty-"+c.facultyProfile.id}>{c.facultyProfile.name}</a>{c.facultyProfile.qualification&&<> · {c.facultyProfile.qualification}</>}</p>}<p>{cDayNumber(c.slug)?"Exclusive day plan · Applications are managed on the full course.":c.exclusive?"Exclusive Short-Term Course · One instructor":"Regular Short-Term Course · One module"}</p><input type="hidden" name="slug" value={c.slug}/>
+ <h2>Edit course</h2>{c.facultyProfile&&<p>Assigned instructor <a className="textlink" href={adminTarget("faculty-directory").split("#")[0]+"#faculty-"+c.facultyProfile.id}>{c.facultyProfile.name}</a>{c.facultyProfile.qualification&&<> · {c.facultyProfile.qualification}</>}</p>}<p>{cDayNumber(c.slug)?"Exclusive day plan · Applications are managed on the full course.":c.exclusive?"Exclusive Short-Term Course · One instructor":"Regular Short-Term Course · One module"}</p><input type="hidden" name="slug" value={c.slug}/>
  <fieldset className="admin-fieldset"><legend>Course details</legend>
  <label>Title<input name="title" required minLength={3} maxLength={100} defaultValue={c.title}/><small className="admin-field-hint">3–100 characters</small></label>
  <label>Introduction<textarea name="blurb" required minLength={4} maxLength={450} defaultValue={c.blurb}/><small className="admin-field-hint">Up to 450 characters. Shown on the course card and page.</small></label>
@@ -327,7 +327,7 @@ async function ClassSchedule({c,ids}:{c:Course;ids:IdMap}){
  const batchLabel=(id?.batchId??c.batch)+(c.batch!==(id?.batchId??"").toLowerCase()?" ("+c.batch+")":"");
  return <section className="portal-section">
  {!cDayNumber(c.slug)&&<section className="panel admin-summary" aria-labelledby="batch-progress-title"><h2 id="batch-progress-title">Batch progress</h2>
-  <p>{c.title} · Course ID: <code>{id?.courseId??""}</code> · Batch ID: <code>{id?.batchId??c.batch}</code> · {roster.enrolled} enrolled student{roster.enrolled===1?"":"s"} · {done.size}/{c.days.length} days marked complete by faculty</p>
+  <p>{c.title} · Course ID: <code>{id?.courseId??""}</code> · Batch ID: <code>{id?.batchId??c.batch}</code> · {roster.enrolled} enrolled student{roster.enrolled===1?"":"s"} · {done.size}/{c.days.length} days marked complete by the instructor</p>
   <progress max={100} value={done.size*20} aria-label="Batch progress"/>
   <ul className="portal-checklist">{sessions.map(s=><li key={s.day}><strong>Day {s.day}</strong><span>{{upcoming:"Upcoming",live:"Live now",completed:"Completed"}[sessionState(s,done.has(s.day))]} · {roster.perDay[s.day-1]}/{roster.enrolled} attended · {mats.find(m=>m.day===s.day)?.slides_url?"Slides added":"No slides yet"}{s.live_url?"":" · No live link"}{tests.some(t=>t.day===s.day)?" · Test: "+(perf.get(s.day)?.submitted??0)+" submitted"+(perf.get(s.day)?", average "+perf.get(s.day)!.average+"%":""):" · No test"}</span></li>)}</ul>
   {students.length>0&&<div className="student-table-wrap" role="region" aria-label="Student performance"><table><caption>Student performance</caption><thead><tr><th>Student</th><th>Tests taken</th><th>Average</th><th>Violations</th><th>Reset a test</th></tr></thead><tbody>{students.map(st=><tr key={st.id}><td>{st.full_name}<br/><small>{st.email}</small></td><td>{st.taken}/{tests.length}</td><td>{st.avg===null?"—":st.avg+"%"}</td><td>{st.violations}</td><td>{st.taken>0&&<details className="admin-detail"><summary>Reset test</summary><form className="formpanel" method="post" action="/forms/admin/control/assessment-reset"><input type="hidden" name="slug" value={c.slug}/><input type="hidden" name="id" value={st.id}/><small>Clears 1 selected day attempt for {st.full_name} in {c.title} ({batchLabel}).</small><select name="day" aria-label="Day to reset">{[1,2,3,4,5].map(d=><option key={d} value={d}>Day {d}</option>)}</select><button className="btn secondary">Confirm reset</button></form></details>}</td></tr>)}</tbody></table></div>}
@@ -346,7 +346,7 @@ async function ClassSchedule({c,ids}:{c:Course;ids:IdMap}){
  <button className="btn primary">Save class schedule</button></form>}
  {reminders&&<section className="panel admin-summary" aria-labelledby="reminder-status-title">
   <h2 id="reminder-status-title">Class reminders</h2>
-  <p>Scheduled reminders are for enrolled students and faculty assigned to this batch. WhatsApp is sent only to people who opt in.</p>
+  <p>Scheduled reminders are for enrolled students and instructors assigned to this batch. WhatsApp is sent only to people who opt in.</p>
   <p><strong>Email:</strong> {reminders.channels.email?"Sender configured":"Not connected"} · <strong>WhatsApp:</strong> {reminders.channels.whatsapp?"Sender configured":"Not connected"}</p>
   {reminders.channels.email||reminders.channels.whatsapp?<p>The scheduled delivery job must also be connected. Batch delivery attempts: {reminders.totals.accepted??0} accepted by providers, {reminders.totals.failed??0} failed or unconfirmed, {reminders.totals.attempting??0} in progress or interrupted.</p>:<p>Reminders aren’t being sent yet. Connect the senders and scheduled delivery job to activate them.</p>}
  </section>}
@@ -364,8 +364,8 @@ function BannerForm({id,heading,slug,batch,data}:{id:string;heading:string;slug:
  <input type="hidden" name="slug" value={slug}/><input type="hidden" name="batch" value={batch}/>
  <Group title="Instructor" note="Who is teaching this batch.">
   <div className="admin-banner-photo">{data.photo&&/^https:\/\//.test(data.photo)?<img src={data.photo} alt="Current instructor photo" width={72} height={72} loading="lazy"/>:<span aria-hidden="true">No photo</span>}<div>
-   <label>Faculty name<input name="faculty" maxLength={100} defaultValue={data.faculty}/></label>
-   <label>Faculty photo URL<input name="photo" type={slug===crashCourse.slug?"text":"url"} maxLength={1500} defaultValue={data.photo} placeholder="https://…"/></label></div></div>
+   <label>Instructor name<input name="faculty" maxLength={100} defaultValue={data.faculty}/></label>
+   <label>Instructor photo URL<input name="photo" type={slug===crashCourse.slug?"text":"url"} maxLength={1500} defaultValue={data.photo} placeholder="https://…"/></label></div></div>
   <label>Qualification<input name="qualification" maxLength={150} defaultValue={data.qualification}/></label>
   <label>Working profile<input name="profile" maxLength={180} defaultValue={data.profile}/></label>
  </Group>

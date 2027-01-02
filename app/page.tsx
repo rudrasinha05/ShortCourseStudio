@@ -68,10 +68,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
    <div className="home-hero-copy">
     <span className="eyebrow">Short Course Studio · A platform for short-term courses</span>
     <h1>{content.headline||"Every institution's short courses, on one platform."}</h1>
-    <p>{content.intro||"Colleges, schools and institutes host their own programs here. Faculty run focused short courses on emerging technologies, and students learn, get assessed and earn certificates anyone can verify."}</p>
+    <p>{content.intro||"Colleges, schools and institutes host their own programs here. Instructors run focused short courses on emerging technologies, and students learn, get assessed and earn certificates anyone can verify."}</p>
     <ul className="home-hero-points"><li><Building2 size={16} aria-hidden="true"/> Programs from many institutions</li><li><CalendarDays size={16} aria-hidden="true"/> Short, focused courses</li><li><GraduationCap size={16} aria-hidden="true"/> Verifiable certificates</li></ul>
    </div>
-   <Hero3D chips={["Programs by institutions","Faculty-led short courses","Verifiable certificates"]}/>
+   <Hero3D chips={["Programs by institutions","Instructor-led short courses","Verifiable certificates"]}/>
   </div></section>
 
 
@@ -81,7 +81,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{signed_
     <TipsSlideshow slides={tipSlides} seconds={SLIDE_SECONDS}/>
    </div>
    <div className="home-notices home-host" id="host"><div className="section-head"><div><span className="eyebrow">FOR INSTITUTIONS</span><h2>Host your program here</h2></div></div>
-    <p>Run your own short-term courses without building a platform. Your program gets its own page, your faculty teach, and students apply, learn and get certified in one place.</p>
+    <p>Run your own short-term courses without building a platform. Your program gets its own page, your instructors teach, and students apply, learn and get certified in one place.</p>
     <ul className="home-host-list"><li>Your own program page and course catalogue</li><li>Applications, payments and batches handled for you</li><li>Live classes, tests and results tracked per student</li><li>Certificates with an ID anyone can verify</li></ul>
     <a className="btn primary" href="/host">Send an enquiry <ArrowRight size={16} aria-hidden="true"/></a>
    </div>

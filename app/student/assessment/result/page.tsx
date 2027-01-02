@@ -209,7 +209,7 @@ export default async function AssessmentResultPage({
       <h2>Think a mark is wrong?</h2>
       <p>
        {data.marksDisputeEnabled
-        ?"You can raise a marks question on your day test page for faculty review."
+        ?"You can raise a marks question on your day test page for instructor review."
         :"Review your day test page or contact course support if you notice a grading issue."}
       </p>
       <div>

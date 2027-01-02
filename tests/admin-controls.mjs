@@ -273,11 +273,11 @@ try{
   .bind("permission-account","sharedaccess","admissions@example.invalid","Shared","Access",Date.now(),Date.now()).run();
  await db.prepare("INSERT INTO faculty_accounts (id,username,email,first_name,last_name,created_at) VALUES (?,?,?,?,?,?)")
   .bind("837cfb74-c085-4385-a7db-0b231419eae7","pendingaccess","pending@example.invalid","Pending","Access",Date.now()).run();
- { const fac=await html("/admin?section=faculty&view=directory",admin);assert.match(fac,/Pending payout/);assert.match(fac,/id="faculty-list"/);assert.match(fac,/data-status="active"/);assert.match(fac,/Shared Access/);assert.match(fac,/role="search"/);assert.match(fac,/Edit faculty profile/); }
+ { const fac=await html("/admin?section=faculty&view=directory",admin);assert.match(fac,/Pending payout/);assert.match(fac,/id="faculty-list"/);assert.match(fac,/data-status="active"/);assert.match(fac,/Shared Access/);assert.match(fac,/role="search"/);assert.match(fac,/Edit instructor profile/); }
  const permissions=await html(permissionsPage+"&permissionQ=Engineering",admin);
  assert.match(permissions,/Portal permissions table/);
  assert.match(permissions,/Shared Access/);
- assert.match(permissions,/Disable faculty access/);
+ assert.match(permissions,/Disable instructor access/);
  assert.match(permissions,/Enable staff access/);
  assert.doesNotMatch(permissions,/pending@example[.]invalid/);
  assert.match(await html(permissionsPage+"&permissionStatus=pending",admin),/pending@example[.]invalid/);

@@ -129,9 +129,9 @@ test("admin UX: overview queues, course/batch IDs, unified launch-a-batch + both
   assert.match(applyHtml,/₹1,999\.50/);
   assert.match(applyHtml,/Hall B/);
 
-  // Separate "Faculty for this batch" dropdown on admissions form (intake-panel.tsx) ALSO saves faculty assignment.
+  // Separate "Instructor for this batch" dropdown on admissions form (intake-panel.tsx) ALSO saves faculty assignment.
   const admissionsHtml=await html("/admin?section=courses&view=admissions&course=dbms");
-  assert.match(admissionsHtml,/Faculty for this batch/);
+  assert.match(admissionsHtml,/Instructor for this batch/);
   assert.match(admissionsHtml,new RegExp(`Course ID: <code>DDS<\\/code> · Batch ID: <code>${settings.batch.toUpperCase()}<\\/code>`));
   assert.doesNotMatch(admissionsHtml,/Inactive Faculty/);
 

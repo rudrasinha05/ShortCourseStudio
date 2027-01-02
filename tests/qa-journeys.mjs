@@ -683,7 +683,7 @@ test("Round 2 QA Journeys 1-3: Student, Faculty/Admin, and Payment Exception end
       `/admin?section=courses&view=admissions&course=${j2Slug}`,
       ownerActor,
     );
-    assert.match(admissionsHtml, /Faculty for this batch/);
+    assert.match(admissionsHtml, /Instructor for this batch/);
     assert.match(admissionsHtml, /Meera Kulkarni/);
     assert.match(admissionsHtml, /Arjun Rao/);
     assert.doesNotMatch(admissionsHtml, /Dormant QA Faculty/);

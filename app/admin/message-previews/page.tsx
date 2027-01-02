@@ -133,7 +133,7 @@ export default async function AdminMessagePreviewsPage({
               Recipient role
               <select id="preview-role" name="role" defaultValue={role}>
                 <option value="student">Student</option>
-                <option value="faculty">Faculty</option>
+                <option value="faculty">Instructor</option>
               </select>
             </label>
             <div style={{ alignSelf: "end" }}>

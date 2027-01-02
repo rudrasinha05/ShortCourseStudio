@@ -29,7 +29,7 @@ export default async function InstructorPage({params}:{params:Promise<{slug:stri
   </header>
   <div className={styles.grid}>
    {(department||qualification)&&<section className={styles.card} aria-labelledby="faculty-details">
-    <h2 id="faculty-details">Faculty details</h2>
+    <h2 id="faculty-details">Instructor details</h2>
     <dl className={styles.facts}>
      {department&&<div><dt><Building2 size={18} aria-hidden="true"/> Department</dt><dd>{department}</dd></div>}
      {qualification&&<div><dt><GraduationCap size={18} aria-hidden="true"/> Qualification</dt><dd>{qualification}</dd></div>}

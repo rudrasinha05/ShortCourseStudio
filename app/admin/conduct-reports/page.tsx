@@ -18,7 +18,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{notice?
  return <Frame portalHeader={{role:"Admin",path:"/admin/conduct-reports",signedIn:true}}><div className="wrap portal s3a-page-shell">
   <a className="textlink s3a-back-link" href="/admin">Back to admin</a>
   <section className="panel formpanel s3a-card" aria-labelledby="cr-h">
-   <div className="s3a-page-head"><div className="s3a-page-head-copy"><span className="s3a-badge">Administrator only</span><h1 id="cr-h">Conduct reports</h1><p>Conflicts of interest, complaints and confidential reports from faculty. Staff cannot see this page.</p></div><span className="s3a-badge s3a-badge--muted">{rows.filter(r=>r.status!=="closed").length} open</span></div>
+   <div className="s3a-page-head"><div className="s3a-page-head-copy"><span className="s3a-badge">Administrator only</span><h1 id="cr-h">Conduct reports</h1><p>Conflicts of interest, complaints and confidential reports from instructors. Staff cannot see this page.</p></div><span className="s3a-badge s3a-badge--muted">{rows.filter(r=>r.status!=="closed").length} open</span></div>
    {notice&&<p role="status" className={p.notice==="saved"?"success":"error"}>{notice}</p>}
    {rows.length?<ul className="s3a-record-list">{rows.map(r=><li key={r.id} className={"s3a-app-card"+(r.status==="open"?" has-alert":"")}>
     <div className="s3a-app-card-top"><strong>{CONCERN_KINDS[r.kind as keyof typeof CONCERN_KINDS]??r.kind}</strong><div className="s3a-app-card-chips"><span className={r.status==="closed"?"s3a-badge":"s3a-badge s3a-badge--warn"}>{r.status==="open"?"New":r.status==="reviewing"?"Reviewing":"Closed"}</span></div></div>

@@ -117,7 +117,7 @@ export async function POST(req:Request){
  }
  if(role==="faculty"){
   const account=await getFacultySession(req.headers);
-  if(!account)return fail("Faculty sign-in required.",401);
+  if(!account)return fail("Instructor sign-in required.",401);
   const department=value(f,"department"),designation=value(f,"designation"),qualification=value(f,"qualification"),bio=value(f,"bio");
   if(department.length<2||department.length>120||designation.length<2||designation.length>100||
     qualification.length<2||qualification.length>160||bio.length>300)return back(role,next,"faculty");

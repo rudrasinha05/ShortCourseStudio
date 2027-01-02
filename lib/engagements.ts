@@ -33,7 +33,7 @@ export async function createEngagement(a:Auth,i:{programme:string;slug:string;ba
  if(await programmeOfSlug(slug)!==programme)return fail("That course is not part of this programme.");
  if(batch&&!await batchIsLive(slug,batch))return fail("That batch does not exist for this course.");
  const d=db();
- if(!await d.prepare("SELECT 1 x FROM faculty_profiles WHERE id=? AND active=1").bind(faculty).first())return fail("Choose an active faculty or expert profile.");
+ if(!await d.prepare("SELECT 1 x FROM faculty_profiles WHERE id=? AND active=1").bind(faculty).first())return fail("Choose an active instructor or expert profile.");
  if(await d.prepare("SELECT 1 x FROM course_engagements WHERE slug=? AND batch=? AND faculty_id=? AND status<>'cancelled'").bind(slug,batch,faculty).first())return fail("This expert already has an engagement for that course and batch.",409);
  const id="eng_"+crypto.randomUUID();
  await d.batch([

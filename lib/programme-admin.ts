@@ -106,7 +106,7 @@ export async function savePolicyChecked(actor:string,slug:string,input:Omit<Poli
  if(p.maxDays>0&&p.minDays>p.maxDays)return no("Minimum course days cannot be more than the maximum.");
  if(p.attendancePercent>100||p.certificatePassMark>100)return no("Attendance and pass mark are percentages from 0 to 100.");
  if(!p.deliveryModes.length||!p.deliveryModes.every(m=>deliveryModeList.includes(m as never)))return no("Choose at least one valid delivery mode.");
- if(!p.facultyCategories.length||!p.facultyCategories.every(m=>facultyCategories.includes(m as never)))return no("Choose at least one valid faculty category.");
+ if(!p.facultyCategories.length||!p.facultyCategories.every(m=>facultyCategories.includes(m as never)))return no("Choose at least one valid instructor category.");
  if((p.payment==="installments")!==p.installments)return no("Payment must be either full upfront with installments off, or installments with installments on.");
  if(profile.kind==="independent"&&(p.payment!=="full_upfront"||p.installments))return no("Installments are disabled for independent programmes. Payment is full upfront.");
  if(!await savePolicy(actor,slug,{...p,certificateAuthority:profile.certificateAuthority}))return no("The policy could not be saved. Check the numbers.");

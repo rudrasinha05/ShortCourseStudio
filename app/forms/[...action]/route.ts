@@ -63,7 +63,7 @@ export async function POST(req:Request){
  const facultyAction=path==="/forms/faculty/proposal"||path==="/forms/faculty/progress"||path==="/forms/faculty/session"||path==="/forms/faculty/slides"||path==="/forms/faculty/assessment"||path==="/forms/faculty/reminder-contact"||path==="/forms/faculty/profile";
  const user=facultyAction?await facultyIdentity(req.headers):requestIdentity(req.headers);
  const faculty=facultyAction&&user?await facultyFor(user):null;
- if(facultyAction&&!faculty)return text("Active faculty access is required.",403);
+ if(facultyAction&&!faculty)return text("Active instructor access is required.",403);
  const slideUpload=path==="/forms/faculty/slides"||path==="/forms/admin/control/materials";
  const f=await readForm(req,path==="/forms/faculty/proposal"||slideUpload,slideUpload?3*MAX_SLIDE_BYTES+64000:undefined);if(!f)return text("Invalid or oversized form. Go back and try again.",400);
  const val=(key:string)=>{const v=f.get(key);return typeof v==="string"?v:"";};
@@ -113,14 +113,14 @@ export async function POST(req:Request){
    return text("Reminder numbers are managed from your verified profile.",410);
   }
   if(path==="/forms/faculty/profile"){
-   if(!faculty)return text("Active faculty access is required.",403);
+   if(!faculty)return text("Active instructor access is required.",403);
    const saved=await updateOwnFacultyProfile(faculty.id,val);
    if(saved)await audit("faculty:"+faculty.id,"faculty edited own profile",faculty.id);
    return move("/faculty?view=profile&message="+(saved?"profile-saved":"profile-invalid"));
   }
   if(path==="/forms/faculty/reminder-contact"){
    const member=faculty;
-   if(!member)return text("Active faculty access is required.",403);
+   if(!member)return text("Active instructor access is required.",403);
    const saved=await saveReminderContact("faculty:"+member.id,val("enabled")==="yes",val("whatsapp"));
    return move("/faculty?view=profile&message="+(saved?"reminders-saved":"reminders-invalid"));
   }

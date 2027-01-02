@@ -19,7 +19,7 @@ export function ApplicantPicker({slug,applicants,faculty}:{slug:string;applicant
    {applicants.map(a=><label key={a.id} className="ap-row"><input type="checkbox" name="application" value={a.id} checked={chosen.has(a.id)} onChange={()=>toggle(a.id)}/><span><strong>{a.name}</strong><small>{a.email} · {a.college||"College not given"}</small></span></label>)}
   </div>:<p className="bm-empty">No paid students are waiting for a batch.</p>}
   <label>Class start (IST, optional)<input type="datetime-local" name="start"/></label>
-  <label>Faculty (optional)<select name="faculty" defaultValue=""><option value="">Assign later</option>{faculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select></label>
+  <label>Instructor (optional)<select name="faculty" defaultValue=""><option value="">Assign later</option>{faculty.map(f=><option key={f.id} value={f.id}>{f.name} ({f.email})</option>)}</select></label>
   <button className="btn primary" type="submit" disabled={!chosen.size}>Create batch with {chosen.size} student{chosen.size===1?"":"s"}</button>
  </form>;
 }
